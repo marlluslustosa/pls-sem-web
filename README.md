@@ -76,7 +76,6 @@ npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 | `frontend/vendor/r-wasm` | Pacotes R compilados para o navegador |
 | `r/plsweb` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |
 | `r/testes/gera_golden.R` | Gera os valores de referência dos testes |
-| `backend` | API da versão anterior, substituída por `r/plsweb` |
 
 ## Publicar
 
@@ -89,4 +88,4 @@ O resultado é um site estático: publique `frontend/dist`. Há configuração p
 
 ## Licença
 
-Este projeto é open source e está disponível sob a licença MIT.
+Copyright (C) 2026 Marllus Lustosa. Distribuído sob a [GNU General Public License, versão 3](LICENSE), a mesma do `seminr`, que acompanha a ferramenta. As licenças dos pacotes R incluídos estão em `frontend/vendor/r-wasm/LEIAME.md`.

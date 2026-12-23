@@ -45,4 +45,6 @@ cpSync(join(root, 'vendor/r-wasm/PACKAGES.rds'), join(repo, 'PACKAGES.rds'))
 
 mkdirSync(join(pub, 'r'), { recursive: true })
 cpSync(join(root, '../r/plsweb/inst/motor/motor.R'), join(pub, 'r/motor.R'))
+// O texto da licença acompanha a página publicada e o pacote R.
+cpSync(join(root, '../LICENSE'), join(pub, 'LICENSE.txt'))
 console.log(`webR ${version}, ${packages.map((p) => `${p.name} ${p.version}`).join(', ')} e motor.R prontos em public/`)

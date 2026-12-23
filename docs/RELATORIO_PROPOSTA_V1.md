@@ -331,6 +331,8 @@ Para o bootstrap, a comparação exige tolerância, porque o SmartPLS usa outro 
 
 ## 10. Decisões pendentes
 
+> **Atualização (23/12/2026):** o autor adotou a GPL-3 no projeto inteiro, e a moderação entrou na 1.0. Resta o nome do produto.
+
 1. **Licença.** O `seminr` é GPL-3, e a aplicação passaria a distribuí-lo; além disso, o núcleo rápido foi escrito a partir da leitura do código dele. A recomendação é adotar **GPL-3** no projeto inteiro, no lugar da MIT declarada no README.
 2. **Moderação na 1.0.** A recomendação é incluí-la, pelo uso frequente em pesquisas de gestão. Retirá-la antecipa o lançamento.
 3. **Nome do produto.** Deve evitar "SmartPLS" e parecidos. "PLS-SEM Web" serve como nome provisório.

@@ -6,7 +6,7 @@ Author: Marllus Lustosa
 Description: Abre a interface PLS-SEM Web no navegador, com os cálculos feitos
     pelo pacote seminr no R deste computador. A página e a interface de cálculo
     são servidas apenas em 127.0.0.1, com uma chave por sessão.
-License: a definir pelo autor
+License: GPL-3
 Encoding: UTF-8
 Depends:
     R (>= 4.1)

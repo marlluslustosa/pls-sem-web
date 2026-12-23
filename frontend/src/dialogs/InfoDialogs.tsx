@@ -190,6 +190,11 @@ export function About() {
     <Modal title="PLS-SEM Web">
       <p>{t('Modelagem de equações estruturais por mínimos quadrados parciais no navegador. Versão 1.0.', 'Partial least squares structural equation modeling in the browser. Version 1.0.')}</p>
       <p>{t('O núcleo rápido foi conferido número a número com o pacote seminr 2.5.0 do R, que também pode rodar aqui dentro (menu R, Conferir com o seminr).', 'The fast core was checked number by number against the R package seminr 2.5.0, which can also run in here (R menu, Check against seminr).')}</p>
+      <p>
+        {t('Software livre, distribuído sob a licença ', 'Free software, distributed under the ')}
+        <a href="LICENSE.txt" target="_blank" rel="noreferrer">GNU GPL 3</a>
+        {t('. Inclui o R e os pacotes seminr (GPL-3) e jsonlite (MIT).', '. Includes R and the packages seminr (GPL-3) and jsonlite (MIT).')}
+      </p>
       <h3>{t('Referências', 'References')}</h3>
       <ul className="tips">
         <li>Hair, J. F., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). <i>A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)</i> (3rd ed.). Sage.</li>
