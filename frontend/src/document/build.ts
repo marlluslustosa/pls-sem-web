@@ -128,7 +128,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
     const wordy = (i: number) => isTextColumn(tb, i) && tb.rows.filter((r) => typeof r.cells[i].v === 'string').length * 2 > tb.rows.length
     const numeric = tb.rows.some((r) => r.cells.some((c) => typeof c.v === 'number'))
     return parts.map((cols, k) => {
-      const rows = tb.rows.map((r) => [r.head, ...cols.map((i) => cellText(r.cells[i], lang) + mark(r, i))])
+      const rows = tb.rows.map((r) => [r.head, ...cols.map((i) => cellText(r.cells[i], lang).replace(/^< /, '<\u00a0') + mark(r, i))])
       const all = rows.flat().join('')
       const notes = [
         all.includes('†') ? t('† não atende ao critério.', '† criterion not met.') : '', all.includes('‡') ? t('‡ ponto de atenção.', '‡ needs attention.') : '', tb.note ?? '',
@@ -245,19 +245,19 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
       case 'cells': return s.entries.length === 1 ? describeEntry(e, lang) : t(`${s.entries.length} alterações de células`, `${s.entries.length} cell changes`)
       case 'explore': return e.kind === 'explore' ? t(`${e.stats.length} colunas examinadas`, `${e.stats.length} columns examined`) : ''
       case 'model': case 'revision':
-        return m ? t(`${quote(m.name)}: ${m.constructs.length} constructos, ${m.paths.length} caminhos${m.moderations.length ? `, ${m.moderations.length} moderação(ões)` : ''}`, `${quote(m.name)}: ${m.constructs.length} constructs, ${m.paths.length} paths${m.moderations.length ? `, ${m.moderations.length} moderation(s)` : ''}`) : ''
+        return m ? t(`${quote(m.name)}: ${m.constructs.length} constructos, ${m.paths.length} caminhos${m.moderations.length ? `, ${m.moderations.length} ${m.moderations.length === 1 ? 'moderação' : 'moderações'}` : ''}`, `${quote(m.name)}: ${m.constructs.length} constructs, ${m.paths.length} paths${m.moderations.length ? `, ${m.moderations.length} ${m.moderations.length === 1 ? 'moderation' : 'moderations'}` : ''}`) : ''
       case 'settings': return s.entries.map((k) => (k.kind === 'setting' ? `${settingName(k.key, t)}: ${settingValue(k.key, k.after, t)}` : '')).join('; ')
       case 'engine': { const k = s.entries.at(-1)!; return k.kind === 'engine' ? engineName(k.engine, t) : '' }
       case 'estimate': { const k = s.entries.at(-1)!; const q = k.kind === 'estimate' ? snap(k.snap) : undefined; return q ? t(`Explica ${explained(q)}`, `Explains ${explained(q)}`) : '' }
       case 'bootstrap': { const k = s.entries.at(-1)!; const b = k.kind === 'bootstrap' ? boot(k.result) : null; return b ? t(`${n(b.samples)} subamostras, semente ${b.seed}`, `${n(b.samples)} subsamples, seed ${b.seed}`) : '' }
-      case 'predict': { const k = s.entries.at(-1)!; const r = k.kind === 'predict' ? pred(k.result) : null; return r ? t(`${r.folds} grupos, ${r.reps} repetição(ões), semente ${r.seed}`, `${r.folds} folds, ${r.reps} repetition(s), seed ${r.seed}`) : '' }
+      case 'predict': { const k = s.entries.at(-1)!; const r = k.kind === 'predict' ? pred(k.result) : null; return r ? t(`${r.folds} grupos, ${r.reps} ${r.reps === 1 ? 'repetição' : 'repetições'}, semente ${r.seed}`, `${r.folds} folds, ${r.reps} ${r.reps === 1 ? 'repetition' : 'repetitions'}, seed ${r.seed}`) : '' }
       case 'section': {
         const k = s.section!
         const cells = (reportOf(k.snap, k.boot, k.pred).find((q) => q.id === k.id)?.tables ?? []).flatMap((q) => q.rows.flatMap((r) => r.cells)).filter((c) => c.status && c.tag === undefined)
         const [bad, warn] = [cells.filter((c) => c.status === 'bad').length, cells.filter((c) => c.status === 'warn').length]
         if (!cells.length || k.id === 'summary') return t(`Modelo ${quote(snap(k.snap)?.model.name ?? '')}`, `Model ${quote(snap(k.snap)?.model.name ?? '')}`)
         return bad || warn
-          ? t(`${cells.length} valores avaliados: ${bad} não atende(m), ${warn} em atenção`, `${cells.length} values assessed: ${bad} not met, ${warn} need attention`)
+          ? `${t(`${cells.length} valores avaliados`, `${cells.length} values assessed`)}: ${listing([...(bad ? [t(`${bad} ${bad === 1 ? 'não atende' : 'não atendem'}`, `${bad} not met`)] : []), ...(warn ? [t(`${warn} em atenção`, `${warn} needing attention`)] : [])], and)}`
           : t(`${cells.length} valores avaliados, todos atendem`, `${cells.length} values assessed, all met`)
       }
       case 'stopped': return s.entries.map((k) => (k.kind === 'stopped' ? jobName(k.job, t) : '')).join('; ')

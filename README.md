@@ -10,10 +10,12 @@ Modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no
 
 | Etapa | Recursos |
 |---|---|
-| Dados | CSV (vírgula ou ponto e vírgula, vírgula decimal, UTF-8 ou Windows-1252) e XLSX; códigos de ausente; estatísticas descritivas |
+| Dados | CSV (vírgula ou ponto e vírgula, vírgula decimal, UTF-8 ou Windows-1252) e XLSX; códigos de ausente; estatísticas descritivas; correção de um valor com um clique |
 | Modelo | Arrastar indicadores, montar a partir dos dados, tabela de hipóteses, reflexivo e formativo, item único, moderação, alinhar e organizar, desfazer, vários modelos por projeto |
 | Cálculo | Algoritmo PLS (ponderação por caminhos ou fatorial), bootstrapping percentil, PLSpredict |
-| Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, mediação, moderação; Excel, HTML, SVG e PNG |
+| Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, mediação, moderação; critérios de Hair et al. (2021), com a página, e limites de outras fontes para comparar; Excel, HTML, SVG e PNG |
+| Registro | Tudo o que o usuário faz fica guardado, passo a passo; **Exportar, Passos da execução** gera um documento em PDF ou ODT, no formato ABNT |
+| Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.plsweb`, e **Importar** continua em outro computador |
 | Ajuda | Tutorial guiado, passo a passo por tela, lugar reservado para vídeos, quatro exemplos da literatura |
 
 A interface está em português e inglês.
@@ -60,7 +62,7 @@ cd frontend
 npm ci
 npm run dev        # http://localhost:5173, sem o R local
 npm run lint
-npm test           # cálculo, importação e código R
+npm test           # cálculo, importação, código R, registro e documento
 npm run build      # gera dist/ e dist/plsweb.tar.gz
 npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 ```
@@ -70,7 +72,10 @@ npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 | `frontend/src/core` | Núcleo de cálculo |
 | `frontend/src/engines` | Os três motores |
 | `frontend/src/editor`, `views`, `dialogs` | Telas |
-| `frontend/src/report` | Relatório, exportação e código R |
+| `frontend/src/report` | Relatório, critérios, referências, exportação e código R |
+| `frontend/src/audit` | Registro do que o usuário faz e agrupamento em passos |
+| `frontend/src/document` | Documento de passos: textos, blocos, PDF e ODT. Como citar a ferramenta está em `tool.ts` |
+| `frontend/public/fonts` | Fontes livres do PDF, preparadas por `frontend/scripts/fontes.py` |
 | `frontend/public/videos.json` | Vídeos por tela; é o único arquivo a editar para publicar um |
 | `frontend/vendor/r-wasm` | Pacotes R compilados para o navegador |
 | `r/plsweb` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |

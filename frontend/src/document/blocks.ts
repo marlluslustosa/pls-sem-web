@@ -110,8 +110,8 @@ for (const [w, chars] of [
 ] as const) for (const c of chars) TIMES.set(c, w)
 /** Largura de um texto em pontos, com corpo 1. */
 const measure = (s: string) => [...s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')].reduce((w, c) => w + (TIMES.get(c) ?? 540), 0) / 1000
-/** O espaço que não quebra faz parte da palavra. */
-const longest = (s: string) => Math.max(0, ...s.split(/[ \n]+/).map(measure))
+/** O espaço que não quebra faz parte da palavra; depois do hífen, a linha pode mudar. */
+const longest = (s: string) => Math.max(0, ...s.split(/[ \n]+|(?<=\p{L}-)(?=\p{L}{4})/u).map(measure))
 const BOLD = 1.08
 
 /**

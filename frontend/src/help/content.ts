@@ -26,6 +26,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Confira o número de casos e se as colunas numéricas foram reconhecidas.', en: 'Check the number of cases and whether numeric columns were recognized.' },
       { pt: 'Informe os códigos de ausente, como −99. Eles deixam de entrar nas contas.', en: 'Enter the missing value codes, such as −99. They are left out of the calculations.' },
       { pt: 'Veja nas estatísticas se mínimo e máximo respeitam a escala do questionário.', en: 'In the statistics, check that minimum and maximum match the questionnaire scale.' },
+      { pt: 'Achou um valor errado? Na aba Casos, clique nele e corrija. Uma barra laranja marca o que mudou, e Ctrl+Z desfaz.', en: 'Found a wrong value? In the Cases tab, click it and correct it. An orange bar marks what changed, and Ctrl+Z undoes it.' },
       { pt: 'Abra a aba Modelo para desenhar.', en: 'Open the Model tab to draw.' },
     ],
     tips: [
@@ -59,7 +60,10 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Predição: rode o PLSpredict e compare o erro do PLS com o do modelo linear.', en: 'Prediction: run PLSpredict and compare the PLS error with the linear model.' },
       { pt: 'Exporte para Excel ou HTML, ou copie uma tabela direto para o Word.', en: 'Export to Excel or HTML, or copy a table straight into Word.' },
     ],
-    tips: [{ pt: 'Se você mudar o modelo depois do bootstrapping, o resultado antigo some e a ferramenta pede para recalcular.', en: 'If you change the model after bootstrapping, the old result disappears and the tool asks you to recalculate.' }],
+    tips: [
+      { pt: 'Os sinais seguem o livro de Hair et al. (2021), com a página. Limites de outras fontes aparecem à parte, para comparar.', en: 'The marks follow the book by Hair et al. (2021), with the page. Cutoffs from other sources are shown separately, for comparison.' },
+      { pt: 'Se você mudar o modelo depois do bootstrapping, o resultado antigo some e a ferramenta pede para recalcular.', en: 'If you change the model after bootstrapping, the old result disappears and the tool asks you to recalculate.' },
+    ],
   },
   bootstrap: {
     title: { pt: 'Rodar o bootstrapping', en: 'Run bootstrapping' },
@@ -89,6 +93,20 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'O efeito direto do moderador sobre o destino é criado junto, porque a análise precisa dele.', en: 'The direct effect of the moderator on the target is created along with it, because the analysis needs it.' },
       { pt: 'Rode o Bootstrapping para testar o termo de interação.', en: 'Run Bootstrapping to test the interaction term.' },
       { pt: 'Em Moderação, no relatório, veja o gráfico com o moderador em −1 DP, na média e em +1 DP.', en: 'Under Moderation, in the report, see the plot with the moderator at −1 SD, at the mean and at +1 SD.' },
+    ],
+  },
+  steps: {
+    title: { pt: 'Guardar, levar e relatar o que você fez', en: 'Keep, take along and report what you did' },
+    intro: { pt: 'Tudo fica salvo neste navegador e registrado, passo a passo. Recarregar a página continua de onde parou.', en: 'Everything is saved in this browser and recorded, step by step. Reloading the page continues where you left off.' },
+    steps: [
+      { pt: 'Exportar, Projeto completo: um arquivo .plsweb com dados, desenho, resultados, código R e passos.', en: 'Export, Whole project: one .plsweb file with data, drawing, results, R code and steps.' },
+      { pt: 'Em outro computador, Importar, Projeto completo: a tela volta igual.', en: 'On another computer, Import, Whole project: the screen comes back the same.' },
+      { pt: 'Exportar, Passos da execução: um documento em PDF ou ODT, no formato ABNT, com o que cada passo resolve, por que se executa e o que você fez.', en: 'Export, Execution steps: a PDF or ODT document, in the Brazilian ABNT format, with what each step solves, why it is done and what you did.' },
+      { pt: 'Preencha a capa e baixe. O ODT abre no Word e no LibreOffice para você editar.', en: 'Fill in the cover and download. The ODT opens in Word and LibreOffice for you to edit.' },
+    ],
+    tips: [
+      { pt: 'O documento segue a ordem em que você trabalhou e mostra os números de cada momento, mesmo que o modelo tenha mudado depois.', en: 'The document follows the order in which you worked and shows the numbers of each moment, even if the model changed later.' },
+      { pt: 'Ao citar a ferramenta, use a página “Como citar esta ferramenta”, antes das referências.', en: 'To cite the tool, use the page “How to cite this tool”, before the references.' },
     ],
   },
   r: {

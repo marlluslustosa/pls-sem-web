@@ -70,6 +70,10 @@ function gridNode(g: Grid): Node {
   return { margin: [0, 8, 0, 14], lineHeight: SINGLE, stack: [table, { ...source, margin: [0, 3, 0, 0] }], ...(small ? { unbreakable: true } : {}) }
 }
 
+const list = (items: Rich[], start = 1): Node => ({
+  ol: items.map((x) => ({ text: spans(x), alignment: 'justify' })), type: 'lower-alpha', separator: ['', ')  '], start, markerColor: '#000000', margin: [INDENT - 12, 0, 0, 0],
+})
+
 function blockNode(b: Block, pictures: Pictures): Node {
   switch (b.kind) {
     case 'heading':
@@ -79,7 +83,7 @@ function blockNode(b: Block, pictures: Pictures): Node {
       }
     case 'p': return { text: spans(b.text), alignment: 'justify', leadingIndent: INDENT }
     // `columns` com margem perde a largura certa ao mudar de página; a lista numerada, não.
-    case 'items': return { ol: b.items.map((x) => ({ text: spans(x), alignment: 'justify' })), type: 'lower-alpha', separator: ['', ')  '], markerColor: '#000000', margin: [INDENT - 12, 0, 0, 0] }
+    case 'items': return list(b.items)
     case 'grid': return gridNode(b)
     case 'figure': {
       const scale = Math.min(WIDTH / b.width, 520 / b.height, 1.1)
@@ -97,7 +101,7 @@ function blockNode(b: Block, pictures: Pictures): Node {
   }
 }
 
-/** Título fica sempre com o primeiro bloco que o segue. */
+/** Título fica sempre com o parágrafo que o segue; frase que anuncia alíneas, com a primeira delas. */
 function bodyNodes(body: Block[], pictures: Pictures): Node[] {
   const out: Node[] = []
   for (let i = 0; i < body.length; i++) {
@@ -109,6 +113,10 @@ function bodyNodes(body: Block[], pictures: Pictures): Node[] {
       // A quebra fica no conjunto: `pageBreakBefore` não informa a página de quem já traz a sua.
       out.push({ unbreakable: true, stack: both ? [rest, blockNode(next, pictures)] : [rest], ...(pageBreak ? { pageBreak } : {}) })
       if (both) i++
+    } else if (b.kind === 'p' && next?.kind === 'items' && next.items.length) {
+      out.push({ unbreakable: true, stack: [node, list(next.items.slice(0, 1))] })
+      if (next.items.length > 1) out.push(list(next.items.slice(1), 2))
+      i++
     } else out.push(node)
   }
   return out

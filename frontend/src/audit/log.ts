@@ -90,7 +90,8 @@ function merge(last: Entry, next: Entry): Entry | null {
   if (last.via !== next.via) return null
   const n = (last.n ?? 1) + 1
   if (last.kind === 'layout' && next.kind === 'layout' && last.model === next.model) return { ...next, n }
-  if (last.kind === 'setting' && next.kind === 'setting' && last.key === next.key) return { ...next, before: last.before }
+  // Só o que se digita: trocar o esquema e voltar são duas escolhas.
+  if (last.kind === 'setting' && next.kind === 'setting' && last.key === next.key && last.key === 'maxIterations') return { ...next, before: last.before }
   if (last.kind === 'section' && next.kind === 'section' && last.id === next.id && last.snap === next.snap && last.boot === next.boot && last.pred === next.pred) return last
   if (last.kind === 'click' && next.kind === 'click' && last.label === next.label && last.place === next.place) return { ...next, n }
   if (last.kind === 'resume' && next.kind === 'resume') return { ...next, n }

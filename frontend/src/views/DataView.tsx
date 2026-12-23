@@ -1,5 +1,6 @@
 import { FileUp, Waypoints } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { shown } from '../audit/phrases.ts'
 import { record } from '../audit/record.ts'
 import { describe, parseCell, type Describe } from '../data/import.ts'
 import { formatNumber, useT } from '../i18n.ts'
@@ -17,6 +18,16 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
   const body = useRef<HTMLTableSectionElement>(null)
   const [edit, setEdit] = useState<{ column: string; row: number; text: string; bad: boolean } | null>(null)
   const { columns } = dataset
+  const entries = useProject((s) => s.project!.audit.entries)
+  /** Valor importado de cada célula já corrigida. */
+  const imported = useMemo(() => {
+    const first = new Map<string, number | string | null>()
+    for (const e of entries) {
+      if (e.kind === 'data') first.clear()
+      else if (e.kind === 'cell' && !first.has(`${e.row}|${e.column}`)) first.set(`${e.row}|${e.column}`, e.before)
+    }
+    return first
+  }, [entries])
   const raw = (c: Column, r: number) => {
     const v = c.values[r]
     return v === null ? '' : typeof v === 'number' ? String(v).replace('.', lang === 'pt' ? ',' : '.') : v
@@ -49,8 +60,12 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
               const v = c.values[r]
               const lost = v === null || (typeof v === 'number' && isMissing(v, dataset.missingCodes))
               const name = t(`${c.name}, caso ${r + 1}`, `${c.name}, case ${r + 1}`)
+              const old = imported.get(`${r + 1}|${c.name}`)
+              const edited = old !== undefined && old !== v
               return (
-                <td key={c.name} className={`cell ${c.kind === 'number' ? 'num' : ''} ${lost ? 'is-missing' : ''}`}>
+                <td key={c.name} className={`cell ${c.kind === 'number' ? 'num' : ''} ${lost ? 'is-missing' : ''} ${edited ? 'is-edited' : ''}`}
+                  title={edited ? t(`Corrigido. Valor importado: ${shown(old, lang)}`, `Corrected. Imported value: ${shown(old, lang)}`) : undefined}
+                >
                   {edit?.column === c.name && edit.row === r ? (
                     <input
                       autoFocus value={edit.text} aria-label={name} aria-invalid={edit.bad} inputMode={c.kind === 'number' ? 'decimal' : 'text'}

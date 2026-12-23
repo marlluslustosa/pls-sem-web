@@ -81,11 +81,11 @@ const text = (el: Element | null | undefined): string => {
   if (!el) return ''
   // Um cartão tem o nome em negrito e a explicação ao lado; só o nome interessa.
   const copy = (el.querySelector(':scope > b') ?? el).cloneNode(true) as Element
-  copy.querySelectorAll('small, kbd, svg, input, select, .hint, .sr-only').forEach((x) => x.remove())
+  copy.querySelectorAll('small, kbd, svg, input, select, .hint, .sr-only, [aria-hidden="true"]').forEach((x) => x.remove())
   return (copy.textContent ?? '').replace(/\s+/g, ' ').trim()
 }
 const labelOf = (el: Element): string =>
-  (el.getAttribute('aria-label') || text(el) || el.getAttribute('title') || (el.id && text(document.querySelector(`label[for="${CSS.escape(el.id)}"]`))) || text(el.closest('label'))).slice(0, 120)
+  (el.getAttribute('aria-label') || (el.matches('input, select, textarea') ? text(el.closest('label')) : text(el)) || el.getAttribute('title') || '').slice(0, 120)
 
 function placeOf(el: Element): string {
   const t = translator(useLangStore.getState().lang)

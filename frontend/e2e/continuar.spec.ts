@@ -49,6 +49,7 @@ test('corrigir uma célula recalcula, desfaz e sobrevive à recarga', async ({ a
   await expect(app.getByLabel('cusa, caso 2', { exact: true })).toBeFocused()
   await input.press('Escape')
   await expect(cell('cusa', 1)).toHaveText('700,50')
+  await expect(app.locator('td.is-edited')).toHaveAttribute('title', `Corrigido. Valor importado: ${before}`)
   await steps.getByRole('button', { name: 'Modelo' }).click()
   await expect(app.locator('.canvas')).toContainText(/R² 0,\d{3}/)
   await expect(app.locator('.canvas')).not.toContainText('R² 0,295')

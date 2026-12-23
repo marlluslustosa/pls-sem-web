@@ -34,6 +34,10 @@ function topicOf(e: Entry, calculated: boolean): Topic {
   }
 }
 
+/** O bootstrapping e o PLSpredict mudam só estas partes do relatório. */
+const USES_BOOT = /^(boot|mediation|moderation|summary|config|paths|weights)/
+const USES_PRED = /^(predict|summary|config)/
+
 /**
  * Junta as ações seguidas de mesmo assunto em um passo. A ordem é sempre a que
  * o usuário seguiu. Rever uma tabela com os mesmos números não abre outro passo,
@@ -54,7 +58,7 @@ export function toSteps(entries: Entry[]): Step[] {
     if (e.kind === 'open') calculated = false
     if (e.kind === 'estimate' || e.kind === 'section' || e.kind === 'bootstrap' || e.kind === 'predict') calculated = true
     if (e.kind === 'section') {
-      const key = [e.id, e.snap, e.boot, e.pred].join('|')
+      const key = [e.id, e.snap, USES_BOOT.test(e.id) ? e.boot : '', USES_PRED.test(e.id) ? e.pred : ''].join('|')
       const before = seen.get(key)
       if (before) {
         before.revisits++

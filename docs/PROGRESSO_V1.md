@@ -16,6 +16,10 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 - [x] 8. R no navegador: código, console, trazer modelo, conferir com `seminr`
 - [x] 9. R local com `plsweb::abrir()`
 - [x] 10. Inglês
+- [x] 11. Critérios do livro de Hair et al. (2021), com página, e limites de outras fontes
+- [x] 12. Continuar de onde parou, correção de células e passo aceso no rodapé
+- [x] 13. Botões Importar e Exportar; `.plsweb` com tudo
+- [x] 14. Registro do que o usuário faz e documento de passos em PDF e ODT (ABNT)
 
 ## Decisões
 
@@ -33,6 +37,13 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 - Ferramentas presas ao Node 20.19: Vite 7, Vitest 4, TypeScript 6.0.
 
 - `plsweb::abrir()` prefere sempre a porta 27613, porque o navegador guarda os projetos por endereço e porta.
+
+- O registro (`src/audit`) guarda dados, não frases: nomes e parâmetros do momento. Cada cálculo consultado guarda também os seus números (`Snapshot`), sem os dados; por isso, corrigir uma célula ou renomear um constructo depois não muda os passos antigos do documento.
+- O documento (`src/document`) é uma lista de blocos com dois desenhos, PDF e ODT. Os sinais das tabelas vêm sempre do livro principal; limites de outras fontes só informam.
+- Rever a mesma tabela com os mesmos números não abre outro passo; a visita fica no Apêndice A.
+- No ODT, a capa é a página 0: o LibreOffice refaz os números do sumário ao abrir.
+- Importar um projeto que seguiu adiante neste navegador cria uma cópia, para nunca apagar trabalho.
+- Um só arquivo JSON basta para o projeto; não há `.zip`.
 
 ## Conferido em 23/12/2026
 

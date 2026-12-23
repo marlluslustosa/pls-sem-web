@@ -7,6 +7,7 @@ import type { EngineInput } from '../model/toEngine.ts'
 import type { Model, Settings } from '../model/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapRow } from '../state/project.ts'
+import { engineFull, settingValue } from '../audit/phrases.ts'
 import type { ReportFacts } from './facts.ts'
 import { MAIN, screenCite, type RefKey, type Via } from './references.ts'
 import type { Cell, Criterion, Missing, Row, Section, SlopePlot, Status, Table } from './types.ts'
@@ -579,8 +580,8 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         pair(t('Tratamento de ausentes', 'Missing value treatment'), settings.missing === 'mean' ? t('substituição pela média', 'mean replacement') : t('exclusão do caso', 'casewise deletion')),
         pair(t('Esquema de ponderação', 'Weighting scheme'), settings.scheme === 'path' ? t('caminhos', 'path') : t('fatorial', 'factor')),
         pair(t('Iterações até convergir', 'Iterations to converge'), e.iterations), pair(t('Convergiu', 'Converged'), e.converged ? t('sim', 'yes') : t('não', 'no')),
-        pair(t('Critério de parada', 'Stop criterion'), `10^-${settings.stopCriterion}`),
-        pair(t('Motor da estimação', 'Estimation engine'), `${engineLabel(e.engine, t)}, ${e.engineVersion}`),
+        pair(t('Critério de parada', 'Stop criterion'), settingValue('stopCriterion', settings.stopCriterion, t)),
+        pair(t('Motor da estimação', 'Estimation engine'), engineFull(e.engine, e.engineVersion, t)),
         ...(b ? [pair('Bootstrapping', t(`${b.samples} subamostras, semente ${b.seed}, intervalo percentil, ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`, `${b.samples} subsamples, seed ${b.seed}, percentile interval, ${b.tails === 2 ? 'two' : 'one'}-tailed, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`))] : []),
         ...(prediction ? [pair('PLSpredict', t(`${prediction.folds} grupos, ${prediction.reps} ${prediction.reps === 1 ? 'repetição' : 'repetições'}, semente ${prediction.seed}, ${prediction.technique === 'direct' ? 'antecedentes diretos' : 'antecedentes mais remotos'}, ${engineLabel(prediction.engine, t)}`, `${prediction.folds} folds, ${prediction.reps} ${prediction.reps === 1 ? 'repetition' : 'repetitions'}, seed ${prediction.seed}, ${prediction.technique === 'direct' ? 'direct antecedents' : 'earliest antecedents'}, ${engineLabel(prediction.engine, t)}`))] : []),
       ],

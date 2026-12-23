@@ -89,6 +89,7 @@ export function toOdt(doc: Doc, pictures: Pictures, pages: Map<string, number>):
   /** Primeiro parágrafo de uma parte: troca a folha-mestra, que decide se há número de página. */
   const opening = (name: string, parent: string, master: string, extra = '') =>
     auto.push(`<style:style style:name="${name}" style:family="paragraph" style:parent-style-name="${parent}" style:master-page-name="${master}"><style:paragraph-properties${extra}/></style:style>`)
+  auto.push('<style:style style:name="P_anuncio" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:keep-with-next="always"/></style:style>')
   opening('P_capa', 'Capa', 'Capa', ' style:page-number="0"')
   opening('P_rosto', 'Capa', 'Rosto')
   opening('P_intro', 'Heading_20_1', 'Texto', ' fo:break-before="auto"')
@@ -122,14 +123,14 @@ export function toOdt(doc: Doc, pictures: Pictures, pages: Map<string, number>):
   }
   auto.push('<style:style style:name="Linha" style:family="table-row"><style:table-row-properties fo:keep-together="always"/></style:style>')
 
-  function block(b: Block): string {
+  function block(b: Block, i: number): string {
     switch (b.kind) {
       case 'heading': {
         const name = b.id === 'introducao' ? 'P_intro' : b.level === 2 ? 'Heading_20_2' : b.number ? 'Heading_20_1' : 'Heading_20_1_20_sem_20_numero'
         const text = b.level === 1 ? upper(b.text) : b.text
         return `<text:h text:style-name="${name}" text:outline-level="${b.level}">${mark(b.id, chars(b.number ? `${b.number} ${text}` : text))}</text:h>`
       }
-      case 'p': return p('Text_20_body', rich(b.text))
+      case 'p': return p(doc.body[i + 1]?.kind === 'items' ? 'P_anuncio' : 'Text_20_body', rich(b.text))
       case 'items': return b.items.map((x, i) => p('Alinea', `${letter(i)})<text:tab/>${rich(x)}`)).join('')
       case 'grid': return grid(b)
       case 'figure': {

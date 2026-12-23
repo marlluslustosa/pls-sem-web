@@ -265,6 +265,7 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .data td.cell button:hover, .data td.cell button:focus-visible { background: var(--accent-soft); outline: 1px solid var(--accent); outline-offset: -1px; }
 .data td.cell input { width: 100%; min-width: 7ch; height: 26px; padding: 2px 9px; border: 2px solid var(--accent); border-radius: 0; background: var(--paper); font: inherit; text-align: inherit; }
 .data td.cell input[aria-invalid='true'] { border-color: var(--bad); background: var(--bad-soft); }
+/* A barra marca o que mudou depois de importar. */
 .data td.is-edited { box-shadow: inset 3px 0 0 #d98a1f; }
 .data .is-warn { color: var(--warn); background: var(--warn-soft); }
 .data tr.is-off { color: var(--muted); }
