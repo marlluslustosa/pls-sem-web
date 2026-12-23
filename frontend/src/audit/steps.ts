@@ -20,7 +20,7 @@ export interface Step {
 }
 
 const MODEL: ReadonlySet<Entry['kind']> = new Set([
-  'model', 'model-name', 'construct', 'construct-name', 'mode', 'items', 'path', 'moderation', 'refused', 'layout', 'note', 'project-name',
+  'model', 'model-name', 'construct', 'construct-name', 'mode', 'items', 'path', 'moderation', 'refused', 'layout', 'look', 'note', 'project-name',
 ])
 
 function topicOf(e: Entry, calculated: boolean): Topic {
@@ -76,7 +76,7 @@ export function toSteps(entries: Entry[]): Step[] {
     last = { topic, entries: [e], state, revisits: 0 }
     out.push(last)
   }
-  const kept = out.filter((s) => (s.topic !== 'model' && s.topic !== 'revision') || s.entries.some((e) => e.kind !== 'layout' && !(e.kind === 'model' && e.what === 'select')))
+  const kept = out.filter((s) => (s.topic !== 'model' && s.topic !== 'revision') || s.entries.some((e) => e.kind !== 'layout' && e.kind !== 'look' && !(e.kind === 'model' && e.what === 'select')))
   kept.forEach((s, i) => {
     const key = s.section ? `section|${s.section.id}` : s.topic
     if (first.has(key)) s.earlier = first.get(key)

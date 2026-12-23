@@ -579,7 +579,7 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
   if (entries.length) {
     const g = w.grid({
       closed: true, caption: t('Todas as ações registradas', 'All recorded actions'), head: [t('Nº', 'No.'), t('Data e hora', 'Date and time'), t('Onde', 'Where'), t('Ação', 'Action')], left: [true, true, true, true],
-      rows: entries.map((e, i) => [String(i + 1), `${w.stamp(e.at)}${lang === 'pt' ? 'min' : ':'}${String(new Date(e.at).getSeconds()).padStart(2, '0')}${lang === 'pt' ? 's' : ''}`, e.kind === 'click' || e.kind === 'field' ? e.place : '', describeEntry(e, lang)]),
+      rows: entries.map((e, i) => [String(i + 1), `${w.stamp(e.at)}${lang === 'pt' ? 'min' : ':'}${String(new Date(e.at).getSeconds()).padStart(2, '0')}${lang === 'pt' ? 's' : ''}`, 'place' in e ? e.place : '', describeEntry(e, lang)]),
     })
     body.push(p(plain(t(
       `O ${g.label} traz cada ação, inclusive os cliques, na ordem em que ocorreu. Repetições seguidas da mesma ação aparecem em uma só linha, com a contagem.`,

@@ -1,7 +1,7 @@
 import { temporal } from 'zundo'
 import { create } from 'zustand'
 import { z } from 'zod'
-import { append, auditSchema, coverSchema, emptyAudit, type Cover, type Entry } from '../audit/log.ts'
+import { append, auditSchema, coverSchema, emptyAudit, waiting, type Cover, type Entry } from '../audit/log.ts'
 import { predictSchema } from '../contract/engine.ts'
 import { retype } from '../data/import.ts'
 import { createsCycle } from '../model/validate.ts'
@@ -146,7 +146,7 @@ export const useProject = create<ProjectState>()(
           }),
         setCover: (cover) => edit((p) => ({ ...p, cover })),
         setConsole: (console) => edit((p) => ({ ...p, console })),
-        log: (entries) => edit((p) => ({ ...p, audit: { ...p.audit, entries: append(p.audit.entries, entries) } })),
+        log: (entries) => edit((p) => ({ ...p, audit: { ...p.audit, entries: append(p.audit.entries, [...waiting.splice(0), ...entries]) } })),
         keepSnapshot: (id, value) => edit((p) => ({ ...p, audit: { ...p.audit, snapshots: { ...p.audit.snapshots, [id]: value } } })),
 
         addModel: (m) => edit((p) => ({ ...p, models: [...p.models, m], activeModel: m.id })),
@@ -213,7 +213,7 @@ export const useProject = create<ProjectState>()(
           const m = current()
           const p = m?.paths.find((q) => q.id === path)
           if (!m || !p || moderator === p.source || moderator === p.target) return 'self'
-          if (m.moderations.some((x) => x.path === path && x.moderator === moderator)) return 'duplicate'
+          if (m.moderations.some((x) => x.path === path && x.moderator === moderator)) return refuse('duplicate', moderator, p.target)
           const direct = m.paths.some((q) => q.source === moderator && q.target === p.target)
           if (!direct && createsCycle(m, moderator, p.target)) return refuse('cycle', moderator, p.target)
           // O efeito direto do moderador é parte da análise; é criado junto.

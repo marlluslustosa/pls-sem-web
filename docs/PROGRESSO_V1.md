@@ -48,7 +48,7 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 ## Conferido em 23/12/2026
 
 - Núcleo, importação, script R, arquivo do Windows, citações, registro e documento de passos: 147 testes.
-- Interface: 23 testes no Chromium e no Firefox. R no navegador: 3 testes nos dois. R local: 2 testes, com `seminr` 2.5.0 e 2.6.0, mais uma sessão interativa do R e a primeira abertura em biblioteca vazia, feitas à mão no Linux.
+- Interface: 24 testes no Chromium e no Firefox. R no navegador: 3 testes nos dois. R local: 2 testes, com `seminr` 2.5.0 e 2.6.0, mais uma sessão interativa do R e a primeira abertura em biblioteca vazia, feitas à mão no Linux.
 - `abrir-plsweb.cmd`: executado no Wine com o R 4.6.2 para Windows. Conferidos: R ausente, primeira abertura (pacotes prontos do CRAN, sem Rtools), reabertura, busca pelo registro e por pasta, site fora do alcance e 40 subamostras de bootstrap idênticas às do Linux.
 - Documento de passos: páginas do sumário e das listas conferidas uma a uma com as páginas reais, no PDF e no ODT aberto no LibreOffice 26.2.
 - **Não testado:** o ODT no Word; Safari (WebKit não abre nesta máquina), Windows de verdade (só no Wine; faltam o aviso do SmartScreen e os acentos na janela), macOS, RStudio e celular.

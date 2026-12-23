@@ -74,7 +74,7 @@ export function Steps() {
             <thead><tr><th>{t('Data e hora', 'Date and time')}</th><th>{t('Onde', 'Where')}</th><th>{t('Ação', 'Action')}</th></tr></thead>
             <tbody>
               {audit.entries.map((e, i) => ({ e, i })).reverse().slice(0, 300).map(({ e, i }) => (
-                <tr key={i}><td>{time(e.at)}</td><td>{e.kind === 'click' || e.kind === 'field' ? e.place : ''}</td><td className="long">{describeEntry(e, lang)}</td></tr>
+                <tr key={i}><td>{time(e.at)}</td><td>{'place' in e ? e.place : ''}</td><td className="long">{describeEntry(e, lang)}</td></tr>
               ))}
             </tbody>
           </table>

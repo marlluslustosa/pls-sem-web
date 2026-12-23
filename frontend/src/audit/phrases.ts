@@ -86,8 +86,13 @@ const phrase: { [K in Entry['kind']]: (e: Of<K>, t: T, lang: Lang) => string } =
     : t(`Moderação de ${e.moderator} sobre ${e.from} → ${e.to} excluída`, `Moderation of ${e.moderator} on ${e.from} → ${e.to} deleted`),
   refused: (e, t) => `${t(`Ligação ${e.from} → ${e.to} recusada pela ferramenta`, `Link ${e.from} → ${e.to} refused by the tool`)}: ${e.reason === 'cycle' ? t('criaria um ciclo', 'it would create a cycle') : t('já existia', 'it already existed')}`,
   layout: (e, t) => t(`Posição dos elementos do desenho ajustada${e.n ? ` (${e.n} vezes)` : ''}`, `Position of the drawing elements adjusted${e.n ? ` (${e.n} times)` : ''}`),
+  look: (e, t) => ({
+    hide: t(`Indicadores de ${e.name} ocultados`, `Indicators of ${e.name} hidden`), show: t(`Indicadores de ${e.name} mostrados`, `Indicators of ${e.name} shown`),
+    left: t(`Indicadores de ${e.name} passados para a esquerda`, `Indicators of ${e.name} moved to the left`), right: t(`Indicadores de ${e.name} passados para a direita`, `Indicators of ${e.name} moved to the right`),
+    top: t(`Indicadores de ${e.name} passados para cima`, `Indicators of ${e.name} moved above`), bottom: t(`Indicadores de ${e.name} passados para baixo`, `Indicators of ${e.name} moved below`),
+  })[e.what],
   note: (e, t) => ({
-    add: t(`Nota ${quote(e.text)} escrita no desenho`, `Note ${quote(e.text)} written on the drawing`),
+    add: !e.text ? t('Nota em branco criada no desenho', 'Blank note created on the drawing') : t(`Nota ${quote(e.text)} escrita no desenho`, `Note ${quote(e.text)} written on the drawing`),
     edit: t(`Nota alterada para ${quote(e.text)}`, `Note changed to ${quote(e.text)}`),
     remove: t(`Nota ${quote(e.text)} excluída`, `Note ${quote(e.text)} deleted`),
   })[e.what],
@@ -103,7 +108,11 @@ const phrase: { [K in Entry['kind']]: (e: Of<K>, t: T, lang: Lang) => string } =
   console: (e, t) => e.error ? t('Código R executado no console, com erro', 'R code run in the console, with an error') : t('Código R executado no console', 'R code run in the console'),
   verify: (e, t) => t(`Resultados conferidos com ${e.version}: ${e.same ? 'coincidem' : 'há diferenças'}`, `Results checked against ${e.version}: ${e.same ? 'they match' : 'there are differences'}`),
   click: (e, t) => t(`Clique em ${quote(e.label)}${e.n ? ` (${e.n} vezes)` : ''}`, `Click on ${quote(e.label)}${e.n ? ` (${e.n} times)` : ''}`),
-  field: (e, t) => t(`${quote(e.label)} preenchido com ${quote(e.value)}`, `${quote(e.label)} filled with ${quote(e.value)}`),
+  key: (e, t) => t(`Tecla ${e.label}${e.n ? ` (${e.n} vezes)` : ''}`, `Key ${e.label}${e.n ? ` (${e.n} times)` : ''}`),
+  rejected: (e, t) => `${t(`${quote(e.value)} não aceito em ${quote(e.label)}`, `${quote(e.value)} not accepted in ${quote(e.label)}`)}: ${{
+    number: t('não é um número', 'it is not a number'), name: t('não há constructo com esse nome', 'there is no construct with that name'), format: t('fora do formato ORIGEM -> DESTINO', 'not in the SOURCE -> TARGET format'),
+  }[e.reason]}`,
+  field: (e, t) => !e.value ? t(`${quote(e.label)} deixado em branco`, `${quote(e.label)} left blank`) : t(`${quote(e.label)} preenchido com ${quote(e.value)}`, `${quote(e.label)} filled with ${quote(e.value)}`),
 }
 
 export function describeEntry(e: Entry, lang: Lang): string {

@@ -3,6 +3,7 @@ import { Tabs } from 'radix-ui'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { formatNumber, formatP, useT } from '../i18n.ts'
 import type { Construct, Model, Path, Side } from '../model/types.ts'
+import { record } from '../audit/record.ts'
 import { useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
@@ -198,12 +199,16 @@ function Hypotheses() {
 
   /** Aceita `A -> B`, `A → B` e `M * A -> B` (M modera A → B). */
   const add = () => {
+    const reject = (reason: 'name' | 'format', message: string) => {
+      record({ kind: 'rejected', label: t('Escreva uma hipótese', 'Type a hypothesis'), value: text, reason, place: t('Modelo', 'Model') })
+      setError(message)
+    }
     const m = /^\s*(?:h\d+\s*[:.]\s*)?(.+?)\s*(?:->|→|=>)\s*(.+?)\s*$/i.exec(text)
-    if (!m) return setError(t('Escreva no formato ORIGEM -> DESTINO.', 'Use the format SOURCE -> TARGET.'))
+    if (!m) return reject('format', t('Escreva no formato ORIGEM -> DESTINO.', 'Use the format SOURCE -> TARGET.'))
     const parts = m[1].split(/\s*[*×]\s*/)
     const target = find(m[2])
     const missing = [...parts, m[2]].find((s) => !find(s))
-    if (missing || !target) return setError(t(`Não há constructo chamado ${missing}.`, `There is no construct named ${missing}.`))
+    if (missing || !target) return reject('name', t(`Não há constructo chamado ${missing}.`, `There is no construct named ${missing}.`))
     if (parts.length === 2) {
       const [mod, iv] = parts.map((s) => find(s)!)
       if (!model.paths.some((p) => p.source === iv.id && p.target === target.id)) connect(iv.id, target.id)
@@ -235,7 +240,7 @@ function Hypotheses() {
       <div className="field">
         <label htmlFor="hypothesis">{t('Escreva uma hipótese', 'Type a hypothesis')}</label>
         <div className="joined">
-          <input id="hypothesis" value={text} onChange={(e) => { setText(e.target.value); setError('') }} onKeyDown={key} placeholder="COMP -> CUSA" list="construct-names" />
+          <input id="hypothesis" data-private value={text} onChange={(e) => { setText(e.target.value); setError('') }} onKeyDown={key} placeholder="COMP -> CUSA" list="construct-names" />
           <button className="button" onClick={add} aria-label={t('Adicionar hipótese', 'Add hypothesis')}><Plus /></button>
         </div>
         {error ? <p className="field-error" role="alert">{error}</p> : <p className="hint">{t('Para moderação: MODERADOR * ORIGEM -> DESTINO', 'For moderation: MODERATOR * SOURCE -> TARGET')}</p>}

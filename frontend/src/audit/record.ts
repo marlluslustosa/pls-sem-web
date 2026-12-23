@@ -7,7 +7,7 @@ import { currentModel, travelling, useProject, type BootstrapSummary, type Proje
 import { useUi } from '../state/ui.ts'
 import { reportFacts, type ReportFacts } from '../report/facts.ts'
 import { diffProject, openState } from './diff.ts'
-import type { Action, Entry, How } from './log.ts'
+import { waiting, type Action, type Entry, type How } from './log.ts'
 
 /**
  * Tudo o que é preciso para refazer as tabelas de um cálculo como estavam na
@@ -49,8 +49,19 @@ export function record(...actions: Action[]): void {
 export function recordOpen(how: How): void {
   const { project, log } = useProject.getState()
   if (!project) return
+  early.push(...waiting.splice(0))
   log([...early, { kind: 'open', how, name: project.name, state: openState(project), at: Date.now() }])
   early = []
+}
+
+/** Para eventos da página: guarda já o rótulo e grava depois que a tela tratar o evento. */
+function recordLater(action: Action): void {
+  waiting.push({ ...action, at: Date.now() })
+  setTimeout(() => {
+    if (!waiting.length) return
+    if (useProject.getState().project) useProject.getState().log([])
+    else early = [...early, ...waiting.splice(0)].slice(-40)
+  })
 }
 
 function keep(id: string, value: unknown): string {
@@ -85,7 +96,7 @@ const text = (el: Element | null | undefined): string => {
   return (copy.textContent ?? '').replace(/\s+/g, ' ').trim()
 }
 const labelOf = (el: Element): string =>
-  (el.getAttribute('aria-label') || (el.matches('input, select, textarea') ? text(el.closest('label')) : text(el)) || el.getAttribute('title') || '').slice(0, 120)
+  (el.getAttribute('aria-label') || (el.matches('input, select, textarea') ? text((el as HTMLInputElement).labels?.[0]) : text(el)) || el.getAttribute('title') || '').slice(0, 120)
 
 function placeOf(el: Element): string {
   const t = translator(useLangStore.getState().lang)
@@ -94,7 +105,7 @@ function placeOf(el: Element): string {
   const menu = el.closest('[role="menu"]')
   if (menu) {
     const trigger = document.getElementById(menu.getAttribute('aria-labelledby') ?? '')
-    return `Menu ${trigger ? labelOf(trigger) : ''}`.trim()
+    return trigger ? `Menu ${labelOf(trigger)}` : (menu.getAttribute('aria-label') ?? 'Menu')
   }
   if (el.closest('.guide')) return t('Rodapé', 'Footer')
   if (el.closest('.tutorial')) return t('Tutorial guiado', 'Guided tutorial')
@@ -111,7 +122,7 @@ function onClick(e: MouseEvent) {
   const label = labelOf(el)
   if (!label) return
   const box = el instanceof HTMLInputElement ? (el.checked ? ` ${translator(useLangStore.getState().lang)('(marcado)', '(checked)')}` : ` ${translator(useLangStore.getState().lang)('(desmarcado)', '(unchecked)')}`) : ''
-  record({ kind: 'click', label: label + box, place: placeOf(el) })
+  recordLater({ kind: 'click', label: label + box, place: placeOf(el) })
 }
 function onChange(e: Event) {
   const el = e.target
@@ -123,7 +134,7 @@ function onChange(e: Event) {
     // O código do console entra inteiro quando é executado.
     : el instanceof HTMLTextAreaElement ? `${el.value.slice(0, 60)}${el.value.length > 60 ? '…' : ''}`
     : el.value.slice(0, 200)
-  record({ kind: 'field', label: labelOf(el) || (el instanceof HTMLInputElement && el.type === 'file' ? translator(useLangStore.getState().lang)('Arquivo', 'File') : ''), value, place: placeOf(el) })
+  recordLater({ kind: 'field', label: labelOf(el) || (el instanceof HTMLInputElement && el.type === 'file' ? translator(useLangStore.getState().lang)('Arquivo', 'File') : ''), value, place: placeOf(el) })
 }
 
 /** Observa o projeto e a página. Precisa começar depois de restaurar o último projeto. */

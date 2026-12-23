@@ -37,7 +37,10 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
   const commit = (c: Column): boolean => {
     if (!edit) return true
     const value = parseCell(c.kind, edit.text)
-    if (value === undefined) return false
+    if (value === undefined) {
+      if (!edit.bad) record({ kind: 'rejected', label: t(`${c.name}, caso ${edit.row + 1}`, `${c.name}, case ${edit.row + 1}`), value: edit.text, reason: 'number', place: t('Dados', 'Data') })
+      return false
+    }
     if (value !== c.values[edit.row]) setCell(c.name, edit.row, value)
     return true
   }
@@ -68,7 +71,7 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
                 >
                   {edit?.column === c.name && edit.row === r ? (
                     <input
-                      autoFocus value={edit.text} aria-label={name} aria-invalid={edit.bad} inputMode={c.kind === 'number' ? 'decimal' : 'text'}
+                      autoFocus data-private value={edit.text} aria-label={name} aria-invalid={edit.bad} inputMode={c.kind === 'number' ? 'decimal' : 'text'}
                       onFocus={(e) => e.target.select()} onChange={(e) => setEdit({ ...edit, text: e.target.value, bad: false })}
                       onBlur={() => {
                         if (!commit(c)) toast(t(`“${edit.text}” não é um número. O valor de ${name} ficou como estava.`, `“${edit.text}” is not a number. The value of ${name} was kept.`), 'error')

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Describe } from '../data/import.ts'
+import type { Side } from '../model/types.ts'
 import type { EngineId } from '../engines/types.ts'
 
 /**
@@ -43,6 +44,8 @@ export type Action =
   | { kind: 'moderation'; what: 'add' | 'remove'; moderator: string; from: string; to: string; model: string }
   | { kind: 'refused'; reason: 'cycle' | 'duplicate' | 'self'; from: string; to: string; model: string }
   | { kind: 'layout'; model: string }
+  /** Como o constructo aparece: de que lado ficam os indicadores, ou se estão à mostra. */
+  | { kind: 'look'; what: Side | 'hide' | 'show'; name: string; model: string }
   | { kind: 'note'; what: 'add' | 'edit' | 'remove'; text: string; model: string }
   | { kind: 'setting'; key: string; before: string | number; after: string | number }
   | { kind: 'engine'; engine: EngineId }
@@ -56,6 +59,9 @@ export type Action =
   | { kind: 'console'; code: string; output: string; error: boolean; engine: 'webr' | 'local' }
   | { kind: 'verify'; target: 'webr' | 'local'; version: string; same: boolean; max: number; values: number }
   | { kind: 'click'; label: string; place: string }
+  | { kind: 'key'; label: string; place: string }
+  /** O que foi digitado e a ferramenta não aceitou. */
+  | { kind: 'rejected'; label: string; value: string; reason: 'number' | 'name' | 'format'; place: string }
   | { kind: 'field'; label: string; value: string; place: string }
 
 export type Entry = Action & {
@@ -83,7 +89,14 @@ export const coverSchema = z.object({
 export type Cover = z.infer<typeof coverSchema>
 
 /** Só na trilha literal; não viram passo. */
-export const TRAIL: ReadonlySet<Entry['kind']> = new Set(['click', 'field', 'resume'])
+export const TRAIL: ReadonlySet<Entry['kind']> = new Set(['click', 'key', 'field', 'rejected', 'resume'])
+
+/**
+ * Cliques e campos à espera. Gravar durante o próprio evento redesenha a tela
+ * antes de o React tratar o clique, e um botão de opção perde a troca. Por isso
+ * eles entram logo antes do efeito que causaram ou, se não houve, em seguida.
+ */
+export const waiting: Entry[] = []
 
 /** Junta repetições seguidas: arrastar o mesmo desenho, digitar em um campo de opções. */
 function merge(last: Entry, next: Entry): Entry | null {
@@ -93,7 +106,7 @@ function merge(last: Entry, next: Entry): Entry | null {
   // Só o que se digita: trocar o esquema e voltar são duas escolhas.
   if (last.kind === 'setting' && next.kind === 'setting' && last.key === next.key && last.key === 'maxIterations') return { ...next, before: last.before }
   if (last.kind === 'section' && next.kind === 'section' && last.id === next.id && last.snap === next.snap && last.boot === next.boot && last.pred === next.pred) return last
-  if (last.kind === 'click' && next.kind === 'click' && last.label === next.label && last.place === next.place) return { ...next, n }
+  if ((last.kind === 'click' || last.kind === 'key') && next.kind === last.kind && last.label === next.label && last.place === next.place) return { ...next, n }
   if (last.kind === 'resume' && next.kind === 'resume') return { ...next, n }
   return null
 }

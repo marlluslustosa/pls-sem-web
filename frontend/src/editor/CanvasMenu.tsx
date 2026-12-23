@@ -35,7 +35,7 @@ export function CanvasMenu({ children }: { children: ReactElement }) {
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild onContextMenu={locate}>{children}</ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="menu">
+        <ContextMenu.Content className="menu" aria-labelledby={undefined} aria-label={t('Menu do desenho', 'Drawing menu')}>
           {c ? (
             <>
               <ContextMenu.Item className="menu-item" onSelect={() => updateConstruct(c.id, { mode: c.mode === 'A' ? 'B' : 'A' })}>

@@ -75,10 +75,16 @@ function diffModel(a: Model, b: Model): Action[] {
       if (o && o.text !== n.text) out.push({ kind: 'note', what: 'edit', text: n.text, model })
     }
   }
+  for (const [id, c] of newC) {
+    const o = oldC.get(id)
+    if (!o) continue
+    if (o.side !== c.side) out.push({ kind: 'look', what: c.side, name: c.name, model })
+    if (!!o.collapsed !== !!c.collapsed) out.push({ kind: 'look', what: c.collapsed ? 'hide' : 'show', name: c.name, model })
+  }
   const moved =
     b.constructs.some((c) => {
       const o = oldC.get(c.id)
-      return !!o && (o.x !== c.x || o.y !== c.y || o.side !== c.side || !!o.collapsed !== !!c.collapsed)
+      return !!o && (o.x !== c.x || o.y !== c.y)
     }) || b.notes.some((n) => a.notes.some((o) => o.id === n.id && (o.x !== n.x || o.y !== n.y)))
   if (moved) out.push({ kind: 'layout', model })
   return out
