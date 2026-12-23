@@ -8,12 +8,15 @@ import type { Model, Settings } from '../model/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapRow } from '../state/project.ts'
 import type { ReportFacts } from './facts.ts'
-import { MAIN, screenCite, type RefKey } from './references.ts'
+import { MAIN, screenCite, type RefKey, type Via } from './references.ts'
 import type { Cell, Criterion, Missing, Row, Section, SlopePlot, Status, Table } from './types.ts'
 
-const from = (ref: RefKey, text: string, page?: string): Criterion => ({ text, source: screenCite(ref, page), ref, page })
+const from = (ref: RefKey, text: string, page?: string, via?: Via): Criterion => ({ text, source: screenCite(ref, page, via), ref, page, via })
+const COHEN: Via = { names: ['Cohen'], year: 1988 }
+const KENNY: Via = { names: ['Kenny'], year: 2018 }
+const ZHAO: Via = { names: ['Zhao', 'Lynch', 'Chen'], year: 2010 }
 /** Limite principal, com a página do livro. */
-const book = (page: string, text: string): Criterion => from(MAIN, text, page)
+const book = (page: string, text: string, via?: Via): Criterion => from(MAIN, text, page, via)
 /** Limite de outra fonte, que difere do principal. */
 const other = (ref: RefKey, text: string, page?: string): Criterion => ({ ...from(ref, text, page), other: true })
 
@@ -174,9 +177,9 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     id: 'f2', group: 'quality', title: 'f²',
     lead: t('Quanto o R² do destino cai quando o caminho é retirado do modelo.', 'How much the R² of the target drops when the path is removed from the model.'),
     criteria: [
-      book('161-162', t('0,02 pequeno, 0,15 médio, 0,35 grande, conforme Cohen (1988).', '0.02 small, 0.15 medium, 0.35 large, after Cohen (1988).')),
+      book('161-162', t('0,02 pequeno, 0,15 médio, 0,35 grande.', '0.02 small, 0.15 medium, 0.35 large.'), COHEN),
       book('119', t('Confira se a ordem dos f² acompanha a dos coeficientes. Quando não acompanha, vale relatar os dois.', 'Check that the ranking of f² follows that of the coefficients. When it does not, report both.')),
-      ...(lockedNote ? [book('162', t('Para termos de interação: 0,005 pequeno, 0,01 médio, 0,025 grande, conforme Kenny (2018).', 'For interaction terms: 0.005 small, 0.01 medium, 0.025 large, after Kenny (2018).'))] : []),
+      ...(lockedNote ? [book('162', t('Para termos de interação: 0,005 pequeno, 0,01 médio, 0,025 grande.', 'For interaction terms: 0.005 small, 0.01 medium, 0.025 large.'), KENNY)] : []),
     ],
     tables: [{
       corner: t('Caminho', 'Path'), columns: ['f²', t('Tamanho do efeito', 'Effect size')],
@@ -442,7 +445,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         id: 'mediation', group: 'boot', title: t('Mediação', 'Mediation'),
         lead: t('Classifica cada mediação pela significância do efeito indireto e do direto.', 'Classifies each mediation by the significance of the indirect and direct effects.'),
         criteria: [
-          book('142-143', t('Primeiro o efeito indireto; se for significativo, o direto define se a mediação é parcial ou total, conforme Zhao, Lynch e Chen (2010).', 'First the indirect effect; if it is significant, the direct effect determines whether mediation is partial or full, after Zhao, Lynch and Chen (2010).')),
+          book('142-143', t('Primeiro o efeito indireto; se for significativo, o direto define se a mediação é parcial ou total.', 'First the indirect effect; if it is significant, the direct effect determines whether mediation is partial or full.'), ZHAO),
           book('143', t('O teste de Sobel não deve mais ser usado: a significância vem do bootstrapping do efeito indireto.', 'The Sobel test should no longer be used: significance comes from bootstrapping the indirect effect.')),
           other('hair2014', t('Pelo VAF: abaixo de 20%, sem mediação; de 20% a 80%, parcial; acima de 80%, total.', 'By VAF: below 20%, no mediation; 20% to 80%, partial; above 80%, full.')),
           pNote,
@@ -498,7 +501,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
       lead: t('Mostra como o moderador muda a força de um caminho. Abordagem de dois estágios.', 'Shows how the moderator changes the strength of a path. Two-stage approach.'),
       criteria: [
         book('162', t('A moderação existe quando o efeito do termo de interação é significativo no bootstrapping.', 'Moderation exists when the effect of the interaction term is significant in bootstrapping.')),
-        book('162', t('f² do termo de interação: 0,005 pequeno, 0,01 médio, 0,025 grande, conforme Kenny (2018).', 'f² of the interaction term: 0.005 small, 0.01 medium, 0.025 large, after Kenny (2018).')),
+        book('162', t('f² do termo de interação: 0,005 pequeno, 0,01 médio, 0,025 grande.', 'f² of the interaction term: 0.005 small, 0.01 medium, 0.025 large.'), KENNY),
         book('162', t('Os cortes gerais de f², 0,02, 0,15 e 0,35, não se aplicam ao termo de interação.', 'The general f² cutoffs, 0.02, 0.15 and 0.35, do not apply to the interaction term.')),
       ],
       tables: [
@@ -567,7 +570,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   add({
     id: 'config', group: 'config', title: t('Configuração do cálculo', 'Calculation settings'),
     lead: t('Tudo o que é preciso relatar para que outra pessoa repita a análise.', 'Everything that must be reported for someone else to repeat the analysis.'),
-    criteria: [book('18-20', t('Com menos de 5% de ausentes por indicador, substituir pela média muda pouco o resultado.', 'With less than 5% missing per indicator, mean replacement changes the result very little.'))],
+    criteria: [book('18', t('Com menos de 5% de ausentes por indicador, substituir pela média muda pouco o resultado.', 'With less than 5% missing per indicator, mean replacement changes the result very little.'))],
     tables: [{
       corner: t('Item', 'Item'), columns: [t('Valor', 'Value')],
       rows: [

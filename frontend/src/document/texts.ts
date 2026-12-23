@@ -1,0 +1,456 @@
+import type { Topic } from '../audit/steps.ts'
+import type { Call } from '../report/references.ts'
+import type { Lang } from '../i18n.ts'
+import { rich, type Rich } from './blocks.ts'
+
+/** A introdução de um passo: o que resolve, por que se executa e para que serve no trabalho. */
+export interface Intro {
+  title: string
+  solves: Rich
+  why: Rich
+  use: Rich
+}
+/** Chamada entre parênteses; a obra citada entra sozinha na lista de referências. */
+export type Cite = (...refs: Call[]) => Rich
+
+export type SectionId =
+  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif'
+  | 'boot-paths' | 'boot-indirect' | 'boot-totals' | 'boot-measurement' | 'boot-htmt' | 'boot-r2' | 'mediation' | 'predict-items' | 'config'
+
+type Pair = [title: string, solves: Rich, why: Rich, use: Rich]
+const intro = (lang: Lang, pt: () => Pair, en: () => Pair): Intro => {
+  // Só o idioma usado é montado: citar registra a obra na lista de referências.
+  const [title, solves, why, use] = (lang === 'pt' ? pt : en)()
+  return { title, solves, why, use }
+}
+const R = rich
+
+export function topicIntro(topic: Exclude<Topic, 'section'>, lang: Lang, c: Cite): Intro {
+  const all: Record<Exclude<Topic, 'section'>, () => Intro> = {
+    open: () => intro(lang, () => [
+      'Abertura do projeto',
+      R`Este passo reúne em um só lugar os dados, o modelo e os resultados da pesquisa.`,
+      R`Toda análise precisa de um ponto de partida identificado: sem ele, não se sabe sobre quais dados e sobre qual versão do modelo os passos seguintes foram feitos. Deixar dados e procedimentos disponíveis é o que permite a outra pessoa refazer o caminho ${c(['peng2011'])}.`,
+      R`No trabalho, sustenta a descrição do material analisado, na seção de método.`,
+    ], () => [
+      'Opening the project',
+      R`This step gathers the data, the model and the results of the research in one place.`,
+      R`Every analysis needs an identified starting point: without it, there is no telling on which data and on which version of the model the following steps were taken. Making data and procedures available is what allows someone else to retrace the path ${c(['peng2011'])}.`,
+      R`In the paper, it supports the description of the material analyzed, in the method section.`,
+    ]),
+    data: () => intro(lang, () => [
+      'Importação dos dados',
+      R`Este passo leva para a ferramenta a base da pesquisa, com um caso por linha e um indicador por coluna.`,
+      R`A modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) parte da matriz de dados: cada coluna traz as respostas a um indicador. Conferir o número de casos e de colunas evita que cabeçalhos, totais ou colunas trocadas entrem no cálculo.`,
+      R`No trabalho, informa o tamanho da amostra e a origem da base, dados esperados na seção de método.`,
+    ], () => [
+      'Importing the data',
+      R`This step brings the research data into the tool, with one case per row and one indicator per column.`,
+      R`Partial least squares structural equation modeling (PLS-SEM) starts from the data matrix: each column holds the answers to one indicator. Checking the number of cases and columns prevents headers, totals or swapped columns from entering the calculation.`,
+      R`In the paper, it provides the sample size and the origin of the data, both expected in the method section.`,
+    ]),
+    codes: () => intro(lang, () => [
+      'Definição dos códigos de valor ausente',
+      R`Este passo indica quais números da base significam falta de resposta.`,
+      R`Questionários costumam registrar a falta de resposta com um código, como −99. Lido como valor, ele distorce médias, variâncias e correlações. Com menos de 5% de ausentes por indicador, as formas usuais de tratamento, como a substituição pela média, mudam pouco o resultado ${c(['hair2021', '18'])}.`,
+      R`No trabalho, responde à pergunta sobre como os dados ausentes foram tratados.`,
+    ], () => [
+      'Setting the missing value codes',
+      R`This step states which numbers in the data mean that there was no answer.`,
+      R`Questionnaires often record a missing answer with a code, such as −99. Read as a value, it distorts means, variances and correlations. With less than 5% missing per indicator, the usual treatments, such as mean replacement, change the result very little ${c(['hair2021', '18'])}.`,
+      R`In the paper, it answers the question of how missing data were treated.`,
+    ]),
+    cells: () => intro(lang, () => [
+      'Correção de valores da base',
+      R`Este passo altera, um a um, valores da base já importada.`,
+      R`Erros de digitação e valores fora da escala afetam diretamente as estimativas. A correção precisa ficar documentada, com o valor antigo e o novo, para que a base final possa ser refeita a partir da original.`,
+      R`No trabalho, permite declarar quais respostas foram alteradas. O motivo de cada alteração deve ser informado pelo autor, porque a ferramenta registra só o que mudou.`,
+    ], () => [
+      'Correcting values in the data',
+      R`This step changes, one by one, values in the data already imported.`,
+      R`Typing errors and values outside the scale directly affect the estimates. The correction must be documented, with the old and the new value, so that the final data can be rebuilt from the original.`,
+      R`In the paper, it makes it possible to state which answers were changed. The reason for each change must be given by the author, because the tool records only what changed.`,
+    ]),
+    explore: () => intro(lang, () => [
+      'Exame das estatísticas descritivas',
+      R`Este passo resume cada coluna da base: casos válidos, ausentes, média, desvio-padrão, mínimo, máximo, assimetria e curtose.`,
+      R`O exame permite achar valores impossíveis, colunas sem variação e excesso de respostas ausentes antes da estimação. A PLS-SEM não supõe distribuição normal dos dados ${c(['hair2021', '20'])}, mas conhecer a distribuição ajuda a interpretar os resultados.`,
+      R`No trabalho, alimenta a tabela descritiva da amostra.`,
+    ], () => [
+      'Examining the descriptive statistics',
+      R`This step summarizes each column of the data: valid and missing cases, mean, standard deviation, minimum, maximum, skewness and kurtosis.`,
+      R`The examination helps find impossible values, columns with no variation and too many missing answers before estimation. PLS-SEM does not assume normally distributed data ${c(['hair2021', '20'])}, but knowing the distribution helps interpret the results.`,
+      R`In the paper, it feeds the descriptive table of the sample.`,
+    ]),
+    model: () => intro(lang, () => [
+      'Especificação do modelo',
+      R`Este passo traduz as hipóteses em um diagrama. O modelo estrutural liga os constructos entre si, e o modelo de mensuração liga cada constructo aos seus indicadores.`,
+      R`O método só estima as relações desenhadas; por isso, a teoria vem antes do cálculo. O sentido da mensuração também é uma decisão teórica: em um constructo reflexivo, os indicadores são manifestações dele; em um formativo, são as suas causas ${c(['jarvis2003'])}.`,
+      R`No trabalho, corresponde ao modelo conceitual, às hipóteses e à figura que as representa.`,
+    ], () => [
+      'Specifying the model',
+      R`This step translates the hypotheses into a diagram. The structural model links the constructs to each other, and the measurement model links each construct to its indicators.`,
+      R`The method estimates only the relationships that were drawn; that is why theory comes before calculation. The direction of measurement is also a theoretical decision: in a reflective construct, the indicators are its manifestations; in a formative one, they are its causes ${c(['jarvis2003'])}.`,
+      R`In the paper, it corresponds to the conceptual model, the hypotheses and the figure that represents them.`,
+    ]),
+    revision: () => intro(lang, () => [
+      'Revisão do modelo',
+      R`Este passo altera o desenho depois de já ter havido cálculo.`,
+      R`Um modelo pode mudar por razões teóricas ou depois do exame dos critérios de qualidade. Cada mudança produz outro modelo, com outros resultados: os números obtidos antes deixam de valer para o novo desenho.`,
+      R`No trabalho, permite relatar a sequência de versões e distinguir o que foi planejado do que foi ajustado com base nos dados.`,
+    ], () => [
+      'Revising the model',
+      R`This step changes the drawing after a calculation has already taken place.`,
+      R`A model may change for theoretical reasons or after the quality criteria are examined. Each change produces another model, with other results: the numbers obtained before no longer apply to the new drawing.`,
+      R`In the paper, it makes it possible to report the sequence of versions and to tell what was planned from what was adjusted based on the data.`,
+    ]),
+    settings: () => intro(lang, () => [
+      'Definição das opções do algoritmo',
+      R`Este passo fixa o esquema de ponderação, o tratamento de ausentes, o número máximo de iterações e o critério de parada.`,
+      R`As opções interferem no resultado numérico e precisam ser as mesmas para que o cálculo se repita ${c(['tenenhaus2005'])}.`,
+      R`No trabalho, completa a descrição do procedimento de estimação.`,
+    ], () => [
+      'Setting the algorithm options',
+      R`This step fixes the weighting scheme, the treatment of missing values, the maximum number of iterations and the stop criterion.`,
+      R`The options affect the numerical result and must be the same for the calculation to be repeated ${c(['tenenhaus2005'])}.`,
+      R`In the paper, it completes the description of the estimation procedure.`,
+    ]),
+    engine: () => intro(lang, () => [
+      'Escolha do motor de cálculo',
+      R`Este passo define qual programa faz as contas: o núcleo da própria ferramenta ou o pacote _seminr_, do R, executado no navegador ou no computador do usuário.`,
+      R`Os motores executam o mesmo método. Usar o _seminr_ ${c(['ray2026'])} serve de conferência independente.`,
+      R`No trabalho, identifica o programa que produziu os números relatados.`,
+    ], () => [
+      'Choosing the calculation engine',
+      R`This step defines which program does the math: the core of the tool itself or the R package _seminr_, run in the browser or on the user’s computer.`,
+      R`The engines run the same method. Using _seminr_ ${c(['ray2026'])} serves as an independent check.`,
+      R`In the paper, it identifies the program that produced the reported numbers.`,
+    ]),
+    estimate: () => intro(lang, () => [
+      'Estimação pelo algoritmo PLS-SEM',
+      R`Este passo calcula os escores dos constructos e, a partir deles, os pesos, as cargas, os coeficientes de caminho e a variância explicada.`,
+      R`O algoritmo alterna, até convergir, entre a aproximação dos escores pelo modelo de mensuração e pelo modelo estrutural. Depois, estima os caminhos por regressões de mínimos quadrados ${c(['tenenhaus2005'])}. É o passo que transforma o desenho em números que podem ser avaliados.`,
+      R`No trabalho, os coeficientes e o R² entram na figura do modelo estimado e abrem a seção de resultados.`,
+    ], () => [
+      'Estimation with the PLS-SEM algorithm',
+      R`This step calculates the construct scores and, from them, the weights, the loadings, the path coefficients and the explained variance.`,
+      R`The algorithm alternates, until it converges, between approximating the scores through the measurement model and through the structural model. It then estimates the paths with least squares regressions ${c(['tenenhaus2005'])}. It is the step that turns the drawing into numbers that can be assessed.`,
+      R`In the paper, the coefficients and the R² appear in the figure of the estimated model and open the results section.`,
+    ]),
+    bootstrap: () => intro(lang, () => [
+      'Bootstrapping',
+      R`Este passo testa a significância estatística dos caminhos, dos pesos, das cargas e dos efeitos indiretos.`,
+      R`A PLS-SEM não supõe uma distribuição conhecida para as estimativas. O erro-padrão vem da reamostragem: sorteiam-se subamostras com reposição, estima-se o modelo em cada uma e mede-se a variação entre elas ${c(['streukens2016'])}. O resultado final deve usar 10.000 subamostras ${c(['hair2021', '65'])}.`,
+      R`No trabalho, fornece o valor t, o valor-p e o intervalo de confiança que dão ou não apoio a cada hipótese.`,
+    ], () => [
+      'Bootstrapping',
+      R`This step tests the statistical significance of the paths, the weights, the loadings and the indirect effects.`,
+      R`PLS-SEM does not assume a known distribution for the estimates. The standard error comes from resampling: subsamples are drawn with replacement, the model is estimated in each one and the variation among them is measured ${c(['streukens2016'])}. The final result should use 10,000 subsamples ${c(['hair2021', '65'])}.`,
+      R`In the paper, it provides the t value, the p value and the confidence interval that support each hypothesis or not.`,
+    ]),
+    predict: () => intro(lang, () => [
+      'PLSpredict',
+      R`Este passo mede se o modelo prevê casos que não participaram da estimação.`,
+      R`O R² descreve o ajuste à própria amostra; o poder preditivo precisa ser verificado fora dela. O procedimento divide a amostra em grupos, estima o modelo sem um deles e prevê os casos que ficaram de fora ${c(['shmueli2019'])}.`,
+      R`No trabalho, apoia afirmações sobre a capacidade do modelo de prever, e não só de explicar.`,
+    ], () => [
+      'PLSpredict',
+      R`This step measures whether the model predicts cases that did not take part in the estimation.`,
+      R`The R² describes the fit to the sample itself; predictive power must be checked outside it. The procedure splits the sample into folds, estimates the model without one of them and predicts the cases left out ${c(['shmueli2019'])}.`,
+      R`In the paper, it supports statements about the ability of the model to predict, not only to explain.`,
+    ]),
+    stopped: () => intro(lang, () => [
+      'Cálculo interrompido',
+      R`Este passo registra um cálculo que não chegou ao fim.`,
+      R`Um cálculo interrompido não produz resultado, mas faz parte do percurso e explica as repetições que vêm depois.`,
+      R`No trabalho, em geral não é relatado; consta aqui para que o percurso fique completo.`,
+    ], () => [
+      'Interrupted calculation',
+      R`This step records a calculation that did not reach the end.`,
+      R`An interrupted calculation produces no result, but it is part of the path and explains the repetitions that follow.`,
+      R`In the paper, it is usually not reported; it is included here so that the path is complete.`,
+    ]),
+    files: () => intro(lang, () => [
+      'Exportação de resultados',
+      R`Este passo leva tabelas, figuras e dados para fora da ferramenta.`,
+      R`Guardar os arquivos gerados permite conferir, mais tarde, se os números do texto são os mesmos do cálculo.`,
+      R`No trabalho, esses arquivos são a fonte das tabelas, das figuras e dos apêndices.`,
+    ], () => [
+      'Exporting results',
+      R`This step takes tables, figures and data out of the tool.`,
+      R`Keeping the generated files makes it possible to check, later on, whether the numbers in the text are the same as those of the calculation.`,
+      R`In the paper, these files are the source of the tables, the figures and the appendices.`,
+    ]),
+    code: () => intro(lang, () => [
+      'Geração do código R',
+      R`Este passo escreve o modelo na linguagem do pacote _seminr_ ${c(['ray2026'])}.`,
+      R`O código é uma descrição exata do procedimento e permite que outra pessoa o execute fora da ferramenta, condição da pesquisa reprodutível ${c(['peng2011'])}.`,
+      R`No trabalho, pode entrar como apêndice ou como material suplementar.`,
+    ], () => [
+      'Generating the R code',
+      R`This step writes the model in the language of the _seminr_ package ${c(['ray2026'])}.`,
+      R`The code is an exact description of the procedure and allows someone else to run it outside the tool, a condition of reproducible research ${c(['peng2011'])}.`,
+      R`In the paper, it can be included as an appendix or as supplementary material.`,
+    ]),
+    console: () => intro(lang, () => [
+      'Execução de código R',
+      R`Este passo executa comandos escritos pelo usuário, com os dados e o modelo do projeto à disposição.`,
+      R`O console atende a análises que as telas da ferramenta não cobrem. O código e a resposta ficam registrados porque não há outra forma de saber o que foi pedido.`,
+      R`No trabalho, documenta análises complementares.`,
+    ], () => [
+      'Running R code',
+      R`This step runs commands written by the user, with the data and the model of the project at hand.`,
+      R`The console serves analyses that the screens of the tool do not cover. The code and the answer are recorded because there is no other way of knowing what was asked.`,
+      R`In the paper, it documents complementary analyses.`,
+    ]),
+    verify: () => intro(lang, () => [
+      'Conferência com o pacote seminr',
+      R`Este passo recalcula o modelo em R, com o pacote _seminr_ ${c(['ray2026'])}, e compara cada número com o da ferramenta.`,
+      R`A coincidência entre dois programas escritos de forma independente reduz o risco de erro de implementação.`,
+      R`No trabalho, sustenta a confiança nos números relatados.`,
+    ], () => [
+      'Checking against the seminr package',
+      R`This step recalculates the model in R, with the _seminr_ package ${c(['ray2026'])}, and compares each number with that of the tool.`,
+      R`Agreement between two independently written programs reduces the risk of implementation errors.`,
+      R`In the paper, it supports confidence in the reported numbers.`,
+    ]),
+  }
+  return all[topic]()
+}
+
+export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
+  const all: Record<SectionId, () => Intro> = {
+    summary: () => intro(lang, () => [
+      'Leitura do resumo dos resultados',
+      R`Este passo mostra a variância explicada e quantos valores atendem a cada critério.`,
+      R`O resumo orienta por onde começar. A avaliação parte do modelo de mensuração e só depois passa ao modelo estrutural, porque caminhos entre constructos mal medidos não têm interpretação segura ${c(['hair2021'])}.`,
+      R`No trabalho, ajuda a definir a ordem da seção de resultados.`,
+    ], () => [
+      'Reading the summary of results',
+      R`This step shows the explained variance and how many values meet each criterion.`,
+      R`The summary guides where to start. The assessment begins with the measurement model and only then moves on to the structural model, because paths between poorly measured constructs cannot be safely interpreted ${c(['hair2021'])}.`,
+      R`In the paper, it helps define the order of the results section.`,
+    ]),
+    paths: () => intro(lang, () => [
+      'Exame dos coeficientes de caminho',
+      R`Este passo mostra a força e o sentido de cada relação direta entre constructos.`,
+      R`O coeficiente informa quantos desvios-padrão o constructo de destino muda, em média, quando o de origem sobe um desvio-padrão e os demais preditores ficam constantes ${c(['hair2021', '118'])}. O tamanho do coeficiente, sozinho, não diz se ele é estatisticamente significativo.`,
+      R`No trabalho, é a primeira resposta a cada hipótese.`,
+    ], () => [
+      'Examining the path coefficients',
+      R`This step shows the strength and the direction of each direct relationship between constructs.`,
+      R`The coefficient tells by how many standard deviations the target construct changes, on average, when the source construct rises by one standard deviation and the other predictors stay constant ${c(['hair2021', '118'])}. The size of the coefficient alone does not tell whether it is statistically significant.`,
+      R`In the paper, it is the first answer to each hypothesis.`,
+    ]),
+    indirect: () => intro(lang, () => [
+      'Exame dos efeitos indiretos',
+      R`Este passo calcula os efeitos que passam por um ou mais constructos intermediários.`,
+      R`Um constructo pode influenciar outro sem que haja seta direta entre os dois. O efeito indireto é o produto dos coeficientes do trajeto e é a base da análise de mediação ${c(['hair2021', '144'])}.`,
+      R`No trabalho, apoia as hipóteses de mediação.`,
+    ], () => [
+      'Examining the indirect effects',
+      R`This step calculates the effects that go through one or more intermediate constructs.`,
+      R`A construct may influence another with no direct arrow between them. The indirect effect is the product of the coefficients along the route and is the basis of mediation analysis ${c(['hair2021', '144'])}.`,
+      R`In the paper, it supports the mediation hypotheses.`,
+    ]),
+    totals: () => intro(lang, () => [
+      'Exame dos efeitos totais',
+      R`Este passo soma o efeito direto e todos os indiretos de um constructo sobre outro.`,
+      R`O efeito total dá um retrato mais completo da importância de cada constructo do que o coeficiente direto ${c(['hair2021', '118'])}.`,
+      R`No trabalho, ajuda a discutir quais constructos mais pesam sobre o resultado de interesse.`,
+    ], () => [
+      'Examining the total effects',
+      R`This step adds the direct effect and all the indirect effects of one construct on another.`,
+      R`The total effect gives a more complete picture of the importance of each construct than the direct coefficient ${c(['hair2021', '118'])}.`,
+      R`In the paper, it helps discuss which constructs weigh most on the outcome of interest.`,
+    ]),
+    loadings: () => intro(lang, () => [
+      'Exame das cargas externas',
+      R`Este passo mede a correlação de cada indicador com o seu constructo.`,
+      R`A carga ao quadrado é a parte da variância do indicador que o constructo explica. É o primeiro exame dos constructos reflexivos: indicadores com carga baixa medem pouco do conceito ${c(['hair2021', '77'])}.`,
+      R`No trabalho, compõe a tabela de avaliação do modelo de mensuração e justifica a permanência ou a retirada de indicadores.`,
+    ], () => [
+      'Examining the outer loadings',
+      R`This step measures the correlation of each indicator with its construct.`,
+      R`The squared loading is the share of the variance of the indicator that the construct explains. It is the first examination of reflective constructs: indicators with low loadings measure little of the concept ${c(['hair2021', '77'])}.`,
+      R`In the paper, it is part of the measurement model assessment table and justifies keeping or removing indicators.`,
+    ]),
+    weights: () => intro(lang, () => [
+      'Exame dos pesos externos',
+      R`Este passo mostra quanto cada indicador contribui para o escore do constructo.`,
+      R`Em constructos formativos, cada indicador responde por uma parte do conceito. O peso indica a importância relativa dessa parte, descontados os demais indicadores ${c(['hair2021', '95-96'])}.`,
+      R`No trabalho, é a base da avaliação dos constructos formativos.`,
+    ], () => [
+      'Examining the outer weights',
+      R`This step shows how much each indicator contributes to the construct score.`,
+      R`In formative constructs, each indicator accounts for a part of the concept. The weight indicates the relative importance of that part, net of the other indicators ${c(['hair2021', '95-96'])}.`,
+      R`In the paper, it is the basis for assessing formative constructs.`,
+    ]),
+    moderation: () => intro(lang, () => [
+      'Exame da moderação',
+      R`Este passo verifica se um constructo muda a força da relação entre outros dois.`,
+      R`A moderação aparece como um termo de interação, produto do preditor pelo moderador. Na abordagem de dois estágios, usada aqui, os escores são estimados primeiro e o produto entra depois ${c(['becker2018'])}.`,
+      R`No trabalho, responde a hipóteses do tipo “o efeito depende de”.`,
+    ], () => [
+      'Examining moderation',
+      R`This step checks whether a construct changes the strength of the relationship between two others.`,
+      R`Moderation appears as an interaction term, the product of the predictor and the moderator. In the two-stage approach, used here, the scores are estimated first and the product comes in afterwards ${c(['becker2018'])}.`,
+      R`In the paper, it answers hypotheses of the “the effect depends on” kind.`,
+    ]),
+    r2: () => intro(lang, () => [
+      'Exame do R²',
+      R`Este passo mostra que parte da variância de cada constructo endógeno o modelo explica.`,
+      R`O R² mede o poder explicativo dentro da amostra. Ele cresce com o número de preditores; por isso, deve ser lido no contexto do estudo e ao lado do R² ajustado ${c(['hair2021', '118-119'])}.`,
+      R`No trabalho, indica quanto do fenômeno o modelo consegue explicar.`,
+    ], () => [
+      'Examining the R²',
+      R`This step shows what share of the variance of each endogenous construct the model explains.`,
+      R`The R² measures explanatory power within the sample. It grows with the number of predictors; it must therefore be read in the context of the study and next to the adjusted R² ${c(['hair2021', '118-119'])}.`,
+      R`In the paper, it indicates how much of the phenomenon the model can explain.`,
+    ]),
+    f2: () => intro(lang, () => [
+      'Exame do tamanho do efeito (f²)',
+      R`Este passo mede quanto o R² de um constructo cai quando um dos seus preditores é retirado.`,
+      R`O f² mostra a importância de cada preditor para explicar o constructo. Em geral, segue a ordem de tamanho dos coeficientes; quando não segue, traz informação nova e merece ser relatado ${c(['hair2021', '119'])}.`,
+      R`No trabalho, qualifica a discussão de cada hipótese apoiada.`,
+    ], () => [
+      'Examining the effect size (f²)',
+      R`This step measures how much the R² of a construct drops when one of its predictors is removed.`,
+      R`The f² shows the importance of each predictor in explaining the construct. It usually follows the ranking of the coefficients; when it does not, it brings new information and deserves to be reported ${c(['hair2021', '119'])}.`,
+      R`In the paper, it qualifies the discussion of each supported hypothesis.`,
+    ]),
+    reliability: () => intro(lang, () => [
+      'Exame da confiabilidade e da validade convergente',
+      R`Este passo verifica se os indicadores de um constructo reflexivo medem a mesma coisa, de forma consistente.`,
+      R`A confiabilidade mostra o quanto os indicadores se associam entre si, e a variância média extraída (AVE) mostra quanto da variância deles o constructo explica ${c(['hair2021', '77-78'])}. Sem isso, não se sabe o que os caminhos do modelo estão relacionando.`,
+      R`No trabalho, compõe a tabela de avaliação do modelo de mensuração.`,
+    ], () => [
+      'Examining reliability and convergent validity',
+      R`This step checks whether the indicators of a reflective construct consistently measure the same thing.`,
+      R`Reliability shows how strongly the indicators are associated with each other, and the average variance extracted (AVE) shows how much of their variance the construct explains ${c(['hair2021', '77-78'])}. Without it, there is no telling what the paths of the model are relating.`,
+      R`In the paper, it is part of the measurement model assessment table.`,
+    ]),
+    discriminant: () => intro(lang, () => [
+      'Exame da validade discriminante',
+      R`Este passo verifica se cada constructo é, de fato, diferente dos outros.`,
+      R`Dois constructos que medem quase a mesma coisa confundem a leitura dos caminhos. A razão HTMT compara as correlações entre indicadores de constructos diferentes com as de um mesmo constructo e é o critério recomendado ${c(['henseler2015'], ['hair2021', '79'])}.`,
+      R`No trabalho, compõe a tabela de avaliação do modelo de mensuração.`,
+    ], () => [
+      'Examining discriminant validity',
+      R`This step checks whether each construct is truly different from the others.`,
+      R`Two constructs that measure almost the same thing confuse the reading of the paths. The HTMT ratio compares the correlations between indicators of different constructs with those of the same construct and is the recommended criterion ${c(['henseler2015'], ['hair2021', '79'])}.`,
+      R`In the paper, it is part of the measurement model assessment table.`,
+    ]),
+    vif: () => intro(lang, () => [
+      'Exame da colinearidade',
+      R`Este passo mostra se preditores ou indicadores repetem a mesma informação.`,
+      R`Preditores muito correlacionados distorcem os pesos e os coeficientes e aumentam o erro-padrão. O fator de inflação da variância (VIF) mede esse excesso ${c(['hair2021', '117'])}.`,
+      R`No trabalho, antecede a leitura dos coeficientes e dá segurança a ela.`,
+    ], () => [
+      'Examining collinearity',
+      R`This step shows whether predictors or indicators carry the same information.`,
+      R`Highly correlated predictors distort the weights and the coefficients and increase the standard error. The variance inflation factor (VIF) measures this excess ${c(['hair2021', '117'])}.`,
+      R`In the paper, it comes before the reading of the coefficients and makes it safer.`,
+    ]),
+    'boot-paths': () => intro(lang, () => [
+      'Exame da significância dos caminhos',
+      R`Este passo diz se cada coeficiente de caminho difere de zero além do que o acaso da amostra explicaria.`,
+      R`O teste usa o erro-padrão obtido no bootstrapping. O intervalo de confiança mostra, além da significância, a precisão da estimativa ${c(['hair2021', '117'])}.`,
+      R`No trabalho, é a tabela do teste de hipóteses.`,
+    ], () => [
+      'Examining the significance of the paths',
+      R`This step tells whether each path coefficient differs from zero beyond what sampling chance would explain.`,
+      R`The test uses the standard error obtained in bootstrapping. The confidence interval shows, besides significance, the precision of the estimate ${c(['hair2021', '117'])}.`,
+      R`In the paper, it is the hypothesis testing table.`,
+    ]),
+    'boot-indirect': () => intro(lang, () => [
+      'Exame da significância dos efeitos indiretos',
+      R`Este passo testa os efeitos que passam por constructos intermediários.`,
+      R`A reamostragem do próprio efeito indireto não supõe a forma da sua distribuição; por isso, substitui o teste de Sobel ${c(['hair2021', '143'])}.`,
+      R`No trabalho, sustenta ou não as hipóteses de mediação.`,
+    ], () => [
+      'Examining the significance of the indirect effects',
+      R`This step tests the effects that go through intermediate constructs.`,
+      R`Resampling the indirect effect itself makes no assumption about the shape of its distribution; that is why it replaces the Sobel test ${c(['hair2021', '143'])}.`,
+      R`In the paper, it supports the mediation hypotheses or not.`,
+    ]),
+    'boot-totals': () => intro(lang, () => [
+      'Exame da significância dos efeitos totais',
+      R`Este passo testa a soma dos efeitos diretos e indiretos.`,
+      R`Um efeito direto pode não ser significativo e o total, sim, quando a influência passa por outros constructos.`,
+      R`No trabalho, completa a discussão sobre a importância de cada constructo.`,
+    ], () => [
+      'Examining the significance of the total effects',
+      R`This step tests the sum of the direct and indirect effects.`,
+      R`A direct effect may not be significant while the total one is, when the influence goes through other constructs.`,
+      R`In the paper, it completes the discussion on the importance of each construct.`,
+    ]),
+    'boot-measurement': () => intro(lang, () => [
+      'Exame da significância de pesos e cargas',
+      R`Este passo testa se cada indicador contribui de fato para o seu constructo.`,
+      R`Nos constructos formativos, a decisão de manter ou retirar um indicador combina a significância do peso, o tamanho da carga e o conteúdo teórico ${c(['hair2021', '95-96'])}.`,
+      R`No trabalho, justifica o conjunto final de indicadores.`,
+    ], () => [
+      'Examining the significance of weights and loadings',
+      R`This step tests whether each indicator truly contributes to its construct.`,
+      R`In formative constructs, the decision to keep or remove an indicator combines the significance of the weight, the size of the loading and the theoretical content ${c(['hair2021', '95-96'])}.`,
+      R`In the paper, it justifies the final set of indicators.`,
+    ]),
+    'boot-htmt': () => intro(lang, () => [
+      'Exame do intervalo do HTMT',
+      R`Este passo verifica se a validade discriminante se mantém quando se considera a variação da amostra.`,
+      R`Um HTMT abaixo do limite na amostra pode passar dele em outra. O limite superior do intervalo de confiança responde a essa dúvida ${c(['hair2021', '79'])}.`,
+      R`No trabalho, reforça a tabela de validade discriminante.`,
+    ], () => [
+      'Examining the HTMT interval',
+      R`This step checks whether discriminant validity holds when sampling variation is considered.`,
+      R`An HTMT below the threshold in this sample may exceed it in another. The upper bound of the confidence interval answers this question ${c(['hair2021', '79'])}.`,
+      R`In the paper, it reinforces the discriminant validity table.`,
+    ]),
+    'boot-r2': () => intro(lang, () => [
+      'Exame do intervalo do R²',
+      R`Este passo mostra a precisão com que o R² foi estimado.`,
+      R`O R² calculado vale para a amostra; o intervalo indica entre que valores ele deve variar em amostras parecidas.`,
+      R`No trabalho, acompanha o relato da variância explicada.`,
+    ], () => [
+      'Examining the R² interval',
+      R`This step shows how precisely the R² was estimated.`,
+      R`The calculated R² applies to the sample; the interval indicates between which values it should vary in similar samples.`,
+      R`In the paper, it goes with the report of the explained variance.`,
+    ]),
+    mediation: () => intro(lang, () => [
+      'Análise de mediação',
+      R`Este passo classifica cada mediação pela significância do efeito indireto e do direto.`,
+      R`Saber que existe efeito indireto não basta: é preciso dizer se ele acompanha o efeito direto, o substitui ou aponta em sentido contrário ${c(['zhao2010'], ['hair2021', '142-143'])}.`,
+      R`No trabalho, responde às hipóteses de mediação e indica se ela é parcial ou total.`,
+    ], () => [
+      'Mediation analysis',
+      R`This step classifies each mediation by the significance of the indirect and direct effects.`,
+      R`Knowing that an indirect effect exists is not enough: one must tell whether it goes along with the direct effect, replaces it or points in the opposite direction ${c(['zhao2010'], ['hair2021', '142-143'])}.`,
+      R`In the paper, it answers the mediation hypotheses and indicates whether mediation is partial or full.`,
+    ]),
+    'predict-items': () => intro(lang, () => [
+      'Exame do poder preditivo',
+      R`Este passo compara o erro de previsão do modelo com o de uma regressão linear sobre os mesmos indicadores.`,
+      R`A comparação com uma referência simples mostra se a estrutura teórica ajuda a prever casos novos ${c(['shmueli2019'], ['hair2021', '120-121'])}.`,
+      R`No trabalho, sustenta recomendações práticas baseadas no modelo.`,
+    ], () => [
+      'Examining predictive power',
+      R`This step compares the prediction error of the model with that of a linear regression on the same indicators.`,
+      R`The comparison with a simple benchmark shows whether the theoretical structure helps predict new cases ${c(['shmueli2019'], ['hair2021', '120-121'])}.`,
+      R`In the paper, it supports practical recommendations based on the model.`,
+    ]),
+    config: () => intro(lang, () => [
+      'Consulta à configuração do cálculo',
+      R`Este passo reúne o que é preciso informar para que outra pessoa repita a análise.`,
+      R`Dados, opções, semente aleatória e versão do programa mudam o resultado; relatá-los é condição da pesquisa reprodutível ${c(['peng2011'])}.`,
+      R`No trabalho, pode ser transcrito na seção de método.`,
+    ], () => [
+      'Viewing the calculation settings',
+      R`This step gathers what must be reported for someone else to repeat the analysis.`,
+      R`Data, options, random seed and program version change the result; reporting them is a condition of reproducible research ${c(['peng2011'])}.`,
+      R`In the paper, it can be transcribed in the method section.`,
+    ]),
+  }
+  return id in all ? all[id as SectionId]() : null
+}

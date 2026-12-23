@@ -374,6 +374,15 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .tutorial footer { justify-content: flex-end; margin-top: 10px; }
 .tutorial .done { color: var(--ok); }
 
+/* Com uma janela aberta, o aviso não cobre os botões dela. */
+body:has(.modal) .toasts { right: auto; left: 16px; }
+.cover-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.cover-fields legend { padding: 0 6px; font-weight: 600; }
+.cover-fields .hint { grid-column: 1 / -1; }
+.steps-list { max-height: 34vh; }
+.steps-list td { white-space: nowrap; }
+.steps-list td.long { white-space: normal; min-width: 26ch; }
+
 @media (max-width: 1240px) {
   .topbar-end .videos span { display: none; }
 }
@@ -391,7 +400,7 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
   .workspace { grid-template-columns: 1fr; }
   .canvas { height: 64vh; order: -1; }
   .panel.left, .panel.right { border: 0; border-top: 1px solid var(--line); max-height: 60vh; }
-  .report, .doors, .start-columns, .columns { grid-template-columns: 1fr; }
+  .report, .doors, .start-columns, .columns, .cover-fields { grid-template-columns: 1fr; }
   .report-body { padding: 18px 16px; }
   .toolbar, .guide { flex-wrap: wrap; }
   .guide > p { flex-basis: 100%; order: -1; }

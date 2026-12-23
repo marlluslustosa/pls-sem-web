@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useUi } from '../state/ui.ts'
 import { FromData } from './FromData.tsx'
 import { Import } from './Import.tsx'
@@ -5,6 +6,9 @@ import { About, Examples, Help, Projects, Shortcuts, SmartPls, Videos } from './
 import { NewConstruct } from './NewConstruct.tsx'
 import { LocalR, RCode, RConsole, Verify } from './RDialogs.tsx'
 import { BootstrapDialog, PredictDialog, SettingsDialog } from './Runs.tsx'
+
+// Só quem exporta os passos carrega os textos do documento.
+const Steps = lazy(() => import('./Steps.tsx').then((m) => ({ default: m.Steps })))
 
 export function Dialogs() {
   const d = useUi((s) => s.dialog)
@@ -27,5 +31,6 @@ export function Dialogs() {
     case 'verify': return <Verify />
     case 'local': return <LocalR />
     case 'about': return <About />
+    case 'steps': return <Suspense><Steps /></Suspense>
   }
 }

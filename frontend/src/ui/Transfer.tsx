@@ -47,6 +47,9 @@ export function Transfer() {
           <Entry onSelect={() => exportProject()} keys="Ctrl S" about={t('Tudo em um arquivo: dados, desenho, resultados, código R e passos', 'Everything in one file: data, drawing, results, R code and steps')}>
             {t('Projeto completo (.plsweb)', 'Whole project (.plsweb)')}
           </Entry>
+          <Entry onSelect={() => set({ dialog: { id: 'steps' } })} about={t('PDF ou ODT em ABNT, com tudo o que você fez, passo a passo', 'PDF or ODT in ABNT format, with everything you did, step by step')}>
+            {t('Passos da execução…', 'Execution steps…')}
+          </Entry>
           <DropdownMenu.Separator className="menu-line" />
           <Entry onSelect={() => void exportWorkbook()} disabled={!estimate}>{t('Relatório em Excel', 'Report in Excel')}</Entry>
           <Entry onSelect={exportHtml} disabled={!estimate}>{t('Relatório em HTML', 'Report in HTML')}</Entry>

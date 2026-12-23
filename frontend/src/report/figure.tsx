@@ -4,6 +4,9 @@ import { ConstructShape, ModerationShape, NoteShape, PathShape } from '../editor
 import { along, labelStops, modelBounds, moderationStop, onEllipse, pathSegment } from '../model/geometry.ts'
 import type { Model } from '../model/types.ts'
 import type { EngineInput } from '../model/toEngine.ts'
+import type { Lang } from '../i18n.ts'
+import { SLOPE_SIZE, SlopeLines } from './SlopeChart.tsx'
+import type { SlopePlot } from './types.ts'
 
 /** A mesma figura da tela, sem a interface. */
 export function figureSvg(model: Model, labels: Labels, input: EngineInput | null): { svg: string; width: number; height: number } {
@@ -55,4 +58,16 @@ export async function toPng(f: { svg: string; width: number; height: number }, s
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+/** O gráfico de moderação, sem a interação da tela. */
+export function slopeSvg(plot: SlopePlot, lang: Lang): { svg: string; width: number; height: number } {
+  const { width, height, font } = SLOPE_SIZE
+  const svg = renderToStaticMarkup(
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={font}>
+      <rect width={width} height={height} fill="#ffffff" />
+      <SlopeLines plot={plot} lang={lang} />
+    </svg>,
+  )
+  return { svg, width, height }
 }

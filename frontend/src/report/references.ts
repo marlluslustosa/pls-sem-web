@@ -115,22 +115,30 @@ export const references: Record<RefKey, Reference> = list
 /** Os limites que decidem os sinais da tela vêm deste livro. */
 export const MAIN: RefKey = 'hair2021'
 
-const many = (r: Reference) => r.names.length > 3
-const at = (r: Reference, page?: string) => (page ? `${r.year}, p. ${page}` : String(r.year))
+/** Obra lida por meio de outra, para a citação de citação (apud). */
+export interface Via {
+  names: string[]
+  year: number
+}
+/** Obra, página e, se for o caso, o autor original. */
+export type Call = [ref: RefKey, page?: string, via?: Via]
+
+const many = (r: { names: string[] }) => r.names.length > 3
+const at = (r: Reference, page?: string) => (page ? `${r.year}, p.\u00a0${page}` : String(r.year))
 
 /** Como a fonte aparece na tela, igual nos dois idiomas. */
-export function screenCite(ref: RefKey, page?: string): string {
+export function screenCite(...[ref, page, via]: Call): string {
   const r = references[ref]
-  const { names } = r
-  const who = many(r) ? `${names[0]} et al.` : names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0]
-  return `${who} (${at(r, page)})`
+  const who = ({ names }: { names: string[] }) => (names.length > 3 ? `${names[0]} et al.` : names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0])
+  return via ? `${who(via)} (${via.year} apud ${who(r)}, ${at(r, page)})` : `${who(r)} (${at(r, page)})`
 }
 
 /** Chamada entre parênteses da NBR 10520:2023; `_` marca o itálico. */
-export function parenthesis(refs: [RefKey, string?][]): string {
-  const one = ([ref, page]: [RefKey, string?]) => {
+export function parenthesis(refs: Call[]): string {
+  const who = (r: { names: string[] }) => (many(r) ? `${r.names[0]} _et al._` : r.names.join('; '))
+  const one = ([ref, page, via]: Call) => {
     const r = references[ref]
-    return `${many(r) ? `${r.names[0]} _et al._` : r.names.join('; ')}, ${at(r, page)}`
+    return `${via ? `${who(via)}, ${via.year} _apud_ ` : ''}${who(r)}, ${at(r, page)}`
   }
   return `(${refs.map(one).join('; ')})`
 }

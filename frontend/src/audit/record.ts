@@ -79,8 +79,9 @@ export function snapshot(r: Results): { snap: string; boot: string | null; pred:
 // ------------------------------------------------------------------ cliques e campos
 const text = (el: Element | null | undefined): string => {
   if (!el) return ''
-  const copy = el.cloneNode(true) as Element
-  copy.querySelectorAll('small, kbd, svg, input, select, .sr-only').forEach((x) => x.remove())
+  // Um cartão tem o nome em negrito e a explicação ao lado; só o nome interessa.
+  const copy = (el.querySelector(':scope > b') ?? el).cloneNode(true) as Element
+  copy.querySelectorAll('small, kbd, svg, input, select, .hint, .sr-only').forEach((x) => x.remove())
   return (copy.textContent ?? '').replace(/\s+/g, ' ').trim()
 }
 const labelOf = (el: Element): string =>

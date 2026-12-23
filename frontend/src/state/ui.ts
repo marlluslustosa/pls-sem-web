@@ -22,6 +22,7 @@ export type DialogId =
   | { id: 'verify' }
   | { id: 'local' }
   | { id: 'about' }
+  | { id: 'steps' }
 
 /** O que volta igual depois de recarregar a página ou de importar o projeto. */
 export const screenSchema = z.object({

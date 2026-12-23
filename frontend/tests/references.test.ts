@@ -3,9 +3,9 @@ import { inSentence, parenthesis, references, screenCite, sortRefs, type RefKey 
 
 describe('citações', () => {
   it('tela, parênteses e frase', () => {
-    expect(screenCite('hair2021', '77')).toBe('Hair et al. (2021, p. 77)')
+    expect(screenCite('hair2021', '77')).toBe('Hair et al. (2021, p.\u00a077)')
     expect(screenCite('fornell1981')).toBe('Fornell & Larcker (1981)')
-    expect(parenthesis([['fornell1981'], ['hair2021', '78']])).toBe('(Fornell; Larcker, 1981; Hair _et al._, 2021, p. 78)')
+    expect(parenthesis([['fornell1981'], ['hair2021', '78']])).toBe('(Fornell; Larcker, 1981; Hair _et al._, 2021, p.\u00a078)')
     expect(inSentence('zhao2010', 'pt')).toBe('Zhao, Lynch e Chen (2010)')
     expect(inSentence('zhao2010', 'en')).toBe('Zhao, Lynch and Chen (2010)')
   })

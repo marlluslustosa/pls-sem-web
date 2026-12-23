@@ -1,0 +1,85 @@
+import { TRAIL, type Entry, type ModelState, type OpenState } from './log.ts'
+import { replay } from './replay.ts'
+
+/** Assunto de um passo. Cada um tem a sua introdução no documento. */
+export type Topic =
+  | 'open' | 'data' | 'codes' | 'cells' | 'explore' | 'model' | 'revision' | 'settings' | 'engine'
+  | 'estimate' | 'section' | 'bootstrap' | 'predict' | 'stopped' | 'files' | 'code' | 'console' | 'verify'
+
+export interface Step {
+  topic: Topic
+  /** Seção do relatório, quando o passo é a consulta a uma. */
+  section?: Extract<Entry, { kind: 'section' }>
+  entries: Entry[]
+  /** Projeto logo depois do passo. */
+  state: OpenState
+  /** Passo anterior com o mesmo assunto, que já traz a introdução completa. */
+  earlier?: number
+  /** Consultas repetidas à mesma tabela, com os mesmos números. */
+  revisits: number
+}
+
+const MODEL: ReadonlySet<Entry['kind']> = new Set([
+  'model', 'model-name', 'construct', 'construct-name', 'mode', 'items', 'path', 'moderation', 'refused', 'layout', 'note', 'project-name',
+])
+
+function topicOf(e: Entry, calculated: boolean): Topic {
+  if (MODEL.has(e.kind)) return calculated ? 'revision' : 'model'
+  switch (e.kind) {
+    case 'cell': return 'cells'
+    case 'setting': return 'settings'
+    case 'file': return e.what === 'rscript' || e.what === 'rdata' ? 'code' : 'files'
+    case 'copy': return e.what === 'code' ? 'code' : 'files'
+    default: return e.kind as Topic
+  }
+}
+
+/**
+ * Junta as ações seguidas de mesmo assunto em um passo. A ordem é sempre a que
+ * o usuário seguiu. Rever uma tabela com os mesmos números não abre outro passo,
+ * mas a consulta continua no registro cronológico.
+ */
+export function toSteps(entries: Entry[]): Step[] {
+  const out: Step[] = []
+  const seen = new Map<string, Step>()
+  const first = new Map<string, number>()
+  let state: OpenState = { data: null, models: [], active: '' }
+  let calculated = false
+  let last: Step | null = null
+  for (const e of entries) {
+    state = replay(state, e)
+    if (TRAIL.has(e.kind)) continue
+    // Sozinho, mover elementos ou trocar de modelo em exibição não é um passo da análise.
+    const topic = topicOf(e, calculated)
+    if (e.kind === 'open') calculated = false
+    if (e.kind === 'estimate' || e.kind === 'section' || e.kind === 'bootstrap' || e.kind === 'predict') calculated = true
+    if (e.kind === 'section') {
+      const key = [e.id, e.snap, e.boot, e.pred].join('|')
+      const before = seen.get(key)
+      if (before) {
+        before.revisits++
+        continue
+      }
+      last = { topic, section: e, entries: [e], state, revisits: 0 }
+      seen.set(key, last)
+      out.push(last)
+      continue
+    }
+    if (last && last.topic === topic && topic !== 'open') {
+      last.entries.push(e)
+      last.state = state
+      continue
+    }
+    last = { topic, entries: [e], state, revisits: 0 }
+    out.push(last)
+  }
+  const kept = out.filter((s) => (s.topic !== 'model' && s.topic !== 'revision') || s.entries.some((e) => e.kind !== 'layout' && !(e.kind === 'model' && e.what === 'select')))
+  kept.forEach((s, i) => {
+    const key = s.section ? `section|${s.section.id}` : s.topic
+    if (first.has(key)) s.earlier = first.get(key)
+    else first.set(key, i)
+  })
+  return kept
+}
+
+export const activeModel = (s: OpenState): ModelState | undefined => s.models.find((m) => m.name === s.active)

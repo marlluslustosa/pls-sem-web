@@ -1,4 +1,4 @@
-import type { RefKey } from './references.ts'
+import type { RefKey, Via } from './references.ts'
 
 /**
  * Estrutura única do relatório. A tela, o Excel e o HTML são três desenhos
@@ -35,6 +35,7 @@ export interface Criterion {
   /** Chave e página em `references.ts`; ausente quando a linha só descreve o cálculo. */
   ref?: RefKey
   page?: string
+  via?: Via
   /** Limite de outra fonte, diferente do principal. Informa, mas não muda os sinais. */
   other?: boolean
 }

@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { formatNumber, useT } from '../i18n.ts'
+import { formatNumber, translator, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, sans } from '../ui/palette.ts'
 import type { SlopePlot } from './types.ts'
 
@@ -23,19 +23,54 @@ function spread(values: number[], gap: number): number[] {
   return out.map((v) => v - shift)
 }
 
-export function SlopeChart({ plot, interactive = true }: { plot: SlopePlot; interactive?: boolean }) {
-  const { t, lang } = useT()
-  const [at, setAt] = useState<number | null>(null)
-  const f = (v: number, d = 3) => formatNumber(v, lang, d)
+const px = (x: number) => M.left + ((x + 1) / 2) * (W - M.left - M.right)
+function scale(plot: SlopePlot) {
   const all = plot.lines.flatMap((l) => [l.low, l.high])
   const reach = Math.max(0.1, ...all.map(Math.abs))
   const step = reach <= 0.25 ? 0.1 : reach <= 0.6 ? 0.25 : 0.5
   const top = Math.ceil((reach * 1.02) / step) * step
   const ticks = Array.from({ length: Math.round((2 * top) / step) + 1 }, (_, i) => -top + i * step)
-  const px = (x: number) => M.left + ((x + 1) / 2) * (W - M.left - M.right)
   const py = (y: number) => M.top + ((top - y) / (2 * top)) * (H - M.top - M.bottom)
-  const value = (l: SlopePlot['lines'][number], x: number) => l.low + ((x + 1) / 2) * (l.high - l.low)
+  return { py, ticks, step }
+}
+
+/** Eixos, linhas e rótulos, sem depender da interface: o documento de passos usa o mesmo desenho. */
+export function SlopeLines({ plot, lang }: { plot: SlopePlot; lang: Lang }) {
+  const t = translator(lang)
+  const { py, ticks, step } = scale(plot)
   const ends = spread(plot.lines.map((l) => py(l.high)), 15)
+  return (
+    <>
+      {ticks.map((v) => (
+        <g key={v}>
+          <line x1={M.left} x2={W - M.right} y1={py(v)} y2={py(v)} stroke={Math.abs(v) < 1e-9 ? line : '#e6eaec'} />
+          <text x={M.left - 8} y={py(v) + 4} textAnchor="end" fontSize="11" fill={muted}>{formatNumber(v, lang, step < 0.5 ? 2 : 1)}</text>
+        </g>
+      ))}
+      {[-1, 0, 1].map((v) => (
+        <text key={v} x={px(v)} y={H - M.bottom + 18} textAnchor="middle" fontSize="11" fill={muted}>
+          {v < 0 ? t('−1 DP', '−1 SD') : v > 0 ? t('+1 DP', '+1 SD') : t('média', 'mean')}
+        </text>
+      ))}
+      <text x={(px(-1) + px(1)) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={ink}>{plot.x}</text>
+      <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fill={ink}>{plot.y}</text>
+      {plot.lines.map((l, i) => (
+        <g key={l.level}>
+          <line x1={px(-1)} y1={py(l.low)} x2={px(1)} y2={py(l.high)} stroke={COLORS[i]} strokeWidth="2" strokeDasharray={DASH[i]} />
+          <text x={px(1) + 8} y={ends[i] + 4} fontSize="11.5" fill={ink}>{l.level}</text>
+        </g>
+      ))}
+    </>
+  )
+}
+export const SLOPE_SIZE = { width: W, height: H, font: sans }
+
+export function SlopeChart({ plot, interactive = true }: { plot: SlopePlot; interactive?: boolean }) {
+  const { t, lang } = useT()
+  const [at, setAt] = useState<number | null>(null)
+  const f = (v: number, d = 3) => formatNumber(v, lang, d)
+  const { py } = scale(plot)
+  const value = (l: SlopePlot['lines'][number], x: number) => l.low + ((x + 1) / 2) * (l.high - l.low)
 
   const move = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -65,27 +100,9 @@ export function SlopeChart({ plot, interactive = true }: { plot: SlopePlot; inte
           viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} fontFamily={sans} tabIndex={interactive ? 0 : undefined}
           onPointerMove={interactive ? move : undefined} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}
         >
-          {ticks.map((v) => (
-            <g key={v}>
-              <line x1={M.left} x2={W - M.right} y1={py(v)} y2={py(v)} stroke={Math.abs(v) < 1e-9 ? line : '#e6eaec'} />
-              <text x={M.left - 8} y={py(v) + 4} textAnchor="end" fontSize="11" fill={muted}>{f(v, step < 0.5 ? 2 : 1)}</text>
-            </g>
-          ))}
-          {[-1, 0, 1].map((v) => (
-            <text key={v} x={px(v)} y={H - M.bottom + 18} textAnchor="middle" fontSize="11" fill={muted}>
-              {v < 0 ? t('−1 DP', '−1 SD') : v > 0 ? t('+1 DP', '+1 SD') : t('média', 'mean')}
-            </text>
-          ))}
-          <text x={(px(-1) + px(1)) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={ink}>{plot.x}</text>
-          <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fill={ink}>{plot.y}</text>
+          <SlopeLines plot={plot} lang={lang} />
           {at !== null ? <line x1={px(at)} x2={px(at)} y1={M.top} y2={H - M.bottom} stroke={muted} /> : null}
-          {plot.lines.map((l, i) => (
-            <g key={l.level}>
-              <line x1={px(-1)} y1={py(l.low)} x2={px(1)} y2={py(l.high)} stroke={COLORS[i]} strokeWidth="2" strokeDasharray={DASH[i]} />
-              <text x={px(1) + 8} y={ends[i] + 4} fontSize="11.5" fill={ink}>{l.level}</text>
-              {at !== null ? <circle cx={px(at)} cy={py(value(l, at))} r="4.5" fill={COLORS[i]} stroke="#fff" strokeWidth="2" /> : null}
-            </g>
-          ))}
+          {at !== null ? plot.lines.map((l, i) => <circle key={l.level} cx={px(at)} cy={py(value(l, at))} r="4.5" fill={COLORS[i]} stroke="#fff" strokeWidth="2" />) : null}
         </svg>
         {at !== null ? (
           <div className="chart-tip" style={{ left: `${(px(at) / W) * 100}%` }} data-side={at > 0 ? 'left' : 'right'}>
