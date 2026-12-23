@@ -98,7 +98,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Menu R, Ver código R: gera o script do pacote seminr equivalente ao desenho.', en: 'R menu, View R code: generates the seminr script equivalent to the drawing.' },
       { pt: 'Console R: executa o seu código no navegador e traz para a tela um modelo criado nele.', en: 'R console: runs your code in the browser and brings a model created there to the canvas.' },
       { pt: 'Conferir com o seminr: recalcula em R e compara cada número.', en: 'Check against seminr: recalculates in R and compares each number.' },
-      { pt: 'Motor R local: usa o R instalado no seu computador.', en: 'Local R engine: uses the R installed on your computer.' },
+      { pt: 'R local: usa o R instalado no seu computador. No Windows, abre com dois cliques em um arquivo; nos outros, com uma linha colada no R.', en: 'Local R: uses the R installed on your computer. On Windows it opens with a double click on a file; elsewhere, with one line pasted in R.' },
     ],
   },
 }
