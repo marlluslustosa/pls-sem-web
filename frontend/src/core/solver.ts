@@ -1,0 +1,340 @@
+import { solve } from './linalg.ts'
+import type { Interaction, Prepared, Structure } from './model.ts'
+
+/**
+ * Algoritmo PLS escrito sobre a matriz de correlações dos indicadores.
+ * Reproduz `simplePLS()` do seminr 2.5.0, sem recalcular escores a cada iteração.
+ */
+export class Solver {
+  readonly s: Structure
+  /** Pesos externos padronizados, um por indicador. */
+  weights: Float64Array
+  /** Covariância indicador × escore do constructo (cargas e cargas cruzadas), p×c. */
+  readonly SW: Float64Array
+  /** Correlações entre constructos, c×c. */
+  readonly R: Float64Array
+  iterations = 0
+  converged = false
+  private next: Float64Array
+
+  constructor(s: Structure) {
+    this.s = s
+    this.weights = new Float64Array(s.p)
+    this.next = new Float64Array(s.p)
+    this.SW = new Float64Array(s.p * s.c)
+    this.R = new Float64Array(s.c * s.c)
+  }
+
+  /** Atualiza SW e R para os pesos atuais; devolve falso se algum escore não tiver variância. */
+  private project(S: Float64Array): boolean {
+    const { p, c, own } = this.s
+    const { SW, R, weights: w } = this
+    SW.fill(0)
+    for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) SW[i * c + own[j]] += S[i * p + j] * w[j]
+    R.fill(0)
+    for (let i = 0; i < p; i++) for (let k = 0; k < c; k++) R[own[i] * c + k] += w[i] * SW[i * c + k]
+    const d = new Float64Array(c)
+    for (let k = 0; k < c; k++) {
+      d[k] = Math.sqrt(R[k * c + k])
+      if (!(d[k] > 0)) return false
+    }
+    for (let a = 0; a < c; a++) for (let b = 0; b < c; b++) R[a * c + b] /= d[a] * d[b]
+    for (let i = 0; i < p; i++) for (let k = 0; k < c; k++) SW[i * c + k] /= d[k]
+    return true
+  }
+
+  /** Regressão do constructo k sobre seus antecedentes. */
+  regress(k: number): Float64Array | null {
+    const { c, antecedents } = this.s
+    const ant = antecedents[k]
+    const n = ant.length
+    const A = new Float64Array(n * n)
+    const b = new Float64Array(n)
+    for (let x = 0; x < n; x++) {
+      for (let y = 0; y < n; y++) A[x * n + y] = this.R[ant[x] * c + ant[y]]
+      b[x] = this.R[ant[x] * c + k]
+    }
+    return solve(A, b, n)
+  }
+
+  /** Estima pesos, cargas e correlações. Devolve falso se a solução não existir. */
+  run(S: Float64Array): boolean {
+    const { p, c, items, antecedents, successors, modeB, factorial, maxIterations, tolerance } = this.s
+    this.weights.fill(1)
+    this.converged = false
+    const blocks = items.map((I, k) => {
+      if (!modeB[k]) return null
+      const m = I.length
+      const B = new Float64Array(m * m)
+      for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) B[a * m + b] = S[I[a] * p + I[b]]
+      return B
+    })
+    const e = new Float64Array(c)
+    for (let it = 0; it <= maxIterations; it++) {
+      this.iterations = it
+      if (!this.project(S)) return false
+      const { R, SW, weights: w, next } = this
+      for (let k = 0; k < c; k++) {
+        e.fill(0)
+        for (const i of successors[k]) e[i] = R[i * c + k]
+        if (antecedents[k].length) {
+          if (factorial) for (const a of antecedents[k]) e[a] = R[a * c + k]
+          else {
+            const b = this.regress(k)
+            if (!b) return false
+            antecedents[k].forEach((a, q) => (e[a] = b[q]))
+          }
+        }
+        let v = 0
+        for (let a = 0; a < c; a++) if (e[a] !== 0) for (let b = 0; b < c; b++) v += e[a] * R[a * c + b] * e[b]
+        v = Math.sqrt(v)
+        if (!(v > 0)) return false
+        const I = items[k]
+        const m = I.length
+        let x = new Float64Array(m)
+        for (let q = 0; q < m; q++) {
+          let s = 0
+          for (let a = 0; a < c; a++) s += SW[I[q] * c + a] * e[a]
+          x[q] = s / v
+        }
+        const block = blocks[k]
+        if (block) {
+          const y = solve(block, x, m)
+          if (!y) return false
+          x = Float64Array.from(y)
+        }
+        let q2 = 0
+        for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) q2 += x[a] * S[I[a] * p + I[b]] * x[b]
+        const q = Math.sqrt(q2)
+        if (!(q > 0)) return false
+        for (let a = 0; a < m; a++) next[I[a]] = x[a] / q
+      }
+      let diff = 0
+      for (let i = 0; i < p; i++) diff += Math.abs(next[i] - w[i])
+      this.weights = next
+      this.next = w
+      if (diff < tolerance) {
+        this.converged = true
+        break
+      }
+    }
+    return this.project(S)
+  }
+
+  loading(i: number): number {
+    return this.SW[i * this.s.c + this.s.own[i]]
+  }
+
+  /** Coeficientes padronizados, c×c (linha: origem; coluna: destino). */
+  paths(): Float64Array | null {
+    const { c, antecedents } = this.s
+    const out = new Float64Array(c * c)
+    for (let k = 0; k < c; k++) {
+      if (!antecedents[k].length) continue
+      const b = this.regress(k)
+      if (!b) return null
+      antecedents[k].forEach((a, q) => (out[a * c + k] = b[q]))
+    }
+    return out
+  }
+
+  /** R² do constructo k: soma de coeficiente × correlação. */
+  r2(k: number, paths: Float64Array): number {
+    const { c, antecedents } = this.s
+    let s = 0
+    for (const a of antecedents[k]) s += paths[a * c + k] * this.R[a * c + k]
+    return s
+  }
+}
+
+/** Dados padronizados de uma amostra e a sua matriz de correlações. */
+export interface Standardized {
+  /** n×width; ausentes já substituídos pela média (zero). */
+  Z: Float64Array
+  S: Float64Array
+  mean: Float64Array
+  sd: Float64Array
+  width: number
+  n: number
+}
+
+/** Padroniza as linhas `idx` de X, trocando ausentes pela média da própria amostra. */
+export function standardize(
+  X: Float64Array,
+  p: number,
+  idx: Int32Array,
+  extra = 0,
+): Standardized | null {
+  const n = idx.length
+  const width = p + extra
+  const Z = new Float64Array(n * width)
+  const mean = new Float64Array(width)
+  const sd = new Float64Array(width)
+  for (let j = 0; j < p; j++) {
+    let s = 0
+    let k = 0
+    for (let i = 0; i < n; i++) {
+      const v = X[idx[i] * p + j]
+      if (v === v) {
+        s += v
+        k++
+      }
+    }
+    if (!k) return null
+    const m = s / k
+    let q = 0
+    for (let i = 0; i < n; i++) {
+      const v = X[idx[i] * p + j]
+      const d = v === v ? v - m : 0
+      Z[i * width + j] = d
+      q += d * d
+    }
+    const dev = Math.sqrt(q / (n - 1))
+    if (!(dev > 1e-12 * (1 + Math.abs(m)))) return null
+    mean[j] = m
+    sd[j] = dev
+    for (let i = 0; i < n; i++) Z[i * width + j] /= dev
+  }
+  const S = new Float64Array(width * width)
+  for (let i = 0; i < n; i++) {
+    const o = i * width
+    for (let a = 0; a < p; a++) {
+      const za = Z[o + a]
+      for (let b = a; b < p; b++) S[a * width + b] += za * Z[o + b]
+    }
+  }
+  for (let a = 0; a < p; a++)
+    for (let b = a; b < p; b++) {
+      const v = a === b ? 1 : S[a * width + b] / (n - 1)
+      S[a * width + b] = v
+      S[b * width + a] = v
+    }
+  return { Z, S, mean, sd, width, n }
+}
+
+/** Escores de constructo de uma linha padronizada. */
+export function scoreOf(Z: Float64Array, offset: number, items: Int32Array, w: Float64Array): number {
+  let s = 0
+  for (const i of items) s += w[i] * Z[offset + i]
+  return s
+}
+
+/** Acrescenta a Z e S as colunas de produto dos escores do primeiro estágio. */
+export function appendInteractions(d: Standardized, p: number, inter: Interaction[], first: Solver): boolean {
+  const { Z, S, mean, sd, width, n } = d
+  inter.forEach((it, k) => {
+    const col = p + k
+    let sum = 0
+    for (let i = 0; i < n; i++) {
+      const o = i * width
+      const v =
+        scoreOf(Z, o, first.s.items[it.iv], first.weights) *
+        scoreOf(Z, o, first.s.items[it.moderator], first.weights)
+      Z[o + col] = v
+      sum += v
+    }
+    const m = sum / n
+    let q = 0
+    for (let i = 0; i < n; i++) q += (Z[i * width + col] -= m) ** 2
+    mean[col] = m
+    sd[col] = Math.sqrt(q / (n - 1))
+    for (let i = 0; i < n; i++) Z[i * width + col] /= sd[col]
+    for (let j = 0; j <= col; j++) {
+      let s = 0
+      for (let i = 0; i < n; i++) s += Z[i * width + col] * Z[i * width + j]
+      S[col * width + j] = S[j * width + col] = j === col ? 1 : s / (n - 1)
+    }
+  })
+  return inter.every((_, k) => sd[p + k] > 0)
+}
+
+/** Dois estágios para uma amostra. Reutilizável no bootstrap: guarda os solucionadores. */
+export class Estimator {
+  readonly m: Prepared
+  readonly first: Solver
+  readonly full: Solver
+  data!: Standardized
+  private S1: Float64Array
+
+  constructor(m: Prepared) {
+    this.m = m
+    this.full = new Solver(m.full)
+    this.first = m.interactions.length ? new Solver(m.first) : this.full
+    this.S1 = new Float64Array(m.interactions.length ? m.p * m.p : 0)
+  }
+
+  run(idx: Int32Array, X = this.m.X): boolean {
+    const { p, interactions } = this.m
+    const d = standardize(X, p, idx, interactions.length)
+    if (!d) return false
+    this.data = d
+    if (interactions.length) {
+      for (let a = 0; a < p; a++) for (let b = 0; b < p; b++) this.S1[a * p + b] = d.S[a * d.width + b]
+      if (!this.first.run(this.S1)) return false
+      if (!appendInteractions(d, p, interactions, this.first)) return false
+    }
+    return this.full.run(d.S)
+  }
+
+  /** Desvio-padrão do escore: 1, exceto nas interações, que o seminr mantém sem padronizar. */
+  scoreSd(k: number): number {
+    return k < this.m.measured ? 1 : this.data.sd[this.m.p + k - this.m.measured]
+  }
+
+  /**
+   * Coeficientes na escala do seminr: o termo de interação entra como produto
+   * de escores padronizados, sem nova padronização.
+   */
+  paths(): Float64Array | null {
+    const out = this.full.paths()
+    if (!out) return null
+    const c = this.m.full.c
+    for (let k = this.m.measured; k < c; k++) {
+      const s = this.scoreSd(k)
+      for (let j = 0; j < c; j++) out[k * c + j] /= s
+    }
+    return out
+  }
+}
+
+export function totalEffects(paths: Float64Array, c: number): Float64Array {
+  const out = Float64Array.from(paths)
+  let step = Float64Array.from(paths)
+  for (let depth = 1; depth < c; depth++) {
+    const next = new Float64Array(c * c)
+    let any = false
+    for (let a = 0; a < c; a++)
+      for (let k = 0; k < c; k++) {
+        const v = step[a * c + k]
+        if (v !== 0) for (let b = 0; b < c; b++) if (paths[k * c + b] !== 0) {
+          next[a * c + b] += v * paths[k * c + b]
+          any = true
+        }
+      }
+    if (!any) break
+    for (let i = 0; i < out.length; i++) out[i] += next[i]
+    step = next
+  }
+  return out
+}
+
+/** HTMT (triângulo superior) entre constructos medidos. */
+export function htmt(S: Float64Array, width: number, items: Int32Array[], measured: number, out: Float64Array): void {
+  const mono = new Float64Array(measured)
+  for (let k = 0; k < measured; k++) {
+    const I = items[k]
+    if (I.length < 2) {
+      mono[k] = 1
+      continue
+    }
+    let s = 0
+    for (let a = 0; a < I.length; a++) for (let b = a + 1; b < I.length; b++) s += Math.abs(S[I[a] * width + I[b]])
+    mono[k] = s / ((I.length * (I.length - 1)) / 2)
+  }
+  for (let a = 0; a < measured; a++)
+    for (let b = a + 1; b < measured; b++) {
+      let s = 0
+      for (const i of items[a]) for (const j of items[b]) s += Math.abs(S[i * width + j])
+      out[a * measured + b] = s / (items[a].length * items[b].length) / Math.sqrt(mono[a] * mono[b])
+    }
+}

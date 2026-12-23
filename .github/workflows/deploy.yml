@@ -24,6 +24,10 @@ jobs:
       working-directory: ./frontend
       run: npm ci
 
+    - name: Lint and test
+      working-directory: ./frontend
+      run: npm run lint && npm test
+
     - name: Build
       working-directory: ./frontend
       run: npm run build
