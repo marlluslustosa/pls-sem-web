@@ -8,7 +8,8 @@ export const rOneLiner = (site: string, t: T) => `source("${site}abrir.R${t('', 
 
 /**
  * Arquivo de dois cliques para o Windows: acha o R instalado e roda `abrir.R`.
- * As mensagens dele evitam acentos, porque o cmd.exe lê o arquivo na página de
+ * Se um programa de 32 bits o abrir, `%ProgramFiles%` e o registro mudam de lugar;
+ * daí `/reg:64` e `%ProgramW6432%`. As mensagens dele evitam acentos, porque o cmd.exe lê o arquivo na página de
  * código do computador; o resto da conversa fica com o R.
  */
 export function windowsLauncher(site: string, t: T): string {
@@ -17,13 +18,15 @@ export function windowsLauncher(site: string, t: T): string {
   const lines = `@echo off
 setlocal EnableExtensions DisableDelayedExpansion
 title PLS-SEM Web
+rem ${t('O R escreve em UTF-8; sem isto, os acentos dele saem trocados.', 'R writes in UTF-8; without this its accents come out wrong.')}
+chcp 65001 >nul
 set "SCRIPT=${url}"
 set "RSCRIPT="
 
 rem ${t('1. Onde o instalador do R registrou a pasta.', '1. Where the R installer registered its folder.')}
 for %%K in ("HKCU\\Software\\R-core\\R64" "HKCU\\Software\\R-core\\R" "HKLM\\Software\\R-core\\R64" "HKLM\\Software\\R-core\\R") do call :registro %%K
 rem ${t('2. Pastas habituais; fica a de maior nome.', '2. Usual folders; the last name wins.')}
-if not defined RSCRIPT for /d %%D in ("%ProgramFiles%\\R\\R-*" "%LocalAppData%\\Programs\\R\\R-*") do if exist "%%~D\\bin\\Rscript.exe" set "RSCRIPT=%%~D\\bin\\Rscript.exe"
+for %%K in ("%ProgramW6432%\\R" "%ProgramFiles%\\R" "%LocalAppData%\\Programs\\R") do call :pasta %%K
 rem ${t('3. O PATH.', '3. The PATH.')}
 if not defined RSCRIPT for %%P in (Rscript.exe) do if not "%%~$PATH:P"=="" set "RSCRIPT=%%~$PATH:P"
 if not defined RSCRIPT goto semr
@@ -35,7 +38,9 @@ echo.
 if not errorlevel 1 goto fim
 if errorlevel 3 goto erro
 rem ${t('Sem internet: usa o que a primeira vez deixou instalado.', 'No internet: use what the first run left installed.')}
-"%RSCRIPT%" -e "plsweb::abrir()"
+echo.
+echo ${t('Sem acesso ao site. Abrindo a copia instalada neste computador.', 'The site is out of reach. Opening the copy installed on this computer.')}
+"%RSCRIPT%" -e "options(plsweb.ingles=${t('FALSE', 'TRUE')});plsweb::abrir()"
 if not errorlevel 1 goto fim
 
 :erro
@@ -53,7 +58,12 @@ goto fim
 
 :registro
 if defined RSCRIPT exit /b
-for /f "tokens=2,*" %%A in ('reg query %1 /v InstallPath 2^>nul') do if exist "%%B\\bin\\Rscript.exe" set "RSCRIPT=%%B\\bin\\Rscript.exe"
+for /f "tokens=2,*" %%A in ('reg query %1 /v InstallPath /reg:64 2^>nul') do if exist "%%B\\bin\\Rscript.exe" set "RSCRIPT=%%B\\bin\\Rscript.exe"
+exit /b
+
+:pasta
+if defined RSCRIPT exit /b
+for /f "delims=" %%D in ('dir /b /ad "%~1\\R-*" 2^>nul') do if exist "%~1\\%%D\\bin\\Rscript.exe" set "RSCRIPT=%~1\\%%D\\bin\\Rscript.exe"
 exit /b
 
 :fim
