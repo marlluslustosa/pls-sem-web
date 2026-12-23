@@ -26,31 +26,45 @@ let onSaveError: (e: unknown) => void = () => {}
 
 async function flush(p: Project) {
   try {
-    await db.projects.put(p)
+    // Antes da gravação: ao sair da página, o que vem depois do `await` pode não rodar.
     localStorage.setItem('plsweb.last', p.id)
+    await db.projects.put(p)
   } catch (e) {
     onSaveError(e)
   }
 }
 
-/** Salva sozinho, meio segundo após a última mudança. */
+/**
+ * Salva sozinho, até meio segundo após uma mudança. O prazo conta da primeira
+ * mudança pendente: se recomeçasse a cada uma, editar sem pausa nunca salvaria.
+ */
 export function startAutosave(onError: (e: unknown) => void): () => void {
   onSaveError = onError
   let last: Project | null = null
+  let pending: Project | null = null
+  const save = () => {
+    clearTimeout(timer)
+    timer = undefined
+    if (pending) void flush(pending)
+    pending = null
+  }
   const stop = useProject.subscribe(({ project }) => {
     if (project === last) return
     last = project
-    clearTimeout(timer)
-    if (project) timer = setTimeout(() => void flush(project), 500)
+    // Trocar ou fechar o projeto grava o anterior antes, se havia algo pendente.
+    if (pending && pending.id !== project?.id) save()
+    pending = project
+    if (project) timer ??= setTimeout(save, 500)
   })
   const now = () => {
-    const p = useProject.getState().project
-    if (p && document.visibilityState === 'hidden') void flush(p)
+    if (document.visibilityState === 'hidden') save()
   }
   document.addEventListener('visibilitychange', now)
+  window.addEventListener('pagehide', save)
   return () => {
     stop()
     document.removeEventListener('visibilitychange', now)
+    window.removeEventListener('pagehide', save)
   }
 }
 

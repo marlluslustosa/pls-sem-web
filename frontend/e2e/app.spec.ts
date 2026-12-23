@@ -76,6 +76,20 @@ test('montar a partir dos dados, desfazer, refazer e recarregar', async ({ app }
   await expect(app.getByText('dados', { exact: true }).first()).toBeVisible()
 })
 
+test('editar sem pausa e recarregar na hora não perde o trabalho', async ({ app }) => {
+  await example(app, 'modelo simples')
+  await app.locator('.react-flow__node', { hasText: 'COMP' }).first().click()
+  const name = app.getByLabel('Nome', { exact: true })
+  // Menos de meio segundo entre mudanças, por mais de dois segundos.
+  for (let i = 1; i <= 12; i++) {
+    await name.fill(`EDIT${i}`)
+    await name.press('Enter')
+    await app.waitForTimeout(180)
+  }
+  await app.reload()
+  await expect(app.locator('.canvas')).toContainText('EDIT12')
+})
+
 test('excluir, renomear, inverter e desfazer atualizam os números', async ({ app }) => {
   await example(app, 'modelo simples')
   const c = await center(app, 'LIKE')
