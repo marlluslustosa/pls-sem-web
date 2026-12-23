@@ -56,6 +56,7 @@ kbd { font: 11.5px var(--mono); color: var(--muted); white-space: nowrap; }
 .button.danger { color: var(--bad); border-color: #dfb4af; }
 .button.danger:hover { background: var(--bad-soft); border-color: var(--bad); }
 .button.block { width: 100%; }
+.button.small { padding: 4px 9px; }
 .tool { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 5px; white-space: nowrap; }
 .tool:hover:not(:disabled) { background: var(--accent-soft); }
 .tool[aria-pressed='true'] { background: var(--accent); color: #fff; }
@@ -346,6 +347,7 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .doors button:first-child:hover { background: var(--accent-dark); }
 .start-columns { display: grid; grid-template-columns: 1fr 1.7fr; gap: 40px; align-items: start; }
 .start-columns h2 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+.start-columns section > .button { margin: 12px 0; }
 .start-columns .aside { margin-top: 26px; color: var(--muted); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .cards button { height: 100%; width: 100%; display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; }
@@ -372,6 +374,9 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .tutorial footer { justify-content: flex-end; margin-top: 10px; }
 .tutorial .done { color: var(--ok); }
 
+@media (max-width: 1240px) {
+  .topbar-end .videos span { display: none; }
+}
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 200px 1fr 250px; }
   .toolbar .tool span { display: none; }

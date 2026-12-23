@@ -115,7 +115,7 @@ export const smartpls: { from: Text; here: Text }[] = [
   { from: { pt: 'Calculate, PLSpredict', en: 'Calculate, PLSpredict' }, here: { pt: 'Calcular, PLSpredict', en: 'Calculate, PLSpredict' } },
   { from: { pt: 'Report', en: 'Report' }, here: { pt: 'Aba Relatório, com critério e recomendação em cada tabela', en: 'Report tab, with criterion and recommendation in each table' } },
   { from: { pt: 'Construct reliability and validity', en: 'Construct reliability and validity' }, here: { pt: 'Relatório, Confiabilidade e validade convergente', en: 'Report, Reliability and convergent validity' } },
-  { from: { pt: 'Export to Excel, HTML, R', en: 'Export to Excel, HTML, R' }, here: { pt: 'Menu Arquivo para Excel e HTML; menu R para o script', en: 'File menu for Excel and HTML; R menu for the script' } },
+  { from: { pt: 'Export to Excel, HTML, R', en: 'Export to Excel, HTML, R' }, here: { pt: 'Botão Exportar, no alto da tela', en: 'Export button, at the top of the screen' } },
 ]
 
 export const shortcuts: { keys: string; what: Text }[] = [

@@ -1,5 +1,6 @@
 import { Upload } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
+import { recordOpen } from '../audit/record.ts'
 import { guessMissingCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { uid } from '../model/types.ts'
@@ -71,7 +72,10 @@ export function Import() {
 
   const confirm = () => {
     if (!table) return
-    if (!project) open(newProject(name || t('Meu projeto', 'My project'), t('Modelo 1', 'Model 1')))
+    if (!project) {
+      open(newProject(name || t('Meu projeto', 'My project'), t('Modelo 1', 'Model 1')))
+      recordOpen('new')
+    }
     setDataset({ revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing })
     set({ dialog: null, view: 'data' })
     toast(t(`${table.rows} casos e ${table.columns.length} colunas importados.`, `${table.rows} cases and ${table.columns.length} columns imported.`), 'ok')

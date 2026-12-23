@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { record, recordOpen } from '../audit/record.ts'
 import { projectSchema, useProject, type Project } from './project.ts'
 import { readPlace } from './screen.ts'
 import { useUi } from './ui.ts'
@@ -56,11 +57,15 @@ export interface ProjectInfo {
 
 export async function listProjects(): Promise<ProjectInfo[]> {
   await recovered
-  const all = await db.projects.orderBy('updatedAt').reverse().toArray()
-  return all.map(({ id, name, updatedAt }) => ({ id, name, updatedAt }))
+  // Um projeto recém-aberto ainda pode não ter chegado ao banco.
+  const all = new Map((await db.projects.toArray()).map((p) => [p.id, p]))
+  unsaved.forEach((p) => all.set(p.id, p))
+  return [...all.values()].map(({ id, name, updatedAt }) => ({ id, name, updatedAt })).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 export async function loadProject(id: string): Promise<Project | null> {
   await recovered
+  const pending = unsaved.get(id)
+  if (pending) return pending
   const parsed = projectSchema.safeParse(await db.projects.get(id))
   if (!parsed.success) return null
   if (parsed.data.dataset) storedData.set(id, parsed.data.dataset.revision)
@@ -140,6 +145,8 @@ export async function restoreLast(): Promise<void> {
   if (!p) return
   useProject.getState().open(p)
   if (place) useUi.setState(place.screen)
+  if (p.audit.entries.length) record({ kind: 'resume' })
+  else recordOpen('first')
 }
 
 export function parseProjectFile(text: string): Project {

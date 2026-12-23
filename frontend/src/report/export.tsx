@@ -1,12 +1,17 @@
+import { record } from '../audit/record.ts'
 import { diagramLabels } from '../editor/labels.ts'
 import { constructScores } from '../core/estimate.ts'
 import { translator, useLangStore } from '../i18n.ts'
-import { currentResults } from '../state/analysis.ts'
+import { toEngine } from '../model/toEngine.ts'
+import { validate } from '../model/validate.ts'
+import { currentResults, type Results } from '../state/analysis.ts'
 import { currentModel, useProject } from '../state/project.ts'
-import { useUi } from '../state/ui.ts'
+import { currentScreen, useUi } from '../state/ui.ts'
 import { download, safeName } from '../ui/files.ts'
 import { buildReport } from './build.ts'
+import { reportFacts } from './facts.ts'
 import { figureSvg, toPng } from './figure.tsx'
+import { rScript } from './rcode.ts'
 import { escapeHtml, tableHtml } from './render.ts'
 import type { Section } from './types.ts'
 
@@ -17,10 +22,41 @@ function context() {
   const model = currentModel()!
   const results = currentResults()
   const name = safeName(`${project.name} - ${model.name}`)
-  const sections = project.dataset ? buildReport({ model, dataset: project.dataset, settings: project.settings, results, lang }).sections : []
+  const sections = project.dataset && results.input && results.estimate
+    ? buildReport({ model, facts: reportFacts(model, project.dataset, results.input), settings: project.settings, results, lang }).sections : []
   const ui = useUi.getState()
   const figure = () => figureSvg(model, diagramLabels(results, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang), results.input)
   return { lang, t, project, model, results, name, sections, figure, toast: ui.toast }
+}
+
+/**
+ * O projeto inteiro em um só arquivo JSON. O bloco `derived` traz o código R e o
+ * desenho já prontos, para quem abrir o arquivo sem a ferramenta; ao importar,
+ * ele é ignorado e refeito a partir do modelo.
+ */
+export function exportProject(): void {
+  if (!useProject.getState().project) return
+  // Antes de ler: o próprio arquivo registra que foi exportado.
+  record({ kind: 'file', what: 'project', name: `${safeName(useProject.getState().project!.name)}.plsweb` })
+  const project = useProject.getState().project!
+  const { lang } = useLangStore.getState()
+  const t = translator(lang)
+  const results = currentResults()
+  const ui = useUi.getState()
+  const none: Results = { input: null, estimate: null, bootstrap: null, prediction: null, staleBootstrap: false, stalePrediction: false, failure: null }
+  const derived = project.models.map((model) => {
+    const valid = !!project.dataset && validate(model, project.dataset, (pt) => pt).every((i) => i.level !== 'error')
+    const input = valid ? toEngine(model, project.dataset!, project.settings) : null
+    const active = model.id === project.activeModel
+    const labels = diagramLabels(active ? results : none, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang)
+    return {
+      model: model.name,
+      script: input ? rScript(input, { modelName: model.name, bootstrap: active ? results.bootstrap : null }, t) : null,
+      svg: model.constructs.length ? figureSvg(model, labels, input).svg : null,
+    }
+  })
+  download(`${safeName(project.name)}.plsweb`, JSON.stringify({ ...project, screen: currentScreen(), derived }), 'application/json')
+  ui.toast(t('Projeto completo salvo na pasta de downloads. Use Importar para continuar em outro computador.', 'Whole project saved to the downloads folder. Use Import to continue on another computer.'), 'ok')
 }
 
 /** Nome de aba válido no Excel: até 31 caracteres, sem símbolos reservados e sem repetição. */
@@ -62,6 +98,7 @@ export async function exportWorkbook(): Promise<void> {
     ]
     return { sheet: sheetName(s.title, used), data, columns: [{ width: 34 }, ...Array.from({ length: width }, () => ({ width: 16 }))] }
   })
+  record({ kind: 'file', what: 'xlsx', name: `${name}.xlsx` })
   download(`${name}.xlsx`, await write(sheets).toBlob())
   toast(t('Relatório salvo em Excel na pasta de downloads.', 'Report saved as Excel to the downloads folder.'), 'ok')
 }
@@ -83,6 +120,7 @@ export function exportHtml(): void {
 body{font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#1c2b33;max-width:1100px;margin:40px auto;padding:0 24px}h1{font-size:26px}h2{font-size:20px;margin-top:44px;border-top:1px solid #d5dcdf;padding-top:20px}
 .t{overflow-x:auto;margin:14px 0 22px}.n{color:#55646c;font-size:13px}svg{max-width:100%;height:auto}small.ok{color:#22684a}small.warn{color:#8a5a00}small.bad{color:#a02c22}li{margin:4px 0}</style>
 <h1>${escapeHtml(model.name)}</h1><p>${escapeHtml(project.name)}. ${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US')}</p>${figure().svg}${sections.map((s) => sectionHtml(s, lang)).join('')}</html>`
+  record({ kind: 'file', what: 'html', name: `${name}.html` })
   download(`${name}.html`, html, 'text/html;charset=utf-8')
   toast(t('Relatório salvo em HTML na pasta de downloads.', 'Report saved as HTML to the downloads folder.'), 'ok')
 }
@@ -90,6 +128,7 @@ body{font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#1c2b33;max-width:1100px;ma
 export function exportFigure(kind: 'svg' | 'png'): void {
   const { name, figure, t, toast } = context()
   const f = figure()
+  record({ kind: 'file', what: kind, name: `${name}.${kind}` })
   const done = () => toast(t('Figura salva na pasta de downloads.', 'Figure saved to the downloads folder.'), 'ok')
   if (kind === 'svg') {
     download(`${name}.svg`, f.svg, 'image/svg+xml;charset=utf-8')
@@ -116,6 +155,8 @@ export function exportScores(): void {
     ids.map((id) => quote(input.label[id])).join(sep),
     ...scores[0].map((_, r) => scores.map((s) => s[r].toFixed(6).replace('.', dec)).join(sep)),
   ]
-  download(`${name} - ${t('escores', 'scores')}.csv`, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8')
+  const file = `${name} - ${t('escores', 'scores')}.csv`
+  record({ kind: 'file', what: 'scores', name: file })
+  download(file, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8')
   toast(t('Escores salvos em CSV na pasta de downloads.', 'Scores saved as CSV to the downloads folder.'), 'ok')
 }

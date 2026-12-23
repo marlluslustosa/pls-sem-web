@@ -1,0 +1,149 @@
+import type { Prediction } from '../contract/engine.ts'
+import { translator, useLangStore } from '../i18n.ts'
+import type { EngineInput } from '../model/toEngine.ts'
+import type { Model, Settings } from '../model/types.ts'
+import type { Results } from '../state/analysis.ts'
+import { currentModel, travelling, useProject, type BootstrapSummary, type Project } from '../state/project.ts'
+import { useUi } from '../state/ui.ts'
+import { reportFacts, type ReportFacts } from '../report/facts.ts'
+import { diffProject, openState } from './diff.ts'
+import type { Action, Entry, How } from './log.ts'
+
+/**
+ * Tudo o que é preciso para refazer as tabelas de um cálculo como estavam na
+ * hora, sem depender dos dados: uma célula corrigida depois não muda o passado.
+ */
+export interface Snapshot {
+  model: Model
+  settings: Settings
+  facts: ReportFacts
+  input: EngineInput
+  estimate: NonNullable<Results['estimate']>
+}
+export type StoredResult = BootstrapSummary | Prediction
+
+/** Identificador curto e estável de um conteúdo (cyrb53). */
+function hash(text: string): string {
+  let [a, b] = [0xdeadbeef, 0x41c6ce57]
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i)
+    a = Math.imul(a ^ c, 2654435761)
+    b = Math.imul(b ^ c, 1597334677)
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36)
+}
+
+/** O que foi clicado na tela inicial, antes de haver um projeto que o guarde. */
+let early: Entry[] = []
+
+export function record(...actions: Action[]): void {
+  const at = Date.now()
+  const entries = actions.map((a): Entry => ({ ...a, at }))
+  if (useProject.getState().project) useProject.getState().log(entries)
+  else early = [...early, ...entries].slice(-40)
+}
+
+/** Depois de `open`: marca o ponto de partida, com o conteúdo do projeto naquele instante. */
+export function recordOpen(how: How): void {
+  const { project, log } = useProject.getState()
+  if (!project) return
+  log([...early, { kind: 'open', how, name: project.name, state: openState(project), at: Date.now() }])
+  early = []
+}
+
+function keep(id: string, value: unknown): string {
+  const { project, keepSnapshot } = useProject.getState()
+  if (project && !(id in project.audit.snapshots)) keepSnapshot(id, value)
+  return id
+}
+const keepResult = (key: string, value: StoredResult) => keep(`r${hash(key + JSON.stringify(value))}`, value)
+
+/** Guarda os números que estão na tela e devolve por onde achá-los. */
+export function snapshot(r: Results): { snap: string; boot: string | null; pred: string | null } | null {
+  const { project } = useProject.getState()
+  const model = currentModel()
+  if (!project?.dataset || !model || !r.input || !r.estimate) return null
+  const { input, estimate } = r
+  const id = `s${hash(JSON.stringify([input.key, input.label, estimate.engine, estimate.engineVersion, model.name]))}`
+  if (!(id in project.audit.snapshots))
+    keep(id, { model, settings: project.settings, facts: reportFacts(model, project.dataset, input), input: { ...input, data: [] }, estimate } satisfies Snapshot)
+  return {
+    snap: id,
+    boot: r.bootstrap && keepResult(input.key, r.bootstrap),
+    pred: r.prediction && keepResult(input.key, r.prediction),
+  }
+}
+
+// ------------------------------------------------------------------ cliques e campos
+const text = (el: Element | null | undefined): string => {
+  if (!el) return ''
+  const copy = el.cloneNode(true) as Element
+  copy.querySelectorAll('small, kbd, svg, input, select, .sr-only').forEach((x) => x.remove())
+  return (copy.textContent ?? '').replace(/\s+/g, ' ').trim()
+}
+const labelOf = (el: Element): string =>
+  (el.getAttribute('aria-label') || text(el) || el.getAttribute('title') || (el.id && text(document.querySelector(`label[for="${CSS.escape(el.id)}"]`))) || text(el.closest('label'))).slice(0, 120)
+
+function placeOf(el: Element): string {
+  const t = translator(useLangStore.getState().lang)
+  const dialog = el.closest('[role="dialog"]')
+  if (dialog) return text(dialog.querySelector('h2')) || t('janela', 'dialog')
+  const menu = el.closest('[role="menu"]')
+  if (menu) {
+    const trigger = document.getElementById(menu.getAttribute('aria-labelledby') ?? '')
+    return `Menu ${trigger ? labelOf(trigger) : ''}`.trim()
+  }
+  if (el.closest('.guide')) return t('Rodapé', 'Footer')
+  if (el.closest('.tutorial')) return t('Tutorial guiado', 'Guided tutorial')
+  if (!useProject.getState().project) return t('Tela inicial', 'Home screen')
+  if (el.closest('.topbar')) return t('Barra superior', 'Top bar')
+  const { view } = useUi.getState()
+  return view === 'data' ? t('Dados', 'Data') : view === 'report' ? t('Relatório', 'Report') : t('Modelo', 'Model')
+}
+
+const CLICKABLE = 'button, a[href], [role="menuitem"], [role="menuitemradio"], [role="tab"], input[type="checkbox"], input[type="radio"]'
+function onClick(e: MouseEvent) {
+  const el = (e.target as Element | null)?.closest?.(CLICKABLE)
+  if (!el || el.closest('[data-private]')) return
+  const label = labelOf(el)
+  if (!label) return
+  const box = el instanceof HTMLInputElement ? (el.checked ? ` ${translator(useLangStore.getState().lang)('(marcado)', '(checked)')}` : ` ${translator(useLangStore.getState().lang)('(desmarcado)', '(unchecked)')}`) : ''
+  record({ kind: 'click', label: label + box, place: placeOf(el) })
+}
+function onChange(e: Event) {
+  const el = e.target
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) || el.closest('[data-private]')) return
+  if (el instanceof HTMLInputElement && ['checkbox', 'radio'].includes(el.type)) return
+  const value =
+    el instanceof HTMLSelectElement ? (el.selectedOptions[0]?.textContent ?? '')
+    : el instanceof HTMLInputElement && el.type === 'file' ? [...(el.files ?? [])].map((f) => f.name).join(', ')
+    // O código do console entra inteiro quando é executado.
+    : el instanceof HTMLTextAreaElement ? `${el.value.slice(0, 60)}${el.value.length > 60 ? '…' : ''}`
+    : el.value.slice(0, 200)
+  record({ kind: 'field', label: labelOf(el) || (el instanceof HTMLInputElement && el.type === 'file' ? translator(useLangStore.getState().lang)('Arquivo', 'File') : ''), value, place: placeOf(el) })
+}
+
+/** Observa o projeto e a página. Precisa começar depois de restaurar o último projeto. */
+export function startRecorder(): () => void {
+  let last: Project | null = useProject.getState().project
+  const stop = useProject.subscribe(() => {
+    const now = useProject.getState().project
+    const before = last
+    // Antes de gravar: a própria gravação chama esta função de novo.
+    last = now
+    if (!before || !now || before === now || before.id !== now.id) return
+    const actions = diffProject(before, now)
+    if (!actions.length) return
+    const at = Date.now()
+    useProject.getState().log(actions.map((a): Entry => ({ ...a, at, ...(travelling.via ? { via: travelling.via } : {}) })))
+  })
+  document.addEventListener('click', onClick, true)
+  document.addEventListener('change', onChange, true)
+  return () => {
+    stop()
+    document.removeEventListener('click', onClick, true)
+    document.removeEventListener('change', onChange, true)
+  }
+}

@@ -1,5 +1,6 @@
 import { FileUp, Waypoints } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { record } from '../audit/record.ts'
 import { describe, parseCell, type Describe } from '../data/import.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
@@ -90,6 +91,13 @@ export function DataView() {
   const [page, setPage] = useState(0)
   const [codes, setCodes] = useState<string | null>(null)
   const stats = useMemo(() => dataset?.columns.map((c) => describe(c, dataset.missingCodes)) ?? [], [dataset])
+  useEffect(() => {
+    if (!dataset || tab !== 'stats') return
+    const { revision, name, rows, missingCodes: codes } = dataset
+    const { entries } = useProject.getState().project!.audit
+    if (entries.some((e) => e.kind === 'explore' && e.revision === revision && e.codes.join() === codes.join())) return
+    record({ kind: 'explore', revision, name, rows, codes, stats })
+  }, [dataset, tab, stats])
   if (!dataset)
     return (
       <main className="page empty">

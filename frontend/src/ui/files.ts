@@ -1,5 +1,8 @@
+import type { How } from '../audit/log.ts'
+import { recordOpen } from '../audit/record.ts'
 import type { T } from '../i18n.ts'
-import { parseProjectFile } from '../state/storage.ts'
+import { uid } from '../model/types.ts'
+import { loadProject, parseProjectFile } from '../state/storage.ts'
 import { useProject, type Project } from '../state/project.ts'
 import { firstScreen, useUi } from '../state/ui.ts'
 
@@ -14,13 +17,6 @@ export function download(name: string, content: Blob | string, type = 'text/plai
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-export function saveProjectFile(t: T): void {
-  const p = useProject.getState().project
-  if (!p) return
-  download(`${safeName(p.name)}.plsweb`, JSON.stringify(p), 'application/json')
-  useUi.getState().toast(t('Projeto salvo na pasta de downloads.', 'Project saved to the downloads folder.'), 'ok')
-}
-
 export function openProjectFile(t: T): void {
   const input = document.createElement('input')
   input.type = 'file'
@@ -29,7 +25,17 @@ export function openProjectFile(t: T): void {
     const f = input.files?.[0]
     if (!f) return
     try {
-      openProject(parseProjectFile(await f.text()))
+      const p = parseProjectFile(await f.text())
+      const here = await loadProject(p.id)
+      // O projeto deste navegador seguiu adiante: o arquivo abre como cópia, sem apagar nada.
+      const copy = here && here.updatedAt !== p.updatedAt
+      openProject(copy ? { ...p, id: uid('p'), name: `${p.name} (${t('importado', 'imported')})` } : p, copy ? 'copy' : 'file')
+      useUi.getState().toast(
+        copy
+          ? t('Projeto importado como cópia. O que já estava neste navegador continua em Meus projetos.', 'Project imported as a copy. The one already in this browser stays in My projects.')
+          : t('Projeto importado. Continue de onde parou.', 'Project imported. Continue where you left off.'),
+        'ok',
+      )
     } catch {
       useUi.getState().toast(t('Este arquivo não é um projeto válido.', 'This file is not a valid project.'), 'error')
     }
@@ -38,7 +44,8 @@ export function openProjectFile(t: T): void {
 }
 
 /** Abre na tela em que o arquivo foi exportado; os demais, no desenho. */
-export function openProject({ screen, ...project }: Project): void {
+export function openProject({ screen, ...project }: Project, how: How): void {
   useProject.getState().open(project)
+  recordOpen(how)
   useUi.setState({ ...firstScreen, ...screen, tutorial: null, dialog: null, selection: [], tool: 'select', connectFrom: null })
 }

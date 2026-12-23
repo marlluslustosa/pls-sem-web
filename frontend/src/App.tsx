@@ -12,7 +12,7 @@ import { translator, useLangStore } from './i18n.ts'
 import { runEstimate } from './state/analysis.ts'
 import { currentModel, redo, undo, useProject } from './state/project.ts'
 import { useUi, type Tool } from './state/ui.ts'
-import { saveProjectFile } from './ui/files.ts'
+import { exportProject } from './report/export.tsx'
 import { Footer, JobBar, Toasts } from './ui/Footer.tsx'
 import { MenuBar } from './ui/MenuBar.tsx'
 import { DataView } from './views/DataView.tsx'
@@ -35,7 +35,7 @@ function onKey(e: KeyboardEvent) {
   if (!project) return
   if (mod && key === 's') {
     e.preventDefault()
-    saveProjectFile(t)
+    exportProject()
     return
   }
   const el = e.target as HTMLElement

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
+import type { Page } from '@playwright/test'
 import readXlsx from 'read-excel-file/node'
 import { brazilianCsv, center, drag, dragItems, example, expect, paths, seq, test, corp } from './helpers.ts'
 
@@ -180,7 +181,7 @@ test('PLSpredict', async ({ app }) => {
 test('exportações', async ({ app }) => {
   await example(app, 'modelo simples')
   const save = async (item: RegExp) => {
-    await app.getByRole('menuitem', { name: 'Arquivo' }).click()
+    await app.getByRole('button', { name: 'Exportar', exact: true }).click()
     const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: item }).click()])
     return { name: d.suggestedFilename(), path: await d.path() }
   }
@@ -197,15 +198,48 @@ test('exportações', async ({ app }) => {
   const png = await readFile((await save(/PNG/)).path)
   expect(png.subarray(1, 4).toString()).toBe('PNG')
   expect(png.length).toBeGreaterThan(30_000)
-  const csv = await readFile((await save(/escores/)).path, 'utf8')
+  const csv = await readFile((await save(/Escores/)).path, 'utf8')
   expect(csv.split('\r\n')).toHaveLength(345)
-  const project = await save(/Salvar arquivo/)
-  expect(project.name).toBe('Reputação corporativa.plsweb')
+})
 
+test('projeto completo: exporta tudo em um arquivo e importa sem apagar o que já existe', async ({ app, browser, baseURL }) => {
+  await example(app, 'modelo simples')
+  const importar = async (page: Page, buffer: Buffer) => {
+    await page.getByRole('button', { name: 'Importar', exact: true }).click()
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /Projeto completo/ }).click()])
+    await chooser.setFiles({ name: 'x.plsweb', mimeType: 'application/json', buffer })
+  }
+  await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Relatório' }).click()
+  await app.getByRole('button', { name: 'Cargas externas' }).click()
+  await app.getByRole('button', { name: 'Exportar', exact: true }).click()
+  const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /Projeto completo/ }).click()])
+  expect(d.suggestedFilename()).toBe('Reputação corporativa.plsweb')
+  const file = await readFile(await d.path())
+  const json = JSON.parse(file.toString()) as { derived: { script: string; svg: string }[]; dataset: { columns: unknown[] }; models: unknown[] }
+  expect(json.derived[0].script).toContain('estimate_pls(')
+  expect(json.derived[0].svg).toContain('R² 0,295')
+  expect(json.dataset.columns.length).toBeGreaterThan(20)
+
+  // Outro computador: continua na mesma tela.
+  const other = await (await browser.newContext({ locale: 'pt-BR' })).newPage()
+  await other.goto(baseURL!)
+  await importar(other, file)
+  await expect(other.getByRole('heading', { name: 'Cargas externas' })).toBeVisible()
+  await other.context().close()
+
+  // Neste, o projeto mudou depois de exportado: o arquivo vira cópia.
+  await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Modelo' }).click()
+  await app.locator('.react-flow__node', { hasText: 'COMP' }).first().click()
+  await app.keyboard.press('Delete')
+  await expect(app.locator('.react-flow__node')).toHaveCount(3)
+  await importar(app, file)
+  await expect(app.getByText(/importado como cópia/)).toBeVisible()
+  await expect(app.getByRole('row', { name: /^comp_1/ })).toBeVisible()
   await app.getByRole('menuitem', { name: 'Arquivo' }).click()
-  const [chooser] = await Promise.all([app.waitForEvent('filechooser'), app.getByRole('menuitem', { name: /Abrir arquivo/ }).click()])
-  await chooser.setFiles({ name: 'x.plsweb', mimeType: 'application/json', buffer: await readFile(project.path) })
-  await expect(app.locator('.canvas')).toContainText('R² 0,562')
+  await app.getByRole('menuitem', { name: /Meus projetos/ }).click()
+  await expect(app.getByRole('dialog').locator('.project')).toHaveCount(2)
+  await app.getByRole('dialog').locator('.project').filter({ hasNotText: 'importado' }).click()
+  await expect(app.locator('.react-flow__node')).toHaveCount(3)
 })
 
 test('copiar tabela', async ({ app }) => {
@@ -304,7 +338,22 @@ test.describe('em inglês', () => {
         await app.keyboard.press('Escape')
       }
     }
+    for (const drop of ['Import', 'Export']) {
+      const button = app.getByRole('button', { name: drop, exact: true })
+      await button.click()
+      await check()
+      const entries = await app.getByRole('menu').getByRole('menuitem').filter({ hasText: '…' }).allInnerTexts()
+      await app.keyboard.press('Escape')
+      for (const entry of entries) {
+        await button.click()
+        await app.getByRole('menu').getByRole('menuitem', { name: entry.split('\n')[0] }).click()
+        await check()
+        await app.keyboard.press('Escape')
+      }
+    }
     await app.getByRole('navigation', { name: 'Project screens' }).getByRole('button', { name: 'Data' }).click()
+    await check()
+    await app.getByRole('tab', { name: 'Cases' }).click()
     await check()
     await app.getByRole('navigation', { name: 'Project screens' }).getByRole('button', { name: 'Report' }).click()
     for (const b of await app.locator('nav.sections button').all()) {

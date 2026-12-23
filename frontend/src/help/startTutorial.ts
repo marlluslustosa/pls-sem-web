@@ -7,7 +7,7 @@ import { openProject } from '../ui/files.ts'
 export async function startTutorial(): Promise<void> {
   const { lang } = useLangStore.getState()
   try {
-    openProject(await openExample(examples[0], lang, false))
+    openProject(await openExample(examples[0], lang, false), 'tutorial')
     useUi.getState().set({ tutorial: 0, dialog: null })
   } catch {
     const t = translator(lang)

@@ -1,13 +1,13 @@
 import type { Estimate } from '../contract/engine.ts'
 import type { BootstrapStat } from '../core/bootstrap.ts'
-import { constructScores } from '../core/estimate.ts'
 import { mediatedRoutes } from '../core/summary.ts'
 import { formatNumber, translator, type Lang } from '../i18n.ts'
 import { engineLabel } from './names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
-import { isMissing, type Dataset, type Model, type Settings } from '../model/types.ts'
+import type { Model, Settings } from '../model/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapRow } from '../state/project.ts'
+import type { ReportFacts } from './facts.ts'
 import { MAIN, screenCite, type RefKey } from './references.ts'
 import type { Cell, Criterion, Missing, Row, Section, SlopePlot, Status, Table } from './types.ts'
 
@@ -19,7 +19,7 @@ const other = (ref: RefKey, text: string, page?: string): Criterion => ({ ...fro
 
 export interface ReportInput {
   model: Model
-  dataset: Dataset
+  facts: ReportFacts
   settings: Settings
   results: Results
   lang: Lang
@@ -30,7 +30,7 @@ const range = (v: number | null, bad: number, ok: number, tooHigh?: number): Sta
 
 export const significant = (s: Pick<BootstrapStat, 'p'>, alpha: number) => s.p !== null && s.p < alpha
 
-export function buildReport({ model, dataset, settings, results, lang }: ReportInput): { sections: Section[]; missing: Missing[] } {
+export function buildReport({ model, facts, settings, results, lang }: ReportInput): { sections: Section[]; missing: Missing[] } {
   const { estimate: e, input, bootstrap: b, prediction } = results
   if (!e || !input) return { sections: [], missing: [] }
   const t = translator(lang)
@@ -469,12 +469,11 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
 
   // --------------------------------------------------------------------- moderação
   if (spec.interactions.length) {
-    const { products } = constructScores(spec, input.data)
     const rows: Row[] = []
     const slopes: Row[] = []
     const plots: SlopePlot[] = []
     for (const term of spec.interactions) {
-      const { mean, sd } = products.get(term.id)!
+      const { mean, sd } = facts.products[term.id]
       for (const [, to] of spec.paths.filter(([from]) => from === term.id)) {
         const j = at.get(to)!
         const [bx, bm, bi] = [term.iv, term.moderator, term.id].map((id) => e.paths[at.get(id)!][j] ?? 0)
@@ -564,8 +563,6 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
   }
 
   // ------------------------------------------------------------------ configuração
-  const used = new Set(model.constructs.flatMap((c) => c.items))
-  const lost = dataset.columns.filter((c) => used.has(c.name) && c.kind === 'number').reduce((s, c) => s + (c.values as (number | null)[]).filter((v) => isMissing(v, dataset.missingCodes)).length, 0)
   const pair = (head: string, v: string | number): Row => ({ head, cells: [{ v, digits: 0 }] })
   add({
     id: 'config', group: 'config', title: t('Configuração do cálculo', 'Calculation settings'),
@@ -574,8 +571,8 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
     tables: [{
       corner: t('Item', 'Item'), columns: [t('Valor', 'Value')],
       rows: [
-        pair(t('Modelo', 'Model'), model.name), pair(t('Dados', 'Data'), dataset.name), pair(t('Casos no arquivo', 'Cases in the file'), dataset.rows), pair(t('Casos usados', 'Cases used'), e.n),
-        pair(t('Células ausentes nos indicadores usados', 'Missing cells in the indicators used'), lost),
+        pair(t('Modelo', 'Model'), model.name), pair(t('Dados', 'Data'), facts.data), pair(t('Casos no arquivo', 'Cases in the file'), facts.rows), pair(t('Casos usados', 'Cases used'), e.n),
+        pair(t('Células ausentes nos indicadores usados', 'Missing cells in the indicators used'), facts.lost),
         pair(t('Tratamento de ausentes', 'Missing value treatment'), settings.missing === 'mean' ? t('substituição pela média', 'mean replacement') : t('exclusão do caso', 'casewise deletion')),
         pair(t('Esquema de ponderação', 'Weighting scheme'), settings.scheme === 'path' ? t('caminhos', 'path') : t('fatorial', 'factor')),
         pair(t('Iterações até convergir', 'Iterations to converge'), e.iterations), pair(t('Convergiu', 'Converged'), e.converged ? t('sim', 'yes') : t('não', 'no')),

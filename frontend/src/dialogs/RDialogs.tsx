@@ -1,5 +1,6 @@
 import { Copy, Download, Play, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { record } from '../audit/record.ts'
 import type { Estimate } from '../contract/engine.ts'
 import { localInfo, openedByR, runLocalCode, setLocalCores, type LocalInfo } from '../engines/local.ts'
 import { interruptConsole, onWebrPhase, runWebrCode, webrPhase, type Phase } from '../engines/webr.ts'
@@ -28,9 +29,18 @@ export function RCode() {
       lead={t('Script do pacote seminr equivalente ao seu desenho. Anexe-o ao artigo para que outros repitam a análise.', 'Script for the seminr package equivalent to your drawing. Attach it to your paper so others can repeat the analysis.')}
       footer={
         <>
-          <button className="button" onClick={() => void navigator.clipboard.writeText(code).then(() => toast(t('Código copiado.', 'Code copied.'), 'ok'))}><Copy />{t('Copiar', 'Copy')}</button>
-          <button className="button" onClick={() => download(rObjects(t).dataFile, rData(input!), 'text/csv;charset=utf-8')} disabled={!input}><Download />{rObjects(t).dataFile}</button>
-          <button className="button primary" onClick={() => download(rObjects(t).scriptFile, code)} disabled={!input}><Download />{rObjects(t).scriptFile}</button>
+          <button className="button" onClick={() => void navigator.clipboard.writeText(code).then(() => {
+            record({ kind: 'copy', what: 'code', title: model.name })
+            toast(t('Código copiado.', 'Code copied.'), 'ok')
+          })}><Copy />{t('Copiar', 'Copy')}</button>
+          <button className="button" onClick={() => {
+            record({ kind: 'file', what: 'rdata', name: rObjects(t).dataFile })
+            download(rObjects(t).dataFile, rData(input!), 'text/csv;charset=utf-8')
+          }} disabled={!input}><Download />{rObjects(t).dataFile}</button>
+          <button className="button primary" onClick={() => {
+            record({ kind: 'file', what: 'rscript', name: rObjects(t).scriptFile })
+            download(rObjects(t).scriptFile, code)
+          }} disabled={!input}><Download />{rObjects(t).scriptFile}</button>
         </>
       }
     >
@@ -66,7 +76,14 @@ export function RConsole() {
     input ? `summary(${rObjects(t).model})$paths` : `${rObjects(t).data} <- corp_rep_data\n${rObjects(t).model} <- estimate_pls(\n  data = ${rObjects(t).data},\n  measurement_model = constructs(\n    composite("COMP", multi_items("comp_", 1:3)),\n    composite("LIKE", multi_items("like_", 1:3)),\n    composite("CUSL", multi_items("cusl_", 1:3))\n  ),\n  structural_model = relationships(\n    paths(from = c("COMP", "LIKE"), to = "CUSL")\n  )\n)`)
   // O código fica no projeto: fechar a janela ou recarregar a página não o apaga.
   const code = kept ?? first
-  const [out, setOut] = useState<{ text: string; error: boolean; model: unknown } | null>(null)
+  const [out, setOut] = useState<{ text: string; error: boolean; model: unknown } | null>(() => {
+    const last = useProject.getState().project!.audit.entries.findLast((e) => e.kind === 'console')
+    return last && last.code === kept ? { text: last.output, error: last.error, model: null } : null
+  })
+  const done = (text: string, error: boolean, model: unknown) => {
+    record({ kind: 'console', code, output: text.slice(0, 6000), error, engine: local ? 'local' : 'webr' })
+    setOut({ text, error, model })
+  }
   const [busy, setBusy] = useState(false)
   const local = openedByR || engine === 'local'
   const run = async () => {
@@ -79,9 +96,9 @@ export function RConsole() {
       }))
       const request = { lang, columns, ...(input ? readableSpec(input) : {}) }
       const r = await (local ? runLocalCode(code, request) : runWebrCode(code, request))
-      setOut({ text: r.output, error: false, model: r.model })
+      done(r.output, false, r.model)
     } catch (e) {
-      setOut({ text: explain(e, t), error: true, model: null })
+      done(explain(e, t), true, null)
     }
     setBusy(false)
   }
@@ -100,7 +117,7 @@ export function RConsole() {
     openProject({
       ...newProject(t('Projeto do R', 'Project from R'), model.name), models: [model], activeModel: model.id,
       dataset: { revision: uid('d'), name: 'R', rows: columns[0]?.values.length ?? 0, missingCodes: [], columns: columns.map((c) => ({ ...c, kind: 'number' as const })) },
-    })
+    }, 'r')
     toast(t('O modelo usa outros dados e abriu como projeto novo. O anterior está em Meus projetos.', 'The model uses other data and opened as a new project. The previous one is in My projects.'), 'ok')
   }
   return (
@@ -147,6 +164,9 @@ function readableSpec({ spec, data, label }: EngineInput) {
   }
 }
 
+/** Diferença abaixo da qual os dois cálculos são o mesmo número. */
+const SAME = 1e-5
+
 /** Compara, número a número, o núcleo rápido com o seminr rodando em R. */
 function compare(a: Estimate, b: Estimate): { name: string; count: number; max: number }[] {
   const flat = (v: unknown): (number | null)[] => (Array.isArray(v) ? v.flatMap(flat) : [v as number | null])
@@ -182,13 +202,16 @@ export function Verify() {
     const signal = new AbortController().signal
     try {
       const [mine, r] = await Promise.all([engines.core.estimate(input.spec, input.data, signal), engines[target].estimate(input.spec, input.data, signal)])
-      setState({ rows: compare(mine, r), version: r.engineVersion })
+      const rows = compare(mine, r)
+      const max = Math.max(...rows.map((x) => x.max))
+      record({ kind: 'verify', target, version: r.engineVersion, same: max < SAME, max: Number.isFinite(max) ? max : -1, values: rows.reduce((s, x) => s + x.count, 0) })
+      setState({ rows, version: r.engineVersion })
     } catch (e) {
       setState({ error: explain(e, t) })
     }
   }
   const rows = state && typeof state === 'object' && 'rows' in state ? state.rows : null
-  const same = rows?.every((r) => r.max < 1e-5)
+  const same = rows?.every((r) => r.max < SAME)
   const sci = (v: number) => (v === Infinity ? t('ausente em um dos lados', 'missing on one side') : v === 0 ? '0' : v.toExponential(1))
   return (
     <Modal
@@ -280,7 +303,7 @@ export function LocalR() {
             </>
           )}
           <p className="hint">{t('Na primeira vez, instala sozinho o que falta e pode levar alguns minutos. Depois, abre em segundos. Só este computador consegue acessá-la.', 'The first time, it installs what is missing and may take a few minutes. After that, it opens in seconds. Only this computer can access it.')}</p>
-          <p className="hint">{t('Para levar este projeto, use Arquivo, Salvar arquivo .plsweb, e abra-o na nova aba.', 'To take this project along, use File, Save .plsweb file, and open it in the new tab.')} {t('Ainda não tem o R?', 'No R yet?')} <a href="https://cran.r-project.org/" target="_blank" rel="noreferrer">{t('Baixe no site oficial', 'Get it from the official site')}</a>.</p>
+          <p className="hint">{t('Para levar este projeto, use Exportar, Projeto completo, e Importar na nova aba.', 'To take this project along, use Export, Whole project, and Import in the new tab.')} {t('Ainda não tem o R?', 'No R yet?')} <a href="https://cran.r-project.org/" target="_blank" rel="noreferrer">{t('Baixe no site oficial', 'Get it from the official site')}</a>.</p>
         </>
       )}
     </Modal>

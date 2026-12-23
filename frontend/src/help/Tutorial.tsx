@@ -66,7 +66,7 @@ const steps: Step[] = [
   },
   {
     title: { pt: 'Pronto', en: 'Done' },
-    text: { pt: 'Você fez a análise completa: dados, modelo, cálculo e interpretação. Agora importe os seus dados pelo menu Arquivo. O tutorial fica em Ajuda.', en: 'You completed the whole analysis: data, model, calculation and interpretation. Now import your own data from the File menu. The tutorial stays under Help.' },
+    text: { pt: 'Você fez a análise completa: dados, modelo, cálculo e interpretação. Agora traga os seus dados pelo botão Importar, no alto. O tutorial fica em Ajuda.', en: 'You completed the whole analysis: data, model, calculation and interpretation. Now bring your own data with the Import button at the top. The tutorial stays under Help.' },
   },
 ]
 

@@ -1,0 +1,61 @@
+import { ChevronDown, Download, FolderOpen } from 'lucide-react'
+import { DropdownMenu } from 'radix-ui'
+import type { ReactNode } from 'react'
+import { useT } from '../i18n.ts'
+import { exportFigure, exportHtml, exportProject, exportScores, exportWorkbook } from '../report/export.tsx'
+import { useResults } from '../state/analysis.ts'
+import { useModel, useProject } from '../state/project.ts'
+import { useUi } from '../state/ui.ts'
+import { openProjectFile } from './files.ts'
+
+function Entry({ children, about, onSelect, disabled, keys }: { children: ReactNode; about?: string; onSelect: () => void; disabled?: boolean; keys?: string }) {
+  return (
+    <DropdownMenu.Item className={`menu-item ${about ? 'tall' : ''}`} onSelect={onSelect} disabled={disabled}>
+      <span>{children}{keys ? <> <kbd>{keys}</kbd></> : null}</span>{about ? <small>{about}</small> : null}
+    </DropdownMenu.Item>
+  )
+}
+
+function Drop({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger className="button small">{icon}{label}<ChevronDown className="caret" /></DropdownMenu.Trigger>
+      <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="end" sideOffset={4}>{children}</DropdownMenu.Content></DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
+/** Trazer e levar trabalho, sempre à vista na barra de cima. */
+export function Transfer() {
+  const { t } = useT()
+  const set = useUi((s) => s.set)
+  const project = useProject((s) => s.project)
+  const drawn = !!useModel()?.constructs.length
+  const { estimate, input } = useResults()
+  return (
+    <>
+      <Drop icon={<FolderOpen />} label={t('Importar', 'Import')}>
+        <Entry onSelect={() => openProjectFile(t)} about={t('Continua um trabalho exportado: dados, desenho, resultados e passos', 'Continues an exported work: data, drawing, results and steps')}>
+          {t('Projeto completo (.plsweb)', 'Whole project (.plsweb)')}
+        </Entry>
+        <Entry onSelect={() => set({ dialog: { id: 'import' } })} about={t('CSV ou XLSX, com um caso por linha', 'CSV or XLSX, one case per row')}>
+          {project?.dataset ? t('Dados, no lugar dos atuais…', 'Data, replacing the current ones…') : t('Dados…', 'Data…')}
+        </Entry>
+      </Drop>
+      {project ? (
+        <Drop icon={<Download />} label={t('Exportar', 'Export')}>
+          <Entry onSelect={() => exportProject()} keys="Ctrl S" about={t('Tudo em um arquivo: dados, desenho, resultados, código R e passos', 'Everything in one file: data, drawing, results, R code and steps')}>
+            {t('Projeto completo (.plsweb)', 'Whole project (.plsweb)')}
+          </Entry>
+          <DropdownMenu.Separator className="menu-line" />
+          <Entry onSelect={() => void exportWorkbook()} disabled={!estimate}>{t('Relatório em Excel', 'Report in Excel')}</Entry>
+          <Entry onSelect={exportHtml} disabled={!estimate}>{t('Relatório em HTML', 'Report in HTML')}</Entry>
+          <Entry onSelect={() => exportFigure('svg')} disabled={!drawn}>{t('Figura em SVG', 'Figure in SVG')}</Entry>
+          <Entry onSelect={() => exportFigure('png')} disabled={!drawn}>{t('Figura em PNG', 'Figure in PNG')}</Entry>
+          <Entry onSelect={exportScores} disabled={!estimate}>{t('Escores dos constructos (CSV)', 'Construct scores (CSV)')}</Entry>
+          <Entry onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={!input}>{t('Código R e dados…', 'R code and data…')}</Entry>
+        </Drop>
+      ) : null}
+    </>
+  )
+}

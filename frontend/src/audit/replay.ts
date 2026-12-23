@@ -11,10 +11,7 @@ export function replay(state: OpenState, e: Entry): OpenState {
     case 'codes': return state.data ? { ...state, data: { ...state.data, codes: e.after } } : state
     case 'model':
       if (e.what === 'select') return { ...state, active: e.name }
-      if (e.what === 'remove') {
-        const models = state.models.filter((m) => m.name !== e.name)
-        return { ...state, models, active: state.active === e.name ? (models[0]?.name ?? '') : state.active }
-      }
+      if (e.what === 'remove') return { ...state, models: state.models.filter((m) => m.name !== e.name), active: e.active ?? state.active }
       return {
         ...state, active: e.name,
         models: [...state.models, { ...(state.models.find((m) => m.name === e.from) ?? { constructs: [], paths: [], moderations: [] }), name: e.name }],
@@ -25,7 +22,7 @@ export function replay(state: OpenState, e: Entry): OpenState {
       return inModel(e.model, (m) =>
         e.what === 'add'
           ? { ...m, constructs: [...m.constructs, { name: e.name, mode: e.mode, items: e.items }] }
-          : { ...m, constructs: m.constructs.filter((c) => c.name !== e.name) })
+          : { ...m, constructs: m.constructs.toSpliced(m.constructs.findLastIndex((c) => c.name === e.name), 1) })
     case 'construct-name': {
       const n = (x: string) => (x === e.before ? e.after : x)
       return inModel(e.model, (m) => ({

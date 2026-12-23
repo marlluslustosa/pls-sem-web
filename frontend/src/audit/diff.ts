@@ -113,6 +113,7 @@ export function diffProject(a: Project, b: Project): Action[] {
   if (a.settings !== b.settings)
     for (const k of Object.keys(b.settings) as (keyof Project['settings'])[])
       if (a.settings[k] !== b.settings[k]) out.push({ kind: 'setting', key: k, before: a.settings[k], after: b.settings[k] })
+  const active = b.models.find((m) => m.id === b.activeModel)!.name
   const added = b.models === a.models ? [] : b.models.filter((m) => !a.models.some((o) => o.id === m.id))
   if (a.models !== b.models) {
     for (const m of b.models) {
@@ -121,14 +122,15 @@ export function diffProject(a: Project, b: Project): Action[] {
       if (o.name !== m.name) out.push({ kind: 'model-name', before: o.name, after: m.name })
       out.push(...diffModel(o, m))
     }
-    for (const m of a.models) if (!b.models.some((x) => x.id === m.id)) out.push({ kind: 'model', what: 'remove', name: m.name })
+    for (const m of a.models) if (!b.models.some((x) => x.id === m.id)) out.push({ kind: 'model', what: 'remove', name: m.name, active })
     for (const m of added) {
-      const from = m.constructs.length ? a.models.find((x) => x.constructs === m.constructs) : undefined
+      const from = m.constructs.length ? a.models.find((x) => x.constructs === m.constructs && x.paths === m.paths && x.moderations === m.moderations) : undefined
       out.push(from ? { kind: 'model', what: 'copy', name: m.name, from: from.name } : { kind: 'model', what: 'add', name: m.name })
       if (!from) out.push(...diffModel({ ...m, constructs: [], paths: [], moderations: [], notes: [] }, m))
     }
   }
-  if (a.activeModel !== b.activeModel && !added.length && b.models.some((m) => m.id === a.activeModel))
-    out.push({ kind: 'model', what: 'select', name: b.models.find((m) => m.id === b.activeModel)!.name })
+  // Criar abre o modelo novo; desfazer uma exclusão o devolve sem abri-lo.
+  const opened = added.length ? added.at(-1)!.id !== b.activeModel : a.activeModel !== b.activeModel && b.models.some((m) => m.id === a.activeModel)
+  if (opened) out.push({ kind: 'model', what: 'select', name: active })
   return out
 }

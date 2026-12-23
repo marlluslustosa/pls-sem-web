@@ -1,9 +1,10 @@
-import { BookOpen, FileUp, GraduationCap } from 'lucide-react'
+import { BookOpen, FileUp, FolderOpen, GraduationCap } from 'lucide-react'
 import { examples } from '../data/examples.ts'
 import { ExampleList, ProjectList, startExample } from '../dialogs/InfoDialogs.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
+import { openProjectFile } from '../ui/files.ts'
 
 export function Start() {
   const { t } = useT()
@@ -32,7 +33,8 @@ export function Start() {
         <section>
           <h2>{t('Continuar um projeto', 'Continue a project')}</h2>
           <ProjectList limit={5} />
-          <button className="link" onClick={() => set({ dialog: { id: 'projects' } })}>{t('Todos os projetos e abrir arquivo .plsweb', 'All projects and open .plsweb file')}</button>
+          <button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.plsweb)', 'Import project (.plsweb)')}</button>
+          <p><button className="link" onClick={() => set({ dialog: { id: 'projects' } })}>{t('Todos os projetos', 'All projects')}</button></p>
           <p className="aside">{t('Usa SmartPLS?', 'Do you use SmartPLS?')} <button className="link" onClick={() => set({ dialog: { id: 'smartpls' } })}>{t('Veja onde fica cada comando', 'See where each command is')}</button></p>
         </section>
         <section>

@@ -1,8 +1,10 @@
 import { Copy, FileSpreadsheet, FileText, Play, RefreshCw } from 'lucide-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { record, snapshot } from '../audit/record.ts'
 import { useT, type T } from '../i18n.ts'
 import { buildReport } from '../report/build.ts'
 import { exportHtml, exportWorkbook } from '../report/export.tsx'
+import { reportFacts } from '../report/facts.ts'
 import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../report/render.ts'
 import { references } from '../report/references.ts'
 import { SlopeChart } from '../report/SlopeChart.tsx'
@@ -26,12 +28,15 @@ function CellView({ c, left }: { c: Cell; left: boolean }) {
   )
 }
 
-function TableView({ tb }: { tb: Table }) {
+function TableView({ tb, title }: { tb: Table; title: string }) {
   const { t, lang } = useT()
   const toast = useUi((s) => s.toast)
   const copy = () =>
     copyTable(tb, lang, t).then(
-      () => toast(t('Tabela copiada. Cole no Word ou no Excel.', 'Table copied. Paste into Word or Excel.'), 'ok'),
+      () => {
+        record({ kind: 'copy', what: 'table', title: tb.title ?? title })
+        toast(t('Tabela copiada. Cole no Word ou no Excel.', 'Table copied. Paste into Word or Excel.'), 'ok')
+      },
       () => toast(t('O navegador não permitiu copiar.', 'The browser did not allow copying.'), 'error'),
     )
   return (
@@ -70,7 +75,7 @@ function SectionView({ s }: { s: Section }) {
         <section className="advice"><h2>{t('O que fazer', 'What to do')}</h2><ul>{s.advice.map((a) => <li key={a}>{a}</li>)}</ul></section>
       ) : null}
       {s.plots?.map((p) => <SlopeChart key={`${p.title}${p.moderator}`} plot={p} />)}
-      {s.tables.map((tb, i) => <TableView key={i} tb={tb} />)}
+      {s.tables.map((tb, i) => <TableView key={i} tb={tb} title={s.title} />)}
       {main.length ? <section className="criteria"><h2>{t('Critério', 'Criterion')}</h2>{criteria(main)}</section> : null}
       {others.length ? (
         <section className="criteria is-other">
@@ -114,9 +119,19 @@ export function ReportView() {
   const { section, set } = useUi()
   const { dataset, settings } = project
   const report = useMemo(
-    () => (dataset ? buildReport({ model, dataset, settings, results, lang }) : { sections: [], missing: [] }),
+    () => (dataset && results.input && results.estimate
+      ? buildReport({ model, facts: reportFacts(model, dataset, results.input), settings, results, lang })
+      : { sections: [], missing: [] }),
     [model, dataset, settings, results, lang],
   )
+  const now = report.sections.find((s) => s.id === section)
+  const gone = report.missing.find((m) => m.id === section) ?? (/^boot|mediation/.test(section) ? report.missing.find((m) => m.group === 'boot') : undefined)
+  const shown = now ?? (gone ? null : (report.sections[0] ?? null))
+  const [id, title] = [shown?.id, shown?.title]
+  useEffect(() => {
+    const at = snapshot(results)
+    if (id && title && at) record({ kind: 'section', id, title, ...at })
+  }, [id, title, results])
   if (!report.sections.length)
     return (
       <main className="page empty">
@@ -127,9 +142,6 @@ export function ReportView() {
     )
   const entries = [...report.sections, ...report.missing]
   const groups: GroupId[] = ['overview', 'final', 'quality', 'boot', 'predict', 'config']
-  const now = report.sections.find((s) => s.id === section)
-  const gone = report.missing.find((m) => m.id === section) ?? (/^boot|mediation/.test(section) ? report.missing.find((m) => m.group === 'boot') : undefined)
-  const shown = now ?? (gone ? null : report.sections[0])
   const flag = (s: Section) => {
     if (s.id === 'summary') return null
     const st = s.tables.flatMap((x) => x.rows.flatMap((r) => r.cells.map((c) => c.status)))

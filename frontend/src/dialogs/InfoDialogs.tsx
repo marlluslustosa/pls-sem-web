@@ -15,7 +15,7 @@ import { Modal } from '../ui/Modal.tsx'
 export async function startExample(e: Example): Promise<void> {
   const { lang } = useLangStore.getState()
   try {
-    openProject(await openExample(e, lang))
+    openProject(await openExample(e, lang), 'example')
   } catch {
     const t = translator(lang)
     useUi.getState().toast(t('Não foi possível abrir o exemplo.', 'The example could not be opened.'), 'error')
@@ -62,7 +62,7 @@ export function ProjectList({ limit }: { limit?: number }) {
   if (!items.length) return <p className="hint">{t('Nenhum projeto salvo neste navegador ainda.', 'No projects saved in this browser yet.')}</p>
   const open = async (id: string) => {
     const p = await loadProject(id)
-    if (p) openProject(p)
+    if (p) openProject(p, 'list')
     else toast(t('Este projeto está danificado e não pôde ser aberto.', 'This project is damaged and could not be opened.'), 'error')
   }
   return (
@@ -88,8 +88,8 @@ export function Projects() {
   return (
     <Modal
       title={t('Meus projetos', 'My projects')}
-      lead={t('Os projetos são salvos sozinhos neste navegador. Para levar a outro computador, salve o arquivo .plsweb.', 'Projects are saved automatically in this browser. To take one to another computer, save the .plsweb file.')}
-      footer={<button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Abrir arquivo .plsweb', 'Open .plsweb file')}</button>}
+      lead={t('Os projetos são salvos sozinhos neste navegador. Para levar a outro computador, use Exportar, Projeto completo.', 'Projects are saved automatically in this browser. To take one to another computer, use Export, Whole project.')}
+      footer={<button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.plsweb)', 'Import project (.plsweb)')}</button>}
     >
       <ProjectList />
     </Modal>

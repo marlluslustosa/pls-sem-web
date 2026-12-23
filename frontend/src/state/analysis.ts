@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
+import { record, snapshot } from '../audit/record.ts'
 import type { Estimate, Prediction, Technique } from '../contract/engine.ts'
 import { bootstrapOriginal } from '../core/bootstrap.ts'
 import { buildSummary, type BootstrapOptions } from '../core/summary.ts'
@@ -42,6 +43,7 @@ export const useAnalysis = create<AnalysisState>((set) => ({
   setEngine: (engine) => {
     // Lembrado só nesta aba, para recarregar a página não trocar o motor em silêncio.
     sessionStorage.setItem('plsweb.motor', engine)
+    record({ kind: 'engine', engine })
     set({ engine })
   },
 }))
@@ -175,6 +177,7 @@ export async function resumeJob(): Promise<void> {
   const { project } = useProject.getState()
   if (project?.id !== j.project || project.activeModel !== j.model) return
   await engineReady
+  record({ kind: 'stopped', job: j.kind, reason: 'reload', detail: '' })
   const t = translator(useLangStore.getState().lang)
   const { toast } = useUi.getState()
   toast(t('A página foi recarregada durante um cálculo. Ele recomeçou com as mesmas opções.', 'The page was reloaded during a calculation. It started again with the same options.'))
@@ -198,8 +201,11 @@ async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: Abo
       useAnalysis.setState({ job: { kind, engine, done, total, left } })
     })
   } catch (e) {
-    if (!(e instanceof DOMException && e.name === 'AbortError')) useUi.getState().toast(explain(e, t), 'error')
-    else useUi.getState().toast(t('Cálculo cancelado.', 'Calculation cancelled.'))
+    const cancelled = e instanceof DOMException && e.name === 'AbortError'
+    const detail = cancelled ? '' : explain(e, t)
+    record({ kind: 'stopped', job: kind, reason: cancelled ? 'cancel' : 'error', detail })
+    if (cancelled) useUi.getState().toast(t('Cálculo cancelado.', 'Calculation cancelled.'))
+    else useUi.getState().toast(detail, 'error')
     return null
   } finally {
     abort = null
@@ -210,14 +216,24 @@ async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: Abo
 
 export const cancelJob = () => abort?.abort()
 
+function recordEstimate() {
+  const r = currentResults()
+  const at = snapshot(r)
+  if (at) record({ kind: 'estimate', snap: at.snap, engine: r.estimate!.engine, version: r.estimate!.engineVersion })
+}
+
 /** Algoritmo PLS com o motor escolhido. O núcleo já manteve o resultado em dia. */
 export async function runEstimate(): Promise<boolean> {
   const { engine, estimate, input } = useAnalysis.getState()
   if (!input) return false
-  if (engine === 'core' && estimate?.key === input.key) return true
+  if (engine === 'core' && estimate?.key === input.key) {
+    recordEstimate()
+    return true
+  }
   const value = await run({ kind: 'estimate' }, (e, i, signal) => e.estimate(i.spec, i.data, signal))
   if (!value) return false
   useAnalysis.setState({ estimate: { key: input.key, value }, failure: null })
+  recordEstimate()
   return true
 }
 
@@ -231,6 +247,8 @@ export async function runBootstrap(o: BootstrapOptions): Promise<boolean> {
   })
   if (!value || !modelId || !input) return false
   useProject.getState().saveResult(modelId, { bootstrap: { key: input.key, value } })
+  const at = snapshot(currentResults())
+  if (at?.boot) record({ kind: 'bootstrap', snap: at.snap, result: at.boot })
   return true
 }
 
@@ -246,5 +264,7 @@ export async function runPredict(o: PredictOptions): Promise<boolean> {
   const value = await run({ kind: 'predict', options: o }, (e, i, signal, step) => e.predict(i.spec, i.data, o, step, signal))
   if (!value || !modelId || !input) return false
   useProject.getState().saveResult(modelId, { predict: { key: input.key, value } })
+  const at = snapshot(currentResults())
+  if (at?.pred) record({ kind: 'predict', snap: at.snap, result: at.pred })
   return true
 }

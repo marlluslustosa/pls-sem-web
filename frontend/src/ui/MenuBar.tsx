@@ -8,12 +8,13 @@ import { openedByR } from '../engines/local.ts'
 import type { EngineId } from '../engines/types.ts'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useT, useLangStore } from '../i18n.ts'
-import { exportFigure, exportHtml, exportScores, exportWorkbook } from '../report/export.tsx'
-import { runEstimate, useAnalysis, useResults } from '../state/analysis.ts'
+import { exportProject } from '../report/export.tsx'
+import { runEstimate, useAnalysis } from '../state/analysis.ts'
 import { redo, undo, useModel, useProject } from '../state/project.ts'
 import { useUi, type View } from '../state/ui.ts'
 import { useIssues } from './CalculateButton.tsx'
-import { openProjectFile, saveProjectFile } from './files.ts'
+import { openProjectFile } from './files.ts'
+import { Transfer } from './Transfer.tsx'
 
 function Item({ children, keys, onSelect, disabled }: { children: ReactNode; keys?: string; onSelect: () => void; disabled?: boolean }) {
   return (
@@ -42,7 +43,6 @@ export function MenuBar() {
   const close = useProject((s) => s.close)
   const model = useModel()
   const engine = useAnalysis((s) => s.engine)
-  const results = useResults()
   const blocked = useIssues().some((i) => i.level === 'error')
   const past = useStore(useProject.temporal, (s) => s.pastStates.length)
   const future = useStore(useProject.temporal, (s) => s.futureStates.length)
@@ -62,13 +62,7 @@ export function MenuBar() {
           <Item onSelect={() => set({ dialog: { id: 'import' } })}>{has && project.dataset ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…')}</Item>
           <Line />
           <Item onSelect={() => openProjectFile(t)}>{t('Abrir arquivo .plsweb…', 'Open .plsweb file…')}</Item>
-          <Item onSelect={() => saveProjectFile(t)} disabled={!has} keys="Ctrl S">{t('Salvar arquivo .plsweb', 'Save .plsweb file')}</Item>
-          <Line />
-          <Item onSelect={() => void exportWorkbook()} disabled={!results.estimate}>{t('Exportar relatório para Excel', 'Export report to Excel')}</Item>
-          <Item onSelect={() => exportHtml()} disabled={!results.estimate}>{t('Exportar relatório em HTML', 'Export report as HTML')}</Item>
-          <Item onSelect={() => exportScores()} disabled={!results.estimate}>{t('Exportar escores dos constructos (CSV)', 'Export construct scores (CSV)')}</Item>
-          <Item onSelect={() => exportFigure('svg')} disabled={!model?.constructs.length}>{t('Exportar figura em SVG', 'Export figure as SVG')}</Item>
-          <Item onSelect={() => exportFigure('png')} disabled={!model?.constructs.length}>{t('Exportar figura em PNG', 'Export figure as PNG')}</Item>
+          <Item onSelect={() => exportProject()} disabled={!has} keys="Ctrl S">{t('Salvar arquivo .plsweb', 'Save .plsweb file')}</Item>
         </Menu>
         {has ? (
           <>
@@ -126,7 +120,8 @@ export function MenuBar() {
 
       <div className="topbar-end">
         {has && engine !== 'core' ? <button className="engine" onClick={() => useAnalysis.getState().setEngine('core')} title={t('Voltar ao núcleo rápido', 'Back to the fast core')}>{engineName(engine, t)}</button> : null}
-        <button className="tool" onClick={() => set({ dialog: { id: 'videos' } })}><Play /><span>{t('Vídeos', 'Videos')}</span></button>
+        <Transfer />
+        <button className="tool videos" onClick={() => set({ dialog: { id: 'videos' } })}><Play /><span>{t('Vídeos', 'Videos')}</span></button>
         <button className="tool" onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')} aria-label={t('Mudar para inglês', 'Switch to Portuguese')}><Languages /><span>{lang === 'pt' ? 'EN' : 'PT'}</span></button>
       </div>
     </header>

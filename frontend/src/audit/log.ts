@@ -1,8 +1,6 @@
 import { z } from 'zod'
-import type { Prediction } from '../contract/engine.ts'
 import type { Describe } from '../data/import.ts'
 import type { EngineId } from '../engines/types.ts'
-import type { BootstrapSummary } from '../state/project.ts'
 
 /**
  * Registro do que o usuário fez. Guarda dados, não frases: nomes, indicadores e
@@ -24,15 +22,18 @@ export interface OpenState {
 export type JobName = 'estimate' | 'bootstrap' | 'predict'
 export type FileKind = 'xlsx' | 'html' | 'scores' | 'svg' | 'png' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
 
+/** De onde o projeto veio. `first`: já existia antes de haver registro. */
+export type How = 'new' | 'example' | 'tutorial' | 'file' | 'copy' | 'list' | 'r' | 'first'
+
 export type Action =
-  | { kind: 'open'; how: 'new' | 'example' | 'tutorial' | 'file' | 'list' | 'r' | 'first'; name: string; state: OpenState }
+  | { kind: 'open'; how: How; name: string; state: OpenState }
   | { kind: 'resume' }
   | { kind: 'project-name'; before: string; after: string }
   | { kind: 'data'; name: string; rows: number; columns: number; numeric: number; codes: number[]; replaced: string | null }
   | { kind: 'codes'; before: number[]; after: number[] }
   | { kind: 'cell'; column: string; row: number; before: number | string | null; after: number | string | null }
   | { kind: 'explore'; revision: string; name: string; rows: number; codes: number[]; stats: Describe[] }
-  | { kind: 'model'; what: 'add' | 'copy' | 'remove' | 'select'; name: string; from?: string }
+  | { kind: 'model'; what: 'add' | 'copy' | 'remove' | 'select'; name: string; from?: string; /** Modelo que ficou aberto depois de excluir. */ active?: string }
   | { kind: 'model-name'; before: string; after: string }
   | { kind: 'construct'; what: 'add' | 'remove'; name: string; mode: 'A' | 'B'; items: string[]; model: string }
   | { kind: 'construct-name'; before: string; after: string; model: string }
@@ -46,10 +47,10 @@ export type Action =
   | { kind: 'setting'; key: string; before: string | number; after: string | number }
   | { kind: 'engine'; engine: EngineId }
   | { kind: 'estimate'; snap: string; engine: EngineId; version: string }
-  | { kind: 'bootstrap'; snap: string; value: BootstrapSummary }
-  | { kind: 'predict'; snap: string; value: Prediction }
+  | { kind: 'bootstrap'; snap: string; result: string }
+  | { kind: 'predict'; snap: string; result: string }
   | { kind: 'stopped'; job: JobName; reason: 'cancel' | 'error' | 'reload'; detail: string }
-  | { kind: 'section'; id: string; title: string; snap: string; boot: boolean; pred: boolean }
+  | { kind: 'section'; id: string; title: string; snap: string; boot: string | null; pred: string | null }
   | { kind: 'file'; what: FileKind; name: string }
   | { kind: 'copy'; what: 'table' | 'code'; title: string }
   | { kind: 'console'; code: string; output: string; error: boolean; engine: 'webr' | 'local' }
