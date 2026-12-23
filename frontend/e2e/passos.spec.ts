@@ -107,6 +107,24 @@ test('passos da execução guardam cada momento como ele foi', async ({ app }) =
   expect(pdf.bytes.length).toBeGreaterThan(60_000)
 })
 
+test('editar durante o bootstrapping não tira o cálculo do registro', async ({ app }) => {
+  await example(app, 'modelo simples')
+  await calc(app, /Bootstrapping/)
+  await app.getByLabel(/Subamostras/).fill('12000')
+  await app.getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.locator('.job')).toBeVisible()
+  await app.locator('.react-flow__node', { hasText: 'LIKE' }).first().click()
+  await app.keyboard.press('Delete')
+  await expect(app.locator('.react-flow__node')).toHaveCount(3)
+  await expect(app.locator('.job')).toBeVisible()
+  await expect(app.locator('.job')).toHaveCount(0, { timeout: 50_000 })
+  await openSteps(app)
+  await expect(app.getByRole('dialog').getByRole('row', { name: /Bootstrapping.*12\.000 subamostras/ })).toBeVisible()
+  const text = textOf(strFromU8(unzipSync((await save(app, 'ODT')).bytes)['content.xml']))
+  expect(text).toMatch(/terminou o bootstrapping do modelo “Simples”[^\n]*LIKE\u00a0→ CUSA/)
+  expect(text).toContain('esses números não valem para a versão final')
+})
+
 /** No Relatório, o cálculo sai pelo menu. */
 async function calcFromMenu(app: Page, item: RegExp) {
   await app.getByRole('menuitem', { name: 'Calcular' }).click()

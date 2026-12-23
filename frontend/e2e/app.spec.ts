@@ -347,6 +347,7 @@ test.describe('em inglês', () => {
       for (const entry of entries) {
         await button.click()
         await app.getByRole('menu').getByRole('menuitem', { name: entry.split('\n')[0] }).click()
+        await expect(app.getByRole('dialog')).toBeVisible()
         await check()
         await app.keyboard.press('Escape')
       }

@@ -55,7 +55,6 @@ export function toSteps(entries: Entry[]): Step[] {
     if (TRAIL.has(e.kind)) continue
     // Sozinho, mover elementos ou trocar de modelo em exibição não é um passo da análise.
     const topic = topicOf(e, calculated)
-    if (e.kind === 'open') calculated = false
     if (e.kind === 'estimate' || e.kind === 'section' || e.kind === 'bootstrap' || e.kind === 'predict') calculated = true
     if (e.kind === 'section') {
       const key = [e.id, e.snap, USES_BOOT.test(e.id) ? e.boot : '', USES_PRED.test(e.id) ? e.pred : ''].join('|')

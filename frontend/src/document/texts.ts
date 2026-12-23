@@ -107,12 +107,12 @@ export function topicIntro(topic: Exclude<Topic, 'section'>, lang: Lang, c: Cite
     settings: () => intro(lang, () => [
       'Definição das opções do algoritmo',
       R`Este passo fixa o esquema de ponderação, o tratamento de ausentes, o número máximo de iterações e o critério de parada.`,
-      R`As opções interferem no resultado numérico e precisam ser as mesmas para que o cálculo se repita ${c(['tenenhaus2005'])}.`,
+      R`As opções interferem no resultado numérico. Informá-las é parte do que permite a outra pessoa repetir o cálculo ${c(['peng2011'])}.`,
       R`No trabalho, completa a descrição do procedimento de estimação.`,
     ], () => [
       'Setting the algorithm options',
       R`This step fixes the weighting scheme, the treatment of missing values, the maximum number of iterations and the stop criterion.`,
-      R`The options affect the numerical result and must be the same for the calculation to be repeated ${c(['tenenhaus2005'])}.`,
+      R`The options affect the numerical result. Reporting them is part of what allows someone else to repeat the calculation ${c(['peng2011'])}.`,
       R`In the paper, it completes the description of the estimation procedure.`,
     ]),
     engine: () => intro(lang, () => [

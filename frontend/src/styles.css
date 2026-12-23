@@ -375,7 +375,8 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .tutorial footer { justify-content: flex-end; margin-top: 10px; }
 .tutorial .done { color: var(--ok); }
 
-/* Com uma janela aberta, o aviso não cobre os botões dela. */
+/* O aviso não cobre o botão Cancelar do cálculo nem os botões de uma janela. */
+.app:has(.job) .toasts { bottom: 140px; }
 body:has(.modal) .toasts { right: auto; left: 16px; }
 .cover-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 6px; }
 .cover-fields legend { padding: 0 6px; font-weight: 600; }

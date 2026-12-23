@@ -58,7 +58,7 @@ function keep(id: string, value: unknown): string {
   if (project && !(id in project.audit.snapshots)) keepSnapshot(id, value)
   return id
 }
-const keepResult = (key: string, value: StoredResult) => keep(`r${hash(key + JSON.stringify(value))}`, value)
+export const keepResult = (key: string, value: StoredResult): string => keep(`r${hash(key + JSON.stringify(value))}`, value)
 
 /** Guarda os números que estão na tela e devolve por onde achá-los. */
 export function snapshot(r: Results): { snap: string; boot: string | null; pred: string | null } | null {

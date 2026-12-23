@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import { record, snapshot } from '../audit/record.ts'
+import { keepResult, record, snapshot, type StoredResult } from '../audit/record.ts'
 import type { Estimate, Prediction, Technique } from '../contract/engine.ts'
 import { bootstrapOriginal } from '../core/bootstrap.ts'
 import { buildSummary, type BootstrapOptions } from '../core/summary.ts'
@@ -237,19 +237,34 @@ export async function runEstimate(): Promise<boolean> {
   return true
 }
 
+/**
+ * Marca de onde o cálculo partiu. Enquanto ele roda, dá para editar o desenho ou
+ * abrir outro projeto; o resultado vale para o modelo daquele momento.
+ */
+function origin() {
+  const project = useProject.getState().project
+  const model = currentModel()
+  const { input } = useAnalysis.getState()
+  const at = snapshot(currentResults())
+  return {
+    /** Guarda e registra o resultado; falso se o projeto já é outro. */
+    finish(kind: 'bootstrap' | 'predict', value: StoredResult | null): boolean {
+      if (!value || !input || !model || useProject.getState().project?.id !== project?.id) return false
+      useProject.getState().saveResult(model.id, { [kind]: { key: input.key, value } })
+      if (at) record({ kind, snap: at.snap, result: keepResult(input.key, value) })
+      return true
+    },
+  }
+}
+
 export async function runBootstrap(o: BootstrapOptions): Promise<boolean> {
-  const modelId = currentModel()?.id
-  const input = useAnalysis.getState().input
+  const from = origin()
   const value = await run({ kind: 'bootstrap', options: o }, async (e, i, signal, step) => {
     const rows = await e.bootstrap(i.spec, i.data, o, step, signal)
     const { layout, original } = bootstrapOriginal(i.spec, i.data)
     return buildSummary(e.id, i.spec, layout, original, rows, o)
   })
-  if (!value || !modelId || !input) return false
-  useProject.getState().saveResult(modelId, { bootstrap: { key: input.key, value } })
-  const at = snapshot(currentResults())
-  if (at?.boot) record({ kind: 'bootstrap', snap: at.snap, result: at.boot })
-  return true
+  return from.finish('bootstrap', value)
 }
 
 export interface PredictOptions {
@@ -259,12 +274,7 @@ export interface PredictOptions {
   technique: Technique
 }
 export async function runPredict(o: PredictOptions): Promise<boolean> {
-  const modelId = currentModel()?.id
-  const input = useAnalysis.getState().input
+  const from = origin()
   const value = await run({ kind: 'predict', options: o }, (e, i, signal, step) => e.predict(i.spec, i.data, o, step, signal))
-  if (!value || !modelId || !input) return false
-  useProject.getState().saveResult(modelId, { predict: { key: input.key, value } })
-  const at = snapshot(currentResults())
-  if (at?.pred) record({ kind: 'predict', snap: at.snap, result: at.pred })
-  return true
+  return from.finish('predict', value)
 }

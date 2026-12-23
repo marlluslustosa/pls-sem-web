@@ -6,7 +6,9 @@ import { openState } from '../audit/diff.ts'
 import type { Prediction } from '../contract/engine.ts'
 import { diagramLabels } from '../editor/labels.ts'
 import { formatNumber, translator, type Lang } from '../i18n.ts'
+import { toEngine } from '../model/toEngine.ts'
 import type { Model } from '../model/types.ts'
+import { validate } from '../model/validate.ts'
 import { buildReport, significant } from '../report/build.ts'
 import { figureSvg, slopeSvg } from '../report/figure.tsx'
 import { rScript } from '../report/rcode.ts'
@@ -253,7 +255,16 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
       case 'predict': { const k = s.entries.at(-1)!; const r = k.kind === 'predict' ? pred(k.result) : null; return r ? t(`${r.folds} grupos, ${r.reps} ${r.reps === 1 ? 'repetição' : 'repetições'}, semente ${r.seed}`, `${r.folds} folds, ${r.reps} ${r.reps === 1 ? 'repetition' : 'repetitions'}, seed ${r.seed}`) : '' }
       case 'section': {
         const k = s.section!
-        const cells = (reportOf(k.snap, k.boot, k.pred).find((q) => q.id === k.id)?.tables ?? []).flatMap((q) => q.rows.flatMap((r) => r.cells)).filter((c) => c.status && c.tag === undefined)
+        const tables = reportOf(k.snap, k.boot, k.pred).find((q) => q.id === k.id)?.tables ?? []
+        const at = snap(k.snap)
+        if (k.id === 'predict-items' && tables.length)
+          return `${t('Poder preditivo', 'Predictive power')}: ${tables[0].rows.map((r) => `${r.head}, ${cellText(r.cells[1], lang)}`).join('; ')}`
+        if (/^boot-(paths|indirect|totals|measurement)$/.test(k.id)) {
+          const verdict = tables.filter((q) => q.columns.at(-1) === t('Resultado', 'Result')).flatMap((q) => q.rows.map((r) => r.cells.at(-1)!.v))
+          return t(`${verdict.filter((v) => v === 'significativo').length} de ${verdict.length} significativos`, `${verdict.filter((v) => v === 'significant').length} of ${verdict.length} significant`)
+        }
+        if (k.id === 'r2' && at) return t(`Explica ${explained(at)}`, `Explains ${explained(at)}`)
+        const cells = tables.flatMap((q) => q.rows.flatMap((r) => r.cells)).filter((c) => c.status)
         const [bad, warn] = [cells.filter((c) => c.status === 'bad').length, cells.filter((c) => c.status === 'warn').length]
         if (!cells.length || k.id === 'summary') return t(`Modelo ${quote(snap(k.snap)?.model.name ?? '')}`, `Model ${quote(snap(k.snap)?.model.name ?? '')}`)
         return bad || warn
@@ -462,7 +473,8 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
     })
     body.push(p(plain(t(`Foram executados ${steps.length} passos. O ${g.label} os resume, e as seções seguintes detalham cada um.`, `${steps.length} steps were taken. ${g.label} summarizes them, and the following sections detail each one.`))), g)
   } else body.push(p(plain(t('Nenhum passo foi registrado ainda.', 'No step has been recorded yet.'))))
-  const corrections: string[] = []
+  /** Tabelas de correções feitas na base atual. */
+  let corrections: string[] = []
   let modelFrame = ''
   steps.forEach((s, i) => {
     body.push({ kind: 'heading', level: 2, number: w.number(i), text: w.titles[i], id: `passo${i + 1}` })
@@ -470,22 +482,33 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
     if (s.earlier === undefined) body.push(p(join([intro.solves, intro.why])), ...(intro.use.length ? [p(intro.use)] : []))
     else {
       const before = w.number(s.earlier)
+      const same = s.section && steps[s.earlier].section?.snap === s.section.snap
       body.push(p(join([intro.solves, s.section
-        ? plain(t(`O motivo e a utilidade são os da seção ${before}; a consulta se repete porque o modelo, os dados ou as opções mudaram desde então.`, `The reason and the use are those of section ${before}; the view is repeated because the model, the data or the options have changed since then.`))
+        ? plain(same
+          ? t(`O motivo e a utilidade são os da seção ${before}; a consulta se repete com o mesmo modelo, depois de um novo cálculo de significância ou de predição.`, `The reason and the use are those of section ${before}; the view is repeated with the same model, after a new significance or prediction calculation.`)
+          : t(`O motivo e a utilidade são os da seção ${before}; a consulta se repete porque o modelo, os dados ou as opções mudaram desde então.`, `The reason and the use are those of section ${before}; the view is repeated because the model, the data or the options have changed since then.`))
         : plain(t(`O motivo e a utilidade são os da seção ${before}.`, `The reason and the use are those of section ${before}.`))])))
     }
     const blocks = w.done(s, i)
     body.push(...blocks)
+    if (s.topic === 'data') corrections = []
     if (s.topic === 'cells') corrections.push(blocks.find((b): b is Grid => b.kind === 'grid')!.label)
     if (s.state.active === end.active) modelFrame = blocks.find((b): b is Grid => b.kind === 'grid' && b.closed && /onstru/.test(b.head[0]))?.label ?? modelFrame
   })
 
   // -------------------------------------------------------------------- 3 Roteiro
   h1('roteiro', '3', t('Roteiro para repetir a análise', 'Script to repeat the analysis'))
-  const results = project.results[project.activeModel]
-  const last = <K extends Entry['kind']>(kind: K) => entries.findLast((e): e is Extract<Entry, { kind: K }> => e.kind === kind)
-  const [lastBoot, lastPred, lastEstimate] = [last('bootstrap'), last('predict'), last('estimate')]
-  const lastSnap = [...entries].reverse().map((e) => ('snap' in e ? w.snap(e.snap) : undefined)).find((s) => s?.model.name === model?.name)
+  /** Só cálculos do modelo ativo entram no roteiro e nas considerações. */
+  const mine = entries.filter((e): e is Extract<Entry, { snap: string }> => 'snap' in e && w.snap(e.snap)?.model.id === project.activeModel)
+  const lastBoot = mine.findLast((e) => e.kind === 'bootstrap')
+  const lastPred = mine.findLast((e) => e.kind === 'predict')
+  const lastEstimate = mine.findLast((e) => e.kind === 'estimate')
+  const lastSnap = mine.length ? w.snap(mine.at(-1)!.snap) : undefined
+  const drawn = project.models.find((m) => m.id === project.activeModel)!
+  const key = project.dataset && validate(drawn, project.dataset, (pt) => pt).every((i) => i.level !== 'error') ? toEngine(drawn, project.dataset, project.settings).key : null
+  /** Os números de um cálculo valem para a versão final? */
+  const current = (s: Snapshot | undefined): boolean => !!s && s.input.key === key
+  const stale = t(' Depois disso, o modelo, os dados ou as opções mudaram; esses números não valem para a versão final.', ' After that, the model, the data or the options changed; those numbers do not apply to the final version.')
   const b = lastBoot && w.boot(lastBoot.result)
   const r = lastPred && w.pred(lastPred.result)
   const script: string[] = []
@@ -510,15 +533,15 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
   h1('consideracoes', '4', t('Considerações finais', 'Final remarks'))
   const actions = entries.reduce((s, e) => s + (e.n ?? 1), 0)
   body.push(p(plain(t(
-    `A análise passou por ${steps.length} passos e ${n(actions)} ações registradas, ${period}.${model && lastSnap ? ` O último cálculo consultado do modelo ${quote(model.name)} explica ${w.explained(lastSnap)}.` : ''}`,
-    `The analysis went through ${steps.length} steps and ${n(actions)} recorded actions, ${period}.${model && lastSnap ? ` The last calculation viewed for the model ${quote(model.name)} explains ${w.explained(lastSnap)}.` : ''}`))))
+    `A análise passou por ${steps.length} passos e ${n(actions)} ações registradas, ${period}.${model && lastSnap ? ` O último cálculo consultado do modelo ${quote(model.name)} explica ${w.explained(lastSnap)}.${current(lastSnap) ? '' : stale}` : ''}`,
+    `The analysis went through ${steps.length} steps and ${n(actions)} recorded actions, ${period}.${model && lastSnap ? ` The last calculation viewed for the model ${quote(model.name)} explains ${w.explained(lastSnap)}.${current(lastSnap) ? '' : stale}` : ''}`))))
   const bootSnap = lastBoot && w.snap(lastBoot.snap)
   if (b && bootSnap) {
     const [yes, no] = w.verdicts(bootSnap, b)
-    const valid = results?.bootstrap?.key === bootSnap.input.key && lastSnap?.input.key === bootSnap.input.key
+    const note = current(bootSnap) ? '' : stale
     body.push(p(plain(t(
-      `No último bootstrapping, com ${n(b.samples)} subamostras, ${yes.length} de ${yes.length + no.length} caminhos foram significativos ao nível de ${b.alpha * 100}%.${valid ? '' : ' Depois dele, o modelo, os dados ou as opções mudaram; esses números não valem para a versão final.'}`,
-      `In the last bootstrapping, with ${n(b.samples)} subsamples, ${yes.length} of ${yes.length + no.length} paths were significant at the ${b.alpha * 100}% level.${valid ? '' : ' After it, the model, the data or the options changed; those numbers do not apply to the final version.'}`))))
+      `No último bootstrapping, com ${n(b.samples)} subamostras, ${yes.length} de ${yes.length + no.length} caminhos foram significativos ao nível de ${b.alpha * 100}%.${note}`,
+      `In the last bootstrapping, with ${n(b.samples)} subsamples, ${yes.length} of ${yes.length + no.length} paths were significant at the ${b.alpha * 100}% level.${note}`))))
   }
   body.push(p(plain(t(
     'Este registro descreve o que foi feito; não avalia se a ordem seguida foi a melhor nem substitui a interpretação dos resultados à luz da teoria, que cabe a quem assina o trabalho.',
@@ -565,14 +588,14 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
   const finals = new Map<string, { s: Snapshot; b: BootstrapSummary | null }>()
   for (const e of entries) if ('snap' in e) {
     const s = w.snap(e.snap)
-    if (s) finals.set(s.model.name, { s, b: e.kind === 'bootstrap' ? w.boot(e.result) : e.kind === 'section' ? w.boot(e.boot) : (finals.get(s.model.name)?.s.input.key === s.input.key ? finals.get(s.model.name)!.b : null) })
+    if (s) finals.set(s.model.id, { s, b: e.kind === 'bootstrap' ? w.boot(e.result) : e.kind === 'section' && e.boot ? w.boot(e.boot) : (finals.get(s.model.id)?.s.input.key === s.input.key ? finals.get(s.model.id)!.b : null) })
   }
   h1('apendiceB', undefined, t('Apêndice B – Código R', 'Appendix B – R code'))
   if (finals.size)
-    for (const [name, { s, b: k }] of finals)
+    for (const { s, b: k } of finals.values())
       body.push(
-        p(x(R`Código do pacote _seminr_ equivalente à última versão calculada do modelo ${quote(name)}:`, R`Code for the _seminr_ package equivalent to the last calculated version of the model ${quote(name)}:`)),
-        { kind: 'code', text: rScript(s.input, { modelName: name, bootstrap: k }, t).trim() },
+        p(x(R`Código do pacote _seminr_ equivalente à última versão calculada do modelo ${quote(s.model.name)}:`, R`Code for the _seminr_ package equivalent to the last calculated version of the model ${quote(s.model.name)}:`)),
+        { kind: 'code', text: rScript(s.input, { modelName: s.model.name, bootstrap: k }, t).trim() },
       )
   else body.push(p(plain(t('Nenhum modelo foi calculado até aqui.', 'No model has been calculated so far.'))))
 
@@ -584,8 +607,8 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
       `Relatório dos passos executados na modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), gerado com a ferramenta ${TOOL.name}, versão ${TOOL.version}.`,
       `Report of the steps taken in partial least squares structural equation modeling (PLS-SEM), generated with the tool ${TOOL.name}, version ${TOOL.version}.`),
     abstract: plain(t(
-      `Este documento registra, na ordem em que ocorreram, os passos da análise do projeto ${quote(project.name)}, feita por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) na ferramenta ${TOOL.name}. O objetivo é permitir que a análise seja repetida, conferida e relatada com precisão.${data ? ` A base ${quote(data.name)} tem ${n(data.rows)} casos e ${data.columns} colunas.` : ''}${model?.constructs.length ? ` O modelo final, ${quote(model.name)}, tem ${model.constructs.length} constructos e ${model.paths.length} caminhos.` : ''} Foram registrados ${steps.length} passos e ${n(actions)} ações ${period}. Para cada passo, o texto explica o que ele resolve, por que se executa e para que serve no trabalho, e mostra os dados, os nomes, as tabelas e as figuras daquele momento.${lastSnap ? ` No último cálculo consultado, o modelo explica ${w.explained(lastSnap)}.` : ''}${b ? ` A significância foi testada por bootstrapping, com ${n(b.samples)} subamostras.` : ''} O documento traz ainda o roteiro para repetir a análise, a forma de citar a ferramenta, o registro completo das ações e o código R equivalente.`,
-      `This document records, in the order in which they took place, the steps of the analysis of the project ${quote(project.name)}, carried out with partial least squares structural equation modeling (PLS-SEM) in the tool ${TOOL.name}. The aim is to allow the analysis to be repeated, checked and reported precisely.${data ? ` The data ${quote(data.name)} have ${n(data.rows)} cases and ${data.columns} columns.` : ''}${model?.constructs.length ? ` The final model, ${quote(model.name)}, has ${model.constructs.length} constructs and ${model.paths.length} paths.` : ''} ${steps.length} steps and ${n(actions)} actions were recorded ${period}. For each step, the text explains what it solves, why it is done and what it is for in the paper, and shows the data, the names, the tables and the figures of that moment.${lastSnap ? ` In the last calculation viewed, the model explains ${w.explained(lastSnap)}.` : ''}${b ? ` Significance was tested with bootstrapping, with ${n(b.samples)} subsamples.` : ''} The document also brings the script to repeat the analysis, how to cite the tool, the complete record of actions and the equivalent R code.`)),
+      `Este documento registra, na ordem em que ocorreram, os passos da análise do projeto ${quote(project.name)}, feita por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) na ferramenta ${TOOL.name}. O objetivo é permitir que a análise seja repetida, conferida e relatada com precisão.${data ? ` A base ${quote(data.name)} tem ${n(data.rows)} casos e ${data.columns} colunas.` : ''}${model?.constructs.length ? ` O modelo final, ${quote(model.name)}, tem ${model.constructs.length} constructos e ${model.paths.length} caminhos.` : ''} Foram registrados ${steps.length} passos e ${n(actions)} ações ${period}. Para cada passo, o texto explica o que ele resolve, por que se executa e para que serve no trabalho, e mostra os dados, os nomes, as tabelas e as figuras daquele momento.${lastSnap && current(lastSnap) ? ` No último cálculo consultado, o modelo explica ${w.explained(lastSnap)}.` : ''}${b ? ` A significância foi testada por bootstrapping, com ${n(b.samples)} subamostras.` : ''} O documento traz ainda o roteiro para repetir a análise, a forma de citar a ferramenta, o registro completo das ações e o código R equivalente.`,
+      `This document records, in the order in which they took place, the steps of the analysis of the project ${quote(project.name)}, carried out with partial least squares structural equation modeling (PLS-SEM) in the tool ${TOOL.name}. The aim is to allow the analysis to be repeated, checked and reported precisely.${data ? ` The data ${quote(data.name)} have ${n(data.rows)} cases and ${data.columns} columns.` : ''}${model?.constructs.length ? ` The final model, ${quote(model.name)}, has ${model.constructs.length} constructs and ${model.paths.length} paths.` : ''} ${steps.length} steps and ${n(actions)} actions were recorded ${period}. For each step, the text explains what it solves, why it is done and what it is for in the paper, and shows the data, the names, the tables and the figures of that moment.${lastSnap && current(lastSnap) ? ` In the last calculation viewed, the model explains ${w.explained(lastSnap)}.` : ''}${b ? ` Significance was tested with bootstrapping, with ${n(b.samples)} subsamples.` : ''} The document also brings the script to repeat the analysis, how to cite the tool, the complete record of actions and the equivalent R code.`)),
     keywords: [t('modelagem de equações estruturais', 'structural equation modeling'), t('mínimos quadrados parciais', 'partial least squares'), 'PLS-SEM', t('reprodutibilidade', 'reproducibility')],
     acronyms: acronyms(lang).filter(([k]) => new RegExp(`(^|[^\\p{L}\\p{N}])${k}(?![\\p{L}\\p{N}])`, 'u').test(text)),
     body,
