@@ -61,7 +61,7 @@ graph TD
 ## 🚀 Como Executar Localmente
 
 ### Pré-requisitos
-- **Node.js** 18+ e npm
+- **Node.js** 20.19+ ou 22.12+ e npm
 - **R** 4.0+ (Apenas se for usar o Backend Mode)
 
 ### 1. Iniciar o Frontend (Obrigatório)
