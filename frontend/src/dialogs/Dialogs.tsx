@@ -1,0 +1,31 @@
+import { useUi } from '../state/ui.ts'
+import { FromData } from './FromData.tsx'
+import { Import } from './Import.tsx'
+import { About, Examples, Help, Projects, Shortcuts, SmartPls, Videos } from './InfoDialogs.tsx'
+import { NewConstruct } from './NewConstruct.tsx'
+import { LocalR, RCode, RConsole, Verify } from './RDialogs.tsx'
+import { BootstrapDialog, PredictDialog, SettingsDialog } from './Runs.tsx'
+
+export function Dialogs() {
+  const d = useUi((s) => s.dialog)
+  if (!d) return null
+  switch (d.id) {
+    case 'import': return <Import />
+    case 'projects': return <Projects />
+    case 'examples': return <Examples />
+    case 'settings': return <SettingsDialog />
+    case 'bootstrap': return <BootstrapDialog />
+    case 'predict': return <PredictDialog />
+    case 'fromData': return <FromData />
+    case 'newConstruct': return <NewConstruct items={d.items} x={d.x} y={d.y} />
+    case 'help': return <Help key={d.screen} screen={d.screen} />
+    case 'videos': return <Videos />
+    case 'smartpls': return <SmartPls />
+    case 'shortcuts': return <Shortcuts />
+    case 'rcode': return <RCode />
+    case 'console': return <RConsole />
+    case 'verify': return <Verify />
+    case 'local': return <LocalR />
+    case 'about': return <About />
+  }
+}

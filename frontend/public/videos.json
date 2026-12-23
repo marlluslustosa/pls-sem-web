@@ -1,0 +1,34 @@
+{
+  "start": {
+    "pt": { "title": "Visão geral da ferramenta", "url": "", "duration": "" },
+    "en": { "title": "Overview of the tool", "url": "", "duration": "" }
+  },
+  "data": {
+    "pt": { "title": "Importar e conferir os dados", "url": "", "duration": "" },
+    "en": { "title": "Import and check the data", "url": "", "duration": "" }
+  },
+  "model": {
+    "pt": { "title": "Desenhar o modelo", "url": "", "duration": "" },
+    "en": { "title": "Draw the model", "url": "", "duration": "" }
+  },
+  "report": {
+    "pt": { "title": "Ler o relatório", "url": "", "duration": "" },
+    "en": { "title": "Read the report", "url": "", "duration": "" }
+  },
+  "bootstrap": {
+    "pt": { "title": "Rodar o bootstrapping", "url": "", "duration": "" },
+    "en": { "title": "Run bootstrapping", "url": "", "duration": "" }
+  },
+  "predict": {
+    "pt": { "title": "Avaliar a predição com PLSpredict", "url": "", "duration": "" },
+    "en": { "title": "Assess prediction with PLSpredict", "url": "", "duration": "" }
+  },
+  "moderation": {
+    "pt": { "title": "Adicionar uma moderação", "url": "", "duration": "" },
+    "en": { "title": "Add a moderation", "url": "", "duration": "" }
+  },
+  "r": {
+    "pt": { "title": "Usar o R junto com a ferramenta", "url": "", "duration": "" },
+    "en": { "title": "Use R together with the tool", "url": "", "duration": "" }
+  }
+}

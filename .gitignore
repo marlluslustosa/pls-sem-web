@@ -49,3 +49,12 @@ Thumbs.db
 
 # Saída do protótipo do núcleo
 docs/spike-v1/golden.json
+
+# Pacotes R para o navegador
+!frontend/vendor/**/*.md
+
+# Copiados na preparação (frontend/scripts/prepara-webr.mjs)
+frontend/public/webr/
+frontend/public/webr-repo/
+frontend/public/r/
+r/plsweb/inst/app/

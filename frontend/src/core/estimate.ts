@@ -169,11 +169,17 @@ export function estimate(spec: EngineSpec, data: EngineData): Estimate {
   }
 }
 
-/** Escores padronizados dos constructos, para exportação e gráficos. */
-export function constructScores(spec: EngineSpec, data: EngineData): { ids: string[]; scores: number[][] } {
+/**
+ * Escores dos constructos, para exportação e gráficos. `products` traz a média e
+ * o desvio-padrão do produto que forma cada termo de interação, antes de padronizar.
+ */
+export function constructScores(
+  spec: EngineSpec,
+  data: EngineData,
+): { ids: string[]; scores: number[][]; products: Map<string, { mean: number; sd: number }> } {
   const m = prepare(spec, data)
   const est = estimateOriginal(m)
-  const { width, Z } = est.data
+  const { width, Z, mean, sd } = est.data
   return {
     ids: m.ids,
     scores: m.full.items.map((I) =>
@@ -183,5 +189,6 @@ export function constructScores(spec: EngineSpec, data: EngineData): { ids: stri
         return s
       }),
     ),
+    products: new Map(m.interactions.map((it, k) => [m.ids[it.index], { mean: mean[m.p + k], sd: sd[m.p + k] }])),
   }
 }

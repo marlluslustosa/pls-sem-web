@@ -173,7 +173,34 @@ plsweb_descrever <- function(obj) {
        paths = unname(lapply(which(!(sm[, "source"] %in% it)), function(i) list(sm[[i, "source"]], sm[[i, "target"]]))),
        interactions = unname(lapply(which(sm[, "source"] %in% it), function(i) {
          p <- strsplit(sm[[i, "source"]], "*", fixed = TRUE)[[1]]; list(iv = p[1], moderator = p[2], target = sm[[i, "target"]]) })),
-       columns = lapply(stats::setNames(usados, usados), function(x) .pw_na(obj$rawdata[[x]])))
+       columns = lapply(unname(usados), function(x) list(name = x, values = .pw_na(obj$rawdata[[x]]))))
+}
+
+# Console: avalia o código do usuário com `dados` e `modelo` disponíveis, como no
+# R interativo. Um erro no meio não descarta a saída anterior.
+plsweb_console <- function(json) {
+  .pw_json(tryCatch({
+    p <- jsonlite::fromJSON(json, simplifyVector = FALSE)
+    amb <- new.env(parent = globalenv())
+    num <- function(col) vapply(col, function(v) if (is.null(v)) NA_real_ else as.numeric(v), numeric(1))
+    dados <- as.data.frame(lapply(p$columns, function(k) num(k$values)))
+    names(dados) <- vapply(p$columns, function(k) k$name, ""); amb$dados <- dados
+    if (!is.null(p$spec)) amb$modelo <- tryCatch(.pw_estimar(.pw_ler(json)), error = function(e) NULL)
+    antes <- amb$modelo; ultimo <- NULL
+    grDevices::pdf(NULL); on.exit(grDevices::dev.off(), add = TRUE)
+    saida <- utils::capture.output(tryCatch(withCallingHandlers(
+      for (e in parse(text = p$code, encoding = "UTF-8")) {
+        r <- withVisible(eval(e, amb))
+        if (inherits(r$value, "seminr_model")) ultimo <- r$value
+        if (r$visible) print(r$value)
+      },
+      message = function(m) { cat(conditionMessage(m)); invokeRestart("muffleMessage") },
+      warning = function(w) { cat("Aviso:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") }),
+      error = function(e) cat("Erro:", conditionMessage(e), "\n")))
+    novo <- if (!is.null(amb$modelo) && inherits(amb$modelo, "seminr_model") && !identical(amb$modelo, antes)) amb$modelo else if (!identical(ultimo, antes)) ultimo
+    desenho <- if (!is.null(novo)) tryCatch(plsweb_descrever(novo), error = function(e) { saida <<- c(saida, conditionMessage(e)); NULL })
+    list(ok = TRUE, result = list(output = paste(saida, collapse = "\n"), model = desenho))
+  }, error = function(e) list(ok = FALSE, error = conditionMessage(e))))
 }
 
 # Ponto de entrada: texto JSON com `action`, `spec` e `data`.

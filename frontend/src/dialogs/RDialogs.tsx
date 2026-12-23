@@ -1,0 +1,261 @@
+import { Copy, Download, Play, RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import type { Estimate } from '../contract/engine.ts'
+import { localInfo, runLocalCode, setLocalCores, type LocalInfo } from '../engines/local.ts'
+import { interruptConsole, onWebrPhase, runWebrCode, webrPhase, type Phase } from '../engines/webr.ts'
+import { useT, type T } from '../i18n.ts'
+import { fromR, rModelSchema } from '../model/fromR.ts'
+import { engineLabel } from '../report/names.ts'
+import type { EngineInput } from '../model/toEngine.ts'
+import { uid } from '../model/types.ts'
+import { rData, rScript, safeNames } from '../report/rcode.ts'
+import { engines, explain, useAnalysis, useResults } from '../state/analysis.ts'
+import { newProject, useModel, useProject } from '../state/project.ts'
+import { useUi } from '../state/ui.ts'
+import { download, openProject } from '../ui/files.ts'
+import { Modal } from '../ui/Modal.tsx'
+
+export function RCode() {
+  const { t } = useT()
+  const { input, bootstrap } = useResults()
+  const model = useModel()!
+  const toast = useUi((s) => s.toast)
+  const code = useMemo(() => (input ? rScript(input, { modelName: model.name, bootstrap }, t) : ''), [input, model.name, bootstrap, t])
+  return (
+    <Modal
+      wide title={t('Código R', 'R code')}
+      lead={t('Script do pacote seminr equivalente ao seu desenho. Anexe-o ao artigo para que outros repitam a análise.', 'Script for the seminr package equivalent to your drawing. Attach it to your paper so others can repeat the analysis.')}
+      footer={
+        <>
+          <button className="button" onClick={() => void navigator.clipboard.writeText(code).then(() => toast(t('Código copiado.', 'Code copied.'), 'ok'))}><Copy />{t('Copiar', 'Copy')}</button>
+          <button className="button" onClick={() => download('dados.csv', rData(input!), 'text/csv;charset=utf-8')} disabled={!input}><Download />dados.csv</button>
+          <button className="button primary" onClick={() => download('modelo.R', code)} disabled={!input}><Download />modelo.R</button>
+        </>
+      }
+    >
+      {input ? <pre className="code">{code}</pre> : <p>{t('Complete o modelo para gerar o código.', 'Complete the model to generate the code.')}</p>}
+    </Modal>
+  )
+}
+
+const phaseText = (p: Phase, t: T) =>
+  p === 'runtime' ? t('Abrindo o R no navegador…', 'Opening R in the browser…')
+  : p === 'packages' ? t('Carregando o seminr…', 'Loading seminr…')
+  : p === 'ready' ? t('R pronto.', 'R ready.')
+  : p === 'failed' ? t('O R não iniciou.', 'R did not start.')
+  : t('O R ainda não foi aberto. A primeira execução leva cerca de um minuto.', 'R has not been opened yet. The first run takes about a minute.')
+
+function usePhase(): Phase {
+  const [p, set] = useState(webrPhase())
+  useEffect(() => onWebrPhase(set), [])
+  return p
+}
+
+export function RConsole() {
+  const { t } = useT()
+  const input = useAnalysis((s) => s.input)
+  const engine = useAnalysis((s) => s.engine)
+  const dataset = useProject((s) => s.project!.dataset)
+  const addModel = useProject((s) => s.addModel)
+  const { set, toast } = useUi()
+  const phase = usePhase()
+  const [code, setCode] = useState(() =>
+    input ? 'summary(modelo)$paths' : `dados <- corp_rep_data\nmodelo <- estimate_pls(\n  data = dados,\n  measurement_model = constructs(\n    composite("COMP", multi_items("comp_", 1:3)),\n    composite("LIKE", multi_items("like_", 1:3)),\n    composite("CUSL", multi_items("cusl_", 1:3))\n  ),\n  structural_model = relationships(\n    paths(from = c("COMP", "LIKE"), to = "CUSL")\n  )\n)`)
+  const [out, setOut] = useState<{ text: string; error: boolean; model: unknown } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const local = engine === 'local'
+  const run = async () => {
+    setBusy(true)
+    setOut(null)
+    try {
+      // Colunas com os nomes do usuário; ele escreve o código com os nomes que conhece.
+      const columns = (dataset?.columns ?? []).filter((c) => c.kind === 'number').map((c) => ({
+        name: c.name, values: c.values.map((v) => (typeof v === 'number' && dataset!.missingCodes.includes(v) ? null : v)),
+      }))
+      const request = { columns, ...(input ? readableSpec(input) : {}) }
+      const r = await (local ? runLocalCode(code, request) : runWebrCode(code, request))
+      setOut({ text: r.output, error: false, model: r.model })
+    } catch (e) {
+      setOut({ text: explain(e, t), error: true, model: null })
+    }
+    setBusy(false)
+  }
+  const found = out?.model ? rModelSchema.safeParse(out.model) : null
+  const bring = () => {
+    if (!found?.success) return
+    const { model, absent } = fromR(found.data, dataset, t('Modelo do R', 'Model from R'))
+    if (!absent.length) {
+      addModel(model)
+      set({ dialog: null, view: 'model', selection: [] })
+      toast(t('Modelo do R desenhado na tela.', 'Model from R drawn on the canvas.'), 'ok')
+      return
+    }
+    // O modelo usa outros dados: vira um projeto próprio, com os dados que vieram do R.
+    const { columns } = found.data
+    openProject({
+      ...newProject(t('Projeto do R', 'Project from R'), model.name), models: [model], activeModel: model.id,
+      dataset: { revision: uid('d'), name: 'R', rows: columns[0]?.values.length ?? 0, missingCodes: [], columns: columns.map((c) => ({ ...c, kind: 'number' as const })) },
+    })
+    toast(t('O modelo usa outros dados e abriu como projeto novo. O anterior está em Meus projetos.', 'The model uses other data and opened as a new project. The previous one is in My projects.'), 'ok')
+  }
+  return (
+    <Modal
+      wide title={t('Console R', 'R console')}
+      lead={t('Os objetos dados (o seu arquivo) e modelo (o desenho já estimado) estão disponíveis. Se o código criar um modelo do seminr, você pode trazê-lo para a tela.', 'The objects dados (your file) and modelo (the estimated drawing) are available. If the code creates a seminr model, you can bring it to the canvas.')}
+      footer={
+        <>
+          <span className="hint grow">{local ? engineLabel('local', t) : phaseText(phase, t)}</span>
+          {busy && !local ? <button className="button" onClick={interruptConsole}>{t('Interromper', 'Stop')}</button> : null}
+          <button className="button primary" onClick={() => void run()} disabled={busy || !code.trim()}><Play />{busy ? t('Executando…', 'Running…') : t('Executar', 'Run')}</button>
+        </>
+      }
+    >
+      <textarea
+        className="code-input" value={code} spellCheck={false} aria-label={t('Código R', 'R code')} onChange={(e) => setCode(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !busy) { e.preventDefault(); void run() } }}
+      />
+      <p className="hint">{t('Ctrl+Enter executa.', 'Ctrl+Enter runs the code.')} {local ? t('O código roda no R do seu computador, com acesso aos seus arquivos.', 'The code runs in the R on your computer, with access to your files.') : t('O código roda isolado dentro do navegador.', 'The code runs isolated inside the browser.')}</p>
+      {found?.success ? (
+        <p className="notice ok">
+          {t(`O código criou um modelo com ${found.data.constructs.length} constructos.`, `The code created a model with ${found.data.constructs.length} constructs.`)}{' '}
+          <button className="button" onClick={bring}>{t('Trazer para a tela', 'Bring to the canvas')}</button>
+        </p>
+      ) : null}
+      {out ? <pre className={`code output ${out.error ? 'error' : ''}`} role="status">{out.text || t('(sem saída)', '(no output)')}</pre> : null}
+    </Modal>
+  )
+}
+
+/** Pedido com os nomes que o usuário conhece, para `modelo` ficar legível no console. */
+function readableSpec({ spec, data, label }: EngineInput) {
+  const cs = new Map(safeNames(spec.constructs.map((c) => label[c.id])).map((n, i) => [spec.constructs[i].id, n]))
+  const name = (id: string) => cs.get(id) ?? id
+  return {
+    data,
+    spec: {
+      ...spec,
+      indicators: spec.indicators.map((i) => label[i]),
+      constructs: spec.constructs.map((c) => ({ ...c, id: name(c.id), items: c.items.map((i) => label[i]) })),
+      interactions: spec.interactions.map((i) => ({ ...i, iv: name(i.iv), moderator: name(i.moderator) })),
+      paths: spec.paths.map(([a, b]) => [name(a), name(b)]),
+    },
+  }
+}
+
+/** Compara, número a número, o núcleo rápido com o seminr rodando em R. */
+function compare(a: Estimate, b: Estimate): { name: string; count: number; max: number }[] {
+  const flat = (v: unknown): (number | null)[] => (Array.isArray(v) ? v.flatMap(flat) : [v as number | null])
+  const keys = ['paths', 'loadings', 'weights', 'r2', 'f2', 'alpha', 'rhoA', 'rhoC', 'ave', 'htmt', 'vifItems', 'vifInner'] as const
+  return keys.map((k) => {
+    const [x, y] = [flat(a[k]), flat(b[k])]
+    let max = 0
+    let count = 0
+    x.forEach((v, i) => {
+      const w = y[i]
+      if (v === null && (w === null || w === undefined)) return
+      count++
+      // Um lado vazio e o outro não é diferença, não coincidência.
+      max = v === null || w === null || w === undefined ? Infinity : Math.max(max, Math.abs(v - w))
+    })
+    return { name: k, count, max }
+  })
+}
+
+export function Verify() {
+  const { t } = useT()
+  const input = useAnalysis((s) => s.input)
+  const phase = usePhase()
+  const [target, setTarget] = useState<'webr' | 'local'>(useAnalysis.getState().engine === 'local' ? 'local' : 'webr')
+  const [state, setState] = useState<{ rows: ReturnType<typeof compare>; version: string } | { error: string } | 'busy' | null>(null)
+  const names: Record<string, string> = {
+    paths: t('Coeficientes', 'Coefficients'), loadings: t('Cargas', 'Loadings'), weights: t('Pesos', 'Weights'), r2: 'R²', f2: 'f²',
+    alpha: t('Alfa', 'Alpha'), rhoA: 'ρA', rhoC: 'ρC', ave: 'AVE', htmt: 'HTMT', vifItems: t('VIF dos indicadores', 'Indicator VIF'), vifInner: t('VIF interno', 'Inner VIF'),
+  }
+  const run = async () => {
+    if (!input) return
+    setState('busy')
+    const signal = new AbortController().signal
+    try {
+      const [mine, r] = await Promise.all([engines.core.estimate(input.spec, input.data, signal), engines[target].estimate(input.spec, input.data, signal)])
+      setState({ rows: compare(mine, r), version: r.engineVersion })
+    } catch (e) {
+      setState({ error: explain(e, t) })
+    }
+  }
+  const rows = state && typeof state === 'object' && 'rows' in state ? state.rows : null
+  const same = rows?.every((r) => r.max < 1e-5)
+  const sci = (v: number) => (v === Infinity ? t('ausente em um dos lados', 'missing on one side') : v === 0 ? '0' : v.toExponential(1))
+  return (
+    <Modal
+      title={t('Conferir com o seminr', 'Check against seminr')}
+      lead={t('Calcula o seu modelo também em R, com o pacote seminr, e compara cada número com o do núcleo rápido.', 'Also calculates your model in R, with the seminr package, and compares each number with the fast core.')}
+      footer={<button className="button primary" onClick={() => void run()} disabled={state === 'busy' || !input}><RefreshCw />{state === 'busy' ? t('Calculando…', 'Calculating…') : t('Conferir', 'Check')}</button>}
+    >
+      <div className="segmented">
+        <label><input type="radio" name="verify" checked={target === 'webr'} onChange={() => setTarget('webr')} />{engineLabel('webr', t)}</label>
+        <label><input type="radio" name="verify" checked={target === 'local'} onChange={() => setTarget('local')} />{engineLabel('local', t)}</label>
+      </div>
+      {target === 'webr' ? <p className="hint">{phaseText(phase, t)}</p> : null}
+      {state && typeof state === 'object' && 'error' in state ? <p className="notice error" role="alert">{state.error}</p> : null}
+      {rows ? (
+        <>
+          <p className={`notice ${same ? 'ok' : 'error'}`} role="status">
+            {same
+              ? t(`Todos os números coincidem com o ${(state as { version: string }).version}.`, `All numbers match ${(state as { version: string }).version}.`)
+              : t('Há diferenças. Veja a tabela e confira os indicadores com problema.', 'There are differences. See the table and check the problematic indicators.')}
+          </p>
+          <table className="data compact">
+            <thead><tr><th>{t('Resultado', 'Result')}</th><th className="num">{t('Valores', 'Values')}</th><th className="num">{t('Maior diferença', 'Largest difference')}</th></tr></thead>
+            <tbody>{rows.filter((r) => r.count).map((r) => <tr key={r.name}><th scope="row">{names[r.name]}</th><td className="num">{r.count}</td><td className="num">{sci(r.max)}</td></tr>)}</tbody>
+          </table>
+        </>
+      ) : null}
+    </Modal>
+  )
+}
+
+export function LocalR() {
+  const { t } = useT()
+  const set = useUi((s) => s.set)
+  const [info, setInfo] = useState<LocalInfo | null | 'busy'>('busy')
+  const check = () => {
+    setInfo('busy')
+    void localInfo().then(setInfo)
+  }
+  useEffect(() => {
+    void localInfo().then(setInfo)
+  }, [])
+  const ready = info && info !== 'busy' ? info : null
+  const use = () => {
+    setLocalCores(ready!.cores)
+    useAnalysis.getState().setEngine('local')
+    set({ dialog: null })
+  }
+  const code = 'install.packages(c("seminr", "jsonlite", "httpuv"))\ninstall.packages("plsweb.tar.gz", repos = NULL, type = "source")\nplsweb::abrir()'
+  return (
+    <Modal
+      title={t('Usar o R do meu computador', 'Use the R on my computer')}
+      lead={t('Opcional. Serve para quem já tem o R instalado e quer que os cálculos usem o seminr diretamente.', 'Optional. For those who already have R installed and want calculations to use seminr directly.')}
+      footer={
+        <>
+          <button className="button" onClick={check} disabled={info === 'busy'}><RefreshCw />{t('Verificar de novo', 'Check again')}</button>
+          <button className="button primary" onClick={use} disabled={!ready}>{t('Usar o R local', 'Use local R')}</button>
+        </>
+      }
+    >
+      {ready ? (
+        <p className="notice ok">{t(`Conectado: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} núcleo(s).`, `Connected: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} core(s).`)}</p>
+      ) : info === 'busy' ? <p>{t('Procurando o R…', 'Looking for R…')}</p> : (
+        <>
+          <p>{t('Esta página não foi aberta pelo R. Para conectar:', 'This page was not opened by R. To connect:')}</p>
+          <ol className="howto">
+            <li>{t('Baixe o pacote plsweb e guarde na pasta de trabalho do R.', 'Download the plsweb package and save it in the R working folder.')} <a href="plsweb.tar.gz" download>plsweb.tar.gz</a></li>
+            <li>{t('No R ou no RStudio, execute:', 'In R or RStudio, run:')}<pre className="code">{code}</pre></li>
+            <li>{t('A ferramenta abre em uma nova aba, já ligada ao R. Só este computador consegue acessá-la.', 'The tool opens in a new tab, already connected to R. Only this computer can access it.')}</li>
+            <li>{t('Para levar este projeto, use Arquivo, Salvar arquivo .plsweb, e abra-o na nova aba.', 'To take this project along, use File, Save .plsweb file, and open it in the new tab.')}</li>
+          </ol>
+        </>
+      )}
+    </Modal>
+  )
+}

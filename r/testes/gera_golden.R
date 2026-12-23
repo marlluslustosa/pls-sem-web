@@ -68,7 +68,7 @@ local({ m <- .pw_ler(.pw_json(c(jsonlite::fromJSON(file.path(saida, "corp-estend
   cat("predict_pls x motor.R, dif max:", d, "\n"); stopifnot(d < 1e-9) })
 # Dados dos exemplos da interface.
 for (d in c("corp_rep_data", "influencer_data", "mobi")) { x <- get(d)
-  writeLines(.pw_json(list(columns = lapply(names(x), function(n) { v <- as.numeric(x[[n]]); v[v == -99] <- NA; list(name = n, values = v) }))), file.path("frontend/public/examples", paste0(d, ".json"))) }
+  writeLines(.pw_json(list(columns = lapply(names(x), function(n) list(name = n, values = as.numeric(x[[n]]))))), file.path("frontend/public/examples", paste0(d, ".json"))) }
 # Posições de cut() e sample(), que o núcleo reproduz.
 g <- list(); for (n in c(7, 10, 11, 23, 50, 101, 222, 250, 344)) for (k in c(2, 3, 5, 7, 10)) if (n >= k) g[[length(g) + 1]] <- list(n = n, k = k, g = cut(seq(1, n), breaks = k, labels = FALSE))
 set.seed(42); writeLines(.pw_json(list(cut = g, perm = sample(344, 344), boot = sample.int(1000, replace = TRUE), perm2 = sample(65), t = list(q = c(.5, 1.96, 6.3), p = 2 * stats::pt(-c(.5, 1.96, 6.3), 49)))), file.path(saida, "_r.json"))

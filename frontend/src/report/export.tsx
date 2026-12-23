@@ -1,0 +1,117 @@
+import { diagramLabels } from '../editor/labels.ts'
+import { constructScores } from '../core/estimate.ts'
+import { translator, useLangStore } from '../i18n.ts'
+import { currentResults } from '../state/analysis.ts'
+import { currentModel, useProject } from '../state/project.ts'
+import { useUi } from '../state/ui.ts'
+import { download, safeName } from '../ui/files.ts'
+import { buildReport } from './build.ts'
+import { figureSvg, toPng } from './figure.tsx'
+import { escapeHtml, tableHtml } from './render.ts'
+import type { Section } from './types.ts'
+
+function context() {
+  const { lang } = useLangStore.getState()
+  const t = translator(lang)
+  const project = useProject.getState().project!
+  const model = currentModel()!
+  const results = currentResults()
+  const name = safeName(`${project.name} - ${model.name}`)
+  const sections = project.dataset ? buildReport({ model, dataset: project.dataset, settings: project.settings, results, lang }).sections : []
+  const ui = useUi.getState()
+  const figure = () => figureSvg(model, diagramLabels(results, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang), results.input)
+  return { lang, t, project, model, results, name, sections, figure, toast: ui.toast }
+}
+
+/** Nome de aba válido no Excel: até 31 caracteres, sem símbolos reservados e sem repetição. */
+function sheetName(s: string, used: Set<string>): string {
+  const base = s.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31).trim()
+  let name = base
+  for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base.slice(0, 28)} ${i}`
+  used.add(name.toLowerCase())
+  return name
+}
+
+export async function exportWorkbook(): Promise<void> {
+  const { sections, name, t, toast } = context()
+  if (!sections.length) return
+  const { default: write } = await import('write-excel-file/browser')
+  const used = new Set<string>()
+  const sheets = sections.map((s) => {
+    const width = Math.max(1, ...s.tables.map((x) => x.columns.length + 1))
+    const text = (v: string, bold = false) => ({ value: v, type: String, ...(bold ? { fontWeight: 'bold' as const } : {}) })
+    const data = [
+      [text(s.title, true)], [text(s.lead)], [],
+      ...s.tables.flatMap((tb) => [
+        ...(tb.title ? [[text(tb.title, true)]] : []),
+        [text(tb.corner, true), ...tb.columns.map((c) => ({ ...text(c, true), wrap: true }))],
+        ...tb.rows.map((r) => [
+          text(r.head),
+          ...r.cells.map((c) =>
+            c.v === null ? null
+            : typeof c.v === 'string' ? text(c.v, c.strong)
+            : { value: c.v, type: Number, format: c.digits === 0 ? '0' : c.digits === 2 ? '0.00' : '0.000', ...(c.strong ? { fontWeight: 'bold' as const } : {}) },
+          ),
+        ]),
+        ...(tb.note ? [[text(tb.note)]] : []), [],
+      ]),
+      ...s.criteria.map((c) => [text(`${c.text} (${c.source})`)]),
+      ...s.advice.map((a) => [text(a)]),
+    ]
+    return { sheet: sheetName(s.title, used), data, columns: [{ width: 34 }, ...Array.from({ length: width }, () => ({ width: 16 }))] }
+  })
+  download(`${name}.xlsx`, await write(sheets).toBlob())
+  toast(t('Relatório salvo em Excel na pasta de downloads.', 'Report saved as Excel to the downloads folder.'), 'ok')
+}
+
+function sectionHtml(s: Section, lang: 'pt' | 'en'): string {
+  const t = translator(lang)
+  return `<section><h2>${escapeHtml(s.title)}</h2><p>${escapeHtml(s.lead)}</p>${s.tables
+    .map((tb) => `<div class="t">${tableHtml(tb, lang, t, true)}${tb.note ? `<p class="n">${escapeHtml(tb.note)}</p>` : ''}</div>`).join('')}${
+    s.criteria.length ? `<ul>${s.criteria.map((c) => `<li>${escapeHtml(c.text)} <i>${escapeHtml(c.source)}</i></li>`).join('')}</ul>` : ''}${
+    s.advice.length ? `<h3>${t('O que fazer', 'What to do')}</h3><ul>${s.advice.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}</section>`
+}
+
+export function exportHtml(): void {
+  const { sections, name, lang, t, model, project, figure, toast } = context()
+  if (!sections.length) return
+  const html = `<!doctype html><html lang="${lang === 'pt' ? 'pt-BR' : 'en'}"><meta charset="utf-8"><title>${escapeHtml(name)}</title><style>
+body{font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#1c2b33;max-width:1100px;margin:40px auto;padding:0 24px}h1{font-size:26px}h2{font-size:20px;margin-top:44px;border-top:1px solid #d5dcdf;padding-top:20px}
+.t{overflow-x:auto;margin:14px 0 22px}.n{color:#55646c;font-size:13px}svg{max-width:100%;height:auto}small.ok{color:#22684a}small.warn{color:#8a5a00}small.bad{color:#a02c22}li{margin:4px 0}</style>
+<h1>${escapeHtml(model.name)}</h1><p>${escapeHtml(project.name)}. ${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US')}</p>${figure().svg}${sections.map((s) => sectionHtml(s, lang)).join('')}</html>`
+  download(`${name}.html`, html, 'text/html;charset=utf-8')
+  toast(t('Relatório salvo em HTML na pasta de downloads.', 'Report saved as HTML to the downloads folder.'), 'ok')
+}
+
+export function exportFigure(kind: 'svg' | 'png'): void {
+  const { name, figure, t, toast } = context()
+  const f = figure()
+  const done = () => toast(t('Figura salva na pasta de downloads.', 'Figure saved to the downloads folder.'), 'ok')
+  if (kind === 'svg') {
+    download(`${name}.svg`, f.svg, 'image/svg+xml;charset=utf-8')
+    done()
+  } else
+    void toPng(f).then(
+      (b) => {
+        download(`${name}.png`, b)
+        done()
+      },
+      () => toast(t('Não foi possível gerar o PNG. Use o SVG.', 'The PNG could not be generated. Use the SVG.'), 'error'),
+    )
+}
+
+/** Escores padronizados, no separador decimal do idioma, prontos para o Excel. */
+export function exportScores(): void {
+  const { results, name, lang, t, toast } = context()
+  const { input } = results
+  if (!input) return
+  const { ids, scores } = constructScores(input.spec, input.data)
+  const [sep, dec] = lang === 'pt' ? [';', ','] : [',', '.']
+  const quote = (s: string) => `"${s.replaceAll('"', '""')}"`
+  const lines = [
+    ids.map((id) => quote(input.label[id])).join(sep),
+    ...scores[0].map((_, r) => scores.map((s) => s[r].toFixed(6).replace('.', dec)).join(sep)),
+  ]
+  download(`${name} - ${t('escores', 'scores')}.csv`, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8')
+  toast(t('Escores salvos em CSV na pasta de downloads.', 'Scores saved as CSV to the downloads folder.'), 'ok')
+}
