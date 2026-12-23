@@ -1,34 +1,29 @@
-import { BookOpen, FileUp, FolderOpen, GraduationCap } from 'lucide-react'
+import { FolderOpen } from 'lucide-react'
 import { examples } from '../data/examples.ts'
 import { ExampleList, ProjectList, startExample } from '../dialogs/InfoDialogs.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
 import { openProjectFile } from '../ui/files.ts'
+import { LiveModel } from './LiveModel.tsx'
 
 export function Start() {
   const { t } = useT()
   const set = useUi((s) => s.set)
   return (
     <main className="start">
-      <header>
-        <h1>{t('PLS-SEM no navegador, do desenho ao relatório', 'PLS-SEM in the browser, from drawing to report')}</h1>
-        <p>{t('Desenhe o modelo, calcule e leia cada critério com a explicação ao lado. Não precisa instalar nada, e os seus dados não saem deste computador.', 'Draw the model, calculate and read each criterion with its explanation. Nothing to install, and your data never leave this computer.')}</p>
-      </header>
-      <div className="doors">
-        <button onClick={() => void startExample(examples[0])}>
-          <BookOpen /><b>{t('Abrir o exemplo do livro', 'Open the example from the book')}</b>
-          <span>{t('Reputação corporativa, de Hair e colegas, já desenhado e calculado.', 'Corporate reputation, by Hair and colleagues, already drawn and calculated.')}</span>
-        </button>
-        <button onClick={() => set({ dialog: { id: 'import' } })}>
-          <FileUp /><b>{t('Importar meus dados', 'Import my data')}</b>
-          <span>{t('CSV ou XLSX, com vírgula ou ponto decimal.', 'CSV or XLSX, with decimal comma or point.')}</span>
-        </button>
-        <button onClick={() => void startTutorial()}>
-          <GraduationCap /><b>{t('Fazer o tutorial guiado', 'Take the guided tutorial')}</b>
-          <span>{t('Monte o modelo do livro passo a passo, na própria ferramenta.', 'Build the model from the book step by step, in the tool itself.')}</span>
-        </button>
-      </div>
+      <section className="hero">
+        <LiveModel />
+        <div className="hero-copy">
+          <h1>{t('Modelagem de equações estruturais por mínimos quadrados parciais', 'Partial least squares structural equation modeling')} <span>(PLS-SEM)</span></h1>
+          <p>{t('Desenhe o modelo e veja cada coeficiente na hora, no navegador. Seus dados não saem deste computador.', 'Draw the model and see each coefficient right away, in the browser. Your data never leave this computer.')}</p>
+          <div className="hero-actions">
+            <button className="hero-main" onClick={() => set({ dialog: { id: 'import' } })}>{t('Usar meus dados', 'Use my data')}</button>
+            <button className="hero-link" onClick={() => void startExample(examples[0])}>{t('Abrir o exemplo do livro', 'Open the example from the book')}</button>
+            <button className="hero-link" onClick={() => void startTutorial()}>{t('Tutorial', 'Tutorial')}</button>
+          </div>
+        </div>
+      </section>
       <div className="start-columns">
         <section>
           <h2>{t('Continuar um projeto', 'Continue a project')}</h2>

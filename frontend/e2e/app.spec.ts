@@ -21,7 +21,7 @@ test('exemplo do livro abre calculado e o relatório traz os valores publicados'
 })
 
 test('CSV brasileiro com modelo montado por arraste dá os mesmos números', async ({ app }) => {
-  await app.getByRole('button', { name: /Importar meus dados/ }).click()
+  await app.getByRole('button', { name: /Usar meus dados/ }).click()
   await app.getByTestId('data-file').setInputFiles({ name: 'pesquisa.csv', mimeType: 'text/csv', buffer: brazilianCsv() })
   await expect(app.getByText(/Separador: ponto e vírgula. Codificação: Windows-1252. Vírgula decimal/)).toBeVisible()
   await expect(app.getByLabel('Códigos de valor ausente')).toHaveValue('-99')
@@ -58,7 +58,7 @@ test('CSV brasileiro com modelo montado por arraste dá os mesmos números', asy
 })
 
 test('montar a partir dos dados, desfazer, refazer e recarregar', async ({ app }) => {
-  await app.getByRole('button', { name: /Importar meus dados/ }).click()
+  await app.getByRole('button', { name: /Usar meus dados/ }).click()
   await app.getByTestId('data-file').setInputFiles({ name: 'dados.csv', mimeType: 'text/csv', buffer: brazilianCsv() })
   await app.getByRole('button', { name: 'Importar', exact: true }).click()
   await app.getByRole('button', { name: 'Ir para o modelo' }).click()
@@ -251,7 +251,7 @@ test('copiar tabela', async ({ app }) => {
 })
 
 test('tutorial guiado do começo ao fim', async ({ app }) => {
-  await app.getByRole('button', { name: /Fazer o tutorial guiado/ }).click()
+  await app.getByRole('button', { name: 'Tutorial', exact: true }).click()
   const card = app.getByRole('complementary', { name: 'Tutorial guiado' })
   await card.getByRole('button', { name: 'Continuar' }).click()
   await expect(card).toContainText('Crie COMP')
@@ -293,7 +293,7 @@ test('arquivo XLSX entra como dados', async ({ app }) => {
     ...corp.columns[0].values.map((_, r) => corp.columns.map((c) => (c.values[r] === null ? null : { value: c.values[r]!, type: Number }))),
   ]
   const buffer = await write([{ sheet: 'Coleta', data: rows }]).toBuffer()
-  await app.getByRole('button', { name: /Importar meus dados/ }).click()
+  await app.getByRole('button', { name: /Usar meus dados/ }).click()
   await app.getByTestId('data-file').setInputFiles({ name: 'coleta.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer })
   await expect(app.getByRole('dialog')).toContainText('344')
   await app.getByRole('dialog').getByRole('button', { name: 'Importar', exact: true }).click()

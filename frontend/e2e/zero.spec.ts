@@ -81,7 +81,7 @@ test('modelo feito do zero: o registro guarda cada ação, na ordem', async ({ a
   const click = (label: string, x: Match = {}): Match => ({ kind: 'click', label, ...x })
 
   // ------------------------------------------------------------ dados
-  await S('Tela inicial: Importar meus dados', () => p.getByRole('button', { name: /Importar meus dados/ }).click(), click('Importar meus dados'))
+  await S('Tela inicial: Usar meus dados', () => p.getByRole('button', { name: /Usar meus dados/ }).click(), click('Usar meus dados'))
   await S('Escolhe teletrabalho.csv', () => p.getByTestId('data-file').setInputFiles(survey('teletrabalho', 260)), { kind: 'field', value: 'teletrabalho.csv' })
   await S('Importa', async () => { await dlg().getByRole('button', { name: 'Importar', exact: true }).click(); await p.getByRole('heading', { name: 'teletrabalho' }).waitFor() }, { kind: 'open', how: 'new' }, { kind: 'data', name: 'teletrabalho', rows: 260 }, { kind: 'explore' })
   await S('Acrescenta código de ausente 99', async () => { await p.getByLabel('Códigos de ausente').fill('-99 99'); await p.keyboard.press('Enter') }, { kind: 'codes', after: [-99, 99] })

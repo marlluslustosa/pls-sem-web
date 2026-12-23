@@ -7,7 +7,7 @@ export const test = base.extend<{ app: Page }>({
     const problems: string[] = []
     page.on('pageerror', (e) => problems.push(`erro: ${e.message}`))
     // Recarregar interrompe o que estava baixando, e o Firefox avisa como se fosse erro.
-    page.on('console', (m) => m.type() === 'error' && !m.text().includes('NS_BINDING_ABORTED') && problems.push(`console: ${m.text()}`))
+    page.on('console', (m) => m.type() === 'error' && !/NS_BINDING_ABORTED|status=2152398850/.test(m.text()) && problems.push(`console: ${m.text()}`))
     await page.route('**/*', (r) => {
       const url = r.request().url()
       if (url.startsWith(baseURL!) || url.startsWith('blob:') || url.startsWith('data:')) return r.continue()

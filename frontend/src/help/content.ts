@@ -122,7 +122,7 @@ export const help: Record<string, HelpTopic> = {
 }
 
 export const smartpls: { from: Text; here: Text }[] = [
-  { from: { pt: 'New project e Import data file', en: 'New project and Import data file' }, here: { pt: 'Início, Importar meus dados', en: 'Home, Import my data' } },
+  { from: { pt: 'New project e Import data file', en: 'New project and Import data file' }, here: { pt: 'Início, Usar meus dados', en: 'Home, Use my data' } },
   { from: { pt: 'Arrastar indicadores para a tela', en: 'Drag indicators to the canvas' }, here: { pt: 'Igual, com nome sugerido pelo prefixo', en: 'Same, with a name suggested from the prefix' } },
   { from: { pt: 'Connect', en: 'Connect' }, here: { pt: 'Conectar (tecla C) ou arrastar dos pontos na borda da elipse', en: 'Connect (key C) or drag from the dots on the ellipse border' } },
   { from: { pt: 'Invert measurement model', en: 'Invert measurement model' }, here: { pt: 'Botão direito, Tornar formativo; ou o painel Propriedades', en: 'Right-click, Make formative; or the Properties panel' } },

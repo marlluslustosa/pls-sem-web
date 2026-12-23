@@ -52,18 +52,22 @@ export function MenuBar() {
   const estimate = async () => { if (await runEstimate()) set({ view: 'report', section: 'summary' }) }
 
   return (
-    <header className="topbar">
+    <header className={`topbar ${has ? '' : 'is-home'}`}>
+      <div className="topbar-start">
+        {has ? null : <b className="brand">PLS-SEM Web</b>}
       <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
-        <Menu label={t('Arquivo', 'File')}>
-          <Item onSelect={() => { close(); set({ dialog: null, selection: [], tutorial: null }) }}>{t('Início', 'Home')}</Item>
-          <Item onSelect={() => set({ dialog: { id: 'projects' } })}>{t('Meus projetos…', 'My projects…')}</Item>
-          <Item onSelect={() => set({ dialog: { id: 'examples' } })}>{t('Abrir exemplo…', 'Open example…')}</Item>
-          <Line />
-          <Item onSelect={() => set({ dialog: { id: 'import' } })}>{has && project.dataset ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…')}</Item>
-          <Line />
-          <Item onSelect={() => openProjectFile(t)}>{t('Abrir arquivo .plsweb…', 'Open .plsweb file…')}</Item>
-          <Item onSelect={() => exportProject()} disabled={!has} keys="Ctrl S">{t('Salvar arquivo .plsweb', 'Save .plsweb file')}</Item>
-        </Menu>
+        {has ? (
+          <Menu label={t('Arquivo', 'File')}>
+            <Item onSelect={() => { close(); set({ dialog: null, selection: [], tutorial: null }) }}>{t('Início', 'Home')}</Item>
+            <Item onSelect={() => set({ dialog: { id: 'projects' } })}>{t('Meus projetos…', 'My projects…')}</Item>
+            <Item onSelect={() => set({ dialog: { id: 'examples' } })}>{t('Abrir exemplo…', 'Open example…')}</Item>
+            <Line />
+            <Item onSelect={() => set({ dialog: { id: 'import' } })}>{project.dataset ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…')}</Item>
+            <Line />
+            <Item onSelect={() => openProjectFile(t)}>{t('Abrir arquivo .plsweb…', 'Open .plsweb file…')}</Item>
+            <Item onSelect={() => exportProject()} keys="Ctrl S">{t('Salvar arquivo .plsweb', 'Save .plsweb file')}</Item>
+          </Menu>
+        ) : null}
         {has ? (
           <>
             <Menu label={t('Editar', 'Edit')}>
@@ -109,6 +113,7 @@ export function MenuBar() {
           <Item onSelect={() => set({ dialog: { id: 'about' } })}>{t('Sobre', 'About')}</Item>
         </Menu>
       </Menubar.Root>
+      </div>
 
       {has ? (
         <nav className="views" aria-label={t('Telas do projeto', 'Project screens')} data-tour="views">
