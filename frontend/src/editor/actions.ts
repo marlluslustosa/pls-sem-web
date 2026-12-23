@@ -35,7 +35,7 @@ export function copySelection(t: T): void {
   const ids = new Set(constructs.map((c) => c.id))
   const paths = currentModel()!.paths.filter((p) => ids.has(p.source) && ids.has(p.target))
   useUi.getState().set({ clipboard: { constructs, paths } })
-  useUi.getState().toast(t(`${constructs.length} constructo(s) copiado(s).`, `${constructs.length} construct(s) copied.`))
+  useUi.getState().toast(constructs.length === 1 ? t('Constructo copiado.', 'Construct copied.') : t(`${constructs.length} constructos copiados.`, `${constructs.length} constructs copied.`))
 }
 
 /** Cola a seleção. Indicadores já usados neste modelo ficam onde estão. */

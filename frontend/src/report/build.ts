@@ -507,7 +507,7 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
               num(i.plsMae), num(i.lmMae), num(i.plsMae !== null && i.lmMae !== null ? i.plsMae - i.lmMae : null),
             ],
           })),
-          note: t(`${p.folds} grupos, ${p.reps} repetição(ões), semente ${p.seed}. Use o MAE em vez do RMSE se os erros forem muito assimétricos.`, `${p.folds} folds, ${p.reps} repetition(s), seed ${p.seed}. Use MAE instead of RMSE if the errors are highly skewed.`),
+          note: t(`${p.folds} grupos, ${p.reps} ${p.reps === 1 ? 'repetição' : 'repetições'}, semente ${p.seed}. Use o MAE em vez do RMSE se os erros forem muito assimétricos.`, `${p.folds} folds, ${p.reps} ${p.reps === 1 ? 'repetition' : 'repetitions'}, seed ${p.seed}. Use MAE instead of RMSE if the errors are highly skewed.`),
         },
       ],
     })
@@ -531,7 +531,7 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
         pair(t('Critério de parada', 'Stop criterion'), `10^-${settings.stopCriterion}`),
         pair(t('Motor da estimação', 'Estimation engine'), `${engineLabel(e.engine, t)}, ${e.engineVersion}`),
         ...(b ? [pair('Bootstrapping', t(`${b.samples} subamostras, semente ${b.seed}, intervalo percentil, ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`, `${b.samples} subsamples, seed ${b.seed}, percentile interval, ${b.tails === 2 ? 'two' : 'one'}-tailed, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`))] : []),
-        ...(prediction ? [pair('PLSpredict', t(`${prediction.folds} grupos, ${prediction.reps} repetição(ões), semente ${prediction.seed}, ${prediction.technique === 'direct' ? 'antecedentes diretos' : 'antecedentes mais remotos'}, ${engineLabel(prediction.engine, t)}`, `${prediction.folds} folds, ${prediction.reps} repetition(s), seed ${prediction.seed}, ${prediction.technique === 'direct' ? 'direct antecedents' : 'earliest antecedents'}, ${engineLabel(prediction.engine, t)}`))] : []),
+        ...(prediction ? [pair('PLSpredict', t(`${prediction.folds} grupos, ${prediction.reps} ${prediction.reps === 1 ? 'repetição' : 'repetições'}, semente ${prediction.seed}, ${prediction.technique === 'direct' ? 'antecedentes diretos' : 'antecedentes mais remotos'}, ${engineLabel(prediction.engine, t)}`, `${prediction.folds} folds, ${prediction.reps} ${prediction.reps === 1 ? 'repetition' : 'repetitions'}, seed ${prediction.seed}, ${prediction.technique === 'direct' ? 'direct antecedents' : 'earliest antecedents'}, ${engineLabel(prediction.engine, t)}`))] : []),
       ],
     }],
   })

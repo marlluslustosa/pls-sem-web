@@ -63,7 +63,7 @@ npm run dev        # http://localhost:5173
 npm run lint
 npm test           # cálculo, importação e código R
 npm run build      # gera dist/ e dist/plsweb.tar.gz
-npm run e2e        # interface; precisa de dist/ e de um Chromium
+npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 ```
 
 | Pasta | Conteúdo |

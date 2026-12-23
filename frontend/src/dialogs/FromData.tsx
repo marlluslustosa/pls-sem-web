@@ -43,14 +43,14 @@ export function FromData() {
           {repeated ? <span className="field-error" role="alert">{t('Há nomes repetidos.', 'Some names are repeated.')}</span> : null}
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
           <button className="button primary" onClick={create} disabled={!chosen.length || repeated}>
-            {t(`Criar ${chosen.length} constructo(s)`, `Create ${chosen.length} construct(s)`)}
+            {chosen.length === 1 ? t('Criar 1 constructo', 'Create 1 construct') : t(`Criar ${chosen.length} constructos`, `Create ${chosen.length} constructs`)}
           </button>
         </>
       }
     >
       {rows.length ? (
         <table className="data compact">
-          <thead><tr><th>{t('Usar', 'Use')}</th><th>{t('Nome', 'Name')}</th><th>{t('Mensuração', 'Measurement')}</th><th>{t('Indicadores', 'Indicators')}</th></tr></thead>
+          <thead><tr><th style={{ width: 48 }}>{t('Usar', 'Use')}</th><th>{t('Nome', 'Name')}</th><th>{t('Mensuração', 'Measurement')}</th><th>{t('Indicadores', 'Indicators')}</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.items[0]} className={r.on ? '' : 'is-off'}>

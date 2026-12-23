@@ -15,7 +15,7 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 - [x] 7. Exportação, ajuda, tutorial, vídeos e exemplos
 - [x] 8. R no navegador: código, console, trazer modelo, conferir com `seminr`
 - [x] 9. R local com `plsweb::abrir()`
-- [ ] 10. Inglês
+- [x] 10. Inglês
 
 ## Decisões
 

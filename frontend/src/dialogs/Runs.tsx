@@ -48,7 +48,7 @@ export function TimeEstimate({ samples }: { samples: number }) {
         <p>
           {t('O bootstrapping repete o cálculo milhares de vezes e pode demorar bastante. ', 'Bootstrapping repeats the calculation thousands of times and can take a while. ')}
           {engine === 'core'
-            ? t(`Ele roda no seu processador, em ${coreCount()} núcleo(s): quanto melhor o computador, mais rápido. Deixe esta aba aberta; dá para continuar usando a ferramenta e cancelar quando quiser.`, `It runs on your processor, on ${coreCount()} core(s): the better the computer, the faster. Keep this tab open; you can go on using the tool and cancel at any time.`)
+            ? t(`Ele roda no seu processador, em ${coreCount()} ${coreCount() === 1 ? 'núcleo' : 'núcleos'}: quanto melhor o computador, mais rápido. Deixe esta aba aberta; dá para continuar usando a ferramenta e cancelar quando quiser.`, `It runs on your processor, on ${coreCount()} ${coreCount() === 1 ? 'core' : 'cores'}: the better the computer, the faster. Keep this tab open; you can go on using the tool and cancel at any time.`)
             : engine === 'webr'
               ? t('O R dentro do navegador é bem mais lento que o núcleo rápido, e os números são os mesmos. Use-o só para conferência, com poucas subamostras.', 'R inside the browser is much slower than the fast core, and the numbers are the same. Use it only for checking, with few subsamples.')
               : t('O R local usa os núcleos do seu computador. O núcleo rápido do navegador costuma terminar antes, com os mesmos números.', 'Local R uses the cores of your computer. The browser fast core usually finishes earlier, with the same numbers.')}

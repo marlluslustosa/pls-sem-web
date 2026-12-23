@@ -38,7 +38,18 @@ export function rData(input: EngineInput): string {
   return lines.join('\n') + '\n'
 }
 
-/** Script seminr equivalente ao desenho. Roda sozinho, com `dados.csv` na mesma pasta. */
+/** Nomes dos objetos e arquivos do código R, no idioma da interface. */
+export const rObjects = (t: T) => ({
+  data: t('dados', 'mydata'),
+  model: t('modelo', 'model'),
+  measurement: t('mensuracao', 'measurement'),
+  structure: t('estrutura', 'structure'),
+  summary: t('resumo', 'results'),
+  dataFile: t('dados.csv', 'mydata.csv'),
+  scriptFile: t('modelo.R', 'model.R'),
+})
+
+/** Script seminr equivalente ao desenho. Roda sozinho, com o CSV de `rData` na mesma pasta. */
 export function rScript(input: EngineInput, o: { modelName: string; bootstrap: BootstrapSummary | null }, t: T): string {
   const { spec, label } = input
   const { item, construct } = rNames(input)
@@ -64,28 +75,29 @@ export function rScript(input: EngineInput, o: { modelName: string; bootstrap: B
     ...spec.indicators.filter((i) => item.get(i) !== label[i]).map((i) => `#   ${item.get(i)} = ${comment(label[i])}`),
   ]
   const b = o.bootstrap
+  const r = rObjects(t)
   return `# ${t('Modelo', 'Model')}: ${comment(o.modelName)}
 # ${t('Requer o pacote seminr', 'Requires the seminr package')}: install.packages("seminr")
-# ${t('Deixe dados.csv na mesma pasta deste script.', 'Keep dados.csv in the same folder as this script.')}
+# ${t('Deixe dados.csv na mesma pasta deste script.', 'Keep mydata.csv in the same folder as this script.')}
 ${renamed.length ? `# ${t('Nomes adaptados ao R', 'Names adapted to R')}:\n${renamed.join('\n')}\n` : ''}
 library(seminr)
 
-dados <- read.csv("dados.csv", check.names = FALSE)
-${spec.missing === 'casewise' ? 'dados <- na.omit(dados)\n' : ''}
+${r.data} <- read.csv("${r.dataFile}", check.names = FALSE)
+${spec.missing === 'casewise' ? `${r.data} <- na.omit(${r.data})\n` : ''}
 # ${t('Modelo de mensuração: mode_A é reflexivo; mode_B, formativo', 'Measurement model: mode_A is reflective; mode_B, formative')}
-mensuracao <- constructs(
+${r.measurement} <- constructs(
 ${measures.join(',\n')}
 )
 
 # ${t('Modelo estrutural', 'Structural model')}
-estrutura <- relationships(
+${r.structure} <- relationships(
 ${paths.join(',\n')}
 )
 
-modelo <- estimate_pls(
-  data = dados,
-  measurement_model = mensuracao,
-  structural_model = estrutura,
+${r.model} <- estimate_pls(
+  data = ${r.data},
+  measurement_model = ${r.measurement},
+  structural_model = ${r.structure},
   inner_weights = ${spec.scheme === 'path' ? 'path_weighting' : 'path_factorial'},
   missing = mean_replacement,
   missing_value = NA,
@@ -93,14 +105,14 @@ modelo <- estimate_pls(
   stopCriterion = ${spec.stopCriterion}
 )
 
-resumo <- summary(modelo)
-print(resumo)
-print(resumo$fSquare)
-print(resumo$validity$htmt)
-print(resumo$validity$vif_items)
+${r.summary} <- summary(${r.model})
+print(${r.summary})
+print(${r.summary}$fSquare)
+print(${r.summary}$validity$htmt)
+print(${r.summary}$validity$vif_items)
 
 # Bootstrapping (${t('pode demorar', 'may take a while')})
-bootstrap <- bootstrap_model(modelo, nboot = ${b?.samples ?? 10000}, seed = ${b?.seed ?? 123})
+bootstrap <- bootstrap_model(${r.model}, nboot = ${b?.samples ?? 10000}, seed = ${b?.seed ?? 123})
 print(summary(bootstrap, alpha = ${b ? (b.tails === 2 ? b.alpha : 2 * b.alpha) : 0.05}))
 `
 }

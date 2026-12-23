@@ -14,7 +14,7 @@
     "build": "tsc --noEmit && vite build && node scripts/empacota-r.mjs",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "playwright test --project=app --project=local --project=webr",
     "preview": "vite preview"
   },
   "dependencies": {

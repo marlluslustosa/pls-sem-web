@@ -181,11 +181,11 @@ plsweb_descrever <- function(obj) {
 plsweb_console <- function(json) {
   .pw_json(tryCatch({
     p <- jsonlite::fromJSON(json, simplifyVector = FALSE)
-    amb <- new.env(parent = globalenv())
+    amb <- new.env(parent = globalenv()); ingles <- identical(p$lang, "en")
     num <- function(col) vapply(col, function(v) if (is.null(v)) NA_real_ else as.numeric(v), numeric(1))
     dados <- as.data.frame(lapply(p$columns, function(k) num(k$values)))
-    names(dados) <- vapply(p$columns, function(k) k$name, ""); amb$dados <- dados
-    if (!is.null(p$spec)) amb$modelo <- tryCatch(.pw_estimar(.pw_ler(json)), error = function(e) NULL)
+    names(dados) <- vapply(p$columns, function(k) k$name, ""); amb$dados <- amb$mydata <- dados
+    if (!is.null(p$spec)) amb$modelo <- amb$model <- tryCatch(.pw_estimar(.pw_ler(json)), error = function(e) NULL)
     antes <- amb$modelo; ultimo <- NULL
     # Gráficos não aparecem no console; sem isto, o R local criaria Rplots.pdf.
     if (R.version$os != "emscripten") { grDevices::pdf(NULL); on.exit(grDevices::dev.off(), add = TRUE) }
@@ -196,8 +196,8 @@ plsweb_console <- function(json) {
         if (r$visible) print(r$value)
       },
       message = function(m) { cat(conditionMessage(m)); invokeRestart("muffleMessage") },
-      warning = function(w) { cat("Aviso:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") }),
-      error = function(e) cat("Erro:", conditionMessage(e), "\n")))
+      warning = function(w) { cat(if (ingles) "Warning:" else "Aviso:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") }),
+      error = function(e) cat(if (ingles) "Error:" else "Erro:", conditionMessage(e), "\n")))
     novo <- if (!is.null(amb$modelo) && inherits(amb$modelo, "seminr_model") && !identical(amb$modelo, antes)) amb$modelo else if (!identical(ultimo, antes)) ultimo
     desenho <- if (!is.null(novo)) tryCatch(plsweb_descrever(novo), error = function(e) { saida <<- c(saida, conditionMessage(e)); NULL })
     list(ok = TRUE, result = list(output = paste(saida, collapse = "\n"), model = desenho))

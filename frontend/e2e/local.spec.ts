@@ -9,6 +9,8 @@ const installed = spawnSync('Rscript', ['-e', 'stopifnot(requireNamespace("plswe
 
 const test = base.extend<object, { address: string }>({
   address: [
+    // O Playwright exige a desestruturação no primeiro argumento.
+    // eslint-disable-next-line no-empty-pattern
     async ({}, run) => {
       let r: ChildProcess | null = null
       const address = await new Promise<string>((ok, fail) => {

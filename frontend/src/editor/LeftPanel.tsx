@@ -67,7 +67,7 @@ function ProjectTree() {
         <li>
           <button className="tree-item" onClick={() => set(p.dataset ? { view: 'data' } : { dialog: { id: 'import' } })}>
             <Table2 />
-            {p.dataset ? <>{p.dataset.name} <small>n = {p.dataset.rows}</small></> : t('Importar dados…', 'Import data…')}
+            {p.dataset ? <><span className="tree-name">{p.dataset.name}</span> <small>n = {p.dataset.rows}</small></> : t('Importar dados…', 'Import data…')}
           </button>
         </li>
       </ul>

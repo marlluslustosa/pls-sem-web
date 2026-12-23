@@ -8,7 +8,7 @@ import { fromR, rModelSchema } from '../model/fromR.ts'
 import { engineLabel } from '../report/names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import { uid } from '../model/types.ts'
-import { rData, rScript, safeNames } from '../report/rcode.ts'
+import { rData, rObjects, rScript, safeNames } from '../report/rcode.ts'
 import { engines, explain, useAnalysis, useResults } from '../state/analysis.ts'
 import { newProject, useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
@@ -28,8 +28,8 @@ export function RCode() {
       footer={
         <>
           <button className="button" onClick={() => void navigator.clipboard.writeText(code).then(() => toast(t('Código copiado.', 'Code copied.'), 'ok'))}><Copy />{t('Copiar', 'Copy')}</button>
-          <button className="button" onClick={() => download('dados.csv', rData(input!), 'text/csv;charset=utf-8')} disabled={!input}><Download />dados.csv</button>
-          <button className="button primary" onClick={() => download('modelo.R', code)} disabled={!input}><Download />modelo.R</button>
+          <button className="button" onClick={() => download(rObjects(t).dataFile, rData(input!), 'text/csv;charset=utf-8')} disabled={!input}><Download />{rObjects(t).dataFile}</button>
+          <button className="button primary" onClick={() => download(rObjects(t).scriptFile, code)} disabled={!input}><Download />{rObjects(t).scriptFile}</button>
         </>
       }
     >
@@ -52,7 +52,7 @@ function usePhase(): Phase {
 }
 
 export function RConsole() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const input = useAnalysis((s) => s.input)
   const engine = useAnalysis((s) => s.engine)
   const dataset = useProject((s) => s.project!.dataset)
@@ -60,7 +60,7 @@ export function RConsole() {
   const { set, toast } = useUi()
   const phase = usePhase()
   const [code, setCode] = useState(() =>
-    input ? 'summary(modelo)$paths' : `dados <- corp_rep_data\nmodelo <- estimate_pls(\n  data = dados,\n  measurement_model = constructs(\n    composite("COMP", multi_items("comp_", 1:3)),\n    composite("LIKE", multi_items("like_", 1:3)),\n    composite("CUSL", multi_items("cusl_", 1:3))\n  ),\n  structural_model = relationships(\n    paths(from = c("COMP", "LIKE"), to = "CUSL")\n  )\n)`)
+    input ? `summary(${rObjects(t).model})$paths` : `${rObjects(t).data} <- corp_rep_data\n${rObjects(t).model} <- estimate_pls(\n  data = ${rObjects(t).data},\n  measurement_model = constructs(\n    composite("COMP", multi_items("comp_", 1:3)),\n    composite("LIKE", multi_items("like_", 1:3)),\n    composite("CUSL", multi_items("cusl_", 1:3))\n  ),\n  structural_model = relationships(\n    paths(from = c("COMP", "LIKE"), to = "CUSL")\n  )\n)`)
   const [out, setOut] = useState<{ text: string; error: boolean; model: unknown } | null>(null)
   const [busy, setBusy] = useState(false)
   const local = openedByR || engine === 'local'
@@ -72,7 +72,7 @@ export function RConsole() {
       const columns = (dataset?.columns ?? []).filter((c) => c.kind === 'number').map((c) => ({
         name: c.name, values: c.values.map((v) => (typeof v === 'number' && dataset!.missingCodes.includes(v) ? null : v)),
       }))
-      const request = { columns, ...(input ? readableSpec(input) : {}) }
+      const request = { lang, columns, ...(input ? readableSpec(input) : {}) }
       const r = await (local ? runLocalCode(code, request) : runWebrCode(code, request))
       setOut({ text: r.output, error: false, model: r.model })
     } catch (e) {
@@ -101,7 +101,7 @@ export function RConsole() {
   return (
     <Modal
       wide title={t('Console R', 'R console')}
-      lead={t('Os objetos dados (o seu arquivo) e modelo (o desenho já estimado) estão disponíveis. Se o código criar um modelo do seminr, você pode trazê-lo para a tela.', 'The objects dados (your file) and modelo (the estimated drawing) are available. If the code creates a seminr model, you can bring it to the canvas.')}
+      lead={t('Os objetos dados (o seu arquivo) e modelo (o desenho já estimado) estão disponíveis. Se o código criar um modelo do seminr, você pode trazê-lo para a tela.', 'The objects mydata (your file) and model (the estimated drawing) are available. If the code creates a seminr model, you can bring it to the canvas.')}
       footer={
         <>
           <span className="hint grow">{local ? engineLabel('local', t) : phaseText(phase, t)}</span>
@@ -244,13 +244,13 @@ export function LocalR() {
       }
     >
       {ready ? (
-        <p className="notice ok">{t(`Conectado: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} núcleo(s).`, `Connected: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} core(s).`)}</p>
+        <p className="notice ok">{t(`Conectado: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} ${ready.cores === 1 ? 'núcleo' : 'núcleos'}.`, `Connected: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} ${ready.cores === 1 ? 'core' : 'cores'}.`)}</p>
       ) : info === 'busy' ? <p>{t('Procurando o R…', 'Looking for R…')}</p> : (
         <>
           <p>{t('Esta página não foi aberta pelo R. Para conectar:', 'This page was not opened by R. To connect:')}</p>
           <ol className="howto">
             <li>{t('Baixe o pacote plsweb e guarde na pasta de trabalho do R.', 'Download the plsweb package and save it in the R working folder.')} <a href="plsweb.tar.gz" download>plsweb.tar.gz</a></li>
-            <li>{t('No R ou no RStudio, execute:', 'In R or RStudio, run:')}<pre className="code">{code}</pre></li>
+            <li>{t('No R ou no RStudio, execute:', 'In R or RStudio, run:')}<pre className="code wrap">{code}</pre></li>
             <li>{t('A ferramenta abre em uma nova aba, já ligada ao R. Só este computador consegue acessá-la.', 'The tool opens in a new tab, already connected to R. Only this computer can access it.')}</li>
             <li>{t('Para levar este projeto, use Arquivo, Salvar arquivo .plsweb, e abra-o na nova aba.', 'To take this project along, use File, Save .plsweb file, and open it in the new tab.')}</li>
           </ol>

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import readXlsx from 'read-excel-file/node'
-import { brazilianCsv, center, drag, dragItems, example, expect, paths, seq, test } from './helpers.ts'
+import { brazilianCsv, center, drag, dragItems, example, expect, paths, seq, test, corp } from './helpers.ts'
 
 test('exemplo do livro abre calculado e o relatório traz os valores publicados', async ({ app }) => {
   await app.getByRole('button', { name: /Abrir o exemplo do livro/ }).click()
@@ -235,4 +235,52 @@ test('tutorial guiado do começo ao fim', async ({ app }) => {
   await expect(card).toContainText('Pronto', { timeout: 30_000 })
   await card.getByRole('button', { name: 'Concluir' }).click()
   await expect(card).toBeHidden()
+})
+
+test('planilha XLSX exportada pelo Excel entra como dados', async ({ app }) => {
+  const { default: write } = await import('write-excel-file/node')
+  const rows = [
+    corp.columns.map((c) => ({ value: c.name, type: String })),
+    ...corp.columns[0].values.map((_, r) => corp.columns.map((c) => (c.values[r] === null ? null : { value: c.values[r]!, type: Number }))),
+  ]
+  const buffer = await write([{ sheet: 'Coleta', data: rows }]).toBuffer()
+  await app.getByRole('button', { name: /Importar meus dados/ }).click()
+  await app.getByTestId('data-file').setInputFiles({ name: 'coleta.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer })
+  await expect(app.getByRole('dialog')).toContainText('344')
+  await app.getByRole('dialog').getByRole('button', { name: 'Importar', exact: true }).click()
+  await expect(app.getByText('cusl_1').first()).toBeVisible()
+})
+
+test.describe('em inglês', () => {
+  test.use({ locale: 'en-US' })
+  test('nenhuma tela mostra português', async ({ app }) => {
+    const portuguese = /[ãõçáéíóúâêôà]|\b(de|da|das|dos|não|para|com|uma|ou|dados|modelo|ajuda|abrir|cada|pelo|pela|mais|seta|carga|peso)\b/i
+    const check = async () => {
+      const text = await app.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[title],[aria-label],[placeholder]')].map((e) => ['title', 'aria-label', 'placeholder'].map((a) => e.getAttribute(a) ?? '').join(' '))].join('\n'))
+      expect(text.split('\n').filter((l) => portuguese.test(l) && !l.includes('plsweb::abrir()'))).toEqual([])
+    }
+    await check()
+    await app.locator('.cards button', { hasText: 'influencers' }).click()
+    await expect(app.locator('.canvas')).toContainText('R²')
+    for (const menu of ['File', 'Edit', 'Calculate', 'R', 'Help']) {
+      const bar = app.getByRole('menubar').getByRole('menuitem', { name: menu, exact: true })
+      await bar.click()
+      await check()
+      const entries = await app.getByRole('menu').getByRole('menuitem', { name: /…$/ }).allInnerTexts()
+      await app.keyboard.press('Escape')
+      for (const entry of entries) {
+        await bar.click()
+        await app.getByRole('menu').getByRole('menuitem', { name: entry.split('\n')[0] }).click()
+        await check()
+        await app.keyboard.press('Escape')
+      }
+    }
+    await app.getByRole('navigation', { name: 'Project screens' }).getByRole('button', { name: 'Data' }).click()
+    await check()
+    await app.getByRole('navigation', { name: 'Project screens' }).getByRole('button', { name: 'Report' }).click()
+    for (const b of await app.locator('nav.sections button').all()) {
+      await b.click()
+      await check()
+    }
+  })
 })

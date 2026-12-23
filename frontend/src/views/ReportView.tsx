@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useT, type T } from '../i18n.ts'
 import { buildReport } from '../report/build.ts'
 import { exportHtml, exportWorkbook } from '../report/export.tsx'
-import { cellText, copyTable, statusIcon, statusText } from '../report/render.ts'
+import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../report/render.ts'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, GroupId, Missing, Section, Table } from '../report/types.ts'
 import { useAnalysis, useResults } from '../state/analysis.ts'
@@ -14,10 +14,9 @@ import { IssueList, useIssues } from '../ui/CalculateButton.tsx'
 const groupName = (g: GroupId, t: T) =>
   ({ overview: '', final: t('Resultados finais', 'Final results'), quality: t('Critérios de qualidade', 'Quality criteria'), boot: 'Bootstrapping', predict: t('Predição', 'Prediction'), config: t('Relato', 'Reporting') })[g]
 
-function CellView({ c }: { c: Cell }) {
+function CellView({ c, left }: { c: Cell; left: boolean }) {
   const { t, lang } = useT()
   const text = cellText(c, lang)
-  const left = typeof c.v === 'string' && c.v.length > 12
   return (
     <td className={left ? 'long' : 'num'}>
       {c.strong ? <b>{text}</b> : text}
@@ -42,8 +41,8 @@ function TableView({ tb }: { tb: Table }) {
       </div>
       <div className="table-scroll">
         <table className="data">
-          <thead><tr><th>{tb.corner}</th>{tb.columns.map((c, i) => <th key={i} className={tb.rows.some((r) => typeof r.cells[i]?.v === 'string' && (r.cells[i].v as string).length > 12) ? '' : 'num'}>{c}</th>)}</tr></thead>
-          <tbody>{tb.rows.map((r, i) => <tr key={i}><th scope="row">{r.head}</th>{r.cells.map((c, k) => <CellView key={k} c={c} />)}</tr>)}</tbody>
+          <thead><tr><th>{tb.corner}</th>{tb.columns.map((c, i) => <th key={i} className={isTextColumn(tb, i) ? '' : 'num'}>{c}</th>)}</tr></thead>
+          <tbody>{tb.rows.map((r, i) => <tr key={i}><th scope="row">{r.head}</th>{r.cells.map((c, k) => <CellView key={k} c={c} left={isTextColumn(tb, k)} />)}</tr>)}</tbody>
         </table>
       </div>
       {tb.note ? <p className="hint">{tb.note}</p> : null}
