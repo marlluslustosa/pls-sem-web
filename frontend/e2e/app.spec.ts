@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import readXlsx from 'read-excel-file/node'
 import { brazilianCsv, center, drag, dragItems, example, expect, paths, seq, test, corp } from './helpers.ts'
@@ -263,6 +264,20 @@ test('arquivo XLSX entra como dados', async ({ app }) => {
   await expect(app.getByRole('dialog')).toContainText('344')
   await app.getByRole('dialog').getByRole('button', { name: 'Importar', exact: true }).click()
   await expect(app.getByText('cusl_1').first()).toBeVisible()
+})
+
+test('R local: arquivo para Windows e linha única para os outros', async ({ app, baseURL }) => {
+  await example(app, 'modelo simples')
+  await app.getByRole('menuitem', { name: 'R', exact: true }).click()
+  await app.getByRole('menuitemradio', { name: /R local/ }).click()
+  await app.getByRole('tab', { name: 'Windows' }).click()
+  const [file] = await Promise.all([app.waitForEvent('download'), app.getByRole('button', { name: /Baixar abrir-plsweb.cmd/ }).click()])
+  expect(file.suggestedFilename()).toBe('abrir-plsweb.cmd')
+  expect(readFileSync(await file.path(), 'utf8')).toContain(`set "SCRIPT=${baseURL}abrir.R"`)
+  await app.getByRole('tab', { name: /RStudio/ }).click()
+  await expect(app.locator('.modal .code')).toHaveText(`source("${baseURL}abrir.R")`)
+  // O que o R vai buscar existe neste endereço.
+  for (const f of ['abrir.R', 'plsweb-versao.txt', 'plsweb.tar.gz']) expect((await app.request.get(f)).status(), f).toBe(200)
 })
 
 test.describe('em inglês', () => {

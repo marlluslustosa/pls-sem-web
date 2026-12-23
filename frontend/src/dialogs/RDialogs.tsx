@@ -4,6 +4,7 @@ import type { Estimate } from '../contract/engine.ts'
 import { localInfo, openedByR, runLocalCode, setLocalCores, type LocalInfo } from '../engines/local.ts'
 import { interruptConsole, onWebrPhase, runWebrCode, webrPhase, type Phase } from '../engines/webr.ts'
 import { useT, type T } from '../i18n.ts'
+import { rOneLiner, siteUrl, windowsLauncher } from '../launcher/windows.ts'
 import { fromR, rModelSchema } from '../model/fromR.ts'
 import { engineLabel } from '../report/names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
@@ -216,7 +217,7 @@ export function Verify() {
 
 export function LocalR() {
   const { t } = useT()
-  const set = useUi((s) => s.set)
+  const { set, toast } = useUi()
   const [info, setInfo] = useState<LocalInfo | null | 'busy'>('busy')
   const check = () => {
     setInfo('busy')
@@ -231,29 +232,51 @@ export function LocalR() {
     useAnalysis.getState().setEngine('local')
     set({ dialog: null })
   }
-  const code = 'install.packages(c("seminr", "jsonlite", "httpuv"))\ninstall.packages("plsweb.tar.gz", repos = NULL, type = "source")\nplsweb::abrir()'
+  const [windows, setWindows] = useState(/Windows/.test(navigator.userAgent))
+  const site = siteUrl()
+  const line = rOneLiner(site, t)
+  const copy = () => navigator.clipboard.writeText(line).then(
+    () => toast(t('Linha copiada. Cole no console do R.', 'Line copied. Paste it in the R console.'), 'ok'),
+    () => toast(t('O navegador não permitiu copiar.', 'The browser did not allow copying.'), 'error'),
+  )
   return (
     <Modal
       title={t('Usar o R do meu computador', 'Use the R on my computer')}
-      lead={t('Opcional. Serve para quem já tem o R instalado e quer que os cálculos usem o seminr diretamente.', 'Optional. For those who already have R installed and want calculations to use seminr directly.')}
-      footer={
+      lead={t('Opcional. O núcleo rápido do navegador dá os mesmos números e costuma terminar antes. Use o R local para conferir com o seminr ou rodar o seu próprio código.', 'Optional. The browser fast core gives the same numbers and usually finishes earlier. Use local R to check against seminr or to run your own code.')}
+      footer={openedByR ? (
         <>
           <button className="button" onClick={check} disabled={info === 'busy'}><RefreshCw />{t('Verificar de novo', 'Check again')}</button>
           <button className="button primary" onClick={use} disabled={!ready}>{t('Usar o R local', 'Use local R')}</button>
         </>
-      }
+      ) : undefined}
     >
       {ready ? (
         <p className="notice ok">{t(`Conectado: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} ${ready.cores === 1 ? 'núcleo' : 'núcleos'}.`, `Connected: R ${ready.r}, seminr ${ready.seminr}, ${ready.cores} ${ready.cores === 1 ? 'core' : 'cores'}.`)}</p>
       ) : info === 'busy' ? <p>{t('Procurando o R…', 'Looking for R…')}</p> : (
         <>
-          <p>{t('Esta página não foi aberta pelo R. Para conectar:', 'This page was not opened by R. To connect:')}</p>
-          <ol className="howto">
-            <li>{t('Baixe o pacote plsweb e guarde na pasta de trabalho do R.', 'Download the plsweb package and save it in the R working folder.')} <a href="plsweb.tar.gz" download>plsweb.tar.gz</a></li>
-            <li>{t('No R ou no RStudio, execute:', 'In R or RStudio, run:')}<pre className="code wrap">{code}</pre></li>
-            <li>{t('A ferramenta abre em uma nova aba, já ligada ao R. Só este computador consegue acessá-la.', 'The tool opens in a new tab, already connected to R. Only this computer can access it.')}</li>
-            <li>{t('Para levar este projeto, use Arquivo, Salvar arquivo .plsweb, e abra-o na nova aba.', 'To take this project along, use File, Save .plsweb file, and open it in the new tab.')}</li>
-          </ol>
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={windows} onClick={() => setWindows(true)}>Windows</button>
+            <button role="tab" aria-selected={!windows} onClick={() => setWindows(false)}>{t('Mac, Linux ou RStudio', 'Mac, Linux or RStudio')}</button>
+          </div>
+          {windows ? (
+            <>
+              <button className="button primary" onClick={() => download('abrir-plsweb.cmd', windowsLauncher(site, t), 'application/octet-stream')}><Download />{t('Baixar abrir-plsweb.cmd', 'Download abrir-plsweb.cmd')}</button>
+              <ol className="howto">
+                <li>{t('Dê dois cliques no arquivo baixado.', 'Double-click the downloaded file.')}</li>
+                <li>{t('Se aparecer o aviso azul do Windows, clique em Mais informações e em Executar assim mesmo. Ele surge porque o arquivo não tem certificado pago.', 'If the blue Windows warning appears, click More info and then Run anyway. It shows up because the file has no paid certificate.')}</li>
+                <li>{t('A ferramenta abre em uma nova aba, já ligada ao R. Deixe a janela preta aberta enquanto usa.', 'The tool opens in a new tab, already connected to R. Keep the black window open while you use it.')}</li>
+              </ol>
+            </>
+          ) : (
+            <>
+              <p>{t('Cole esta linha no console do R ou do RStudio e tecle Enter:', 'Paste this line in the R or RStudio console and press Enter:')}</p>
+              <pre className="code wrap">{line}</pre>
+              <p><button className="button" onClick={() => void copy()}><Copy />{t('Copiar', 'Copy')}</button></p>
+              <p>{t('A ferramenta abre em uma nova aba, já ligada ao R.', 'The tool opens in a new tab, already connected to R.')}</p>
+            </>
+          )}
+          <p className="hint">{t('Na primeira vez, instala sozinho o que falta e pode levar alguns minutos. Depois, abre em segundos. Só este computador consegue acessá-la.', 'The first time, it installs what is missing and may take a few minutes. After that, it opens in seconds. Only this computer can access it.')}</p>
+          <p className="hint">{t('Para levar este projeto, use Arquivo, Salvar arquivo .plsweb, e abra-o na nova aba.', 'To take this project along, use File, Save .plsweb file, and open it in the new tab.')} {t('Ainda não tem o R?', 'No R yet?')} <a href="https://cran.r-project.org/" target="_blank" rel="noreferrer">{t('Baixe no site oficial', 'Get it from the official site')}</a>.</p>
         </>
       )}
     </Modal>

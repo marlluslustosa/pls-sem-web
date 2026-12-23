@@ -30,13 +30,12 @@ Na primeira vez, o comando instala as dependências e compila. Depois, abra `htt
 
 ### Com o R local
 
-A compilação gera `frontend/dist/plsweb.tar.gz`, também disponível no menu **R, Motor de cálculo, R local**. No R:
+É opcional. Na ferramenta, abra o menu **R, Motor de cálculo, R local**:
 
-```r
-install.packages(c("seminr", "jsonlite", "httpuv"))
-install.packages("plsweb.tar.gz", repos = NULL, type = "source")
-plsweb::abrir()
-```
+- **Windows:** baixe `abrir-plsweb.cmd` e dê dois cliques. Ele acha o R instalado e abre a ferramenta.
+- **Mac, Linux ou RStudio:** cole no console do R a linha que a tela mostra, `source("endereço/abrir.R")`.
+
+Os dois instalam na primeira vez o que falta (`seminr`, `jsonlite`, `httpuv` e o pacote `plsweb`, gerado na compilação) e depois só atualizam o `plsweb` quando o site muda. Sem internet, `plsweb::abrir()` abre a versão já instalada.
 
 A página e os cálculos são servidos só em `127.0.0.1`, com uma chave por sessão. A porta é a 27613 ou, se ela estiver ocupada, outra livre. O navegador guarda os projetos por porta.
 
@@ -59,7 +58,7 @@ O bootstrapping usa o processador do computador. O diálogo mede a máquina e mo
 ```bash
 cd frontend
 npm ci
-npm run dev        # http://localhost:5173, sem o link do plsweb.tar.gz
+npm run dev        # http://localhost:5173, sem o R local
 npm run lint
 npm test           # cálculo, importação e código R
 npm run build      # gera dist/ e dist/plsweb.tar.gz
@@ -75,6 +74,7 @@ npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 | `frontend/public/videos.json` | Vídeos por tela; é o único arquivo a editar para publicar um |
 | `frontend/vendor/r-wasm` | Pacotes R compilados para o navegador |
 | `r/plsweb` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |
+| `r/abrir.R` | Instala o que falta e abre o R local; publicado com a página |
 | `r/testes/gera_golden.R` | Gera os valores de referência dos testes |
 
 ## Publicar

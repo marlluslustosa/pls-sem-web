@@ -82,18 +82,24 @@ abrir <- function(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, 
     .sessao$servidor <- tryCatch(suppressWarnings(servir(porta)), error = function(e) NULL)
     if (is.null(.sessao$servidor)) {
       porta <- httpuv::randomPort(min = 20000L, max = 48000L, host = "127.0.0.1")
-      message("A porta ", .porta_padrao, " está ocupada; usando a ", porta, ". Os projetos salvos na porta habitual não aparecem nesta sessão.")
+      message(if (isTRUE(getOption("plsweb.ingles")))
+        paste0("Port ", .porta_padrao, " is busy; using ", porta, ". Projects saved on the usual port are not shown in this session.")
+      else paste0("A porta ", .porta_padrao, " está ocupada; usando a ", porta, ". Os projetos salvos na porta habitual não aparecem nesta sessão."))
     }
   }
   porta <- as.integer(porta)
   if (is.null(.sessao$servidor)) .sessao$servidor <- servir(porta)
   endereco <- sprintf("http://127.0.0.1:%d/?chave=%s", porta, chave)
-  message("PLS-SEM Web aberto em ", endereco)
-  message("Só este computador tem acesso. Para encerrar: ", if (interactive()) "plsweb::fechar()" else "Ctrl+C")
+  # Quem abre pelo site em inglês recebe as mensagens em inglês (ver r/abrir.R).
+  ingles <- isTRUE(getOption("plsweb.ingles"))
+  message(if (ingles) "PLS-SEM Web is open at " else "PLS-SEM Web aberto em ", endereco)
+  message(if (ingles) "Only this computer has access. To quit: " else "Só este computador tem acesso. Para encerrar: ",
+          if (interactive()) "plsweb::fechar()" else if (ingles) "close this window or press Ctrl+C" else "feche esta janela ou pressione Ctrl+C")
   if (isTRUE(navegador)) utils::browseURL(endereco)
   if (!interactive()) {
     on.exit(fechar())
-    repeat httpuv::service(1000)
+    # Ctrl+C é a forma normal de encerrar, não um erro.
+    tryCatch(repeat httpuv::service(1000), interrupt = function(e) NULL)
   }
   invisible(endereco)
 }

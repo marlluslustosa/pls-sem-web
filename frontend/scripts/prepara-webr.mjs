@@ -45,6 +45,10 @@ cpSync(join(root, 'vendor/r-wasm/PACKAGES.rds'), join(repo, 'PACKAGES.rds'))
 
 mkdirSync(join(pub, 'r'), { recursive: true })
 cpSync(join(root, '../r/plsweb/inst/motor/motor.R'), join(pub, 'r/motor.R'))
+// Script que o R do usuário lê pelo endereço da página. Vai em ASCII, porque
+// versões antigas do R no Windows não supõem UTF-8.
+writeFileSync(join(pub, 'abrir.R'), readFileSync(join(root, '../r/abrir.R'), 'utf8')
+  .replace(/[\u0080-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`))
 // O texto da licença acompanha a página publicada e o pacote R.
 cpSync(join(root, '../LICENSE'), join(pub, 'LICENSE.txt'))
 console.log(`webR ${version}, ${packages.map((p) => `${p.name} ${p.version}`).join(', ')} e motor.R prontos em public/`)

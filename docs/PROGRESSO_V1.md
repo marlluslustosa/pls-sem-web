@@ -28,6 +28,7 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 - Um resultado de bootstrap ou PLSpredict vale só para a chave do modelo que o gerou. Mudou o modelo, os dados ou as opções, ele some e a tela pede para recalcular; desfazer a mudança o traz de volta.
 - Testes de interface em `frontend/e2e/`; `PLSWEB_URL` aponta para um servidor já aberto.
 - O pacote `plsweb` leva a interface compilada, sem o R do navegador; `npm run build` o deixa em `frontend/dist/plsweb.tar.gz`. A API antiga (`backend/`) e os arquivos `.backup` foram excluídos; continuam na tag `legado`.
+- O R local abre com dois cliques no Windows (`abrir-plsweb.cmd`, gerado em `frontend/src/launcher/windows.ts` com o endereço da página) ou com uma linha no R. Os dois rodam `r/abrir.R`, que instala o que falta e atualiza o `plsweb` pela marca `plsweb-versao.txt`.
 - Licença: GPL-3 em todo o projeto, decidida pelo autor em 23/12/2026.
 - Ferramentas presas ao Node 20.19: Vite 7, Vitest 4, TypeScript 6.0.
 
@@ -35,8 +36,8 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 
 ## Conferido em 23/12/2026
 
-- Núcleo, importação e script R completo: 118 testes.
-- Interface: 14 testes no Chromium e no Firefox. R no navegador: 3 testes nos dois. R local: 2 testes, mais uma sessão interativa do R feita à mão.
+- Núcleo, importação, script R completo e arquivo do Windows: 122 testes.
+- Interface: 15 testes no Chromium e no Firefox. R no navegador: 3 testes nos dois. R local: 2 testes, com `seminr` 2.5.0 e 2.6.0, mais uma sessão interativa do R e a primeira abertura em biblioteca vazia, feitas à mão no Linux.
 - **Não testado:** Safari (WebKit não abre nesta máquina), Windows, macOS, RStudio e celular.
 
 ## Diferenças em relação à proposta
