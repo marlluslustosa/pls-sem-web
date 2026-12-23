@@ -1,7 +1,7 @@
 import { Copy, Download, Play, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { Estimate } from '../contract/engine.ts'
-import { localInfo, runLocalCode, setLocalCores, type LocalInfo } from '../engines/local.ts'
+import { localInfo, openedByR, runLocalCode, setLocalCores, type LocalInfo } from '../engines/local.ts'
 import { interruptConsole, onWebrPhase, runWebrCode, webrPhase, type Phase } from '../engines/webr.ts'
 import { useT, type T } from '../i18n.ts'
 import { fromR, rModelSchema } from '../model/fromR.ts'
@@ -43,7 +43,7 @@ const phaseText = (p: Phase, t: T) =>
   : p === 'packages' ? t('Carregando o seminr…', 'Loading seminr…')
   : p === 'ready' ? t('R pronto.', 'R ready.')
   : p === 'failed' ? t('O R não iniciou.', 'R did not start.')
-  : t('O R ainda não foi aberto. A primeira execução leva cerca de um minuto.', 'R has not been opened yet. The first run takes about a minute.')
+  : t('O R ainda não foi aberto. Na primeira vez são cerca de 25 MB; depois abre em segundos.', 'R has not been opened yet. The first time downloads about 25 MB; after that it opens in seconds.')
 
 function usePhase(): Phase {
   const [p, set] = useState(webrPhase())
@@ -63,7 +63,7 @@ export function RConsole() {
     input ? 'summary(modelo)$paths' : `dados <- corp_rep_data\nmodelo <- estimate_pls(\n  data = dados,\n  measurement_model = constructs(\n    composite("COMP", multi_items("comp_", 1:3)),\n    composite("LIKE", multi_items("like_", 1:3)),\n    composite("CUSL", multi_items("cusl_", 1:3))\n  ),\n  structural_model = relationships(\n    paths(from = c("COMP", "LIKE"), to = "CUSL")\n  )\n)`)
   const [out, setOut] = useState<{ text: string; error: boolean; model: unknown } | null>(null)
   const [busy, setBusy] = useState(false)
-  const local = engine === 'local'
+  const local = openedByR || engine === 'local'
   const run = async () => {
     setBusy(true)
     setOut(null)
@@ -165,7 +165,7 @@ export function Verify() {
   const { t } = useT()
   const input = useAnalysis((s) => s.input)
   const phase = usePhase()
-  const [target, setTarget] = useState<'webr' | 'local'>(useAnalysis.getState().engine === 'local' ? 'local' : 'webr')
+  const [target, setTarget] = useState<'webr' | 'local'>(openedByR ? 'local' : 'webr')
   const [state, setState] = useState<{ rows: ReturnType<typeof compare>; version: string } | { error: string } | 'busy' | null>(null)
   const names: Record<string, string> = {
     paths: t('Coeficientes', 'Coefficients'), loadings: t('Cargas', 'Loadings'), weights: t('Pesos', 'Weights'), r2: 'R²', f2: 'f²',
@@ -192,7 +192,7 @@ export function Verify() {
       footer={<button className="button primary" onClick={() => void run()} disabled={state === 'busy' || !input}><RefreshCw />{state === 'busy' ? t('Calculando…', 'Calculating…') : t('Conferir', 'Check')}</button>}
     >
       <div className="segmented">
-        <label><input type="radio" name="verify" checked={target === 'webr'} onChange={() => setTarget('webr')} />{engineLabel('webr', t)}</label>
+        {openedByR ? null : <label><input type="radio" name="verify" checked={target === 'webr'} onChange={() => setTarget('webr')} />{engineLabel('webr', t)}</label>}
         <label><input type="radio" name="verify" checked={target === 'local'} onChange={() => setTarget('local')} />{engineLabel('local', t)}</label>
       </div>
       {target === 'webr' ? <p className="hint">{phaseText(phase, t)}</p> : null}

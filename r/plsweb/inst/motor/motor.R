@@ -187,7 +187,8 @@ plsweb_console <- function(json) {
     names(dados) <- vapply(p$columns, function(k) k$name, ""); amb$dados <- dados
     if (!is.null(p$spec)) amb$modelo <- tryCatch(.pw_estimar(.pw_ler(json)), error = function(e) NULL)
     antes <- amb$modelo; ultimo <- NULL
-    grDevices::pdf(NULL); on.exit(grDevices::dev.off(), add = TRUE)
+    # Gráficos não aparecem no console; sem isto, o R local criaria Rplots.pdf.
+    if (R.version$os != "emscripten") { grDevices::pdf(NULL); on.exit(grDevices::dev.off(), add = TRUE) }
     saida <- utils::capture.output(tryCatch(withCallingHandlers(
       for (e in parse(text = p$code, encoding = "UTF-8")) {
         r <- withVisible(eval(e, amb))

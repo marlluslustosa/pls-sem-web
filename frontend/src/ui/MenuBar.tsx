@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { copySelection, organize, pasteSelection, removeSelection } from '../editor/actions.ts'
 import { engineLabel as engineName } from '../report/names.ts'
+import { openedByR } from '../engines/local.ts'
 import type { EngineId } from '../engines/types.ts'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useT, useLangStore } from '../i18n.ts'
@@ -97,7 +98,7 @@ export function MenuBar() {
               <Line />
               <Menubar.Label className="menu-label">{t('Motor de cálculo', 'Calculation engine')}</Menubar.Label>
               <Menubar.RadioGroup value={engine} onValueChange={(v) => (v === 'local' ? set({ dialog: { id: 'local' } }) : useAnalysis.getState().setEngine(v as EngineId))}>
-                {(['core', 'webr', 'local'] as const).map((e) => (
+                {(['core', 'webr', 'local'] as const).filter((e) => e !== 'webr' || !openedByR).map((e) => (
                   <Menubar.RadioItem key={e} value={e} className="menu-item radio">{engineName(e, t)}{e === 'local' ? '…' : ''}</Menubar.RadioItem>
                 ))}
               </Menubar.RadioGroup>

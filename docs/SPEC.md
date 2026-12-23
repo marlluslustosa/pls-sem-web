@@ -1,6 +1,6 @@
 # SPEC — PLS-SEM Web
 
-> **Aviso (23/12/2026):** este documento descreve a prova de conceito, preservada na tag `legado`. Desde então, os dados sintéticos e o PLS simplificado (`simple_pls`, `simple_bootstrap`, `usingSeminr`) foram removidos do modo WebR: sem o `seminr`, a aplicação mostra erro. O diagnóstico e a proposta da versão 1.0 estão em `RELATORIO_PROPOSTA_V1.md`.
+> **Aviso (23/12/2026):** este documento descreve a prova de conceito, preservada na tag `legado`. A versão 1.0 tem outra interface, outro contrato e outra API; ver `README.md` e `PROGRESSO_V1.md`. Desde então, os dados sintéticos e o PLS simplificado (`simple_pls`, `simple_bootstrap`, `usingSeminr`) foram removidos do modo WebR: sem o `seminr`, a aplicação mostra erro. O diagnóstico e a proposta da versão 1.0 estão em `RELATORIO_PROPOSTA_V1.md`.
 
 ## 1. Documento
 - **Projeto**: PLS-SEM Web

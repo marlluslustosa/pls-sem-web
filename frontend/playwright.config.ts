@@ -21,7 +21,8 @@ export default defineConfig({
     launchOptions: system ? { executablePath: system } : {},
   },
   projects: [
-    { name: 'app', testIgnore: /webr/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 860 } } },
+    { name: 'app', testIgnore: /(webr|local)\.spec/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 860 } } },
+    { name: 'local', testMatch: /local\.spec/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 860 } } },
     // R dentro do navegador: um minuto só para abrir.
     { name: 'webr', testMatch: /webr/, timeout: 300_000, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 860 } } },
   ],

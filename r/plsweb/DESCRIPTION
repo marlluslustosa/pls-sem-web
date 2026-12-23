@@ -1,0 +1,18 @@
+Package: plsweb
+Type: Package
+Title: PLS-SEM Web no R Local
+Version: 1.0.0
+Author: Marllus Lustosa
+Description: Abre a interface PLS-SEM Web no navegador, com os cálculos feitos
+    pelo pacote seminr no R deste computador. A página e a interface de cálculo
+    são servidas apenas em 127.0.0.1, com uma chave por sessão.
+License: a definir pelo autor
+Encoding: UTF-8
+Depends:
+    R (>= 4.1)
+Imports:
+    seminr (>= 2.5.0),
+    jsonlite,
+    httpuv,
+    parallel,
+    utils

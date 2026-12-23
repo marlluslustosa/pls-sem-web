@@ -13,8 +13,8 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 - [x] 5. Bootstrap e PLSpredict em Workers, com progresso, cancelamento e estimativa de tempo
 - [x] 6. Moderação na interface
 - [x] 7. Exportação, ajuda, tutorial, vídeos e exemplos
-- [ ] 8. R no navegador: código, console, trazer modelo, conferir com `seminr`
-- [ ] 9. R local com `plsweb::abrir()`
+- [x] 8. R no navegador: código, console, trazer modelo, conferir com `seminr`
+- [x] 9. R local com `plsweb::abrir()`
 - [ ] 10. Inglês
 
 ## Decisões
@@ -27,6 +27,7 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 - O relatório é uma estrutura única (`src/report/types.ts`); tela, Excel e HTML são desenhos dela.
 - Um resultado de bootstrap ou PLSpredict vale só para a chave do modelo que o gerou. Mudou o modelo, os dados ou as opções, ele some e a tela pede para recalcular; desfazer a mudança o traz de volta.
 - Testes de interface em `frontend/e2e/`; `PLSWEB_URL` aponta para um servidor já aberto.
+- O pacote `plsweb` leva a interface compilada, sem o R do navegador; `npm run build` o deixa em `frontend/dist/plsweb.tar.gz`. A API antiga em `backend/` não é mais usada.
 - Ferramentas presas ao Node 20.19: Vite 7, Vitest 4, TypeScript 6.0.
 
 ## Em aberto (decisão do autor)

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(root, 'public')
@@ -35,7 +36,12 @@ for (const p of packages) {
   if (sha !== p.sha) throw new Error(`${file}: conteúdo diferente do esperado (${sha})`)
   writeFileSync(join(repo, file), bytes)
 }
-writeFileSync(join(repo, 'PACKAGES'), packages.map((p) => `Package: ${p.name}\nVersion: ${p.version}\n`).join('\n'))
+// O R procura PACKAGES.rds, .gz e só então o texto. Com os três não há pedido que
+// falhe. O .rds vem pronto; LEIAME.md mostra como refazê-lo ao trocar de versão.
+const index = packages.map((p) => `Package: ${p.name}\nVersion: ${p.version}\n`).join('\n')
+writeFileSync(join(repo, 'PACKAGES'), index)
+writeFileSync(join(repo, 'PACKAGES.gz'), gzipSync(index))
+cpSync(join(root, 'vendor/r-wasm/PACKAGES.rds'), join(repo, 'PACKAGES.rds'))
 
 mkdirSync(join(pub, 'r'), { recursive: true })
 cpSync(join(root, '../r/plsweb/inst/motor/motor.R'), join(pub, 'r/motor.R'))

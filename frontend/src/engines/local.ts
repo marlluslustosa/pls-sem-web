@@ -13,6 +13,9 @@ if (key && typeof sessionStorage !== 'undefined') {
   if (params.has('chave')) history.replaceState(null, '', location.pathname)
 }
 
+/** Página aberta pelo pacote plsweb: tem o R local à mão e não traz o R do navegador. */
+export const openedByR = !!key
+
 export interface LocalInfo {
   r: string
   seminr: string

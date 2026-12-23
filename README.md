@@ -1,131 +1,92 @@
-# 🔬 PLS-SEM Web
+# PLS-SEM Web
 
-Uma aplicação web moderna para construir, estimar e avaliar modelos de Equações Estruturais por Mínimos Quadrados Parciais (PLS-SEM) visualmente.
+Modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no navegador: desenhe o modelo, calcule e leia o relatório com o critério e a fonte de cada valor.
 
-## 🎯 Visão Geral
+- **Sem instalação e sem cadastro.** Os dados ficam no computador de quem usa.
+- **Gestos conhecidos.** Quem usa SmartPLS encontra os mesmos comandos; o menu Ajuda traz a correspondência.
+- **R opcional.** O programa funciona sem ele. Quem quiser pode ver o código `seminr` do modelo, usar um console R dentro da página ou ligar o R instalado no computador.
 
-Esta aplicação permite:
-1. **Construir modelos PLS-SEM visualmente** usando um editor de grafos interativo.
-2. **Executar análises** usando o pacote `seminr` do R.
-3. **Gerar bootstrap** com intervalos de confiança e estatísticas t.
-4. **Executar PLSpredict** para avaliar o poder preditivo fora da amostra.
-5. **Visualizar resultados** diretamente no diagrama e em tabelas detalhadas.
+## O que faz
 
-A aplicação possui **dois modos de execução**:
-- **Backend Mode**: Usa uma API REST em R (Plumber) rodando localmente ou em um servidor.
-- **WebR Mode**: Roda o R inteiramente dentro do navegador usando WebAssembly (WASM), sem necessidade de servidor backend!
+| Etapa | Recursos |
+|---|---|
+| Dados | CSV (vírgula ou ponto e vírgula, vírgula decimal, UTF-8 ou Windows-1252) e XLSX; códigos de ausente; estatísticas descritivas |
+| Modelo | Arrastar indicadores, montar a partir dos dados, tabela de hipóteses, reflexivo e formativo, item único, moderação, alinhar e organizar, desfazer, vários modelos por projeto |
+| Cálculo | Algoritmo PLS (ponderação por caminhos ou fatorial), bootstrapping percentil, PLSpredict |
+| Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, mediação, moderação; Excel, HTML, SVG e PNG |
+| Ajuda | Tutorial guiado, passo a passo por tela, lugar reservado para vídeos, quatro exemplos da literatura |
 
-## 🏗️ Arquitetura
+A interface está em português e inglês.
 
-Abaixo está o diagrama da arquitetura do projeto, mostrando os dois modos de operação:
+## Usar neste computador
+
+Requer Node.js 20.19 ou mais novo.
+
+```bash
+./start.sh
+```
+
+Abra `http://localhost:5173`.
+
+### Com o R local
+
+A compilação gera `frontend/dist/plsweb.tar.gz`, também disponível no menu **R, Motor de cálculo, R local**. No R:
+
+```r
+install.packages(c("seminr", "jsonlite", "httpuv"))
+install.packages("plsweb.tar.gz", repos = NULL, type = "source")
+plsweb::abrir()
+```
+
+A página e os cálculos são servidos só em `127.0.0.1`, em uma porta livre, com uma chave por sessão.
+
+## Como funciona
 
 ```mermaid
-graph TD
-    subgraph Frontend ["Frontend (React + Vite)"]
-        UI[Interface do Usuário\nReact Flow]
-        State[Gerenciamento de Estado]
-        ModeSwitch{Modo de Execução}
-        
-        UI --> State
-        State --> ModeSwitch
-    end
-
-    subgraph WebR_Mode ["WebR Mode (Browser)"]
-        WASM[WebAssembly R Runtime]
-        SeminrWeb[Pacote seminr]
-        
-        WASM --> SeminrWeb
-    end
-
-    subgraph Backend_Mode ["Backend Mode (Servidor)"]
-        API[Plumber REST API]
-        R_Env[Ambiente R]
-        SeminrServer[Pacote seminr]
-        
-        API --> R_Env
-        R_Env --> SeminrServer
-    end
-
-    ModeSwitch -- "Se WebR" --> WASM
-    ModeSwitch -- "Se Backend" --> API
-
-    classDef frontend fill:#61dafb,stroke:#333,stroke-width:2px,color:#000;
-    classDef webr fill:#f7df1e,stroke:#333,stroke-width:2px,color:#000;
-    classDef backend fill:#276dc3,stroke:#333,stroke-width:2px,color:#fff;
-    
-    class UI,State,ModeSwitch frontend;
-    class WASM,SeminrWeb webr;
-    class API,R_Env,SeminrServer backend;
+graph LR
+    UI[Interface<br>React, React Flow] --> C{Contrato JSON}
+    C --> N[Núcleo rápido<br>TypeScript em Web Workers]
+    C --> W[R no navegador<br>webR + seminr]
+    C --> L[R local<br>pacote plsweb]
 ```
 
-## 🚀 Como Executar Localmente
+Os três motores recebem o mesmo pedido e devolvem o mesmo formato. O núcleo rápido é o padrão. Ele reproduz o `seminr` 2.5.0 em 21 modelos de referência, com diferença relativa máxima de 1e-7, e usa o mesmo gerador aleatório do R, por isso a mesma semente dá as mesmas subamostras. O menu **R, Conferir com o seminr** repete essa comparação com o modelo do usuário.
 
-### Pré-requisitos
-- **Node.js** 20.19+ ou 22.12+ e npm
-- **R** 4.0+ (Apenas se for usar o Backend Mode)
+O bootstrapping usa o processador do computador. O diálogo mede a máquina e mostra o tempo esperado antes de começar.
 
-### 1. Iniciar o Frontend (Obrigatório)
+## Desenvolvimento
+
 ```bash
 cd frontend
-npm install
-npm run dev
-```
-Acesse `http://localhost:5173`. O modo WebR já funcionará imediatamente!
-
-### 2. Iniciar o Backend (Opcional - Apenas para Backend Mode)
-No R ou RStudio, instale as dependências:
-```r
-install.packages(c("plumber", "jsonlite", "devtools"))
-devtools::install_github("sem-in-r/seminr") # Versão de desenvolvimento necessária
-```
-Inicie a API:
-```bash
-cd backend
-Rscript start_api.R
-```
-A API rodará em `http://localhost:8000`.
-
-## 🌐 Como Fazer o Deploy
-
-A grande vantagem da arquitetura com **WebR** é que você pode fazer o deploy da aplicação inteira como um site estático, sem precisar pagar por hospedagem de servidores R!
-
-### Deploy no Netlify (Recomendado)
-
-O projeto já possui um arquivo `netlify.toml` configurado com os headers necessários para o WebR (Cross-Origin Isolation).
-
-**Opção 1: Via Interface Web do Netlify**
-1. Faça push do seu código para o GitHub/GitLab/Bitbucket.
-2. Crie uma conta no [Netlify](https://www.netlify.com/).
-3. Clique em "Add new site" > "Import an existing project".
-4. Conecte seu repositório.
-5. Configurações de build (devem ser preenchidas automaticamente):
-   - **Base directory**: `frontend`
-   - **Build command**: `npm run build`
-   - **Publish directory**: `frontend/dist`
-6. Clique em "Deploy site".
-
-**Opção 2: Via Netlify CLI**
-```bash
-npm install -g netlify-cli
-cd frontend
-npm run build
-netlify deploy --prod --dir=dist
+npm ci
+npm run dev        # http://localhost:5173
+npm run lint
+npm test           # cálculo, importação e código R
+npm run build      # gera dist/ e dist/plsweb.tar.gz
+npm run e2e        # interface; precisa de dist/ e de um Chromium
 ```
 
-### Deploy na Vercel
-1. Conecte seu repositório na Vercel.
-2. Configure o Framework Preset como `Vite`.
-3. Root Directory: `frontend`.
-4. Adicione um arquivo `vercel.json` na pasta `frontend` com os headers CORS necessários para o WebR (SharedArrayBuffer).
-5. Faça o deploy.
+| Pasta | Conteúdo |
+|---|---|
+| `frontend/src/core` | Núcleo de cálculo |
+| `frontend/src/engines` | Os três motores |
+| `frontend/src/editor`, `views`, `dialogs` | Telas |
+| `frontend/src/report` | Relatório, exportação e código R |
+| `frontend/public/videos.json` | Vídeos por tela; é o único arquivo a editar para publicar um |
+| `frontend/vendor/r-wasm` | Pacotes R compilados para o navegador |
+| `r/plsweb` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |
+| `r/testes/gera_golden.R` | Gera os valores de referência dos testes |
+| `backend` | API da versão anterior, substituída por `r/plsweb` |
 
-> **Nota sobre o Backend Mode em Produção:** Se você quiser usar o Backend Mode em produção, precisará hospedar a API R (Plumber) em um servidor VPS (como DigitalOcean, AWS EC2) usando Docker ou PM2, o que gera custos mensais. Recomendamos usar o **WebR Mode** para produção, pois é 100% gratuito e roda no navegador do usuário.
+## Publicar
 
-## 🛠️ Tecnologias Utilizadas
-- **Frontend**: React 18, Vite, React Flow (Grafos)
-- **R no Browser**: WebR (WebAssembly)
-- **Backend API**: R, Plumber
-- **Estatística**: Pacote `seminr` (PLS-SEM)
+O resultado é um site estático: publique `frontend/dist`. Há configuração pronta para GitHub Pages, Netlify e Vercel. Não são necessários cabeçalhos especiais.
 
-## 📄 Licença
+## Referências
+
+- Hair, J. F., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). *A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)* (3rd ed.). Sage.
+- Hair, J. F., et al. (2021). *Partial Least Squares Structural Equation Modeling (PLS-SEM) Using R*. Springer.
+
+## Licença
+
 Este projeto é open source e está disponível sob a licença MIT.

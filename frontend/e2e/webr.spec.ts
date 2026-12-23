@@ -1,7 +1,5 @@
 import { example, expect, test } from './helpers.ts'
 
-test.describe.configure({ mode: 'serial' })
-
 /** Os quatro exemplos calculados em R, dentro do navegador, contra o núcleo rápido. */
 test('núcleo e seminr coincidem nos quatro exemplos', async ({ app }) => {
   for (const title of ['modelo simples', 'modelo estendido', 'Influenciadores', 'ECSI']) {
@@ -18,7 +16,10 @@ test('núcleo e seminr coincidem nos quatro exemplos', async ({ app }) => {
     console.log(`${title}: ${((Date.now() - t0) / 1000).toFixed(1)} s`)
     await app.keyboard.press('Escape')
   }
-  // Mesmo R já aberto: console e modelo trazido do código.
+})
+
+test('console R: dados, modelo, erro e modelo trazido do código', async ({ app }) => {
+  await example(app, 'ECSI')
   await app.getByRole('menuitem', { name: 'R', exact: true }).click()
   await app.getByRole('menuitem', { name: /Console R/ }).click()
   await app.getByLabel('Código R').fill('nrow(dados)\nround(modelo$rSquared["Rsq", "Loyalty"], 3)\nstop("fim")')
@@ -38,7 +39,7 @@ test('núcleo e seminr coincidem nos quatro exemplos', async ({ app }) => {
 test('bootstrap pelo R do navegador dá os mesmos números do núcleo', async ({ app }) => {
   await example(app, 'modelo simples')
   const run = async () => {
-    await app.getByRole('button', { name: 'Modelo', exact: true }).click()
+    await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Modelo' }).click()
     await app.getByRole('button', { name: 'Escolher cálculo' }).click()
     await app.getByRole('menuitem', { name: /Bootstrapping/ }).click()
     await app.getByLabel(/Subamostras/).fill('30')

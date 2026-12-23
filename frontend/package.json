@@ -11,7 +11,7 @@
     "predev": "npm run webr",
     "dev": "vite",
     "prebuild": "npm run webr",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/empacota-r.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",

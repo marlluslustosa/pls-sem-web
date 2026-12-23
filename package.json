@@ -1,14 +1,13 @@
 {
   "name": "pls-sem-web",
   "version": "1.0.0",
-  "description": "PoC para construir e executar modelos PLS-SEM visualmente",
+  "description": "Modelagem de equações estruturais (PLS-SEM) no navegador",
   "scripts": {
     "start": "./start.sh",
-    "backend": "cd backend && Rscript start_api.R",
-    "frontend": "cd frontend && npm run dev",
-    "install:backend": "cd backend && Rscript install_dependencies.R",
-    "install:frontend": "cd frontend && npm install",
-    "install:all": "npm run install:backend && npm run install:frontend"
+    "install:frontend": "cd frontend && npm ci",
+    "build": "cd frontend && npm run build",
+    "test": "cd frontend && npm run lint && npm test",
+    "e2e": "cd frontend && npm run e2e"
   },
   "keywords": [
     "pls-sem",

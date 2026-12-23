@@ -8,3 +8,12 @@ Cópias de <https://repo.r-wasm.org/bin/emscripten/contrib/4.6/>, obtidas em 23/
 | `jsonlite_2.0.0.tgz` | 2.0.0 | MIT | <https://cran.r-project.org/package=jsonlite> | `35df0622339690661adc69521caab76a7b54e3a2f39b4b0d53832d2be3ccd5ea` |
 
 As dependências do `seminr` usadas só em gráficos e CB-SEM (DiagrammeR, lavaan) não são incluídas; o `seminr` carrega sem elas.
+
+## Índice `PACKAGES.rds`
+
+Ao trocar a versão de um pacote, refaça o índice nesta pasta:
+
+```r
+m <- cbind(Package = c("seminr", "jsonlite"), Version = c("2.5.0", "2.0.0"))
+saveRDS(m, "PACKAGES.rds", version = 2)
+```
