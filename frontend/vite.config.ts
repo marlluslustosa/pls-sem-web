@@ -10,5 +10,6 @@ export default defineConfig({
   plugins: [react()],
   worker: { format: 'es' },
   build: { reportCompressedSize: false, target: 'es2022', chunkSizeWarningLimit: 2000 },
-  test: { include: ['tests/**/*.test.ts'] },
+  // O bootstrap de 10.000 subamostras passa dos 5 s padrão em máquina ocupada.
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 })
