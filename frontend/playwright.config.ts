@@ -31,6 +31,7 @@ export default defineConfig({
     { name: 'webr', testMatch: /webr\.spec/, timeout: 300_000, use: chrome },
     // Exigem `npx playwright install firefox webkit`.
     { name: 'firefox', testIgnore: /(webr|local)\.spec/, use: { ...devices['Desktop Firefox'], viewport } },
+    { name: 'webr-firefox', testMatch: /webr\.spec/, timeout: 300_000, use: { ...devices['Desktop Firefox'], viewport } },
     { name: 'webkit', testIgnore: /(webr|local)\.spec/, use: { ...devices['Desktop Safari'], viewport } },
   ],
   webServer: external ? undefined : { command: `npx vite preview --host 127.0.0.1 --port ${port} --strictPort`, port, reuseExistingServer: false },

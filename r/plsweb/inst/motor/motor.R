@@ -162,11 +162,11 @@ suppressPackageStartupMessages(library(seminr))
 }
 
 # Descreve um modelo do seminr para ser desenhado na tela.
-plsweb_descrever <- function(obj) {
-  if (!inherits(obj, "seminr_model")) stop("O objeto não é um modelo PLS do seminr.")
+plsweb_descrever <- function(obj, ingles = FALSE) {
+  if (!inherits(obj, "seminr_model")) stop(if (ingles) "The object is not a seminr PLS model." else "O objeto não é um modelo PLS do seminr.")
   mm <- obj$mmMatrix; sm <- obj$smMatrix; k <- unique(mm[, "construct"]); k <- k[!grepl("*", k, fixed = TRUE)]
   tipos <- vapply(k, function(x) mm[mm[, "construct"] == x, "type"][1], "")
-  if (any(tipos %in% c("C", "HOCA", "HOCB"))) stop("Constructos reflective() (PLSc) e de ordem superior ainda não podem ser desenhados.")
+  if (any(tipos %in% c("C", "HOCA", "HOCB"))) stop(if (ingles) "reflective() (PLSc) and higher-order constructs cannot be drawn yet." else "Constructos reflective() (PLSc) e de ordem superior ainda não podem ser desenhados.")
   it <- setdiff(unique(c(sm[, "source"])), k); usados <- mm[mm[, "construct"] %in% k, "measurement"]
   list(constructs = lapply(k, function(x) list(name = x, mode = if (tipos[[x]] == "B") "B" else "A",
                                                items = as.list(unname(mm[mm[, "construct"] == x, "measurement"])))),
@@ -199,7 +199,7 @@ plsweb_console <- function(json) {
       warning = function(w) { cat(if (ingles) "Warning:" else "Aviso:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") }),
       error = function(e) cat(if (ingles) "Error:" else "Erro:", conditionMessage(e), "\n")))
     novo <- if (!is.null(amb$modelo) && inherits(amb$modelo, "seminr_model") && !identical(amb$modelo, antes)) amb$modelo else if (!identical(ultimo, antes)) ultimo
-    desenho <- if (!is.null(novo)) tryCatch(plsweb_descrever(novo), error = function(e) { saida <<- c(saida, conditionMessage(e)); NULL })
+    desenho <- if (!is.null(novo)) tryCatch(plsweb_descrever(novo, ingles), error = function(e) { saida <<- c(saida, conditionMessage(e)); NULL })
     list(ok = TRUE, result = list(output = paste(saida, collapse = "\n"), model = desenho))
   }, error = function(e) list(ok = FALSE, error = conditionMessage(e))))
 }

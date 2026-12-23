@@ -39,6 +39,11 @@ test('R local: conecta, calcula, faz bootstrap e roda o console', async ({ page,
   await page.getByRole('menuitemradio', { name: /R local/ }).click()
   await expect(page.getByText(/Conectado: R \d.*seminr 2\.\d.*2 núcleo/)).toBeVisible()
   await page.getByRole('button', { name: 'Usar o R local' }).click()
+  // Recarregar mantém o projeto, a conexão e o motor escolhido.
+  await page.waitForTimeout(1000)
+  await page.reload()
+  await expect(page.locator('.canvas')).toContainText('R²')
+  await expect(page.locator('button.engine')).toContainText('R local')
 
   await page.getByRole('menuitem', { name: 'R', exact: true }).click()
   await page.getByRole('menuitem', { name: /Conferir com o seminr/ }).click()

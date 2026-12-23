@@ -112,11 +112,15 @@ export function guessMissingCodes(columns: Column[]): number[] {
   return [...found]
 }
 
+export type Scale = 'text' | 'binary' | 'ordinal' | 'metric'
 export interface Describe {
   name: string
   kind: Column['kind']
   valid: number
   missing: number
+  scale: Scale
+  /** Quantos valores diferentes aparecem. */
+  distinct: number
   mean: number | null
   median: number | null
   min: number | null
@@ -131,11 +135,14 @@ export function describe(c: Column, codes: number[]): Describe {
   const none = { mean: null, median: null, min: null, max: null, sd: null, kurtosis: null, skewness: null }
   if (c.kind === 'text') {
     const valid = c.values.filter((v) => v !== null).length
-    return { name: c.name, kind: c.kind, valid, missing: c.values.length - valid, ...none }
+    return { name: c.name, kind: c.kind, valid, missing: c.values.length - valid, scale: 'text', distinct: new Set(c.values.filter((v) => v !== null)).size, ...none }
   }
   const v = c.values.filter((x): x is number => x !== null && !codes.includes(x)).sort((a, b) => a - b)
   const n = v.length
-  const base = { name: c.name, kind: c.kind, valid: n, missing: c.values.length - n }
+  const distinct = new Set(v).size
+  // Até 11 pontos inteiros cobre as escalas de 0 a 10 usadas em questionários.
+  const scale: Scale = distinct <= 2 ? 'binary' : v.every(Number.isInteger) && v[n - 1] - v[0] <= 10 ? 'ordinal' : 'metric'
+  const base = { name: c.name, kind: c.kind, valid: n, missing: c.values.length - n, scale, distinct }
   if (!n) return { ...base, ...none }
   const mean = v.reduce((a, b) => a + b, 0) / n
   const m = (k: number) => v.reduce((a, x) => a + (x - mean) ** k, 0) / n

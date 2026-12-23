@@ -62,17 +62,31 @@
   }
 }
 
+# Fora da faixa que o Linux e o Windows sorteiam para conexões.
+.porta_padrao <- 27613L
+
 abrir <- function(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, na.rm = TRUE), navegador = TRUE) {
   fechar()
   nucleos <- max(1L, as.integer(nucleos))
   pagina <- system.file("app", package = "plsweb")
   if (!nzchar(pagina)) stop("Este pacote foi montado sem a interface. Baixe o plsweb.tar.gz pela própria ferramenta (menu R, R local).")
-  if (is.null(porta)) porta <- httpuv::randomPort(min = 20000L, max = 48000L, host = "127.0.0.1")
-  porta <- as.integer(porta); chave <- .nova_chave()
-  .sessao$servidor <- httpuv::startServer("127.0.0.1", porta, list(
-    call = .atender(.carrega_motor(), chave, porta, nucleos),
+  chave <- .nova_chave(); motor <- .carrega_motor()
+  servir <- function(p) httpuv::startServer("127.0.0.1", p, list(
+    call = .atender(motor, chave, p, nucleos),
     # Os arquivos saem por outra linha de execução: a página responde mesmo com o R ocupado.
     staticPaths = list("/" = httpuv::staticPath(pagina, indexhtml = TRUE, fallthrough = TRUE), "/api" = httpuv::excludeStaticPath())))
+  if (is.null(porta)) {
+    # O navegador guarda os projetos por endereço, e a porta faz parte dele. Por
+    # isso a preferência é sempre a mesma porta; outra, só se estiver ocupada.
+    porta <- .porta_padrao
+    .sessao$servidor <- tryCatch(suppressWarnings(servir(porta)), error = function(e) NULL)
+    if (is.null(.sessao$servidor)) {
+      porta <- httpuv::randomPort(min = 20000L, max = 48000L, host = "127.0.0.1")
+      message("A porta ", .porta_padrao, " está ocupada; usando a ", porta, ". Os projetos salvos na porta habitual não aparecem nesta sessão.")
+    }
+  }
+  porta <- as.integer(porta)
+  if (is.null(.sessao$servidor)) .sessao$servidor <- servir(porta)
   endereco <- sprintf("http://127.0.0.1:%d/?chave=%s", porta, chave)
   message("PLS-SEM Web aberto em ", endereco)
   message("Só este computador tem acesso. Para encerrar: ", if (interactive()) "plsweb::fechar()" else "Ctrl+C")

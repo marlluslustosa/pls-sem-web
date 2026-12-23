@@ -26,7 +26,7 @@ Requer Node.js 20.19 ou mais novo.
 ./start.sh
 ```
 
-Abra `http://localhost:5173`.
+Na primeira vez, o comando instala as dependências e compila. Depois, abra `http://localhost:5173`.
 
 ### Com o R local
 
@@ -38,7 +38,7 @@ install.packages("plsweb.tar.gz", repos = NULL, type = "source")
 plsweb::abrir()
 ```
 
-A página e os cálculos são servidos só em `127.0.0.1`, em uma porta livre, com uma chave por sessão.
+A página e os cálculos são servidos só em `127.0.0.1`, com uma chave por sessão. A porta é a 27613 ou, se ela estiver ocupada, outra livre. O navegador guarda os projetos por porta.
 
 ## Como funciona
 
@@ -59,7 +59,7 @@ O bootstrapping usa o processador do computador. O diálogo mede a máquina e mo
 ```bash
 cd frontend
 npm ci
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5173, sem o link do plsweb.tar.gz
 npm run lint
 npm test           # cálculo, importação e código R
 npm run build      # gera dist/ e dist/plsweb.tar.gz

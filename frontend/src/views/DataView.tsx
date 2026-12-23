@@ -1,6 +1,6 @@
 import { FileUp, Waypoints } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { describe } from '../data/import.ts'
+import { describe, type Describe } from '../data/import.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { isMissing } from '../model/types.ts'
 import { useProject } from '../state/project.ts'
@@ -36,6 +36,12 @@ export function DataView() {
   const pages = Math.ceil(dataset.rows / PAGE)
   const at = Math.min(page, pages - 1)
   const n = (v: number | null, d = 3) => formatNumber(v, lang, d)
+  const scale = (c: Describe) =>
+    c.scale === 'text' ? t('Texto', 'Text')
+    : c.distinct < 2 ? t('Constante', 'Constant')
+    : c.scale === 'binary' ? t('Binária', 'Binary')
+    : c.scale === 'ordinal' ? t(`Ordinal, ${c.min} a ${c.max}`, `Ordinal, ${c.min} to ${c.max}`)
+    : t('Métrica', 'Metric')
   const whole = (v: number | null) => n(v, v !== null && Number.isInteger(v) ? 0 : 2)
   return (
     <main className="page">
@@ -59,14 +65,15 @@ export function DataView() {
           <table className="data">
             <thead>
               <tr>
-                <th>{t('Coluna', 'Column')}</th>
+                <th>{t('Coluna', 'Column')}</th><th>{t('Escala', 'Scale')}</th>
                 {[t('Válidos', 'Valid'), t('Ausentes', 'Missing'), t('Média', 'Mean'), t('Mediana', 'Median'), t('Mínimo', 'Minimum'), t('Máximo', 'Maximum'), t('Desvio-padrão', 'Standard deviation'), t('Curtose em excesso', 'Excess kurtosis'), t('Assimetria', 'Skewness')].map((h) => <th key={h} className="num">{h}</th>)}
               </tr>
             </thead>
             <tbody>
               {stats.map((c) => (
                 <tr key={c.name}>
-                  <th scope="row">{c.name}{c.kind === 'text' ? <small> {t('texto', 'text')}</small> : null}</th>
+                  <th scope="row">{c.name}</th>
+                  <td>{scale(c)}</td>
                   <td className="num">{c.valid}</td>
                   <td className={`num ${c.missing > dataset.rows * 0.05 ? 'is-warn' : ''}`}>{c.missing}</td>
                   <td className="num">{n(c.mean)}</td><td className="num">{whole(c.median)}</td><td className="num">{whole(c.min)}</td><td className="num">{whole(c.max)}</td><td className="num">{n(c.sd)}</td>
@@ -101,7 +108,7 @@ export function DataView() {
           <button className="button" onClick={() => setPage(at + 1)} disabled={at >= pages - 1}>{t('Próxima', 'Next')}</button>
         </nav>
       ) : null}
-      {tab === 'stats' ? <p className="hint">{t('Destaque: mais de 5% de ausentes, ou assimetria e curtose em excesso além de ±2.', 'Highlighted: more than 5% missing, or skewness and excess kurtosis beyond ±2.')}</p> : null}
+      {tab === 'stats' ? <p className="hint">{t('Destaque: mais de 5% de ausentes, ou assimetria e curtose em excesso além de ±2. A escala é deduzida dos valores e não altera o cálculo.', 'Highlighted: more than 5% missing, or skewness and excess kurtosis beyond ±2. The scale is inferred from the values and does not change the calculation.')}</p> : null}
     </main>
   )
 }

@@ -4,7 +4,7 @@ import type { Estimate, Prediction, Technique } from '../contract/engine.ts'
 import { bootstrapOriginal } from '../core/bootstrap.ts'
 import { buildSummary, type BootstrapOptions } from '../core/summary.ts'
 import { coreEngine, LiveEstimator } from '../engines/core.ts'
-import { localEngine } from '../engines/local.ts'
+import { localEngine, localInfo, openedByR, setLocalCores } from '../engines/local.ts'
 import { EngineError, type Engine, type EngineId } from '../engines/types.ts'
 import { webrEngine } from '../engines/webr.ts'
 import { translator, useLangStore, type T } from '../i18n.ts'
@@ -39,7 +39,11 @@ export const useAnalysis = create<AnalysisState>((set) => ({
   estimate: null,
   failure: null,
   job: null,
-  setEngine: (engine) => set({ engine }),
+  setEngine: (engine) => {
+    // Lembrado só nesta aba, para recarregar a página não trocar o motor em silêncio.
+    if (openedByR) sessionStorage.setItem('plsweb.motor', engine)
+    set({ engine })
+  },
 }))
 
 export const engines: Record<EngineId, Engine> = { core: coreEngine, webr: webrEngine, local: localEngine }
@@ -49,6 +53,12 @@ let abort: AbortController | null = null
 
 /** Recalcula a cada mudança válida do desenho, dos dados ou das opções. */
 export function startAnalysis(): () => void {
+  if (openedByR && sessionStorage.getItem('plsweb.motor') === 'local')
+    void localInfo().then((r) => {
+      if (!r) return
+      setLocalCores(r.cores)
+      useAnalysis.setState({ engine: 'local' })
+    })
   let seen: unknown[] = []
   const refresh = () => {
     const { project } = useProject.getState()

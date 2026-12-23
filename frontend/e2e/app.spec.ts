@@ -237,7 +237,7 @@ test('tutorial guiado do começo ao fim', async ({ app }) => {
   await expect(card).toBeHidden()
 })
 
-test('planilha XLSX exportada pelo Excel entra como dados', async ({ app }) => {
+test('arquivo XLSX entra como dados', async ({ app }) => {
   const { default: write } = await import('write-excel-file/node')
   const rows = [
     corp.columns.map((c) => ({ value: c.name, type: String })),

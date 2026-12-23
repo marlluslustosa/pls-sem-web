@@ -4,8 +4,8 @@
 \alias{fechar}
 \title{Abre a interface PLS-SEM Web com o R deste computador}
 \description{
-Serve a interface e os cálculos no mesmo endereço, em 127.0.0.1, com porta livre
-e uma chave criada a cada sessão. Outros computadores não conseguem acessar.
+Serve a interface e os cálculos no mesmo endereço, em 127.0.0.1, com
+uma chave criada a cada sessão. Outros computadores não conseguem acessar.
 }
 \usage{
 abrir(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, na.rm = TRUE),
@@ -13,7 +13,8 @@ abrir(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, na.rm = TRUE
 fechar()
 }
 \arguments{
-\item{porta}{Porta a usar. Sem valor, o pacote escolhe uma livre.}
+\item{porta}{Porta a usar. Sem valor, usa a 27613 ou, se ocupada, outra livre.
+O navegador guarda os projetos por porta.}
 \item{nucleos}{Número de processos do bootstrapping.}
 \item{navegador}{Abre o navegador padrão quando \code{TRUE}.}
 }

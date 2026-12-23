@@ -55,6 +55,9 @@ group('ausentes e descritivas', () => {
   it('sugere −99, mas não um −9 plausível', () => {
     expect(guessMissingCodes([{ name: 'a', kind: 'number', values: [1, 7, -99] }, { name: 'b', kind: 'number', values: [-9, -3, 4] }])).toEqual([-99])
   })
+  it.each([
+    [[1, 2, 7, null], 'ordinal'], [[0, 1, 1], 'binary'], [[1.5, 2, 3], 'metric'], [[18, 45, 70], 'metric'],
+  ])('deduz a escala de %j', (values, scale) => expect(describe({ name: 'a', kind: 'number', values }, []).scale).toBe(scale))
   it('ignora ausentes e usa curtose em excesso', () => {
     const d = describe({ name: 'a', kind: 'number', values: [1, 2, 3, 4, 5, -99, null] }, [-99])
     expect(d).toMatchObject({ valid: 5, missing: 2, mean: 3, median: 3, min: 1, max: 5, skewness: 0 })

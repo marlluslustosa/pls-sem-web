@@ -30,6 +30,20 @@ Lista curta para acompanhar a reescrita proposta em `RELATORIO_PROPOSTA_V1.md`. 
 - O pacote `plsweb` leva a interface compilada, sem o R do navegador; `npm run build` o deixa em `frontend/dist/plsweb.tar.gz`. A API antiga em `backend/` não é mais usada.
 - Ferramentas presas ao Node 20.19: Vite 7, Vitest 4, TypeScript 6.0.
 
+- `plsweb::abrir()` prefere sempre a porta 27613, porque o navegador guarda os projetos por endereço e porta.
+
+## Conferido em 23/12/2026
+
+- Núcleo, importação e script R completo: 118 testes.
+- Interface: 13 testes no Chromium e no Firefox. R no navegador: 3 testes nos dois. R local: 2 testes, mais uma sessão interativa do R feita à mão.
+- **Não testado:** Safari (WebKit não abre nesta máquina), Windows, macOS, RStudio e celular.
+
+## Diferenças em relação à proposta
+
+- Não há menu Exibir: as opções do que mostrar ficam na própria tela de desenho.
+- O painel do constructo oferece reflexivo ou formativo, sem a opção separada de peso "Auto".
+- O relatório pede GPL-3 e o README ainda diz MIT; depende da decisão abaixo.
+
 ## Em aberto (decisão do autor)
 
 - Licença do projeto; exclusão dos arquivos `.backup`.
