@@ -42,6 +42,10 @@ Thumbs.db
 # Local Netlify folder
 .netlify
 
-# Markdown files (except README)
+# Markdown files (except README and docs/)
 *.md
 !README.md
+!docs/**/*.md
+
+# Saída do protótipo do núcleo
+docs/spike-v1/golden.json
