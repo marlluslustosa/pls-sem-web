@@ -1,3 +1,5 @@
+import type { RefKey } from './references.ts'
+
 /**
  * Estrutura única do relatório. A tela, o Excel e o HTML são três desenhos
  * destas mesmas seções, por isso nunca divergem.
@@ -28,7 +30,13 @@ export interface Table {
 }
 export interface Criterion {
   text: string
+  /** Fonte como aparece na tela. */
   source: string
+  /** Chave e página em `references.ts`; ausente quando a linha só descreve o cálculo. */
+  ref?: RefKey
+  page?: string
+  /** Limite de outra fonte, diferente do principal. Informa, mas não muda os sinais. */
+  other?: boolean
 }
 export type GroupId = 'overview' | 'final' | 'quality' | 'boot' | 'predict' | 'config'
 

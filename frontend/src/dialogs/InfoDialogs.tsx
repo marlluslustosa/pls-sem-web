@@ -8,6 +8,7 @@ import { translator, useLangStore, useT } from '../i18n.ts'
 import { deleteProject, listProjects, loadProject, type ProjectInfo } from '../state/storage.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
+import { references, refParts, sortRefs, type RefKey } from '../report/references.ts'
 import { openProject, openProjectFile } from '../ui/files.ts'
 import { Modal } from '../ui/Modal.tsx'
 
@@ -196,13 +197,14 @@ export function About() {
         {t('. Inclui o R e os pacotes seminr (GPL-3) e jsonlite (MIT).', '. Includes R and the packages seminr (GPL-3) and jsonlite (MIT).')}
       </p>
       <h3>{t('Referências', 'References')}</h3>
+      <p>{t('Os limites da tela seguem Hair et al. (2021), livro de acesso aberto. Os de outras fontes aparecem ao lado, para comparar.', 'The cutoffs on screen follow Hair et al. (2021), an open access book. Those from other sources are shown next to them, for comparison.')}</p>
       <ul className="tips">
-        <li>Hair, J. F., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). <i>A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)</i> (3rd ed.). Sage.</li>
-        <li>Hair, J. F., et al. (2021). <i>Partial Least Squares Structural Equation Modeling (PLS-SEM) Using R</i>. Springer.</li>
-        <li>Ray, S., Danks, N. P., & Calero Valdez, A. <i>seminr: Building and Estimating Structural Equation Models</i>. {t('Pacote do R', 'R package')}.</li>
-        <li>Henseler, J., Ringle, C. M., & Sarstedt, M. (2015). A new criterion for assessing discriminant validity in variance-based structural equation modeling. <i>Journal of the Academy of Marketing Science</i>, 43, 115–135.</li>
-        <li>Shmueli, G., et al. (2019). Predictive model assessment in PLS-SEM: guidelines for using PLSpredict. <i>European Journal of Marketing</i>, 53(11), 2322–2347.</li>
-        <li>Zhao, X., Lynch, J. G., & Chen, Q. (2010). Reconsidering Baron and Kenny. <i>Journal of Consumer Research</i>, 37(2), 197–206.</li>
+        {sortRefs(Object.keys(references) as RefKey[]).map((k) => (
+          <li key={k}>
+            {refParts(references[k].full).map((p, i) => (p.strong ? <b key={i}>{p.text}</b> : p.text))}
+            {references[k].link ? <> <a href={references[k].link} target="_blank" rel="noreferrer">{t('Abrir', 'Open')}</a></> : null}
+          </li>
+        ))}
       </ul>
     </Modal>
   )

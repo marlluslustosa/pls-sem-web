@@ -8,9 +8,14 @@ import type { EngineInput } from '../model/toEngine.ts'
 import { isMissing, type Dataset, type Model, type Settings } from '../model/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapRow } from '../state/project.ts'
+import { MAIN, screenCite, type RefKey } from './references.ts'
 import type { Cell, Criterion, Missing, Row, Section, SlopePlot, Status, Table } from './types.ts'
 
-const HAIR = 'Hair et al. (2022)'
+const from = (ref: RefKey, text: string, page?: string): Criterion => ({ text, source: screenCite(ref, page), ref, page })
+/** Limite principal, com a página do livro. */
+const book = (page: string, text: string): Criterion => from(MAIN, text, page)
+/** Limite de outra fonte, que difere do principal. */
+const other = (ref: RefKey, text: string, page?: string): Criterion => ({ ...from(ref, text, page), other: true })
 
 export interface ReportInput {
   model: Model
@@ -57,8 +62,13 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
     lead: t('Efeito direto de cada constructo da linha sobre o da coluna. Valores padronizados, em geral entre −1 e +1.', 'Direct effect of each row construct on the column construct. Standardized values, usually between −1 and +1.'),
     tables: [{
       corner: t('De \\ Para', 'From \\ To'), columns: endogenous.map(L),
-      rows: square((i, j) => num(e.paths[i][j] === 0 && !spec.paths.some(([a, c]) => a === all[i] && c === all[j]) ? null : e.paths[i][j]), sources, endogenous),
+      rows: square((i, j) => {
+        const v = e.paths[i][j]
+        if (v === 0 && !spec.paths.some(([a, c]) => a === all[i] && c === all[j])) return num(null)
+        return num(v, Math.abs(v ?? 0) > 1 ? { status: 'bad' } : {})
+      }, sources, endogenous),
     }],
+    criteria: [book('118', t('Perto de +1 ou −1, relação forte; perto de 0, fraca. Um coeficiente maior que 1 em módulo não é aceitável e indica colinearidade alta.', 'Close to +1 or −1, strong relationship; close to 0, weak. A coefficient above 1 in absolute value is not acceptable and indicates high collinearity.'))],
     advice: b ? [] : [t('O tamanho do coeficiente não diz se ele é significativo. Rode o Bootstrapping para saber.', 'The size of a coefficient does not tell whether it is significant. Run Bootstrapping to find out.')],
   })
 
@@ -100,8 +110,8 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
     id: 'loadings', group: 'final', title: t('Cargas externas', 'Outer loadings'),
     lead: t('Correlação de cada indicador com o seu constructo. É o critério principal dos constructos reflexivos.', 'Correlation of each indicator with its construct. It is the main criterion for reflective constructs.'),
     criteria: [
-      { text: t('Carga de 0,708 ou mais: o constructo explica ao menos metade da variância do indicador.', 'Loading of 0.708 or higher: the construct explains at least half of the indicator’s variance.'), source: HAIR },
-      { text: t('Entre 0,40 e 0,708: retire só se isso elevar a AVE ou a confiabilidade acima do mínimo. Abaixo de 0,40: retire.', 'Between 0.40 and 0.708: remove only if this raises AVE or reliability above the threshold. Below 0.40: remove.'), source: HAIR },
+      book('77', t('Carga de 0,708 ou mais: o constructo explica ao menos metade da variância do indicador.', 'Loading of 0.708 or higher: the construct explains at least half of the indicator’s variance.')),
+      book('77', t('Entre 0,40 e 0,708: retire só se isso elevar a AVE ou a confiabilidade acima do mínimo, e sem prejudicar a validade de conteúdo. Abaixo de 0,40: retire.', 'Between 0.40 and 0.708: remove only if this raises AVE or reliability above the threshold, and without harming content validity. Below 0.40: remove.')),
     ],
     tables: [{
       corner: t('Indicador', 'Indicator'), columns: [t('Constructo', 'Construct'), t('Mensuração', 'Measurement'), t('Carga', 'Loading')],
@@ -127,7 +137,7 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
   add({
     id: 'weights', group: 'final', title: t('Pesos externos', 'Outer weights'),
     lead: t('Contribuição de cada indicador para o escore do constructo. É o critério principal dos constructos formativos.', 'Contribution of each indicator to the construct score. It is the main criterion for formative constructs.'),
-    criteria: [{ text: t('Em constructos formativos, o peso deve ser significativo no bootstrapping. Se não for, mantenha o indicador quando a carga for de 0,50 ou mais.', 'In formative constructs, the weight should be significant in bootstrapping. If it is not, keep the indicator when its loading is 0.50 or higher.'), source: HAIR }],
+    criteria: [book('95-96', t('Em constructos formativos, o peso deve ser significativo no bootstrapping. Se não for, mantenha o indicador quando a carga for de 0,50 ou mais.', 'In formative constructs, the weight should be significant in bootstrapping. If it is not, keep the indicator when its loading is 0.50 or higher.'))],
     tables: [{
       corner: t('Indicador', 'Indicator'), columns: [t('Constructo', 'Construct'), t('Mensuração', 'Measurement'), t('Peso', 'Weight')],
       rows: itemsOf.map(({ x, c, k }) => ({
@@ -144,11 +154,15 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
     id: 'r2', group: 'quality', title: 'R²',
     lead: t('Parte da variância de cada constructo endógeno que o modelo explica.', 'Share of the variance of each endogenous construct explained by the model.'),
     criteria: [
-      { text: t('0,75 substancial, 0,50 moderado, 0,25 fraco. São referências gerais; compare com estudos da sua área, em que valores menores podem ser aceitáveis.', '0.75 substantial, 0.50 moderate, 0.25 weak. These are general references; compare with studies in your field, where lower values may be acceptable.'), source: 'Hair, Ringle & Sarstedt (2011)' },
+      book('118', t('0,75 substancial, 0,50 moderado, 0,25 fraco. São referências gerais: compare com estudos da sua área; em alguns contextos, 0,10 já é satisfatório.', '0.75 substantial, 0.50 moderate, 0.25 weak. These are general references: compare with studies in your field; in some contexts, 0.10 is already satisfactory.')),
+      book('118-119', t('Em modelos de atitudes, percepções e intenções, R² perto de 0,90 sugere sobreajuste.', 'In models of attitudes, perceptions and intentions, an R² close to 0.90 suggests overfitting.')),
+      other('chin1998', t('0,67 substancial, 0,33 moderado, 0,19 fraco.', '0.67 substantial, 0.33 moderate, 0.19 weak.')),
+      other('cohen1988', t('0,26 grande, 0,13 médio, 0,02 pequeno, para regressão linear em ciências do comportamento.', '0.26 large, 0.13 medium, 0.02 small, for linear regression in the behavioral sciences.')),
+      other('falk1992', t('Mínimo de 0,10 para que o constructo endógeno mereça interpretação.', 'At least 0.10 for the endogenous construct to deserve interpretation.')),
     ],
     tables: [{
       corner: t('Constructo', 'Construct'), columns: ['R²', t('R² ajustado', 'Adjusted R²'), t('Leitura', 'Reading')],
-      rows: endogenous.map((id) => ({ head: L(id), cells: [num(e.r2[at.get(id)!]), num(e.r2adj[at.get(id)!]), { v: r2Name(e.r2[at.get(id)!]) }] })),
+      rows: endogenous.map((id) => ({ head: L(id), cells: [num(e.r2[at.get(id)!], (e.r2[at.get(id)!] ?? 0) >= 0.9 ? { status: 'warn' } : {}), num(e.r2adj[at.get(id)!]), { v: r2Name(e.r2[at.get(id)!]) }] })),
     }],
   })
   const f2Name = (v: number, term: boolean) => {
@@ -160,8 +174,9 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
     id: 'f2', group: 'quality', title: 'f²',
     lead: t('Quanto o R² do destino cai quando o caminho é retirado do modelo.', 'How much the R² of the target drops when the path is removed from the model.'),
     criteria: [
-      { text: t('0,02 pequeno, 0,15 médio, 0,35 grande.', '0.02 small, 0.15 medium, 0.35 large.'), source: 'Cohen (1988)' },
-      ...(lockedNote ? [{ text: t('Para termos de interação: 0,005 pequeno, 0,01 médio, 0,025 grande.', 'For interaction terms: 0.005 small, 0.01 medium, 0.025 large.'), source: 'Kenny (2018)' }] : []),
+      book('161-162', t('0,02 pequeno, 0,15 médio, 0,35 grande, conforme Cohen (1988).', '0.02 small, 0.15 medium, 0.35 large, after Cohen (1988).')),
+      book('119', t('Confira se a ordem dos f² acompanha a dos coeficientes. Quando não acompanha, vale relatar os dois.', 'Check that the ranking of f² follows that of the coefficients. When it does not, report both.')),
+      ...(lockedNote ? [book('162', t('Para termos de interação: 0,005 pequeno, 0,01 médio, 0,025 grande, conforme Kenny (2018).', 'For interaction terms: 0.005 small, 0.01 medium, 0.025 large, after Kenny (2018).'))] : []),
     ],
     tables: [{
       corner: t('Caminho', 'Path'), columns: ['f²', t('Tamanho do efeito', 'Effect size')],
@@ -183,8 +198,10 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
       id: 'reliability', group: 'quality', title: t('Confiabilidade e validade convergente', 'Reliability and convergent validity'),
       lead: t('Consistência interna dos indicadores e variância que eles compartilham com o constructo. Vale só para constructos reflexivos com mais de um indicador.', 'Internal consistency of the indicators and the variance they share with the construct. Applies only to reflective constructs with more than one indicator.'),
       criteria: [
-        { text: t('Alfa, ρA e ρC entre 0,70 e 0,95. De 0,60 a 0,70 é aceitável em pesquisa exploratória. Acima de 0,95 indica itens redundantes.', 'Alpha, ρA and ρC between 0.70 and 0.95. From 0.60 to 0.70 is acceptable in exploratory research. Above 0.95 suggests redundant items.'), source: HAIR },
-        { text: t('AVE de 0,50 ou mais.', 'AVE of 0.50 or higher.'), source: HAIR },
+        book('77-80', t('Alfa, ρA e ρC entre 0,70 e 0,95; o recomendado é de 0,80 a 0,90. De 0,60 a 0,70 é aceitável em pesquisa exploratória. Acima de 0,95 indica itens redundantes.', 'Alpha, ρA and ρC between 0.70 and 0.95; 0.80 to 0.90 is recommended. From 0.60 to 0.70 is acceptable in exploratory research. Above 0.95 suggests redundant items.')),
+        book('78', t('O alfa é o limite inferior da confiabilidade e o ρC, o superior. O ρA costuma ficar entre os dois.', 'Alpha is the lower bound of reliability and ρC, the upper one. ρA usually lies between them.')),
+        book('78', t('AVE de 0,50 ou mais.', 'AVE of 0.50 or higher.')),
+        other('bagozzi1988', t('Confiabilidade composta a partir de 0,60.', 'Composite reliability from 0.60 up.')),
       ],
       tables: [{
         corner: t('Constructo', 'Construct'), columns: [t('Alfa de Cronbach', 'Cronbach’s alpha'), t('Confiabilidade composta (ρA)', 'Composite reliability (ρA)'), t('Confiabilidade composta (ρC)', 'Composite reliability (ρC)'), t('Variância média extraída (AVE)', 'Average variance extracted (AVE)')],
@@ -223,8 +240,10 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
       id: 'discriminant', group: 'quality', title: t('Validade discriminante', 'Discriminant validity'),
       lead: t('Verifica se cada constructo é de fato diferente dos outros. O HTMT é o critério recomendado; os outros dois vêm para comparação.', 'Checks whether each construct is truly distinct from the others. HTMT is the recommended criterion; the other two are provided for comparison.'),
       criteria: [
-        { text: t('HTMT abaixo de 0,85 para constructos conceitualmente distintos e abaixo de 0,90 para constructos parecidos.', 'HTMT below 0.85 for conceptually distinct constructs and below 0.90 for similar constructs.'), source: 'Henseler, Ringle & Sarstedt (2015)' },
-        { text: t('Fornell-Larcker: a raiz da AVE (diagonal) deve superar as correlações com os outros constructos.', 'Fornell-Larcker: the square root of the AVE (diagonal) should exceed the correlations with the other constructs.'), source: 'Fornell & Larcker (1981)' },
+        book('79-80', t('HTMT abaixo de 0,85 para constructos conceitualmente distintos e abaixo de 0,90 para constructos parecidos.', 'HTMT below 0.85 for conceptually distinct constructs and below 0.90 for similar constructs.')),
+        book('78', t('O critério de Fornell-Larcker falha em detectar problemas e deve ser evitado. Aparece aqui porque muitos leitores ainda o pedem.', 'The Fornell-Larcker criterion fails to detect problems and should be avoided. It is shown here because many readers still ask for it.')),
+        other('fornell1981', t('A raiz da AVE (diagonal) deve superar as correlações com os outros constructos.', 'The square root of the AVE (diagonal) should exceed the correlations with the other constructs.')),
+        other('henseler2015', t('Teste mais brando: o intervalo de confiança do HTMT não deve conter 1.', 'More lenient test: the confidence interval of the HTMT should not contain 1.')),
       ],
       tables: [
         {
@@ -264,7 +283,10 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
   add({
     id: 'vif', group: 'quality', title: t('Colinearidade (VIF)', 'Collinearity (VIF)'),
     lead: t('Mostra se preditores ou indicadores repetem a mesma informação, o que distorce pesos e coeficientes.', 'Shows whether predictors or indicators carry the same information, which distorts weights and coefficients.'),
-    criteria: [{ text: t('VIF abaixo de 3 é o ideal. De 3 a 5, possível problema. De 5 em diante, colinearidade crítica.', 'VIF below 3 is ideal. From 3 to 5, a possible problem. From 5 on, critical collinearity.'), source: HAIR }],
+    criteria: [
+      book('96, 123', t('VIF abaixo de 3: sem problema. De 3 a 5: em geral não é crítico, mas pode haver colinearidade. De 5 em diante: colinearidade crítica.', 'VIF below 3: no problem. From 3 to 5: usually not critical, but collinearity may exist. From 5 on: critical collinearity.')),
+      other('diamantopoulos2006', t('Em indicadores formativos, corte mais rígido: VIF acima de 3,3 já indica colinearidade.', 'For formative indicators, a stricter cutoff: VIF above 3.3 already indicates collinearity.')),
+    ],
     tables: [
       {
         title: t('Modelo interno', 'Inner model'), corner: t('Caminho', 'Path'), columns: ['VIF'],
@@ -312,12 +334,21 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
       text: t(`Valor-p derivado da estatística t, teste ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, nível de ${b.alpha * 100}%. Intervalo percentil.`, `p value derived from the t statistic, ${b.tails === 2 ? 'two' : 'one'}-tailed test, ${b.alpha * 100}% level. Percentile interval.`),
       source: `${b.samples.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US')} ${t('subamostras', 'subsamples')}`,
     }
+    const subsamples = [
+      book('65', t('Use 10.000 subamostras no resultado final; 1.000 bastam em análises intermediárias.', 'Use 10,000 subsamples for the final result; 1,000 are enough for intermediate analyses.')),
+      other('hair2011', t('Mínimo de 5.000 subamostras.', 'At least 5,000 subsamples.')),
+    ]
     const failedNote = b.failed ? [t(`${b.failed} subamostras não tiveram solução e ficaram de fora.`, `${b.failed} subsamples had no solution and were left out.`)] : []
     const relation = t('Relação', 'Relationship')
     const notSig = b.paths.filter((r) => !significant(r.stat, b.alpha))
     add({
       id: 'boot-paths', group: 'boot', title: t('Significância dos caminhos', 'Path significance'),
-      lead: t('Testa se cada coeficiente é diferente de zero.', 'Tests whether each coefficient differs from zero.'), criteria: [pNote],
+      lead: t('Testa se cada coeficiente é diferente de zero.', 'Tests whether each coefficient differs from zero.'),
+      criteria: [
+        book('117', t('O coeficiente é significativo a 5% quando o intervalo percentil de 95% não contém o zero.', 'The coefficient is significant at 5% when the 95% percentile interval does not contain zero.')),
+        book('94', t('Valores críticos de t no teste bicaudal: 1,645 (10%), 1,960 (5%) e 2,576 (1%).', 'Critical t values in the two-tailed test: 1.645 (10%), 1.960 (5%) and 2.576 (1%).')),
+        ...subsamples, pNote,
+      ],
       tables: [
         statTable(b.paths, arrow, relation),
         {
@@ -350,14 +381,18 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
     add({
       id: 'boot-measurement', group: 'boot', title: t('Significância de pesos e cargas', 'Weight and loading significance'),
       lead: t('Pesos decidem nos constructos formativos; cargas, nos reflexivos.', 'Weights matter for formative constructs; loadings, for reflective ones.'),
-      criteria: [pNote, { text: t('Peso formativo não significativo: mantenha o indicador se a carga for de 0,50 ou mais, ou se ela for significativa e o conteúdo for importante. Caso contrário, retire.', 'Nonsignificant formative weight: keep the indicator if its loading is 0.50 or higher, or if the loading is significant and the content matters. Otherwise, remove it.'), source: HAIR }],
+      criteria: [
+        book('95', t('Peso formativo não significativo: mantenha o indicador se a carga for de 0,50 ou mais. Com carga menor e significativa, avalie a retirada. Com carga menor e não significativa, retire.', 'Nonsignificant formative weight: keep the indicator if its loading is 0.50 or higher. With a lower, significant loading, consider removal. With a lower, nonsignificant loading, remove it.')),
+        book('96', t('Retirar um indicador formativo pode reduzir a validade de conteúdo. Decida também pela teoria, nunca só pelo número.', 'Removing a formative indicator may reduce content validity. Decide on theory too, never on the number alone.')),
+        ...subsamples, pNote,
+      ],
       tables: [statTable(b.weights, measure, t('Indicador', 'Indicator'), t('Pesos externos', 'Outer weights')), statTable(b.loadings, measure, t('Indicador', 'Indicator'), t('Cargas externas', 'Outer loadings'))],
       advice: weakWeights.map((r) => {
         const l = loadingOf.get(`${r.from}|${r.to}`) ?? loadingOf.get(`${r.to}|${r.from}`)
         const v = l?.original ?? e.loadings[e.indicators.indexOf(itemOf(r))]
         const text = (pt: string, en: string) => t(`${measure(r)}: peso não significativo e carga ${f(v)}. ${pt}`, `${measure(r)}: nonsignificant weight and loading ${f(v)}. ${en}`)
         return (v ?? 0) >= 0.5 ? text('Mantenha.', 'Keep it.')
-          : l && significant(l, b.alpha) ? text('A carga é significativa: mantenha se o conteúdo for importante.', 'The loading is significant: keep it if the content matters.')
+          : l && significant(l, b.alpha) ? text('A carga é significativa: avalie a retirada e mantenha se o conteúdo for essencial.', 'The loading is significant: consider removal, and keep it if the content is essential.')
           : text('Retire o indicador.', 'Remove the indicator.')
       }),
     })
@@ -366,7 +401,12 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
       add({
         id: 'boot-htmt', group: 'boot', title: t('Intervalo do HTMT', 'HTMT interval'),
         lead: t('Confirma a validade discriminante: o limite superior do intervalo deve ficar abaixo do corte.', 'Confirms discriminant validity: the upper bound of the interval should stay below the cutoff.'),
-        criteria: [{ text: t('Limite superior abaixo de 0,85 (constructos distintos) ou 0,90 (parecidos).', 'Upper bound below 0.85 (distinct constructs) or 0.90 (similar ones).'), source: HAIR }, pNote],
+        criteria: [
+          book('79', t('Limite superior abaixo de 0,85 (constructos distintos) ou 0,90 (parecidos).', 'Upper bound below 0.85 (distinct constructs) or 0.90 (similar ones).')),
+          book('79', t('O teste é unicaudal: a 5%, corresponde ao limite superior do intervalo de 90%. Para obtê-lo, rode o bootstrapping como unicaudal.', 'The test is one-tailed: at 5%, it corresponds to the upper bound of the 90% interval. To obtain it, run bootstrapping as one-tailed.')),
+          other('henseler2015', t('Teste mais brando: o limite superior deve ficar abaixo de 1.', 'More lenient test: the upper bound should be below 1.')),
+          pNote,
+        ],
         tables: [{
           corner: t('Par', 'Pair'), columns: ['HTMT', t('Média (M)', 'Sample mean (M)'), columns[5], columns[6]],
           rows: htmtRows.map((r) => ({ head: `${L(r.from)} – ${L(r.to)}`, cells: [num(r.stat.original), num(r.stat.mean), num(r.stat.low), num(r.stat.high, { status: htmtStatus(r.stat.high) })] })),
@@ -401,7 +441,12 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
       add({
         id: 'mediation', group: 'boot', title: t('Mediação', 'Mediation'),
         lead: t('Classifica cada mediação pela significância do efeito indireto e do direto.', 'Classifies each mediation by the significance of the indirect and direct effects.'),
-        criteria: [{ text: t('Primeiro o efeito indireto; se for significativo, o direto define se a mediação é parcial ou total.', 'First the indirect effect; if it is significant, the direct effect determines whether mediation is partial or full.'), source: 'Zhao, Lynch & Chen (2010)' }, pNote],
+        criteria: [
+          book('142-143', t('Primeiro o efeito indireto; se for significativo, o direto define se a mediação é parcial ou total, conforme Zhao, Lynch e Chen (2010).', 'First the indirect effect; if it is significant, the direct effect determines whether mediation is partial or full, after Zhao, Lynch and Chen (2010).')),
+          book('143', t('O teste de Sobel não deve mais ser usado: a significância vem do bootstrapping do efeito indireto.', 'The Sobel test should no longer be used: significance comes from bootstrapping the indirect effect.')),
+          other('hair2014', t('Pelo VAF: abaixo de 20%, sem mediação; de 20% a 80%, parcial; acima de 80%, total.', 'By VAF: below 20%, no mediation; 20% to 80%, partial; above 80%, full.')),
+          pNote,
+        ],
         tables: [{
           corner: t('Trajeto', 'Route'),
           columns: [t('Efeito indireto', 'Indirect effect'), t('Valor-p', 'p value'), t('Efeito direto', 'Direct effect'), t('Valor-p', 'p value'), t('VAF', 'VAF'), t('Tipo', 'Type'), t('O que significa', 'What it means')],
@@ -452,7 +497,11 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
     add({
       id: 'moderation', group: 'final', title: t('Moderação', 'Moderation'),
       lead: t('Mostra como o moderador muda a força de um caminho. Abordagem de dois estágios.', 'Shows how the moderator changes the strength of a path. Two-stage approach.'),
-      criteria: [{ text: t('f² do termo de interação: 0,005 pequeno, 0,01 médio, 0,025 grande.', 'f² of the interaction term: 0.005 small, 0.01 medium, 0.025 large.'), source: 'Kenny (2018)' }],
+      criteria: [
+        book('162', t('A moderação existe quando o efeito do termo de interação é significativo no bootstrapping.', 'Moderation exists when the effect of the interaction term is significant in bootstrapping.')),
+        book('162', t('f² do termo de interação: 0,005 pequeno, 0,01 médio, 0,025 grande, conforme Kenny (2018).', 'f² of the interaction term: 0.005 small, 0.01 medium, 0.025 large, after Kenny (2018).')),
+        book('162', t('Os cortes gerais de f², 0,02, 0,15 e 0,35, não se aplicam ao termo de interação.', 'The general f² cutoffs, 0.02, 0.15 and 0.35, do not apply to the interaction term.')),
+      ],
       tables: [
         {
           title: t('Efeito de interação', 'Interaction effect'), corner: t('Termo', 'Term'),
@@ -484,8 +533,9 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
       id: 'predict-items', group: 'predict', title: 'PLSpredict',
       lead: t('Erro de previsão em casos que ficaram fora da estimação, comparado ao de uma regressão linear (LM) sobre os mesmos indicadores.', 'Prediction error on cases left out of the estimation, compared with a linear regression (LM) on the same indicators.'),
       criteria: [
-        { text: t('Q²predict acima de zero: o modelo prevê melhor que a média.', 'Q²predict above zero: the model predicts better than the mean.'), source: 'Shmueli et al. (2019)' },
-        { text: t('RMSE do PLS menor que o do LM em todos os indicadores: poder alto; na maioria: médio; na minoria: baixo; em nenhum: sem poder preditivo.', 'PLS RMSE lower than LM in all indicators: high power; in most: medium; in a minority: low; in none: no predictive power.'), source: 'Shmueli et al. (2019)' },
+        book('121', t('RMSE do PLS menor que o do LM em todos os indicadores: poder alto; na maioria ou na metade: médio; na minoria: baixo; em nenhum: sem poder preditivo.', 'PLS RMSE lower than LM in all indicators: high power; in most or half: medium; in a minority: low; in none: no predictive power.')),
+        book('120', t('Dez grupos e dez repetições. Concentre a leitura no constructo endógeno principal.', 'Ten folds and ten repetitions. Focus on the key endogenous construct.')),
+        other('shmueli2019', t('Antes da comparação, o Q²predict precisa ser maior que zero: o modelo prevê melhor que a média.', 'Before the comparison, Q²predict must be above zero: the model predicts better than the mean.')),
       ],
       tables: [
         {
@@ -520,6 +570,7 @@ export function buildReport({ model, dataset, settings, results, lang }: ReportI
   add({
     id: 'config', group: 'config', title: t('Configuração do cálculo', 'Calculation settings'),
     lead: t('Tudo o que é preciso relatar para que outra pessoa repita a análise.', 'Everything that must be reported for someone else to repeat the analysis.'),
+    criteria: [book('18-20', t('Com menos de 5% de ausentes por indicador, substituir pela média muda pouco o resultado.', 'With less than 5% missing per indicator, mean replacement changes the result very little.'))],
     tables: [{
       corner: t('Item', 'Item'), columns: [t('Valor', 'Value')],
       rows: [

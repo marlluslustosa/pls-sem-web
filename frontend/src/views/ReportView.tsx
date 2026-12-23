@@ -4,8 +4,9 @@ import { useT, type T } from '../i18n.ts'
 import { buildReport } from '../report/build.ts'
 import { exportHtml, exportWorkbook } from '../report/export.tsx'
 import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../report/render.ts'
+import { references } from '../report/references.ts'
 import { SlopeChart } from '../report/SlopeChart.tsx'
-import type { Cell, GroupId, Missing, Section, Table } from '../report/types.ts'
+import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
 import { useAnalysis, useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
@@ -52,6 +53,15 @@ function TableView({ tb }: { tb: Table }) {
 
 function SectionView({ s }: { s: Section }) {
   const { t } = useT()
+  const [main, others] = [s.criteria.filter((c) => !c.other), s.criteria.filter((c) => c.other)]
+  const criteria = (list: Criterion[]) => (
+    <ul>
+      {list.map((c) => {
+        const link = c.ref ? references[c.ref].link : undefined
+        return <li key={c.text}>{c.text} <cite>{link ? <a href={link} target="_blank" rel="noreferrer">{c.source}</a> : c.source}</cite></li>
+      })}
+    </ul>
+  )
   return (
     <article>
       <h1>{s.title}</h1>
@@ -61,8 +71,13 @@ function SectionView({ s }: { s: Section }) {
       ) : null}
       {s.plots?.map((p) => <SlopeChart key={`${p.title}${p.moderator}`} plot={p} />)}
       {s.tables.map((tb, i) => <TableView key={i} tb={tb} />)}
-      {s.criteria.length ? (
-        <section className="criteria"><h2>{t('Critério', 'Criterion')}</h2><ul>{s.criteria.map((c) => <li key={c.text}>{c.text} <cite>{c.source}</cite></li>)}</ul></section>
+      {main.length ? <section className="criteria"><h2>{t('Critério', 'Criterion')}</h2>{criteria(main)}</section> : null}
+      {others.length ? (
+        <section className="criteria is-other">
+          <h2>{t('Limites de outras fontes', 'Cutoffs from other sources')}</h2>
+          <p className="hint">{t('Para comparar. Os sinais das tabelas seguem o critério acima.', 'For comparison. The marks in the tables follow the criterion above.')}</p>
+          {criteria(others)}
+        </section>
       ) : null}
     </article>
   )

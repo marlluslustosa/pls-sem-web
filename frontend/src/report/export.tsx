@@ -55,7 +55,9 @@ export async function exportWorkbook(): Promise<void> {
         ]),
         ...(tb.note ? [[text(tb.note)]] : []), [],
       ]),
-      ...s.criteria.map((c) => [text(`${c.text} (${c.source})`)]),
+      ...s.criteria.filter((c) => !c.other).map((c) => [text(`${c.text} ${c.source}`)]),
+      ...(s.criteria.some((c) => c.other) ? [[text(t('Limites de outras fontes', 'Cutoffs from other sources'), true)]] : []),
+      ...s.criteria.filter((c) => c.other).map((c) => [text(`${c.text} ${c.source}`)]),
       ...s.advice.map((a) => [text(a)]),
     ]
     return { sheet: sheetName(s.title, used), data, columns: [{ width: 34 }, ...Array.from({ length: width }, () => ({ width: 16 }))] }
@@ -66,9 +68,11 @@ export async function exportWorkbook(): Promise<void> {
 
 function sectionHtml(s: Section, lang: 'pt' | 'en'): string {
   const t = translator(lang)
+  const criteria = (list: Section['criteria'], title: string) =>
+    list.length ? `${title ? `<h3>${title}</h3>` : ''}<ul>${list.map((c) => `<li>${escapeHtml(c.text)} <i>${escapeHtml(c.source)}</i></li>`).join('')}</ul>` : ''
   return `<section><h2>${escapeHtml(s.title)}</h2><p>${escapeHtml(s.lead)}</p>${s.tables
     .map((tb) => `<div class="t">${tableHtml(tb, lang, t, true)}${tb.note ? `<p class="n">${escapeHtml(tb.note)}</p>` : ''}</div>`).join('')}${
-    s.criteria.length ? `<ul>${s.criteria.map((c) => `<li>${escapeHtml(c.text)} <i>${escapeHtml(c.source)}</i></li>`).join('')}</ul>` : ''}${
+    criteria(s.criteria.filter((c) => !c.other), '')}${criteria(s.criteria.filter((c) => c.other), t('Limites de outras fontes', 'Cutoffs from other sources'))}${
     s.advice.length ? `<h3>${t('O que fazer', 'What to do')}</h3><ul>${s.advice.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}</section>`
 }
 

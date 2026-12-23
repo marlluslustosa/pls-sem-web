@@ -309,6 +309,8 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .advice { background: var(--warn-soft); }
 .advice ul, .criteria ul { padding-left: 18px; list-style: disc; display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
 .criteria cite { color: var(--muted); }
+.criteria.is-other { background: none; border: 1px solid var(--line); }
+.criteria.is-other .hint { margin-top: 3px; }
 .missing .button { align-self: flex-start; }
 .chart { max-width: 620px; }
 .chart figcaption { font-weight: 600; }
