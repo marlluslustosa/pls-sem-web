@@ -1,0 +1,113 @@
+import { z } from 'zod'
+import type { Prediction } from '../contract/engine.ts'
+import type { Describe } from '../data/import.ts'
+import type { EngineId } from '../engines/types.ts'
+import type { BootstrapSummary } from '../state/project.ts'
+
+/**
+ * Registro do que o usuário fez. Guarda dados, não frases: nomes, indicadores e
+ * parâmetros do momento, porque depois o constructo pode ser renomeado ou
+ * excluído. O texto só nasce na exportação.
+ */
+export interface ModelState {
+  name: string
+  constructs: { name: string; mode: 'A' | 'B'; items: string[] }[]
+  paths: [string, string][]
+  /** Moderador, origem e destino do caminho moderado. */
+  moderations: [string, string, string][]
+}
+export interface OpenState {
+  data: { name: string; rows: number; columns: number; codes: number[] } | null
+  models: ModelState[]
+  active: string
+}
+export type JobName = 'estimate' | 'bootstrap' | 'predict'
+export type FileKind = 'xlsx' | 'html' | 'scores' | 'svg' | 'png' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
+
+export type Action =
+  | { kind: 'open'; how: 'new' | 'example' | 'tutorial' | 'file' | 'list' | 'r' | 'first'; name: string; state: OpenState }
+  | { kind: 'resume' }
+  | { kind: 'project-name'; before: string; after: string }
+  | { kind: 'data'; name: string; rows: number; columns: number; numeric: number; codes: number[]; replaced: string | null }
+  | { kind: 'codes'; before: number[]; after: number[] }
+  | { kind: 'cell'; column: string; row: number; before: number | string | null; after: number | string | null }
+  | { kind: 'explore'; revision: string; name: string; rows: number; codes: number[]; stats: Describe[] }
+  | { kind: 'model'; what: 'add' | 'copy' | 'remove' | 'select'; name: string; from?: string }
+  | { kind: 'model-name'; before: string; after: string }
+  | { kind: 'construct'; what: 'add' | 'remove'; name: string; mode: 'A' | 'B'; items: string[]; model: string }
+  | { kind: 'construct-name'; before: string; after: string; model: string }
+  | { kind: 'mode'; name: string; mode: 'A' | 'B'; model: string }
+  | { kind: 'items'; name: string; added: string[]; removed: string[]; model: string }
+  | { kind: 'path'; what: 'add' | 'remove'; from: string; to: string; model: string }
+  | { kind: 'moderation'; what: 'add' | 'remove'; moderator: string; from: string; to: string; model: string }
+  | { kind: 'refused'; reason: 'cycle' | 'duplicate' | 'self'; from: string; to: string; model: string }
+  | { kind: 'layout'; model: string }
+  | { kind: 'note'; what: 'add' | 'edit' | 'remove'; text: string; model: string }
+  | { kind: 'setting'; key: string; before: string | number; after: string | number }
+  | { kind: 'engine'; engine: EngineId }
+  | { kind: 'estimate'; snap: string; engine: EngineId; version: string }
+  | { kind: 'bootstrap'; snap: string; value: BootstrapSummary }
+  | { kind: 'predict'; snap: string; value: Prediction }
+  | { kind: 'stopped'; job: JobName; reason: 'cancel' | 'error' | 'reload'; detail: string }
+  | { kind: 'section'; id: string; title: string; snap: string; boot: boolean; pred: boolean }
+  | { kind: 'file'; what: FileKind; name: string }
+  | { kind: 'copy'; what: 'table' | 'code'; title: string }
+  | { kind: 'console'; code: string; output: string; error: boolean; engine: 'webr' | 'local' }
+  | { kind: 'verify'; target: 'webr' | 'local'; version: string; same: boolean; max: number; values: number }
+  | { kind: 'click'; label: string; place: string }
+  | { kind: 'field'; label: string; value: string; place: string }
+
+export type Entry = Action & {
+  at: number
+  /** Efeito de Desfazer ou Refazer, e não de uma edição nova. */
+  via?: 'undo' | 'redo'
+  /** Quantas repetições seguidas esta linha reúne. */
+  n?: number
+}
+
+/** Leitura tolerante: um arquivo de versão futura pode trazer ações novas. */
+const entrySchema = z.looseObject({ at: z.number(), kind: z.string() }) as unknown as z.ZodType<Entry>
+export const auditSchema = z.object({
+  entries: z.array(entrySchema),
+  /** Modelo, opções e números de cada estimação consultada, por identificador curto. */
+  snapshots: z.record(z.string(), z.unknown()),
+})
+export type Audit = z.infer<typeof auditSchema>
+export const emptyAudit = (): Audit => ({ entries: [], snapshots: {} })
+
+/** Dados da capa do documento de passos. Quem assina é o usuário da ferramenta. */
+export const coverSchema = z.object({
+  title: z.string(), author: z.string(), institution: z.string(), program: z.string(), city: z.string(), year: z.string(),
+})
+export type Cover = z.infer<typeof coverSchema>
+
+/** Só na trilha literal; não viram passo. */
+export const TRAIL: ReadonlySet<Entry['kind']> = new Set(['click', 'field', 'resume'])
+
+/** Junta repetições seguidas: arrastar o mesmo desenho, digitar em um campo de opções. */
+function merge(last: Entry, next: Entry): Entry | null {
+  if (last.via !== next.via) return null
+  const n = (last.n ?? 1) + 1
+  if (last.kind === 'layout' && next.kind === 'layout' && last.model === next.model) return { ...next, n }
+  if (last.kind === 'setting' && next.kind === 'setting' && last.key === next.key) return { ...next, before: last.before }
+  if (last.kind === 'section' && next.kind === 'section' && last.id === next.id && last.snap === next.snap && last.boot === next.boot && last.pred === next.pred) return last
+  if (last.kind === 'click' && next.kind === 'click' && last.label === next.label && last.place === next.place) return { ...next, n }
+  if (last.kind === 'resume' && next.kind === 'resume') return { ...next, n }
+  return null
+}
+
+export function append(entries: Entry[], added: Entry[]): Entry[] {
+  const out = [...entries]
+  for (const e of added) {
+    // Um clique entre duas repetições não as separa: digitar 300 em Opções é um ajuste só.
+    let i = out.length - 1
+    if (!TRAIL.has(e.kind)) while (i >= 0 && TRAIL.has(out[i].kind) && out.length - i < 6) i--
+    const joined = i >= 0 ? merge(out[i], e) : null
+    if (!joined) out.push(e)
+    else if (joined !== out[i]) {
+      out.splice(i, 1)
+      out.push(joined)
+    }
+  }
+  return out
+}

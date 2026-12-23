@@ -56,6 +56,10 @@ export const datasetSchema = z.object({
 })
 export type Dataset = z.infer<typeof datasetSchema>
 
+/** O arquivo importado, sem contar as células corrigidas depois: `d1~x` vem de `d1`. */
+export const dataOrigin = (d: Dataset): string => d.revision.split('~')[0]
+export const sameOrigin = (a?: Dataset | null, b?: Dataset | null): boolean => !!a && !!b && dataOrigin(a) === dataOrigin(b)
+
 export const settingsSchema = z.object({
   scheme: schemeSchema,
   missing: missingSchema,

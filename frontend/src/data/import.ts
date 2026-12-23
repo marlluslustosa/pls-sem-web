@@ -68,6 +68,21 @@ export function toTable(raw: Cell[][], meta: { encoding: string; delimiter: stri
   return { columns, rows: body.length, ...meta, decimalComma, generatedHeader, renamed }
 }
 
+/** Uma coluna de texto em que só restaram números passa a ser numérica. */
+export function retype(c: Column): Column {
+  if (c.kind === 'number') return c
+  const filled = c.values.filter((v): v is string => v !== null && !EMPTY.has(v.toLowerCase()))
+  if (!filled.length || filled.some((v) => parseNumber(v) === null)) return c
+  return { name: c.name, kind: 'number', values: c.values.map((v) => (v === null ? null : parseNumber(v))) }
+}
+
+/** O que foi digitado em uma célula: número, texto, vazio (ausente) ou `undefined` se não couber na coluna. */
+export function parseCell(kind: Column['kind'], raw: string): number | string | null | undefined {
+  const s = raw.trim()
+  if (EMPTY.has(s.toLowerCase())) return null
+  return kind === 'text' ? s : (parseNumber(s) ?? undefined)
+}
+
 export function parseCsv(bytes: Uint8Array): Table {
   const { text, encoding } = decode(bytes)
   const clean = text.replace(/^\uFEFF/, '')

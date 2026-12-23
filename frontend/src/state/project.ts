@@ -1,12 +1,15 @@
 import { temporal } from 'zundo'
 import { create } from 'zustand'
 import { z } from 'zod'
+import { append, auditSchema, coverSchema, emptyAudit, type Cover, type Entry } from '../audit/log.ts'
 import { predictSchema } from '../contract/engine.ts'
+import { retype } from '../data/import.ts'
 import { createsCycle } from '../model/validate.ts'
 import {
-  datasetSchema, defaultSettings, emptyModel, modelSchema, settingsSchema, uid,
+  dataOrigin, datasetSchema, defaultSettings, emptyModel, modelSchema, sameOrigin, settingsSchema, uid,
   type Construct, type Dataset, type Model, type Note, type Settings, type Side,
 } from '../model/types.ts'
+import { screenSchema } from './ui.ts'
 
 const stat = z.object({
   original: z.number(), mean: z.number(), sd: z.number(), t: z.number().nullable(), p: z.number().nullable(),
@@ -40,6 +43,13 @@ export const projectSchema = z.object({
   activeModel: z.string(),
   settings: settingsSchema,
   results: z.record(z.string(), savedResultSchema),
+  /** Ausentes em arquivos de antes do registro de passos. */
+  audit: auditSchema.default(emptyAudit),
+  cover: coverSchema.optional(),
+  /** Código deixado no Console R. */
+  console: z.string().optional(),
+  /** Só no arquivo exportado: a tela em que o projeto estava. */
+  screen: screenSchema.optional(),
 })
 export type Project = z.infer<typeof projectSchema>
 
@@ -47,7 +57,7 @@ export function newProject(name: string, modelName: string): Project {
   const model = emptyModel(modelName)
   return {
     format: 'plsweb', version: 1, id: uid('p'), name, updatedAt: Date.now(),
-    dataset: null, models: [model], activeModel: model.id, settings: defaultSettings, results: {},
+    dataset: null, models: [model], activeModel: model.id, settings: defaultSettings, results: {}, audit: emptyAudit(),
   }
 }
 
@@ -60,6 +70,11 @@ interface Actions {
   setDataset(d: Dataset): void
   setSettings(s: Partial<Settings>): void
   saveResult(modelId: string, r: Partial<SavedResult>): void
+  setCell(column: string, row: number, value: number | string | null): void
+  setCover(c: Cover): void
+  setConsole(code: string): void
+  log(entries: Entry[]): void
+  keepSnapshot(id: string, value: unknown): void
 
   addModel(m: Model): void
   selectModel(id: string): void
@@ -100,6 +115,13 @@ export const useProject = create<ProjectState>()(
         const p = get().project
         return p?.models.find((m) => m.id === p.activeModel)
       }
+      /** Uma ligação recusada também é um passo do usuário. */
+      const refuse = (reason: 'cycle' | 'duplicate', from: string, to: string): ConnectError => {
+        const m = current()!
+        const name = (id: string) => m.constructs.find((c) => c.id === id)?.name ?? ''
+        get().log([{ kind: 'refused', at: Date.now(), reason, from: name(from), to: name(to), model: m.name }])
+        return reason
+      }
       return {
         project: null,
         open: (project) => {
@@ -114,6 +136,18 @@ export const useProject = create<ProjectState>()(
         setDataset: (dataset) => edit((p) => ({ ...p, dataset })),
         setSettings: (s) => edit((p) => ({ ...p, settings: { ...p.settings, ...s } })),
         saveResult: (id, r) => edit((p) => ({ ...p, results: { ...p.results, [id]: { ...p.results[id], ...r } } })),
+
+        setCell: (column, row, value) =>
+          edit((p) => {
+            const d = p.dataset
+            if (!d) return p
+            const columns = d.columns.map((c) => (c.name === column ? retype({ ...c, values: c.values.map((v, i) => (i === row ? value : v)) } as typeof c) : c))
+            return { ...p, dataset: { ...d, revision: `${dataOrigin(d)}~${uid('')}`, columns } }
+          }),
+        setCover: (cover) => edit((p) => ({ ...p, cover })),
+        setConsole: (console) => edit((p) => ({ ...p, console })),
+        log: (entries) => edit((p) => ({ ...p, audit: { ...p.audit, entries: append(p.audit.entries, entries) } })),
+        keepSnapshot: (id, value) => edit((p) => ({ ...p, audit: { ...p.audit, snapshots: { ...p.audit.snapshots, [id]: value } } })),
 
         addModel: (m) => edit((p) => ({ ...p, models: [...p.models, m], activeModel: m.id })),
         selectModel: (activeModel) => edit((p) => ({ ...p, activeModel })),
@@ -170,8 +204,8 @@ export const useProject = create<ProjectState>()(
         connect: (source, target) => {
           const m = current()
           if (!m || source === target) return 'self'
-          if (m.paths.some((p) => p.source === source && p.target === target)) return 'duplicate'
-          if (createsCycle(m, source, target)) return 'cycle'
+          if (m.paths.some((p) => p.source === source && p.target === target)) return refuse('duplicate', source, target)
+          if (createsCycle(m, source, target)) return refuse('cycle', source, target)
           editModel((x) => ({ ...x, paths: [...x.paths, { id: uid('r'), source, target }] }))
           return null
         },
@@ -181,7 +215,7 @@ export const useProject = create<ProjectState>()(
           if (!m || !p || moderator === p.source || moderator === p.target) return 'self'
           if (m.moderations.some((x) => x.path === path && x.moderator === moderator)) return 'duplicate'
           const direct = m.paths.some((q) => q.source === moderator && q.target === p.target)
-          if (!direct && createsCycle(m, moderator, p.target)) return 'cycle'
+          if (!direct && createsCycle(m, moderator, p.target)) return refuse('cycle', moderator, p.target)
           // O efeito direto do moderador é parte da análise; é criado junto.
           editModel((x) => ({
             ...x,
@@ -214,29 +248,42 @@ export const useProject = create<ProjectState>()(
     },
     {
       limit: 300,
-      // Só o desenho entra no histórico; dados, resultados e troca de modelo, não.
-      partialize: (s) => ({ models: s.project?.models }) as { models?: Model[] },
-      equality: (a, b) => a.models === b.models,
+      // O desenho e as correções de células entram no histórico; resultados, troca
+      // de modelo e importação de outro arquivo, não.
+      partialize: (s): Step => ({ models: s.project?.models, dataset: s.project?.dataset }),
+      equality: (a, b) => a.models === b.models && (a.dataset === b.dataset || !sameOrigin(a.dataset, b.dataset)),
       handleSet: undefined,
     },
   ),
 )
 
+/** Guardado no histórico a cada mudança. */
+export interface Step {
+  models?: Model[]
+  dataset?: Dataset | null
+}
+/** Diz a quem observa o projeto que a mudança veio de Desfazer ou Refazer. */
+export const travelling: { via?: 'undo' | 'redo' } = {}
+
 /**
- * O histórico guarda só `models`; aplicar um passo exige recolocá-los no projeto
+ * O histórico guarda só `Step`; aplicar um passo exige recolocá-los no projeto
  * e garantir que o modelo ativo ainda exista.
  */
 function travel(direction: 'undo' | 'redo') {
   const t = useProject.temporal.getState()
   const list = direction === 'undo' ? t.pastStates : t.futureStates
   const project = useProject.getState().project
-  const step = list[list.length - 1] as { models?: Model[] } | undefined
+  const step = list[list.length - 1] as Step | undefined
   if (!project || !step?.models) return
   const others = list.slice(0, -1)
-  const now = { models: project.models }
+  const now: Step = { models: project.models, dataset: project.dataset }
   t.pause()
   const activeModel = step.models.some((m) => m.id === project.activeModel) ? project.activeModel : step.models[0].id
-  useProject.setState({ project: { ...project, models: step.models, activeModel, updatedAt: Date.now() } })
+  // Dados de outra importação ficam como estão.
+  const dataset = sameOrigin(step.dataset, project.dataset) ? step.dataset! : project.dataset
+  travelling.via = direction
+  useProject.setState({ project: { ...project, models: step.models, dataset, activeModel, updatedAt: Date.now() } })
+  travelling.via = undefined
   useProject.temporal.setState(
     direction === 'undo'
       ? { pastStates: others, futureStates: [...t.futureStates, now] }

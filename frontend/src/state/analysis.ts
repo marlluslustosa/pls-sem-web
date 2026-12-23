@@ -41,7 +41,7 @@ export const useAnalysis = create<AnalysisState>((set) => ({
   job: null,
   setEngine: (engine) => {
     // Lembrado só nesta aba, para recarregar a página não trocar o motor em silêncio.
-    if (openedByR) sessionStorage.setItem('plsweb.motor', engine)
+    sessionStorage.setItem('plsweb.motor', engine)
     set({ engine })
   },
 }))
@@ -51,14 +51,21 @@ export const engines: Record<EngineId, Engine> = { core: coreEngine, webr: webrE
 const live = new LiveEstimator()
 let abort: AbortController | null = null
 
+/** Volta ao motor que estava em uso antes de recarregar. */
+async function restoreEngine(): Promise<void> {
+  const saved = sessionStorage.getItem('plsweb.motor')
+  if (saved === 'webr' && !openedByR) useAnalysis.setState({ engine: 'webr' })
+  if (saved !== 'local' || !openedByR) return
+  const r = await localInfo()
+  if (!r) return
+  setLocalCores(r.cores)
+  useAnalysis.setState({ engine: 'local' })
+}
+let engineReady: Promise<void> = Promise.resolve()
+
 /** Recalcula a cada mudança válida do desenho, dos dados ou das opções. */
 export function startAnalysis(): () => void {
-  if (openedByR && sessionStorage.getItem('plsweb.motor') === 'local')
-    void localInfo().then((r) => {
-      if (!r) return
-      setLocalCores(r.cores)
-      useAnalysis.setState({ engine: 'local' })
-    })
+  engineReady = restoreEngine()
   let seen: unknown[] = []
   const refresh = () => {
     const { project } = useProject.getState()
@@ -142,11 +149,46 @@ export function explain(e: unknown, t: T): string {
   return t(`Não foi possível calcular: ${detail}`, `The calculation failed: ${detail}`)
 }
 
-async function run<R>(kind: JobKind, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>): Promise<R | null> {
+/** Cálculo em andamento, para recomeçar se a página for recarregada no meio. */
+const JOB = 'plsweb.calculo'
+type Pending = { project: string; model: string } & (
+  | { kind: 'estimate' }
+  | { kind: 'bootstrap'; options: BootstrapOptions }
+  | { kind: 'predict'; options: PredictOptions }
+)
+type Task = Pending extends infer P ? (P extends Pending ? Omit<P, 'project' | 'model'> : never) : never
+function keepJob(task: Task) {
+  const { project } = useProject.getState()
+  try {
+    if (project) sessionStorage.setItem(JOB, JSON.stringify({ ...task, project: project.id, model: project.activeModel }))
+  } catch {
+    // Sem armazenamento, um cálculo cortado precisa ser pedido de novo.
+  }
+}
+
+/** Refaz, com as mesmas opções, o cálculo que a recarga interrompeu. */
+export async function resumeJob(): Promise<void> {
+  const raw = sessionStorage.getItem(JOB)
+  sessionStorage.removeItem(JOB)
+  if (!raw) return
+  const j = JSON.parse(raw) as Pending
+  const { project } = useProject.getState()
+  if (project?.id !== j.project || project.activeModel !== j.model) return
+  await engineReady
+  const t = translator(useLangStore.getState().lang)
+  const { toast } = useUi.getState()
+  toast(t('A página foi recarregada durante um cálculo. Ele recomeçou com as mesmas opções.', 'The page was reloaded during a calculation. It started again with the same options.'))
+  const ok = await (j.kind === 'bootstrap' ? runBootstrap(j.options) : j.kind === 'predict' ? runPredict(j.options) : runEstimate())
+  if (ok) toast(t('Cálculo concluído. Veja no Relatório.', 'Calculation finished. See it in the Report.'), 'ok')
+}
+
+async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>): Promise<R | null> {
   const { input, engine, job } = useAnalysis.getState()
   if (!input || job) return null
   abort = new AbortController()
   const startedAt = Date.now()
+  const { kind } = task
+  keepJob(task)
   useAnalysis.setState({ job: { kind, engine, done: 0, total: 1, left: null } })
   const t = translator(useLangStore.getState().lang)
   try {
@@ -161,6 +203,7 @@ async function run<R>(kind: JobKind, f: (e: Engine, input: EngineInput, signal: 
     return null
   } finally {
     abort = null
+    sessionStorage.removeItem(JOB)
     useAnalysis.setState({ job: null })
   }
 }
@@ -172,7 +215,7 @@ export async function runEstimate(): Promise<boolean> {
   const { engine, estimate, input } = useAnalysis.getState()
   if (!input) return false
   if (engine === 'core' && estimate?.key === input.key) return true
-  const value = await run('estimate', (e, i, signal) => e.estimate(i.spec, i.data, signal))
+  const value = await run({ kind: 'estimate' }, (e, i, signal) => e.estimate(i.spec, i.data, signal))
   if (!value) return false
   useAnalysis.setState({ estimate: { key: input.key, value }, failure: null })
   return true
@@ -181,7 +224,7 @@ export async function runEstimate(): Promise<boolean> {
 export async function runBootstrap(o: BootstrapOptions): Promise<boolean> {
   const modelId = currentModel()?.id
   const input = useAnalysis.getState().input
-  const value = await run('bootstrap', async (e, i, signal, step) => {
+  const value = await run({ kind: 'bootstrap', options: o }, async (e, i, signal, step) => {
     const rows = await e.bootstrap(i.spec, i.data, o, step, signal)
     const { layout, original } = bootstrapOriginal(i.spec, i.data)
     return buildSummary(e.id, i.spec, layout, original, rows, o)
@@ -191,10 +234,16 @@ export async function runBootstrap(o: BootstrapOptions): Promise<boolean> {
   return true
 }
 
-export async function runPredict(o: { folds: number; reps: number; seed: number; technique: Technique }): Promise<boolean> {
+export interface PredictOptions {
+  folds: number
+  reps: number
+  seed: number
+  technique: Technique
+}
+export async function runPredict(o: PredictOptions): Promise<boolean> {
   const modelId = currentModel()?.id
   const input = useAnalysis.getState().input
-  const value = await run('predict', (e, i, signal, step) => e.predict(i.spec, i.data, o, step, signal))
+  const value = await run({ kind: 'predict', options: o }, (e, i, signal, step) => e.predict(i.spec, i.data, o, step, signal))
   if (!value || !modelId || !input) return false
   useProject.getState().saveResult(modelId, { predict: { key: input.key, value } })
   return true

@@ -1,7 +1,7 @@
 import type { T } from '../i18n.ts'
 import { parseProjectFile } from '../state/storage.ts'
-import { useProject } from '../state/project.ts'
-import { useUi } from '../state/ui.ts'
+import { useProject, type Project } from '../state/project.ts'
+import { firstScreen, useUi } from '../state/ui.ts'
 
 export const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'pls-sem'
 
@@ -37,7 +37,8 @@ export function openProjectFile(t: T): void {
   input.click()
 }
 
-export function openProject(p: Parameters<ReturnType<typeof useProject.getState>['open']>[0]): void {
-  useProject.getState().open(p)
-  useUi.getState().set({ dialog: null, selection: [], tool: 'select', connectFrom: null, view: 'model', section: 'summary', tutorial: null, edgeLabel: 'coef' })
+/** Abre na tela em que o arquivo foi exportado; os demais, no desenho. */
+export function openProject({ screen, ...project }: Project): void {
+  useProject.getState().open(project)
+  useUi.setState({ ...firstScreen, ...screen, tutorial: null, dialog: null, selection: [], tool: 'select', connectFrom: null })
 }

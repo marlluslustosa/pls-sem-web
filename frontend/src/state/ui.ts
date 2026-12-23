@@ -1,7 +1,8 @@
 import { create } from 'zustand'
+import { z } from 'zod'
 import type { Construct, Path } from '../model/types.ts'
 
-export type View = 'data' | 'model' | 'report'
+export type View = Screen['view']
 export type Tool = 'select' | 'construct' | 'connect' | 'note'
 export type DialogId =
   | { id: 'import' }
@@ -22,10 +23,24 @@ export type DialogId =
   | { id: 'local' }
   | { id: 'about' }
 
-/** O que mostrar nas setas e dentro das elipses. */
-export type EdgeLabel = 'coef' | 'coefP' | 't' | 'p' | 'f2' | 'none'
-export type NodeLabel = 'r2' | 'r2adj' | 'ave' | 'rhoC' | 'alpha' | 'none'
-export type ItemLabel = 'auto' | 'loading' | 'weight' | 'none'
+/** O que volta igual depois de recarregar a página ou de importar o projeto. */
+export const screenSchema = z.object({
+  view: z.enum(['data', 'model', 'report']),
+  /** Etapa Calcular aberta pelo rodapé; é a mesma tela do modelo. */
+  calculate: z.boolean(),
+  section: z.string(),
+  dataTab: z.enum(['stats', 'rows']),
+  side: z.enum(['properties', 'hypotheses']),
+  /** O que mostrar nas setas e dentro das elipses. */
+  edgeLabel: z.enum(['coef', 'coefP', 't', 'p', 'f2', 'none']),
+  nodeLabel: z.enum(['r2', 'r2adj', 'ave', 'rhoC', 'alpha', 'none']),
+  itemLabel: z.enum(['auto', 'loading', 'weight', 'none']),
+  tutorial: z.number().nullable(),
+})
+export type Screen = z.infer<typeof screenSchema>
+export type EdgeLabel = Screen['edgeLabel']
+export type NodeLabel = Screen['nodeLabel']
+export type ItemLabel = Screen['itemLabel']
 
 export interface Toast {
   id: number
@@ -33,44 +48,37 @@ export interface Toast {
   text: string
 }
 
-interface UiState {
-  view: View
+interface UiState extends Screen {
   tool: Tool
   selection: string[]
   /** Primeiro clique da ferramenta Conectar. */
   connectFrom: string | null
-  side: 'properties' | 'hypotheses'
   dialog: DialogId | null
-  section: string
-  edgeLabel: EdgeLabel
-  nodeLabel: NodeLabel
-  itemLabel: ItemLabel
   clipboard: { constructs: Construct[]; paths: Path[] } | null
   toasts: Toast[]
-  tutorial: number | null
   focusName: number
   set(p: Partial<Omit<UiState, 'set' | 'toast' | 'dismiss'>>): void
   toast(text: string, kind?: Toast['kind']): void
   dismiss(id: number): void
 }
 
+export const firstScreen: Screen = {
+  view: 'model', calculate: false, section: 'summary', dataTab: 'stats', side: 'properties',
+  edgeLabel: 'coef', nodeLabel: 'r2', itemLabel: 'auto', tutorial: null,
+}
+
 let toastId = 0
 export const useUi = create<UiState>((set) => ({
-  view: 'model',
+  ...firstScreen,
   tool: 'select',
   selection: [],
   connectFrom: null,
-  side: 'properties',
   dialog: null,
-  section: 'summary',
-  edgeLabel: 'coef',
-  nodeLabel: 'r2',
-  itemLabel: 'auto',
   clipboard: null,
   toasts: [],
-  tutorial: null,
   focusName: 0,
-  set: (p) => set(p),
+  // Ir para outra tela sai da etapa Calcular, salvo quando é ela que se pede.
+  set: (p) => set(p.view ? { calculate: false, ...p } : p),
   toast: (text, kind = 'info') => {
     const id = ++toastId
     set((s) => ({ toasts: [...s.toasts.slice(-2), { id, kind, text }] }))
@@ -78,3 +86,8 @@ export const useUi = create<UiState>((set) => ({
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })),
 }))
+
+export function currentScreen(): Screen {
+  const s = useUi.getState()
+  return Object.fromEntries(Object.keys(firstScreen).map((k) => [k, s[k as keyof Screen]])) as unknown as Screen
+}

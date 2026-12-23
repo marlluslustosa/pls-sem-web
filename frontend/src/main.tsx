@@ -8,7 +8,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'
 import { translator, useLangStore } from './i18n.ts'
-import { startAnalysis } from './state/analysis.ts'
+import { resumeJob, startAnalysis } from './state/analysis.ts'
+import { startPlace } from './state/screen.ts'
 import { restoreLast, startAutosave } from './state/storage.ts'
 import { useUi } from './state/ui.ts'
 
@@ -18,7 +19,10 @@ document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'
 async function start() {
   // Um navegador sem armazenamento (modo privado) ainda deve abrir a ferramenta.
   await restoreLast().catch(() => {})
+  // Só depois de restaurar: a primeira gravação trocaria o lugar guardado pelo padrão.
+  startPlace()
   startAnalysis()
+  void resumeJob()
   let warned = false
   startAutosave(() => {
     if (warned) return

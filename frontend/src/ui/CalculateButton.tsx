@@ -35,6 +35,7 @@ export function CalculateButton() {
   const errors = useIssues().filter((i) => i.level === 'error')
   const job = useAnalysis((s) => s.job)
   const set = useUi((s) => s.set)
+  const called = useUi((s) => s.calculate)
   const [why, setWhy] = useState(false)
   const blocked = errors.length > 0
 
@@ -42,7 +43,7 @@ export function CalculateButton() {
     if (await runEstimate()) set({ view: 'report', section: 'summary' })
   }
   return (
-    <div className="calculate" data-tour="calculate">
+    <div className={`calculate ${called ? 'is-called' : ''}`} data-tour="calculate">
       <Popover.Root open={why && blocked} onOpenChange={setWhy}>
         <Popover.Trigger asChild>
           <button

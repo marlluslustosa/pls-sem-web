@@ -8,20 +8,21 @@ import type { Model } from '../model/types.ts'
 import type { Issue } from '../model/validate.ts'
 import { useIssues } from './CalculateButton.tsx'
 
-/** Diz, a qualquer momento, em que passo o usuário está e o que fazer agora. */
-function guide(p: Project, m: Model, issues: Issue[], r: Results, view: View, t: T): { step: number; text: string } {
+/** O passo aceso é sempre a tela aberta; o texto diz o que fazer nela. */
+function guide(p: Project, m: Model, issues: Issue[], r: Results, step: number, t: T): string {
   const error = issues.find((i) => i.level === 'error')
-  if (!p.dataset) return { step: 1, text: t('Importe um arquivo CSV ou XLSX com os seus dados.', 'Import a CSV or XLSX file with your data.') }
-  if (view === 'data' && !m.constructs.length)
-    return { step: 1, text: t('Confira os dados e os códigos de ausente. Depois abra a aba Modelo.', 'Check the data and the missing value codes. Then open the Model tab.') }
+  if (!p.dataset) return t('Importe um arquivo CSV ou XLSX com os seus dados.', 'Import a CSV or XLSX file with your data.')
+  if (step === 1)
+    return t('Confira os dados e os códigos de ausente. Depois vá para o Modelo.', 'Check the data and the missing value codes. Then go to the Model.')
   if (!m.constructs.length)
-    return { step: 2, text: t('Selecione indicadores na lista e arraste para a tela para criar um constructo.', 'Select indicators in the list and drag them to the canvas to create a construct.') }
+    return t('Selecione indicadores na lista e arraste para a tela para criar um constructo.', 'Select indicators in the list and drag them to the canvas to create a construct.')
   if (!m.paths.length)
-    return { step: 2, text: t('Ligue os constructos: aperte C e arraste de um até o outro.', 'Link the constructs: press C and drag from one to the other.') }
-  if (error) return { step: 2, text: `${t('Falta resolver', 'To fix')}: ${error.message}` }
-  if (view !== 'report') return { step: 3, text: t('Modelo pronto. Clique em Calcular para abrir o relatório completo.', 'Model ready. Click Calculate to open the full report.') }
-  if (!r.bootstrap) return { step: 4, text: t('Leia os critérios de qualidade. Para saber a significância, rode o Bootstrapping.', 'Read the quality criteria. For significance, run Bootstrapping.') }
-  return { step: 4, text: t('Interprete os resultados e exporte as tabelas para o seu artigo.', 'Interpret the results and export the tables to your paper.') }
+    return t('Ligue os constructos: aperte C e arraste de um até o outro.', 'Link the constructs: press C and drag from one to the other.')
+  if (error) return `${t('Falta resolver', 'To fix')}: ${error.message}`
+  if (step === 2) return t('Modelo pronto. O próximo passo é Calcular.', 'Model ready. The next step is Calculate.')
+  if (step === 3) return t('Clique no botão Calcular, no alto, para abrir o relatório. A seta ao lado dele traz Bootstrapping e PLSpredict.', 'Click the Calculate button at the top to open the report. The arrow next to it has Bootstrapping and PLSpredict.')
+  if (!r.bootstrap) return t('Leia os critérios de qualidade. Para saber a significância, rode o Bootstrapping.', 'Read the quality criteria. For significance, run Bootstrapping.')
+  return t('Interprete os resultados e exporte as tabelas para o seu artigo.', 'Interpret the results and export the tables to your paper.')
 }
 
 export function Footer() {
@@ -30,18 +31,28 @@ export function Footer() {
   const model = useModel()!
   const issues = useIssues()
   const results = useResults()
-  const { view, set } = useUi()
+  const { view, calculate, set } = useUi()
   const video = useVideo(view)
-  const { step, text } = guide(project, model, issues, results, view, t)
-  const names: [string, View][] = [[t('Dados', 'Data'), 'data'], [t('Modelo', 'Model'), 'model'], [t('Calcular', 'Calculate'), 'model'], [t('Interpretar', 'Interpret'), 'report']]
+  const ready = !!project.dataset && !issues.some((i) => i.level === 'error')
+  const steps: { name: string; go: { view: View; calculate?: boolean }; done: boolean }[] = [
+    { name: t('Dados', 'Data'), go: { view: 'data' }, done: !!project.dataset },
+    { name: t('Modelo', 'Model'), go: { view: 'model' }, done: ready },
+    { name: t('Calcular', 'Calculate'), go: { view: 'model', calculate: true }, done: ready && !!results.estimate },
+    { name: t('Interpretar', 'Interpret'), go: { view: 'report' }, done: false },
+  ]
+  const step = view === 'data' ? 1 : view === 'report' ? 4 : calculate ? 3 : 2
+  const text = guide(project, model, issues, results, step, t)
   return (
     <footer className="guide">
       <ol className="steps" aria-label={t('Passos', 'Steps')}>
-        {names.map(([n, v], i) => (
-          <li key={n} className={i + 1 === step ? 'is-now' : i + 1 < step ? 'is-done' : ''} aria-current={i + 1 === step ? 'step' : undefined}>
-            <button onClick={() => set({ view: v })}><span>{i + 1 < step ? <Check /> : i + 1}</span>{n}</button>
-          </li>
-        ))}
+        {steps.map((s, i) => {
+          const now = i + 1 === step
+          return (
+            <li key={s.name} className={now ? 'is-now' : s.done ? 'is-done' : ''} aria-current={now ? 'step' : undefined}>
+              <button onClick={() => set(s.go)}><span>{s.done && !now ? <Check /> : i + 1}</span>{s.name}</button>
+            </li>
+          )
+        })}
       </ol>
       <p aria-live="polite"><b>{t(`Passo ${step} de 4.`, `Step ${step} of 4.`)}</b> {text}</p>
       <button className="button" onClick={() => set({ dialog: { id: 'help', screen: view } })}><CircleHelp />{t('Como fazer', 'How to')}</button>

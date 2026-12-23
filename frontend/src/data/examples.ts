@@ -1,3 +1,4 @@
+import { emptyAudit } from '../audit/log.ts'
 import type { Text } from '../i18n.ts'
 import { defaultSettings, uid, type Column, type Construct, type Model, type Side } from '../model/types.ts'
 import type { Project } from '../state/project.ts'
@@ -156,6 +157,6 @@ export async function openExample(e: Example, lang: 'pt' | 'en', withModels = tr
       revision: uid('d'), name: e.dataName, rows: columns[0].values.length, missingCodes: e.missingCodes,
       columns: columns.map((c): Column => ({ name: c.name, kind: 'number', values: c.values })),
     },
-    models, activeModel: models[withModels ? (e.active ?? 0) : 0].id, settings: defaultSettings, results: {},
+    models, activeModel: models[withModels ? (e.active ?? 0) : 0].id, settings: defaultSettings, results: {}, audit: emptyAudit(),
   }
 }

@@ -69,6 +69,7 @@ kbd { font: 11.5px var(--mono); color: var(--muted); white-space: nowrap; }
 .calculate { display: flex; }
 .calculate > .button:first-child { border-radius: 5px 0 0 5px; }
 .calculate .caret-button { border-radius: 0 5px 5px 0; padding: 6px; border-left-color: rgb(255 255 255 / 0.35); }
+.calculate.is-called { border-radius: 6px; outline: 3px solid #d98a1f; outline-offset: 2px; }
 .button.is-blocked { background: #7d959a; border-color: #7d959a; }
 
 .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px 1fr 284px; }
@@ -258,6 +259,12 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .data tbody tr:hover { background: var(--ground); }
 .data.compact th, .data.compact td { padding: 4px 8px; }
 .data .is-missing { background: var(--warn-soft); }
+.data td.cell { padding: 0; }
+.data td.cell button { display: block; width: 100%; min-height: 26px; padding: 3px 10px; text-align: inherit; font: inherit; color: inherit; }
+.data td.cell button:hover, .data td.cell button:focus-visible { background: var(--accent-soft); outline: 1px solid var(--accent); outline-offset: -1px; }
+.data td.cell input { width: 100%; min-width: 7ch; height: 26px; padding: 2px 9px; border: 2px solid var(--accent); border-radius: 0; background: var(--paper); font: inherit; text-align: inherit; }
+.data td.cell input[aria-invalid='true'] { border-color: var(--bad); background: var(--bad-soft); }
+.data td.is-edited { box-shadow: inset 3px 0 0 #d98a1f; }
 .data .is-warn { color: var(--warn); background: var(--warn-soft); }
 .data tr.is-off { color: var(--muted); }
 .data .items { white-space: normal; font-family: var(--mono); font-size: 12px; }

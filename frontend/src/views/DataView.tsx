@@ -1,19 +1,92 @@
 import { FileUp, Waypoints } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { describe, type Describe } from '../data/import.ts'
+import { useMemo, useRef, useState } from 'react'
+import { describe, parseCell, type Describe } from '../data/import.ts'
 import { formatNumber, useT } from '../i18n.ts'
-import { isMissing } from '../model/types.ts'
+import { isMissing, type Column, type Dataset } from '../model/types.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 
 const PAGE = 50
 
+/** Casos, 50 por página. Um clique corrige o valor ali mesmo, como em uma planilha. */
+function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to: number; show: (v: number) => string }) {
+  const { t, lang } = useT()
+  const setCell = useProject((s) => s.setCell)
+  const toast = useUi((s) => s.toast)
+  const body = useRef<HTMLTableSectionElement>(null)
+  const [edit, setEdit] = useState<{ column: string; row: number; text: string; bad: boolean } | null>(null)
+  const { columns } = dataset
+  const raw = (c: Column, r: number) => {
+    const v = c.values[r]
+    return v === null ? '' : typeof v === 'number' ? String(v).replace('.', lang === 'pt' ? ',' : '.') : v
+  }
+  const start = (c: Column, row: number) => setEdit({ column: c.name, row, text: raw(c, row), bad: false })
+  /** Grava e diz se deu certo. */
+  const commit = (c: Column): boolean => {
+    if (!edit) return true
+    const value = parseCell(c.kind, edit.text)
+    if (value === undefined) return false
+    if (value !== c.values[edit.row]) setCell(c.name, edit.row, value)
+    return true
+  }
+  const move = (c: Column, down: number, right: number) => {
+    const next = columns[columns.indexOf(c) + right]
+    const row = edit!.row + down
+    if (next && row >= from && row < to) start(next, row)
+    else setEdit(null)
+  }
+  const focusCell = (c: Column, row: number) =>
+    requestAnimationFrame(() => body.current?.rows[row - from]?.cells[columns.indexOf(c) + 1]?.querySelector('button')?.focus())
+  return (
+    <table className="data">
+      <thead><tr><th className="num">#</th>{columns.map((c) => <th key={c.name} className={c.kind === 'number' ? 'num' : ''}>{c.name}</th>)}</tr></thead>
+      <tbody ref={body}>
+        {Array.from({ length: to - from }, (_, i) => from + i).map((r) => (
+          <tr key={r}>
+            <th scope="row" className="num">{r + 1}</th>
+            {columns.map((c) => {
+              const v = c.values[r]
+              const lost = v === null || (typeof v === 'number' && isMissing(v, dataset.missingCodes))
+              const name = t(`${c.name}, caso ${r + 1}`, `${c.name}, case ${r + 1}`)
+              return (
+                <td key={c.name} className={`cell ${c.kind === 'number' ? 'num' : ''} ${lost ? 'is-missing' : ''}`}>
+                  {edit?.column === c.name && edit.row === r ? (
+                    <input
+                      autoFocus value={edit.text} aria-label={name} aria-invalid={edit.bad} inputMode={c.kind === 'number' ? 'decimal' : 'text'}
+                      onFocus={(e) => e.target.select()} onChange={(e) => setEdit({ ...edit, text: e.target.value, bad: false })}
+                      onBlur={() => {
+                        if (!commit(c)) toast(t(`“${edit.text}” não é um número. O valor de ${name} ficou como estava.`, `“${edit.text}” is not a number. The value of ${name} was kept.`), 'error')
+                        setEdit(null)
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          setEdit(null)
+                          focusCell(c, r)
+                        } else if (e.key === 'Enter' || e.key === 'Tab') {
+                          e.preventDefault()
+                          if (!commit(c)) setEdit({ ...edit, bad: true })
+                          else if (e.key === 'Enter') move(c, e.shiftKey ? -1 : 1, 0)
+                          else move(c, 0, e.shiftKey ? -1 : 1)
+                        }
+                      }}
+                    />
+                  ) : <button aria-label={`${name}: ${raw(c, r) || t('ausente', 'missing')}`} onClick={() => start(c, r)}>{v === null ? '' : typeof v === 'number' ? show(v) : v}</button>}
+                </td>
+              )
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 export function DataView() {
   const { t, lang } = useT()
   const dataset = useProject((s) => s.project!.dataset)
   const setDataset = useProject((s) => s.setDataset)
-  const set = useUi((s) => s.set)
-  const [tab, setTab] = useState<'stats' | 'rows'>('stats')
+  const { set, dataTab: tab } = useUi()
+  const setTab = (dataTab: typeof tab) => set({ dataTab })
   const [page, setPage] = useState(0)
   const [codes, setCodes] = useState<string | null>(null)
   const stats = useMemo(() => dataset?.columns.map((c) => describe(c, dataset.missingCodes)) ?? [], [dataset])
@@ -84,21 +157,7 @@ export function DataView() {
             </tbody>
           </table>
         ) : (
-          <table className="data">
-            <thead><tr><th className="num">#</th>{dataset.columns.map((c) => <th key={c.name} className={c.kind === 'number' ? 'num' : ''}>{c.name}</th>)}</tr></thead>
-            <tbody>
-              {Array.from({ length: Math.min(PAGE, dataset.rows - at * PAGE) }, (_, i) => at * PAGE + i).map((r) => (
-                <tr key={r}>
-                  <th scope="row" className="num">{r + 1}</th>
-                  {dataset.columns.map((c) => {
-                    const v = c.values[r]
-                    const lost = v === null || (typeof v === 'number' && isMissing(v, dataset.missingCodes))
-                    return <td key={c.name} className={`${c.kind === 'number' ? 'num' : ''} ${lost ? 'is-missing' : ''}`}>{v === null ? '' : typeof v === 'number' ? whole(v) : v}</td>
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Rows key={at} dataset={dataset} from={at * PAGE} to={Math.min(dataset.rows, (at + 1) * PAGE)} show={whole} />
         )}
       </div>
       {tab === 'rows' && pages > 1 ? (
@@ -108,7 +167,9 @@ export function DataView() {
           <button className="button" onClick={() => setPage(at + 1)} disabled={at >= pages - 1}>{t('Próxima', 'Next')}</button>
         </nav>
       ) : null}
-      {tab === 'stats' ? <p className="hint">{t('Destaque: mais de 5% de ausentes, ou assimetria e curtose em excesso além de ±2. A escala é deduzida dos valores e não altera o cálculo.', 'Highlighted: more than 5% missing, or skewness and excess kurtosis beyond ±2. The scale is inferred from the values and does not change the calculation.')}</p> : null}
+      {tab === 'stats' ? <p className="hint">{t('Destaque: mais de 5% de ausentes, ou assimetria e curtose em excesso além de ±2. A escala é deduzida dos valores e não altera o cálculo.', 'Highlighted: more than 5% missing, or skewness and excess kurtosis beyond ±2. The scale is inferred from the values and does not change the calculation.')}</p> : (
+        <p className="hint">{t('Clique em um valor para corrigi-lo. Enter grava e desce, Esc desiste, vazio conta como ausente e Ctrl+Z desfaz. O modelo é recalculado na hora, e o arquivo original não muda.', 'Click a value to correct it. Enter saves and moves down, Esc gives up, empty counts as missing and Ctrl+Z undoes. The model is recalculated right away, and the original file does not change.')}</p>
+      )}
     </main>
   )
 }
