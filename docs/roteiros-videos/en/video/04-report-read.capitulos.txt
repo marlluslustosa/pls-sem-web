@@ -1,0 +1,17 @@
+0:00 First the ruler, then the measurement
+0:26 The Summary and the signs
+0:49 Outer loadings
+1:41 Reliability
+2:36 AVE, convergent validity
+3:17 Discriminant validity and HTMT
+4:02 A report with problems
+4:45 Remove an indicator and compare
+5:18 Not everything is fixed by removing
+6:16 Formative constructs need another test
+6:43 First test: redundancy analysis
+7:25 Second and third tests: VIF and weights
+8:17 Now, the structural model
+9:08 f², the effect size
+9:44 Indirect and total effects
+10:21 Take it to your text
+10:29 Reading order

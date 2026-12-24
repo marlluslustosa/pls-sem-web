@@ -4,8 +4,8 @@ import { useT } from '../i18n.ts'
 
 /**
  * `public/videos.json` é o único arquivo a editar para publicar um vídeo:
- * tela → idioma → título, endereço e duração. Sem endereço, o botão ▶ abre o
- * passo a passo escrito.
+ * tela → idioma → título, endereço do MP4 e duração. Sem endereço, o botão ▶
+ * abre o passo a passo escrito.
  */
 const video = z.object({ title: z.string(), url: z.string(), duration: z.string() })
 export type Video = z.infer<typeof video>
@@ -38,14 +38,11 @@ export function useVideo(screen: string): Video | null {
   return v?.url ? v : null
 }
 
-/** Endereço de incorporação; aceita links comuns do YouTube e arquivos de vídeo. */
-export function embed(url: string): { kind: 'frame' | 'file'; src: string } | null {
+/** Endereço completo do arquivo de vídeo, ou nulo se não for seguro abri-lo. */
+export function source(url: string): string | null {
   try {
     const u = new URL(url, document.baseURI)
-    if (u.protocol !== 'https:' && u.origin !== location.origin) return null
-    const id = u.hostname === 'youtu.be' ? u.pathname.slice(1) : /(^|\.)youtube(-nocookie)?\.com$/.test(u.hostname) ? (u.searchParams.get('v') ?? /^\/(?:embed|shorts)\/([\w-]+)/.exec(u.pathname)?.[1]) : null
-    if (id) return /^[\w-]+$/.test(id) ? { kind: 'frame', src: `https://www.youtube-nocookie.com/embed/${id}` } : null
-    return { kind: 'file', src: u.href }
+    return u.protocol === 'https:' || u.origin === location.origin ? u.href : null
   } catch {
     return null
   }

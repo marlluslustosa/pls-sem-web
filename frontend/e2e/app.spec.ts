@@ -320,7 +320,7 @@ test.describe('em inglês', () => {
     const portuguese = /[ãõçáéíóúâêôà]|\b(de|da|das|dos|não|para|com|uma|ou|dados|modelo|ajuda|abrir|cada|pelo|pela|mais|seta|carga|peso)\b/i
     const check = async () => {
       const text = await app.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[title],[aria-label],[placeholder]')].map((e) => ['title', 'aria-label', 'placeholder'].map((a) => e.getAttribute(a) ?? '').join(' '))].join('\n'))
-      expect(text.split('\n').filter((l) => portuguese.test(l) && !l.includes('plsweb::abrir()'))).toEqual([])
+      expect(text.split('\n').filter((l) => portuguese.test(l.replace('marllus.com', '')) && !l.includes('plsweb::abrir()'))).toEqual([])
     }
     await check()
     await app.locator('.cards button', { hasText: 'influencers' }).click()

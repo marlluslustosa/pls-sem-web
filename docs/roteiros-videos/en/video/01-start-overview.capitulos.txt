@@ -1,0 +1,10 @@
+0:00 The question the method answers
+0:35 Construct and indicator
+1:25 An arrow is a hypothesis
+2:16 R², how much the model explains
+2:56 The four steps in the footer
+3:18 Model and Calculate
+3:57 Interpret
+4:20 What is missing: could this be chance?
+4:44 Your data stay with you
+5:17 Summary

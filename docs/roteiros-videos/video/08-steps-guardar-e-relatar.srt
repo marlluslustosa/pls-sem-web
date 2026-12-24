@@ -1,0 +1,303 @@
+1
+00:00:00,300 --> 00:00:02,860
+Recarreguei a página e nada se perdeu.
+
+2
+00:00:03,460 --> 00:00:06,300
+A ferramenta salva sozinha, a cada mudança.
+
+3
+00:00:06,900 --> 00:00:08,180
+Mas salva onde?
+
+4
+00:00:08,880 --> 00:00:11,310
+Neste navegador, neste computador.
+
+5
+00:00:11,910 --> 00:00:13,960
+Não existe conta, nem nuvem.
+
+6
+00:00:14,560 --> 00:00:17,670
+Isso é ótimo para o sigilo dos seus respondentes.
+
+7
+00:00:18,270 --> 00:00:23,463
+Mas tem um outro lado: se você limpar os dados do navegador ou trocar de máquina, o
+
+8
+00:00:23,463 --> 00:00:24,840
+projeto não vai junto.
+
+9
+00:00:25,440 --> 00:00:27,530
+Quem cuida da cópia é você.
+
+10
+00:00:28,848 --> 00:00:30,918
+Em Exportar, Projeto completo.
+
+11
+00:00:31,518 --> 00:00:37,505
+O arquivo ponto plsweb leva tudo: dados, desenho, resultados, código R e o registro
+
+12
+00:00:37,505 --> 00:00:38,298
+dos passos.
+
+13
+00:00:38,898 --> 00:00:40,698
+O atalho é Control S.
+
+14
+00:00:41,298 --> 00:00:45,648
+Faça disso um hábito: ao fim de cada dia, uma cópia em lugar seguro.
+
+15
+00:00:46,248 --> 00:00:49,748
+Lembre que os dados dos respondentes vão dentro do arquivo.
+
+16
+00:00:50,348 --> 00:00:55,168
+Trate-o com o mesmo cuidado da planilha e siga o que o comitê de ética aprovou.
+
+17
+00:00:56,529 --> 00:00:59,639
+No outro computador, Importar, Projeto completo.
+
+18
+00:01:00,239 --> 00:01:04,039
+A tela volta como estava, com os resultados já calculados.
+
+19
+00:01:04,639 --> 00:01:09,671
+Você também pode mandar esse arquivo para o orientador, que abre e vê exatamente o
+
+20
+00:01:09,671 --> 00:01:10,469
+que você viu.
+
+21
+00:01:11,069 --> 00:01:15,269
+E se eu importar no mesmo computador em que o projeto já existe e mudou?
+
+22
+00:01:15,969 --> 00:01:18,759
+A ferramenta abre como cópia, com outro nome.
+
+23
+00:01:19,359 --> 00:01:21,219
+Ela não apaga o que está lá.
+
+24
+00:01:22,521 --> 00:01:24,871
+O mesmo menu tem saídas menores.
+
+25
+00:01:25,471 --> 00:01:28,471
+Excel e HTML levam o relatório inteiro.
+
+26
+00:01:29,071 --> 00:01:34,987
+SVG e PNG levam a figura do modelo: use SVG quando a revista pedir imagem que não
+
+27
+00:01:34,987 --> 00:01:38,931
+perde qualidade ao ampliar, e PNG para colar no texto.
+
+28
+00:01:39,531 --> 00:01:43,611
+Escores dos constructos é a nota de cada pessoa em cada elipse.
+
+29
+00:01:44,211 --> 00:01:48,321
+Serve para outras análises, como comparar grupos em outro programa.
+
+30
+00:01:48,921 --> 00:01:51,761
+E Código R fica para o próximo vídeo.
+
+31
+00:01:53,071 --> 00:01:57,741
+Agora, uma pergunta de banca: o que você fez entre a planilha e esta tabela?
+
+32
+00:01:58,441 --> 00:02:00,231
+Retirou alguma pergunta?
+
+33
+00:02:00,931 --> 00:02:02,111
+Em que ordem?
+
+34
+00:02:02,811 --> 00:02:04,621
+Tratou os ausentes como?
+
+35
+00:02:05,321 --> 00:02:07,691
+Seis meses depois, ninguém lembra.
+
+36
+00:02:08,291 --> 00:02:12,431
+E sem isso, outro pesquisador não consegue repetir o seu trabalho.
+
+37
+00:02:13,031 --> 00:02:16,291
+Repetir é o que separa um resultado de uma opinião.
+
+38
+00:02:16,891 --> 00:02:20,691
+Por isso a ferramenta anota cada passo enquanto você trabalha.
+
+39
+00:02:22,034 --> 00:02:24,064
+Exportar, Passos da execução.
+
+40
+00:02:24,664 --> 00:02:29,747
+Na aba Passos estão as etapas da análise, na ordem em que aconteceram, com data,
+
+41
+00:02:29,747 --> 00:02:30,954
+hora e uma síntese.
+
+42
+00:02:31,554 --> 00:02:40,554
+Por exemplo: "Explica 29,5% da variância de CUSA e 56,2% da variância de CUSL".
+
+43
+00:02:41,154 --> 00:02:44,484
+No Registro completo está cada ação, até as pequenas.
+
+44
+00:02:45,084 --> 00:02:46,834
+Isso inclui os vaivéns.
+
+45
+00:02:47,434 --> 00:02:51,104
+Se você testou uma coisa e voltou atrás, o registro mostra.
+
+46
+00:02:51,704 --> 00:02:56,074
+Não é um dedo-duro: é a sua defesa, porque prova que nada foi escondido.
+
+47
+00:02:57,429 --> 00:03:01,929
+Preencho a capa: instituição, programa, autoria, título, cidade e ano.
+
+48
+00:03:02,529 --> 00:03:04,939
+O que ficar em branco não aparece.
+
+49
+00:03:05,539 --> 00:03:08,829
+E a ferramenta lembra desses dados neste projeto.
+
+50
+00:03:10,129 --> 00:03:13,069
+PDF para entregar, ODT para editar.
+
+51
+00:03:13,669 --> 00:03:19,519
+O ODT abre no LibreOffice, e você pode completar o texto com as suas interpretações.
+
+52
+00:03:20,827 --> 00:03:21,917
+Vamos folhear.
+
+53
+00:03:22,517 --> 00:03:26,117
+Capa, resumo, sumário e introdução, no formato ABNT.
+
+54
+00:03:26,717 --> 00:03:31,910
+Depois, cada passo traz três coisas: o que ele resolve, por que se executa e o que
+
+55
+00:03:31,910 --> 00:03:34,507
+você fez, com as tabelas daquele momento.
+
+56
+00:03:35,107 --> 00:03:39,607
+Este ponto é importante: os números são os de quando você executou o passo.
+
+57
+00:03:40,207 --> 00:03:45,063
+Se depois você mudou o modelo, o documento mostra o antes e o depois, na ordem
+
+58
+00:03:45,063 --> 00:03:45,437
+certa.
+
+59
+00:03:46,037 --> 00:03:51,478
+No fim estão a página com a forma de citar a ferramenta, as referências, o registro
+
+60
+00:03:51,478 --> 00:03:53,117
+cronológico e o código R.
+
+61
+00:03:54,422 --> 00:03:55,762
+Um aviso sincero.
+
+62
+00:03:56,362 --> 00:03:58,802
+Este documento descreve a execução.
+
+63
+00:03:59,402 --> 00:04:01,552
+Ele não escreve a sua discussão.
+
+64
+00:04:02,152 --> 00:04:07,159
+Não sabe por que a sua hipótese faz sentido, nem o que o resultado significa para a
+
+65
+00:04:07,159 --> 00:04:07,702
+sua área.
+
+66
+00:04:08,302 --> 00:04:13,692
+Use como apêndice, como material suplementar ou como base para o capítulo de método.
+
+67
+00:04:14,292 --> 00:04:16,772
+A interpretação continua sendo sua.
+
+68
+00:04:17,372 --> 00:04:19,592
+E leia tudo antes de entregar.
+
+69
+00:04:20,936 --> 00:04:26,606
+Sugestão de pasta para cada artigo: os dados originais, sem mexer; o projeto ponto
+
+70
+00:04:26,606 --> 00:04:30,686
+plsweb, com a data no nome; o PDF dos passos; e o código R.
+
+71
+00:04:31,286 --> 00:04:34,886
+Com esses quatro itens, qualquer pessoa refaz a sua análise.
+
+72
+00:04:36,203 --> 00:04:37,253
+Para guardar.
+
+73
+00:04:37,853 --> 00:04:40,473
+O navegador salva sozinho, mas só nele.
+
+74
+00:04:41,073 --> 00:04:43,743
+O arquivo ponto plsweb leva tudo.
+
+75
+00:04:44,343 --> 00:04:47,923
+E os passos da execução contam, em ordem, o que você fez.
+
+76
+00:04:48,523 --> 00:04:52,453
+No último vídeo da série: usar o R para conferir e ir além.

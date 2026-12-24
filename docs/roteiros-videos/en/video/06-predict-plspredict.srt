@@ -1,0 +1,459 @@
+1
+00:00:00,300 --> 00:00:04,238
+A student gets a list of exercises with the answer key and gets almost everything
+
+2
+00:00:04,238 --> 00:00:04,530
+right.
+
+3
+00:00:05,030 --> 00:00:07,810
+Did they learn the subject, or memorize the answers?
+
+4
+00:00:08,410 --> 00:00:12,090
+There is only one way to know: give them an exam with new questions.
+
+5
+00:00:12,590 --> 00:00:15,210
+The R² is the grade on the list with the answer key.
+
+6
+00:00:15,710 --> 00:00:20,862
+The model saw these 344 customers, adjusted itself to them, and was then assessed on
+
+7
+00:00:20,862 --> 00:00:22,150
+the very same people.
+
+8
+00:00:22,650 --> 00:00:27,300
+The R² of 0.562 says how well it explains those it already knows.
+
+9
+00:00:27,800 --> 00:00:30,600
+PLSpredict is the exam with new questions.
+
+10
+00:00:31,100 --> 00:00:35,780
+It asks: if a customer arrives that the model has never seen, is the guess any good?
+
+11
+00:00:36,380 --> 00:00:40,339
+This matters a lot when research is meant to guide decisions: which customer will
+
+12
+00:00:40,339 --> 00:00:42,050
+leave, which student will drop out.
+
+13
+00:00:43,308 --> 00:00:44,878
+But I don't have new customers.
+
+14
+00:00:45,378 --> 00:00:47,128
+The way out is to hide some of mine.
+
+15
+00:00:47,628 --> 00:00:52,298
+The tool splits the 344 into ten groups, of about 34 people each.
+
+16
+00:00:52,798 --> 00:00:54,128
+It hides the first group.
+
+17
+00:00:54,628 --> 00:00:57,068
+It estimates the model with only the other nine.
+
+18
+00:00:57,568 --> 00:01:01,325
+Then it tries to guess the answers of the hidden group, and compares them with what
+
+19
+00:01:01,325 --> 00:01:02,728
+those people actually answered.
+
+20
+00:01:03,228 --> 00:01:06,738
+Next it puts the group back, hides the second one, and so on.
+
+21
+00:01:07,238 --> 00:01:10,958
+In the end, everyone was predicted once by a model that did not know them.
+
+22
+00:01:11,458 --> 00:01:16,078
+Since the split is random, it repeats everything ten times, with different splits.
+
+23
+00:01:16,578 --> 00:01:19,088
+That way the result does not depend on a single draw.
+
+24
+00:01:20,317 --> 00:01:22,317
+Don't confuse this with bootstrapping.
+
+25
+00:01:22,817 --> 00:01:26,717
+There, we draw with replacement to find out whether each arrow is solid.
+
+26
+00:01:27,217 --> 00:01:30,537
+Here, we set people aside to find out whether the guess works.
+
+27
+00:01:31,037 --> 00:01:34,307
+They are different questions, and one does not replace the other.
+
+28
+00:01:35,544 --> 00:01:37,694
+In Calculate, PLSpredict.
+
+29
+00:01:38,194 --> 00:01:42,184
+Ten folds, ten repetitions, seed 123.
+
+30
+00:01:42,684 --> 00:01:45,764
+These are the recommended values, and I leave them as they are.
+
+31
+00:01:46,264 --> 00:01:50,768
+Predict from: direct antecedents means that loyalty is predicted using everything
+
+32
+00:01:50,768 --> 00:01:53,104
+that points to it, including satisfaction.
+
+33
+00:01:53,604 --> 00:01:56,044
+The other option uses only the beginning of the model.
+
+34
+00:01:56,544 --> 00:01:57,674
+I will come back to that.
+
+35
+00:01:58,174 --> 00:01:58,754
+Start.
+
+36
+00:02:02,230 --> 00:02:04,220
+The first column is Q²predict.
+
+37
+00:02:04,720 --> 00:02:08,500
+Think of the laziest guess in the world: answering the average for everyone.
+
+38
+00:02:09,000 --> 00:02:10,380
+What will this customer mark?
+
+39
+00:02:10,980 --> 00:02:11,820
+The average.
+
+40
+00:02:12,320 --> 00:02:13,240
+And that other one?
+
+41
+00:02:13,840 --> 00:02:14,680
+The average.
+
+42
+00:02:15,180 --> 00:02:17,990
+Q²predict compares your model with that guess.
+
+43
+00:02:18,490 --> 00:02:21,240
+Above zero, the model makes smaller errors.
+
+44
+00:02:21,740 --> 00:02:26,514
+Zero or negative, you would be better off guessing the average, and the analysis
+
+45
+00:02:26,514 --> 00:02:27,170
+stops here.
+
+46
+00:02:27,670 --> 00:02:35,712
+Here they are all positive: 0.377, 0.492 and 0.369 for loyalty, and 0.282 for
+
+47
+00:02:35,712 --> 00:02:37,070
+satisfaction.
+
+48
+00:02:37,570 --> 00:02:38,960
+It cleared the first hurdle.
+
+49
+00:02:40,167 --> 00:02:44,837
+RMSE is the typical size of the error, on the same scale as the question.
+
+50
+00:02:45,337 --> 00:02:48,117
+For cusl_1, 1.193.
+
+51
+00:02:48,617 --> 00:02:52,547
+On a scale from 1 to 7, the model is usually off by about one point.
+
+52
+00:02:53,047 --> 00:02:55,617
+RMSE punishes large errors more.
+
+53
+00:02:56,117 --> 00:02:59,807
+The table also shows the MAE, which treats all errors alike.
+
+54
+00:03:00,307 --> 00:03:04,687
+Prefer the MAE when a few errors are much larger than the others, on one side only.
+
+55
+00:03:05,910 --> 00:03:08,730
+Is an error of 1.193 good or bad?
+
+56
+00:03:09,330 --> 00:03:10,990
+It depends on who I compare it with.
+
+57
+00:03:11,490 --> 00:03:13,650
+Beating the lazy guess is the bare minimum.
+
+58
+00:03:14,150 --> 00:03:18,534
+The serious rival is the LM, a linear regression that uses the loose questions,
+
+59
+00:03:18,534 --> 00:03:20,920
+without constructs and without your theory.
+
+60
+00:03:21,420 --> 00:03:25,300
+If your theory helps, PLS should make smaller errors than the regression.
+
+61
+00:03:25,800 --> 00:03:31,750
+For cusl_1, PLS is off by 1.193 and the LM by 1.205.
+
+62
+00:03:32,250 --> 00:03:35,280
+The difference is negative: PLS errs less.
+
+63
+00:03:35,780 --> 00:03:39,980
+The same happens for cusl_2 and cusl_3.
+
+64
+00:03:41,188 --> 00:03:42,028
+Now we count.
+
+65
+00:03:42,528 --> 00:03:46,748
+If PLS errs less on all the questions, predictive power is high.
+
+66
+00:03:47,248 --> 00:03:49,618
+On most of them, or half, medium.
+
+67
+00:03:50,118 --> 00:03:51,608
+On a minority, low.
+
+68
+00:03:52,108 --> 00:03:54,388
+On none, there is no predictive power.
+
+69
+00:03:54,888 --> 00:03:57,688
+Loyalty won three out of three: high power.
+
+70
+00:03:58,188 --> 00:04:01,698
+It is the final construct of the model, the one we want to predict.
+
+71
+00:04:02,208 --> 00:04:04,088
+That is where you should focus your reading.
+
+72
+00:04:05,317 --> 00:04:07,587
+Satisfaction shows "none", in red.
+
+73
+00:04:08,087 --> 00:04:10,217
+It is alarming, but look at the number.
+
+74
+00:04:10,717 --> 00:04:13,557
+There is only one question, so it is all or nothing.
+
+75
+00:04:14,057 --> 00:04:20,087
+And PLS lost by 0.005: 0.995 against 0.990.
+
+76
+00:04:20,587 --> 00:04:23,477
+On a scale from 1 to 7, nobody would notice.
+
+77
+00:04:23,977 --> 00:04:28,338
+The right reading: to predict satisfaction, the theory does not improve on what a
+
+78
+00:04:28,338 --> 00:04:30,007
+simple regression already does.
+
+79
+00:04:30,507 --> 00:04:34,167
+That does not invalidate the hypotheses or make the model useless.
+
+80
+00:04:34,667 --> 00:04:39,097
+Report it, explain that it is a single item, and move on to the main construct.
+
+81
+00:04:40,374 --> 00:04:41,604
+Back to that option.
+
+82
+00:04:42,104 --> 00:04:46,211
+If I want to predict someone's loyalty, will I have that person's satisfaction in
+
+83
+00:04:46,211 --> 00:04:46,464
+hand?
+
+84
+00:04:47,064 --> 00:04:49,464
+If I do, I use the direct antecedents.
+
+85
+00:04:49,964 --> 00:04:54,532
+If I only know the beginning of the model, competence and liking, I use the earliest
+
+86
+00:04:54,532 --> 00:04:54,804
+ones.
+
+87
+00:04:55,304 --> 00:05:02,064
+Without satisfaction, the Q²predict of loyalty falls from 0.557 to 0.376.
+
+88
+00:05:02,564 --> 00:05:04,874
+It makes sense: I took away the best clue.
+
+89
+00:05:05,374 --> 00:05:07,544
+And loyalty still wins three out of three.
+
+90
+00:05:08,750 --> 00:05:13,620
+Another example, about social media influencers, with 222 people.
+
+91
+00:05:14,120 --> 00:05:18,500
+Purchase intention, PI, wins four out of five: medium power.
+
+92
+00:05:19,000 --> 00:05:21,230
+Perceived quality wins all of them: high.
+
+93
+00:05:21,730 --> 00:05:25,970
+Now WTP is how much the person would pay for the product, in euros.
+
+94
+00:05:26,470 --> 00:05:31,320
+The typical error is 16 euros, when the average people would pay is less than 19.
+
+95
+00:05:31,820 --> 00:05:37,740
+The Q²predict is positive, 0.188, so it beats the average, but it is still far off.
+
+96
+00:05:38,240 --> 00:05:41,819
+Predicting how much someone would pay is much harder than predicting whether they
+
+97
+00:05:41,819 --> 00:05:42,570
+feel like buying.
+
+98
+00:05:43,070 --> 00:05:47,950
+And notice: you cannot compare the error of 16 with the 1.2 of the other example.
+
+99
+00:05:48,460 --> 00:05:50,990
+RMSE is on the scale of the question.
+
+100
+00:05:51,490 --> 00:05:53,810
+One is in euros, the other in points.
+
+101
+00:05:55,059 --> 00:05:59,439
+If the power came out low, check in this order: are there mistyped values?
+
+102
+00:06:00,039 --> 00:06:01,969
+Are there questions with low loadings?
+
+103
+00:06:02,569 --> 00:06:04,339
+Is an important antecedent missing?
+
+104
+00:06:04,939 --> 00:06:08,279
+Is there a curved relationship that a straight line does not capture?
+
+105
+00:06:08,879 --> 00:06:12,825
+And it may be just what it is: a model that is good at explaining and weak at
+
+106
+00:06:12,825 --> 00:06:13,389
+predicting.
+
+107
+00:06:13,889 --> 00:06:18,459
+If your goal is to test theory, that is a limitation to report, not a failure.
+
+108
+00:06:19,725 --> 00:06:20,485
+To remember.
+
+109
+00:06:20,985 --> 00:06:25,605
+The R² is the grade with the answer key, PLSpredict is the new exam.
+
+110
+00:06:26,105 --> 00:06:28,595
+First, Q²predict above zero.
+
+111
+00:06:29,095 --> 00:06:33,443
+Then, compare the error with that of the linear model and count on how many
+
+112
+00:06:33,443 --> 00:06:34,545
+questions PLS wins.
+
+113
+00:06:35,045 --> 00:06:37,195
+And focus on the construct you want to predict.
+
+114
+00:06:37,695 --> 00:06:40,495
+In the next video: when the answer is "it depends".
+
+115
+00:06:40,995 --> 00:06:42,645
+We will talk about moderation.

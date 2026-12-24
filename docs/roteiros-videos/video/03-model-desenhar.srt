@@ -1,0 +1,399 @@
+1
+00:00:00,300 --> 00:00:04,550
+Antes de tocar no programa, escreva as suas hipóteses em português.
+
+2
+00:00:05,150 --> 00:00:09,690
+Se você não consegue dizer a frase, ainda não é hora de desenhar a seta.
+
+3
+00:00:10,290 --> 00:00:11,850
+As nossas são estas.
+
+4
+00:00:12,450 --> 00:00:15,690
+Competência e simpatia aumentam a satisfação.
+
+5
+00:00:16,290 --> 00:00:18,810
+As duas também aumentam a lealdade.
+
+6
+00:00:19,410 --> 00:00:22,090
+E a satisfação aumenta a lealdade.
+
+7
+00:00:22,690 --> 00:00:24,740
+Cinco relações, quatro ideias.
+
+8
+00:00:25,340 --> 00:00:26,620
+Vamos desenhar.
+
+9
+00:00:27,926 --> 00:00:30,506
+À esquerda estão as perguntas da planilha.
+
+10
+00:00:31,106 --> 00:00:35,156
+Procuro "comp", clico na primeira, seguro Shift e clico na última.
+
+11
+00:00:35,756 --> 00:00:37,556
+Arrasto as três para a tela.
+
+12
+00:00:38,156 --> 00:00:43,103
+A ferramenta sugere o nome COMP, tirado do começo das colunas, e pergunta se o
+
+13
+00:00:43,103 --> 00:00:45,386
+constructo é reflexivo ou formativo.
+
+14
+00:00:45,986 --> 00:00:47,716
+Já explico essa escolha.
+
+15
+00:00:48,316 --> 00:00:49,996
+Por enquanto, reflexivo.
+
+16
+00:00:50,596 --> 00:00:51,326
+Criar.
+
+17
+00:00:52,627 --> 00:00:57,857
+Dá para repetir isso com cada constructo, ou pedir para montar a partir dos dados.
+
+18
+00:00:58,457 --> 00:01:01,547
+A ferramenta agrupa as colunas pelo começo do nome.
+
+19
+00:01:02,147 --> 00:01:05,967
+Eu marco só os que me interessam: LIKE, CUSA e CUSL.
+
+20
+00:01:06,567 --> 00:01:09,727
+CUSA vem desmarcado porque tem uma pergunta só.
+
+21
+00:01:10,327 --> 00:01:12,477
+É o que chamamos de item único.
+
+22
+00:01:13,077 --> 00:01:17,869
+Funciona para ideias simples e diretas, como "no geral, estou satisfeito", mas tem
+
+23
+00:01:17,869 --> 00:01:22,077
+um preço: com uma pergunta só, não há como verificar se ela é confiável.
+
+24
+00:01:22,677 --> 00:01:24,647
+Use quando houver boa razão.
+
+25
+00:01:25,247 --> 00:01:27,657
+Clico em Organizar para arrumar a tela.
+
+26
+00:01:29,104 --> 00:01:33,004
+As bordas vermelhas tracejadas dizem que falta alguma coisa.
+
+27
+00:01:33,604 --> 00:01:37,404
+No painel da direita está o quê: os constructos estão soltos.
+
+28
+00:01:38,004 --> 00:01:41,714
+Um constructo sem seta não participa de hipótese nenhuma.
+
+29
+00:01:42,314 --> 00:01:45,514
+Clicando no aviso, a ferramenta leva você até ele.
+
+30
+00:01:46,816 --> 00:01:51,126
+Para ligar, aperto a tecla C, de conectar, e arrasto de COMP até CUSA.
+
+31
+00:01:51,726 --> 00:01:57,016
+A direção importa: a seta sai de quem influencia e chega em quem é influenciado.
+
+32
+00:01:57,616 --> 00:01:59,276
+Também posso escrever.
+
+33
+00:01:59,876 --> 00:02:04,896
+Na aba Hipóteses, digito LIKE, sinal de menos, sinal de maior, CUSA, e dou Enter.
+
+34
+00:02:05,496 --> 00:02:07,286
+A seta aparece sozinha.
+
+35
+00:02:07,886 --> 00:02:10,016
+Faço o mesmo com as outras três.
+
+36
+00:02:10,616 --> 00:02:14,846
+Repare: enquanto havia constructo solto, não aparecia número nenhum.
+
+37
+00:02:15,446 --> 00:02:19,476
+Quando o último se ligou, eles surgiram, e mudaram a cada nova seta.
+
+38
+00:02:20,076 --> 00:02:23,876
+É assim mesmo: cada seta divide a explicação com as outras.
+
+39
+00:02:24,476 --> 00:02:27,356
+Só vale ler o resultado com o modelo completo.
+
+40
+00:02:27,956 --> 00:02:29,446
+Agora está completo.
+
+41
+00:02:30,046 --> 00:02:38,476
+O R² da satisfação é 0,295 e o da lealdade é 0,562: igual ao modelo do livro.
+
+42
+00:02:39,076 --> 00:02:42,106
+Você acabou de refazer uma análise publicada.
+
+43
+00:02:43,421 --> 00:02:48,501
+E se eu achar que cliente leal também passa a ver a empresa como mais competente?
+
+44
+00:02:49,201 --> 00:02:51,931
+Vou tentar ligar lealdade a competência.
+
+45
+00:02:52,531 --> 00:02:57,273
+Não deixa, porque criaria um ciclo: competência leva à satisfação, que leva à
+
+46
+00:02:57,273 --> 00:02:59,551
+lealdade, que voltaria à competência.
+
+47
+00:03:00,151 --> 00:03:03,771
+O método calcula cada elipse a partir das que vêm antes.
+
+48
+00:03:04,371 --> 00:03:06,531
+Em um círculo não existe "antes".
+
+49
+00:03:07,131 --> 00:03:12,166
+Se a sua teoria tem essa volta, a saída costuma ser medir em dois momentos: a
+
+50
+00:03:12,166 --> 00:03:16,221
+lealdade de hoje e a competência percebida daqui a seis meses.
+
+51
+00:03:17,527 --> 00:03:19,997
+Agora, a escolha que ficou para trás.
+
+52
+00:03:20,597 --> 00:03:24,037
+No constructo reflexivo, as perguntas são sintomas.
+
+53
+00:03:24,637 --> 00:03:28,757
+A pessoa está com infecção, e por isso tem febre, dor e cansaço.
+
+54
+00:03:29,357 --> 00:03:31,847
+Os sintomas sobem e descem juntos.
+
+55
+00:03:32,447 --> 00:03:36,077
+Se eu deixar de medir um deles, ainda reconheço a doença.
+
+56
+00:03:36,677 --> 00:03:40,477
+No constructo formativo, as perguntas são ingredientes.
+
+57
+00:03:41,077 --> 00:03:46,075
+Pense no estresse que alguém passou no ano: perdeu o emprego, mudou de cidade, teve
+
+58
+00:03:46,075 --> 00:03:46,617
+um filho.
+
+59
+00:03:47,217 --> 00:03:51,017
+Uma coisa não puxa a outra, mas a soma delas forma o estresse.
+
+60
+00:03:51,617 --> 00:03:54,197
+Se eu tirar um ingrediente, mudo o prato.
+
+61
+00:03:55,501 --> 00:03:57,211
+Três perguntas ajudam.
+
+62
+00:03:57,811 --> 00:04:02,181
+Primeira: a ideia causa as respostas ou as respostas constroem a ideia?
+
+63
+00:04:02,881 --> 00:04:05,781
+Segunda: as perguntas são trocáveis entre si?
+
+64
+00:04:06,481 --> 00:04:09,961
+Se dá para trocar uma por outra parecida, é reflexivo.
+
+65
+00:04:10,561 --> 00:04:13,971
+Terceira: se uma sobe, as outras deveriam subir junto?
+
+66
+00:04:14,671 --> 00:04:16,101
+Se sim, reflexivo.
+
+67
+00:04:16,701 --> 00:04:20,881
+Quem decide é a teoria e o questionário original, nunca o resultado.
+
+68
+00:04:21,481 --> 00:04:24,581
+Não escolha o tipo que deu o R² mais bonito.
+
+69
+00:04:25,882 --> 00:04:28,142
+Vou inverter COMP só para mostrar.
+
+70
+00:04:28,742 --> 00:04:31,022
+Botão direito, Tornar formativo.
+
+71
+00:04:31,622 --> 00:04:35,682
+As setas dos indicadores mudaram de lado, e os números também.
+
+72
+00:04:36,282 --> 00:04:43,342
+Antes víamos cargas: 0,858, 0,798 e 0,818.
+
+73
+00:04:43,942 --> 00:04:47,862
+A carga diz o quanto cada pergunta anda junto com o constructo.
+
+74
+00:04:48,462 --> 00:04:55,532
+Agora vemos pesos: 0,873, 0,202 e 0,031.
+
+75
+00:04:56,132 --> 00:05:00,802
+O peso diz quanto cada pergunta contribui sozinha, descontando as outras.
+
+76
+00:05:01,412 --> 00:05:12,152
+O R² da satisfação subiu de 0,295 para 0,310, e o caminho foi de 0,162 para 0,226.
+
+77
+00:05:12,752 --> 00:05:18,098
+É tentador, mas estaria errado: comp_1, comp_2 e comp_3 são sintomas da mesma
+
+78
+00:05:18,098 --> 00:05:18,792
+percepção.
+
+79
+00:05:19,392 --> 00:05:21,182
+Desfaço com Control Z.
+
+80
+00:05:22,494 --> 00:05:27,014
+No modelo estendido, que vem no mesmo projeto, há formativos legítimos.
+
+81
+00:05:27,614 --> 00:05:33,114
+QUAL é a qualidade percebida, formada por oito ingredientes: qualidade dos produtos,
+
+82
+00:05:33,114 --> 00:05:38,024
+inovação, relação entre preço e qualidade, atendimento, confiança e outros.
+
+83
+00:05:38,624 --> 00:05:41,654
+Uma empresa pode inovar muito e atender mal.
+
+84
+00:05:42,254 --> 00:05:45,004
+São peças diferentes de um mesmo todo.
+
+85
+00:05:46,380 --> 00:05:51,951
+Embaixo do desenho você escolhe o que aparece: nas setas, o coeficiente ou o tamanho
+
+86
+00:05:51,951 --> 00:05:57,522
+do efeito; nas elipses, o R² ou medidas de confiabilidade; nos retângulos, cargas ou
+
+87
+00:05:57,522 --> 00:05:57,920
+pesos.
+
+88
+00:05:58,520 --> 00:06:03,387
+Se o modelo ficou carregado, oculte os indicadores de um constructo com o botão
+
+89
+00:06:03,387 --> 00:06:03,880
+direito.
+
+90
+00:06:04,480 --> 00:06:06,030
+Isso muda só a figura.
+
+91
+00:06:06,630 --> 00:06:08,230
+O cálculo é o mesmo.
+
+92
+00:06:09,542 --> 00:06:12,442
+Antes de testar uma variação, duplique o modelo.
+
+93
+00:06:13,042 --> 00:06:16,562
+Cada cópia guarda o próprio desenho, com os mesmos dados.
+
+94
+00:06:17,162 --> 00:06:19,592
+E Control Z desfaz qualquer passo.
+
+95
+00:06:20,906 --> 00:06:22,186
+Recapitulando.
+
+96
+00:06:22,786 --> 00:06:25,006
+Primeiro a frase, depois a seta.
+
+97
+00:06:25,606 --> 00:06:28,846
+Sintoma é reflexivo, ingrediente é formativo.
+
+98
+00:06:29,446 --> 00:06:31,926
+Sem ciclos e sem constructos soltos.
+
+99
+00:06:32,526 --> 00:06:35,976
+Modelo pronto, clico em Calcular, e o relatório se abre.
+
+100
+00:06:36,576 --> 00:06:39,626
+É ele que vamos aprender a ler no próximo vídeo.

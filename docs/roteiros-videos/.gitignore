@@ -1,0 +1,6 @@
+video/tmp/
+*.mp4
+*.png
+*.wav
+*.mp3
+__pycache__/

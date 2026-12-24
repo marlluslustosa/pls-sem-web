@@ -1,6 +1,7 @@
 import { FolderOpen } from 'lucide-react'
 import { examples } from '../data/examples.ts'
 import { ExampleList, ProjectList, startExample } from '../dialogs/InfoDialogs.tsx'
+import { CreditLine } from '../help/Credits.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
@@ -37,6 +38,7 @@ export function Start() {
           <ExampleList />
         </section>
       </div>
+      <CreditLine />
     </main>
   )
 }

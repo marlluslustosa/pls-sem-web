@@ -1,0 +1,391 @@
+1
+00:00:00,300 --> 00:00:03,140
+Por que um cliente continua fiel a uma empresa?
+
+2
+00:00:03,840 --> 00:00:06,350
+Porque ele acha a empresa competente?
+
+3
+00:00:07,050 --> 00:00:08,460
+Porque gosta dela?
+
+4
+00:00:09,160 --> 00:00:11,060
+Ou porque está satisfeito?
+
+5
+00:00:11,760 --> 00:00:15,150
+E se for um pouco de cada coisa, quanto pesa cada uma?
+
+6
+00:00:15,850 --> 00:00:19,310
+Repare que nenhuma dessas ideias se mede com uma régua.
+
+7
+00:00:19,910 --> 00:00:23,370
+Não existe um aparelho que mostre "simpatia igual a sete".
+
+8
+00:00:23,970 --> 00:00:26,250
+O que dá para fazer é perguntar.
+
+9
+00:00:26,850 --> 00:00:32,659
+E é aí que entra a modelagem de equações estruturais por mínimos quadrados parciais,
+
+10
+00:00:32,659 --> 00:00:33,350
+o PLS-SEM.
+
+11
+00:00:33,950 --> 00:00:39,160
+Neste vídeo você vai conhecer a ferramenta de ponta a ponta com um exemplo pronto.
+
+12
+00:00:39,760 --> 00:00:44,030
+Você não precisa saber estatística, e não precisa instalar nada.
+
+13
+00:00:45,332 --> 00:00:47,932
+Este é o exemplo mais conhecido da área.
+
+14
+00:00:48,532 --> 00:00:54,342
+São 344 clientes de telefonia móvel respondendo sobre a sua operadora.
+
+15
+00:00:54,942 --> 00:00:59,392
+Cada elipse é um constructo: uma ideia que não dá para medir diretamente.
+
+16
+00:00:59,992 --> 00:01:02,722
+LIKE é o quanto a pessoa gosta da empresa.
+
+17
+00:01:03,322 --> 00:01:06,312
+COMP é o quanto ela acha a empresa competente.
+
+18
+00:01:06,912 --> 00:01:10,352
+CUSA é a satisfação, e CUSL é a lealdade.
+
+19
+00:01:10,952 --> 00:01:14,682
+Cada retângulo é um indicador: uma pergunta do questionário.
+
+20
+00:01:15,282 --> 00:01:20,666
+Para medir se a pessoa gosta da empresa, o pesquisador perguntou três coisas: se ela
+
+21
+00:01:20,666 --> 00:01:25,986
+se identifica mais com essa empresa do que com outras, se lamentaria caso a empresa
+
+22
+00:01:25,986 --> 00:01:29,062
+deixasse de existir, e se a considera simpática.
+
+23
+00:01:29,662 --> 00:01:30,962
+Pense em febre.
+
+24
+00:01:31,562 --> 00:01:36,872
+Você não enxerga a infecção, mas enxerga a temperatura, a dor no corpo e o cansaço.
+
+25
+00:01:37,472 --> 00:01:39,272
+A infecção é o constructo.
+
+26
+00:01:39,872 --> 00:01:42,042
+Os sintomas são os indicadores.
+
+27
+00:01:43,355 --> 00:01:46,045
+Cada seta é uma hipótese do pesquisador.
+
+28
+00:01:46,645 --> 00:01:51,635
+Esta aqui diz: quanto mais o cliente gosta da empresa, mais satisfeito ele fica.
+
+29
+00:01:52,235 --> 00:01:55,645
+O número em cima da seta é o coeficiente de caminho.
+
+30
+00:01:56,245 --> 00:01:59,085
+Ele costuma ficar entre menos 1 e mais 1.
+
+31
+00:01:59,685 --> 00:02:02,015
+Perto de zero, quase não há efeito.
+
+32
+00:02:02,615 --> 00:02:05,105
+Quanto mais longe de zero, mais forte.
+
+33
+00:02:05,705 --> 00:02:10,035
+De LIKE para CUSA o coeficiente é 0,424.
+
+34
+00:02:10,635 --> 00:02:13,705
+De COMP para CUSA é 0,162.
+
+35
+00:02:14,305 --> 00:02:19,325
+Então, para a satisfação, gostar da empresa pesa mais do que achá-la competente.
+
+36
+00:02:19,925 --> 00:02:26,246
+Mais precisamente: quando LIKE sobe um desvio-padrão, a satisfação tende a subir
+
+37
+00:02:26,246 --> 00:02:29,485
+0,424 desvio-padrão, mantendo COMP igual.
+
+38
+00:02:30,085 --> 00:02:34,775
+Desvio-padrão é o tamanho típico da diferença entre uma pessoa e a média.
+
+39
+00:02:35,375 --> 00:02:40,475
+Usar essa unidade permite comparar perguntas feitas em escalas diferentes.
+
+40
+00:02:41,816 --> 00:02:45,526
+Dentro das elipses que recebem setas aparece o R².
+
+41
+00:02:46,126 --> 00:02:51,116
+Ele diz que parte das diferenças entre as pessoas o modelo consegue explicar.
+
+42
+00:02:51,716 --> 00:02:54,896
+Alguns clientes são muito leais, outros são pouco.
+
+43
+00:02:55,496 --> 00:02:59,296
+O R² da lealdade é 0,562.
+
+44
+00:02:59,896 --> 00:03:06,694
+Quer dizer que 56,2% dessas diferenças acompanham o que o modelo mede: competência,
+
+45
+00:03:06,694 --> 00:03:08,496
+simpatia e satisfação.
+
+46
+00:03:09,096 --> 00:03:13,576
+O restante vem de coisas que não estão aqui, como preço, sinal ou hábito.
+
+47
+00:03:14,176 --> 00:03:20,446
+Na satisfação, o R² é 0,295, ou 29,5%.
+
+48
+00:03:21,046 --> 00:03:22,946
+Não é um defeito da pesquisa.
+
+49
+00:03:23,546 --> 00:03:27,916
+É um aviso de que há mais coisas por trás da satisfação do que essas duas.
+
+50
+00:03:29,285 --> 00:03:34,449
+A ferramenta segue sempre quatro passos, e o rodapé mostra em qual deles você está e
+
+51
+00:03:34,449 --> 00:03:35,555
+o que falta fazer.
+
+52
+00:03:36,155 --> 00:03:37,415
+Passo 1, Dados.
+
+53
+00:03:38,015 --> 00:03:39,275
+É a sua planilha.
+
+54
+00:03:39,875 --> 00:03:43,265
+Cada linha é uma pessoa e cada coluna é uma pergunta.
+
+55
+00:03:43,865 --> 00:03:48,095
+Aqui temos 344 linhas e 41 colunas.
+
+56
+00:03:48,695 --> 00:03:54,175
+É nesta tela que você descobre se alguém digitou 55 onde deveria ser 5.
+
+57
+00:03:55,502 --> 00:03:56,972
+Passo 2, Modelo.
+
+58
+00:03:57,572 --> 00:04:00,032
+É onde você desenha a sua teoria.
+
+59
+00:04:00,632 --> 00:04:04,512
+Os números do desenho se atualizam sozinhos a cada mudança.
+
+60
+00:04:05,112 --> 00:04:06,712
+Passo 3, Calcular.
+
+61
+00:04:07,312 --> 00:04:09,362
+O que o programa faz nessa hora?
+
+62
+00:04:10,062 --> 00:04:14,712
+Ele junta as perguntas de cada constructo em uma nota só para cada pessoa.
+
+63
+00:04:15,312 --> 00:04:19,042
+É uma média em que algumas perguntas pesam mais do que outras.
+
+64
+00:04:19,642 --> 00:04:24,272
+Depois ele ajusta esses pesos, várias vezes, até eles pararem de mudar.
+
+65
+00:04:24,872 --> 00:04:27,542
+Neste exemplo bastaram 4 rodadas.
+
+66
+00:04:28,142 --> 00:04:33,170
+Essas rodadas se chamam iterações, e quando os pesos param de mudar dizemos que o
+
+67
+00:04:33,170 --> 00:04:34,412
+algoritmo convergiu.
+
+68
+00:04:35,012 --> 00:04:37,952
+Com as notas prontas, ele calcula cada seta.
+
+69
+00:04:38,552 --> 00:04:40,342
+É esse o coração do método.
+
+70
+00:04:41,663 --> 00:04:43,563
+Passo 4, Interpretar.
+
+71
+00:04:44,163 --> 00:04:48,928
+O relatório começa pelo resumo, com o que o modelo explica e com uma lista de
+
+72
+00:04:48,928 --> 00:04:49,733
+verificações.
+
+73
+00:04:50,333 --> 00:04:53,123
+Aqui, todos os critérios foram atendidos.
+
+74
+00:04:53,723 --> 00:04:58,333
+Cada tabela diz se o número atende, se pede atenção ou se não atende.
+
+75
+00:04:58,933 --> 00:05:03,763
+E embaixo está o critério usado, com o livro e a página, para você citar no seu
+
+76
+00:05:03,763 --> 00:05:04,313
+trabalho.
+
+77
+00:05:04,913 --> 00:05:08,623
+Quando há algo a fazer, aparece também um quadro dizendo o quê.
+
+78
+00:05:09,945 --> 00:05:11,865
+Falta uma pergunta importante.
+
+79
+00:05:12,465 --> 00:05:16,515
+Esses números vieram destes 344 clientes.
+
+80
+00:05:17,115 --> 00:05:23,135
+Se eu entrevistasse outros 344, encontraria algo parecido, ou foi sorte?
+
+81
+00:05:23,835 --> 00:05:27,615
+Quem responde é o bootstrapping, que tem um vídeo só para ele.
+
+82
+00:05:28,215 --> 00:05:33,283
+E há também o PLSpredict, que testa se o modelo consegue prever pessoas que ele
+
+83
+00:05:33,283 --> 00:05:33,925
+nunca viu.
+
+84
+00:05:34,525 --> 00:05:36,685
+Os dois ficam no menu Calcular.
+
+85
+00:05:37,988 --> 00:05:42,701
+Um ponto importante para quem trabalha com pesquisa: os dados ficam no seu
+
+86
+00:05:42,701 --> 00:05:43,338
+navegador.
+
+87
+00:05:43,938 --> 00:05:49,018
+O cálculo acontece no seu computador, e a planilha não é enviada para lugar nenhum.
+
+88
+00:05:49,618 --> 00:05:54,587
+Por isso mesmo, para levar o trabalho a outro computador, você precisa exportar o
+
+89
+00:05:54,587 --> 00:05:55,078
+projeto.
+
+90
+00:05:55,678 --> 00:05:57,348
+Há um vídeo sobre isso.
+
+91
+00:05:57,948 --> 00:05:59,908
+E agora, por onde começar?
+
+92
+00:06:00,608 --> 00:06:05,238
+Se quiser aprender desenhando, clique em Tutorial: ele acompanha cada clique.
+
+93
+00:06:05,838 --> 00:06:09,188
+Se já tem a sua planilha, clique em Usar meus dados.
+
+94
+00:06:09,788 --> 00:06:14,908
+E se você vem do SmartPLS, o menu Ajuda mostra onde fica cada comando.
+
+95
+00:06:16,904 --> 00:06:22,075
+Para guardar: elipse é uma ideia, retângulo é uma pergunta, seta é uma hipótese, e o
+
+96
+00:06:22,075 --> 00:06:23,984
+R² diz quanto o modelo explica.
+
+97
+00:06:24,584 --> 00:06:27,254
+Dados, modelo, calcular, interpretar.
+
+98
+00:06:27,854 --> 00:06:32,544
+No próximo vídeo, vamos ao primeiro passo: importar e conferir os dados.

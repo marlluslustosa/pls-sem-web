@@ -1,0 +1,17 @@
+0:00 The problem: what if it were another sample?
+0:38 The idea, with little balls
+1:22 Why it works
+2:06 Settings
+2:50 Run
+3:05 Read the table, column by column
+4:07 What the p value is not
+4:33 The confidence interval
+5:06 The hypothesis that did not pass
+5:38 The hypotheses on the drawing
+5:56 Mediation
+7:26 The same seed, the same answer
+8:14 The HTMT, now with an interval
+8:57 The weights of formative constructs
+9:37 When the result sits on the fence
+10:17 If you change something later
+10:29 Summary

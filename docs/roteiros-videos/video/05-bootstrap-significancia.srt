@@ -1,0 +1,735 @@
+1
+00:00:00,300 --> 00:00:05,330
+Encontramos que a competência aumenta a satisfação, com 0,162.
+
+2
+00:00:05,930 --> 00:00:09,480
+Mas isso veio de 344 clientes.
+
+3
+00:00:10,080 --> 00:00:16,520
+Se eu tivesse entrevistado outros 344, daria 0,162 de novo?
+
+4
+00:00:17,220 --> 00:00:18,650
+Provavelmente não.
+
+5
+00:00:19,250 --> 00:00:21,250
+Talvez 0,10.
+
+6
+00:00:21,850 --> 00:00:24,070
+Talvez 0,22.
+
+7
+00:00:24,670 --> 00:00:26,510
+Será que poderia dar zero?
+
+8
+00:00:27,210 --> 00:00:32,337
+É essa a pergunta do bootstrapping: o resultado é firme, ou pode ser fruto do acaso
+
+9
+00:00:32,337 --> 00:00:33,820
+de quem caiu na amostra?
+
+10
+00:00:34,520 --> 00:00:37,890
+O ideal seria repetir a pesquisa milhares de vezes.
+
+11
+00:00:38,490 --> 00:00:40,750
+Ninguém tem dinheiro para isso.
+
+12
+00:00:41,350 --> 00:00:46,802
+O bootstrapping é um jeito esperto de imitar essa repetição usando só os dados que
+
+13
+00:00:46,802 --> 00:00:47,600
+você já tem.
+
+14
+00:00:48,983 --> 00:00:52,163
+Imagine que cada cliente é uma bolinha neste saco.
+
+15
+00:00:52,763 --> 00:00:55,063
+Eu sorteio uma, anoto e devolvo.
+
+16
+00:00:55,663 --> 00:00:58,013
+Sorteio outra, anoto e devolvo.
+
+17
+00:00:58,613 --> 00:01:02,323
+Faço isso até ter o mesmo número de anotações que de bolinhas.
+
+18
+00:01:02,923 --> 00:01:07,743
+Como eu devolvo, algumas saem duas ou três vezes, e outras não saem nenhuma.
+
+19
+00:01:08,343 --> 00:01:12,313
+O resultado é uma amostra parecida com a original, mas não igual.
+
+20
+00:01:12,913 --> 00:01:14,283
+É uma subamostra.
+
+21
+00:01:14,883 --> 00:01:20,663
+No nosso caso: 344 sorteios entre 344 clientes.
+
+22
+00:01:21,263 --> 00:01:26,233
+Com essa nova lista, a ferramenta recalcula o modelo inteiro e guarda o resultado.
+
+23
+00:01:26,833 --> 00:01:28,753
+E repete 10 mil vezes.
+
+24
+00:01:29,353 --> 00:01:32,803
+No final, em vez de um número para cada seta, tenho 10 mil.
+
+25
+00:01:33,403 --> 00:01:35,603
+E posso ver o quanto eles balançam.
+
+26
+00:01:36,930 --> 00:01:42,336
+Se a amostra representa bem a população, sortear dentro dela imita o que aconteceria
+
+27
+00:01:42,336 --> 00:01:43,880
+sorteando pessoas novas.
+
+28
+00:01:44,480 --> 00:01:48,620
+Se os 10 mil resultados ficam todos longe do zero, o efeito é firme.
+
+29
+00:01:49,220 --> 00:01:54,304
+Se eles se espalham dos dois lados do zero, ora positivo, ora negativo, eu não
+
+30
+00:01:54,304 --> 00:01:56,260
+consigo afirmar nem a direção.
+
+31
+00:01:56,860 --> 00:01:59,170
+E por que não usar um teste clássico?
+
+32
+00:01:59,870 --> 00:02:05,460
+Porque os testes tradicionais supõem que os dados seguem a curva normal, e o PLS-SEM
+
+33
+00:02:05,460 --> 00:02:06,990
+não faz essa exigência.
+
+34
+00:02:07,590 --> 00:02:11,500
+O bootstrapping também não faz: ele olha para os próprios dados.
+
+35
+00:02:12,100 --> 00:02:14,320
+Mas atenção: ele não faz milagre.
+
+36
+00:02:14,920 --> 00:02:20,192
+Se você só entrevistou os seus amigos, o bootstrapping vai repetir os seus amigos 10
+
+37
+00:02:20,192 --> 00:02:20,820
+mil vezes.
+
+38
+00:02:21,420 --> 00:02:25,290
+Ele mede a incerteza do sorteio, não conserta uma amostra ruim.
+
+39
+00:02:26,690 --> 00:02:29,440
+Ao lado de Calcular, escolho Bootstrapping.
+
+40
+00:02:30,040 --> 00:02:31,410
+São quatro opções.
+
+41
+00:02:32,010 --> 00:02:34,420
+Subamostras: quantas vezes repetir.
+
+42
+00:02:35,020 --> 00:02:39,800
+Use mil para testar e 10 mil para o resultado final, como recomenda o livro.
+
+43
+00:02:40,400 --> 00:02:41,720
+Tipo de teste.
+
+44
+00:02:42,320 --> 00:02:47,010
+Bicaudal pergunta: o efeito é diferente de zero, para cima ou para baixo?
+
+45
+00:02:47,710 --> 00:02:53,195
+Unicaudal pergunta só para um lado, e exige que você tenha declarado a direção antes
+
+46
+00:02:53,195 --> 00:02:54,240
+de ver os dados.
+
+47
+00:02:54,840 --> 00:02:56,460
+Na dúvida, bicaudal.
+
+48
+00:02:57,060 --> 00:03:02,148
+Nível de significância: o risco que você aceita de anunciar um efeito que não
+
+49
+00:03:02,148 --> 00:03:02,610
+existe.
+
+50
+00:03:03,210 --> 00:03:05,090
+O usual é 5%.
+
+51
+00:03:05,690 --> 00:03:08,200
+Semente: o número que inicia o sorteio.
+
+52
+00:03:08,800 --> 00:03:13,280
+Com a mesma semente, qualquer pessoa repete exatamente o seu resultado.
+
+53
+00:03:13,880 --> 00:03:15,250
+Anote no artigo.
+
+54
+00:03:16,583 --> 00:03:19,423
+A ferramenta estima o tempo no seu computador.
+
+55
+00:03:20,023 --> 00:03:23,543
+Modelos maiores ou máquinas mais simples demoram mais.
+
+56
+00:03:24,143 --> 00:03:28,063
+Deixe esta aba aberta e, se quiser, continue usando a ferramenta.
+
+57
+00:03:28,663 --> 00:03:30,113
+Clico em Iniciar.
+
+58
+00:03:30,713 --> 00:03:33,103
+Pronto: 10 mil modelos calculados.
+
+59
+00:03:34,403 --> 00:03:38,303
+Vamos ler só a primeira linha, de competência para satisfação.
+
+60
+00:03:38,903 --> 00:03:43,753
+Amostra original, 0,162: é o número que já conhecíamos.
+
+61
+00:03:44,353 --> 00:03:48,783
+Média, 0,165: a média das 10 mil repetições.
+
+62
+00:03:49,383 --> 00:03:51,283
+Estão próximas, bom sinal.
+
+63
+00:03:51,883 --> 00:03:58,153
+Desvio-padrão, 0,065: o quanto o resultado balança de uma repetição para outra.
+
+64
+00:03:58,753 --> 00:04:00,853
+É a margem de incerteza típica.
+
+65
+00:04:01,453 --> 00:04:10,043
+Estatística t, 2,50: é o efeito dividido pelo balanço, 0,162 por 0,065.
+
+66
+00:04:10,643 --> 00:04:14,613
+Leia assim: o efeito é duas vezes e meia maior que a sua incerteza.
+
+67
+00:04:15,213 --> 00:04:20,353
+No teste bicaudal a 5%, precisa passar de 1,960.
+
+68
+00:04:20,953 --> 00:04:23,363
+Valor-p, 0,013.
+
+69
+00:04:23,963 --> 00:04:29,712
+Se não existisse efeito nenhum, um resultado tão distante de zero quanto esse
+
+70
+00:04:29,712 --> 00:04:32,773
+apareceria em cerca de 1,3% das amostras.
+
+71
+00:04:33,373 --> 00:04:36,773
+É raro, então desconfiamos da ideia de que não há efeito.
+
+72
+00:04:37,373 --> 00:04:41,573
+Abaixo de 0,05, chamamos de significativo.
+
+73
+00:04:42,963 --> 00:04:44,943
+Dois enganos muito comuns.
+
+74
+00:04:45,543 --> 00:04:53,134
+Primeiro: p de 0,013 não quer dizer que há 98,7% de chance de a hipótese ser
+
+75
+00:04:53,134 --> 00:04:54,233
+verdadeira.
+
+76
+00:04:54,833 --> 00:04:59,855
+Ele parte da suposição de que não há efeito e mede o quanto os dados combinam com
+
+77
+00:04:59,855 --> 00:05:00,103
+ela.
+
+78
+00:05:00,703 --> 00:05:03,963
+Segundo: significativo não quer dizer importante.
+
+79
+00:05:04,563 --> 00:05:08,763
+Com uma amostra enorme, um efeito minúsculo fica significativo.
+
+80
+00:05:09,363 --> 00:05:12,333
+Para tamanho, olhe o coeficiente e o f².
+
+81
+00:05:13,650 --> 00:05:18,390
+Se eu pudesse levar só uma coisa desta tabela, seria o intervalo de confiança.
+
+82
+00:05:18,990 --> 00:05:27,110
+Coloque os 10 mil resultados em fila, corte os 2,5% menores e os 2,5% maiores.
+
+83
+00:05:27,710 --> 00:05:34,860
+O que sobra é o intervalo de 95%: de 0,037 a 0,291.
+
+84
+00:05:35,460 --> 00:05:38,810
+O zero está fora, então o efeito é significativo.
+
+85
+00:05:39,410 --> 00:05:46,376
+E o intervalo mostra algo que o p esconde: o efeito pode ser bem pequeno, perto de
+
+86
+00:05:46,376 --> 00:05:49,180
+0,04, ou razoável, perto de 0,29.
+
+87
+00:05:49,780 --> 00:05:52,700
+Sabemos que existe, mas não com muita precisão.
+
+88
+00:05:54,090 --> 00:05:57,010
+Agora o contrário: competência para lealdade.
+
+89
+00:05:57,610 --> 00:06:07,940
+Coeficiente de 0,009, p de 0,867, intervalo de menos 0,096 a mais 0,120.
+
+90
+00:06:08,540 --> 00:06:10,310
+O zero está bem no meio.
+
+91
+00:06:10,910 --> 00:06:12,170
+O que eu escrevo?
+
+92
+00:06:12,870 --> 00:06:15,470
+Não encontramos apoio para esta hipótese.
+
+93
+00:06:16,070 --> 00:06:18,740
+Não escreva "ficou provado que não há efeito".
+
+94
+00:06:19,340 --> 00:06:22,320
+Ausência de prova não é prova de ausência.
+
+95
+00:06:22,920 --> 00:06:24,440
+E não apague a seta.
+
+96
+00:06:25,040 --> 00:06:29,260
+Hipótese sem apoio também é resultado, e deve aparecer no artigo.
+
+97
+00:06:30,637 --> 00:06:33,197
+No desenho, as estrelas resumem tudo.
+
+98
+00:06:33,797 --> 00:06:37,037
+Uma estrela é p menor que 0,05.
+
+99
+00:06:37,637 --> 00:06:40,117
+Duas, menor que 0,01.
+
+100
+00:06:40,717 --> 00:06:43,427
+Três, menor que 0,001.
+
+101
+00:06:44,027 --> 00:06:46,197
+ns" é não significativo.
+
+102
+00:06:46,797 --> 00:06:49,637
+E a aba Hipóteses diz quais foram suportadas.
+
+103
+00:06:51,681 --> 00:06:56,975
+O bootstrapping também resolve uma pergunta clássica: a satisfação é o caminho pelo
+
+104
+00:06:56,975 --> 00:06:59,271
+qual a competência chega à lealdade?
+
+105
+00:06:59,971 --> 00:07:01,771
+Isso se chama mediação.
+
+106
+00:07:02,371 --> 00:07:04,631
+Primeiro olhe o efeito indireto.
+
+107
+00:07:05,231 --> 00:07:13,421
+De competência, passando pela satisfação, até a lealdade: 0,082, com p de 0,016.
+
+108
+00:07:14,021 --> 00:07:14,961
+Existe.
+
+109
+00:07:15,561 --> 00:07:20,231
+Depois olhe o direto: 0,009, não significativo.
+
+110
+00:07:20,831 --> 00:07:23,501
+Então só o caminho indireto se sustenta.
+
+111
+00:07:24,101 --> 00:07:29,509
+É a chamada mediação total: aqui, ser competente só está ligado à lealdade quando
+
+112
+00:07:29,509 --> 00:07:31,311
+deixa o cliente satisfeito.
+
+113
+00:07:31,911 --> 00:07:33,911
+Na simpatia é diferente.
+
+114
+00:07:34,511 --> 00:07:42,491
+O indireto é 0,214 e o direto é 0,342, os dois significativos e na mesma direção.
+
+115
+00:07:43,091 --> 00:07:45,871
+É mediação parcial, do tipo complementar.
+
+116
+00:07:46,481 --> 00:07:54,173
+Se você abrir a tabela dos efeitos totais, vai ver que o total da competência sobre
+
+117
+00:07:54,173 --> 00:08:01,772
+a lealdade, 0,091, não é significativo: p de 0,169, com intervalo de menos 0,036 a
+
+118
+00:08:01,772 --> 00:08:02,791
+mais 0,224.
+
+119
+00:08:03,391 --> 00:08:05,561
+Parece contradição, mas não é.
+
+120
+00:08:06,161 --> 00:08:11,299
+O total soma o trecho firme com o direto, que é quase zero e muito incerto, e essa
+
+121
+00:08:11,299 --> 00:08:12,991
+incerteza contamina a soma.
+
+122
+00:08:13,591 --> 00:08:18,828
+A classificação que usamos olha o indireto e o direto, e não exige que o total seja
+
+123
+00:08:18,828 --> 00:08:19,711
+significativo.
+
+124
+00:08:20,311 --> 00:08:22,271
+No artigo, relate os três.
+
+125
+00:08:22,871 --> 00:08:26,241
+Você pode ver em textos antigos o teste de Sobel.
+
+126
+00:08:26,841 --> 00:08:31,751
+O livro recomenda não usar: o bootstrapping do efeito indireto faz esse papel.
+
+127
+00:08:33,080 --> 00:08:35,040
+Por que tantas repetições?
+
+128
+00:08:35,740 --> 00:08:37,320
+Veja com apenas cem.
+
+129
+00:08:37,920 --> 00:08:43,400
+Com a semente 123, o p da primeira hipótese é 0,013.
+
+130
+00:08:44,000 --> 00:08:48,830
+Com a semente 456, é 0,025.
+
+131
+00:08:49,430 --> 00:08:51,860
+Quase o dobro, só por causa do sorteio.
+
+132
+00:08:52,460 --> 00:08:58,770
+Com mil, os valores ficam em 0,018 e 0,016: já se aproximam.
+
+133
+00:08:59,370 --> 00:09:09,247
+Com 10 mil, ficam em 0,013 e 0,012, com o mesmo intervalo de confiança: de 0,037 a
+
+134
+00:09:09,247 --> 00:09:09,970
+0,291.
+
+135
+00:09:10,570 --> 00:09:13,560
+O sorteio quase deixou de fazer diferença.
+
+136
+00:09:14,160 --> 00:09:16,850
+É por isso que o número final pede 10 mil.
+
+137
+00:09:17,450 --> 00:09:20,560
+E nunca troque de semente até o p ficar bonito.
+
+138
+00:09:21,160 --> 00:09:23,360
+Escolha uma antes, e fique com ela.
+
+139
+00:09:24,667 --> 00:09:30,017
+Lembra do HTMT entre competência e simpatia, 0,780?
+
+140
+00:09:30,717 --> 00:09:32,727
+Ele também tem incerteza.
+
+141
+00:09:33,327 --> 00:09:41,956
+No intervalo de 95%, o limite de cima é 0,858, um pouco acima de 0,85, e por isso a
+
+142
+00:09:41,956 --> 00:09:43,827
+tela pede atenção.
+
+143
+00:09:44,427 --> 00:09:49,368
+Só que aqui a pergunta tem um lado só: queremos saber se o HTMT é menor que o
+
+144
+00:09:49,368 --> 00:09:49,817
+limite.
+
+145
+00:09:50,417 --> 00:09:56,777
+Então o livro usa o teste unicaudal a 5%, que corresponde ao intervalo de 90%.
+
+146
+00:09:57,377 --> 00:10:01,597
+Rodando assim, o limite de cima é 0,847.
+
+147
+00:10:02,197 --> 00:10:03,187
+Atende.
+
+148
+00:10:03,787 --> 00:10:04,827
+Não é truque.
+
+149
+00:10:05,427 --> 00:10:08,097
+É usar o teste que combina com a pergunta.
+
+150
+00:10:08,697 --> 00:10:12,557
+Só não faça a troca depois, para salvar uma hipótese de caminho.
+
+151
+00:10:13,899 --> 00:10:18,559
+No vídeo anterior ficou uma pergunta sobre os formativos: cada ingrediente
+
+152
+00:10:18,559 --> 00:10:19,189
+contribui?
+
+153
+00:10:19,889 --> 00:10:21,729
+Agora dá para responder.
+
+154
+00:10:22,329 --> 00:10:26,929
+O peso de qual_6 é 0,398 e é significativo.
+
+155
+00:10:27,529 --> 00:10:32,479
+O de qual_4 é praticamente zero, com p de 0,933.
+
+156
+00:10:33,079 --> 00:10:33,979
+Retiro?
+
+157
+00:10:34,679 --> 00:10:35,569
+Ainda não.
+
+158
+00:10:36,169 --> 00:10:40,229
+Em constructo formativo, tirar um ingrediente muda o conceito.
+
+159
+00:10:40,829 --> 00:10:47,479
+A regra é olhar também a carga: a dele é 0,664, acima de 0,50.
+
+160
+00:10:48,079 --> 00:10:53,290
+Isso mostra que o indicador é relevante sozinho, só não acrescenta informação além
+
+161
+00:10:53,290 --> 00:10:53,989
+dos outros.
+
+162
+00:10:54,589 --> 00:10:57,669
+A recomendação é manter, e a tela já diz isso.
+
+163
+00:10:58,984 --> 00:11:00,584
+E um caso difícil.
+
+164
+00:11:01,184 --> 00:11:07,677
+O efeito indireto de desempenho sobre satisfação tem p de 0,061, que reprova por
+
+165
+00:11:07,677 --> 00:11:08,164
+pouco.
+
+166
+00:11:08,764 --> 00:11:16,564
+Mas o intervalo vai de 0,004 a 0,093, e não inclui o zero, então aprova por pouco.
+
+167
+00:11:17,164 --> 00:11:20,604
+Os dois discordam porque fazem contas diferentes.
+
+168
+00:11:21,204 --> 00:11:26,533
+O p supõe que as repetições formam uma curva simétrica; o intervalo só as coloca em
+
+169
+00:11:26,533 --> 00:11:26,854
+fila.
+
+170
+00:11:27,454 --> 00:11:32,583
+Produtos de dois coeficientes costumam ser assimétricos, e por isso o livro prefere
+
+171
+00:11:32,583 --> 00:11:33,324
+o intervalo.
+
+172
+00:11:33,924 --> 00:11:37,124
+Seja honesto: relate os dois e chame de limítrofe.
+
+173
+00:11:37,724 --> 00:11:44,334
+O mundo não vira de cabeça para baixo entre 0,049 e 0,051.
+
+174
+00:11:45,647 --> 00:11:47,677
+Mudou o modelo ou os dados?
+
+175
+00:11:48,377 --> 00:11:53,407
+O resultado antigo some, porque não vale mais, e a ferramenta pede para recalcular.
+
+176
+00:11:54,007 --> 00:11:56,657
+Se você desfizer a mudança, ele volta.
+
+177
+00:11:57,960 --> 00:11:59,010
+Para guardar.
+
+178
+00:11:59,610 --> 00:12:04,344
+Bootstrapping é refazer a análise milhares de vezes, sorteando entre os seus
+
+179
+00:12:04,344 --> 00:12:06,150
+próprios dados com devolução.
+
+180
+00:12:06,750 --> 00:12:10,080
+O desvio-padrão mostra o quanto o resultado balança.
+
+181
+00:12:10,680 --> 00:12:14,520
+O intervalo que não inclui zero indica efeito significativo.
+
+182
+00:12:15,120 --> 00:12:18,220
+E significativo não é o mesmo que importante.
+
+183
+00:12:18,820 --> 00:12:23,993
+No próximo vídeo, uma pergunta diferente: o modelo consegue prever gente que ele
+
+184
+00:12:23,993 --> 00:12:24,640
+nunca viu?

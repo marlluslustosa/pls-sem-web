@@ -1,34 +1,38 @@
 {
   "start": {
-    "pt": { "title": "Visão geral da ferramenta", "url": "", "duration": "" },
-    "en": { "title": "Overview of the tool", "url": "", "duration": "" }
+    "pt": { "title": "Visão geral da ferramenta", "url": "https://videos-pls-sem.marllus.com/pt/start.mp4", "duration": "6:34" },
+    "en": { "title": "Overview of the tool", "url": "https://videos-pls-sem.marllus.com/en/start.mp4", "duration": "5:35" }
   },
   "data": {
-    "pt": { "title": "Importar e conferir os dados", "url": "", "duration": "" },
-    "en": { "title": "Import and check the data", "url": "", "duration": "" }
+    "pt": { "title": "Importar e conferir os dados", "url": "https://videos-pls-sem.marllus.com/pt/data.mp4", "duration": "7:26" },
+    "en": { "title": "Import and check the data", "url": "https://videos-pls-sem.marllus.com/en/data.mp4", "duration": "6:30" }
   },
   "model": {
-    "pt": { "title": "Desenhar o modelo", "url": "", "duration": "" },
-    "en": { "title": "Draw the model", "url": "", "duration": "" }
+    "pt": { "title": "Desenhar o modelo", "url": "https://videos-pls-sem.marllus.com/pt/model.mp4", "duration": "6:40" },
+    "en": { "title": "Draw the model", "url": "https://videos-pls-sem.marllus.com/en/model.mp4", "duration": "5:59" }
   },
   "report": {
-    "pt": { "title": "Ler o relatório", "url": "", "duration": "" },
-    "en": { "title": "Read the report", "url": "", "duration": "" }
+    "pt": { "title": "Ler o relatório", "url": "https://videos-pls-sem.marllus.com/pt/report.mp4", "duration": "12:21" },
+    "en": { "title": "Read the report", "url": "https://videos-pls-sem.marllus.com/en/report.mp4", "duration": "10:55" }
   },
   "bootstrap": {
-    "pt": { "title": "Rodar o bootstrapping", "url": "", "duration": "" },
-    "en": { "title": "Run bootstrapping", "url": "", "duration": "" }
+    "pt": { "title": "Rodar o bootstrapping", "url": "https://videos-pls-sem.marllus.com/pt/bootstrap.mp4", "duration": "12:25" },
+    "en": { "title": "Run bootstrapping", "url": "https://videos-pls-sem.marllus.com/en/bootstrap.mp4", "duration": "10:53" }
   },
   "predict": {
-    "pt": { "title": "Avaliar a predição com PLSpredict", "url": "", "duration": "" },
-    "en": { "title": "Assess prediction with PLSpredict", "url": "", "duration": "" }
+    "pt": { "title": "Avaliar a predição com PLSpredict", "url": "https://videos-pls-sem.marllus.com/pt/predict.mp4", "duration": "7:28" },
+    "en": { "title": "Assess prediction with PLSpredict", "url": "https://videos-pls-sem.marllus.com/en/predict.mp4", "duration": "6:44" }
   },
   "moderation": {
-    "pt": { "title": "Adicionar uma moderação", "url": "", "duration": "" },
-    "en": { "title": "Add a moderation", "url": "", "duration": "" }
+    "pt": { "title": "Adicionar uma moderação", "url": "https://videos-pls-sem.marllus.com/pt/moderation.mp4", "duration": "7:18" },
+    "en": { "title": "Add a moderation", "url": "https://videos-pls-sem.marllus.com/en/moderation.mp4", "duration": "6:35" }
+  },
+  "steps": {
+    "pt": { "title": "Guardar, levar e relatar o que você fez", "url": "https://videos-pls-sem.marllus.com/pt/steps.mp4", "duration": "4:53" },
+    "en": { "title": "Keep, take along and report what you did", "url": "https://videos-pls-sem.marllus.com/en/steps.mp4", "duration": "4:30" }
   },
   "r": {
-    "pt": { "title": "Usar o R junto com a ferramenta", "url": "", "duration": "" },
-    "en": { "title": "Use R together with the tool", "url": "", "duration": "" }
+    "pt": { "title": "Usar o R junto com a ferramenta", "url": "https://videos-pls-sem.marllus.com/pt/r.mp4", "duration": "5:32" },
+    "en": { "title": "Use R together with the tool", "url": "https://videos-pls-sem.marllus.com/en/r.mp4", "duration": "4:51" }
   }
 }

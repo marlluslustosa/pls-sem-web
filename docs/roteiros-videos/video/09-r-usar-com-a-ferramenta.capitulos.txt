@@ -1,0 +1,10 @@
+0:00 O R é obrigatório?
+0:32 Ver o código
+1:07 Para que serve esse código
+1:46 Conferir com o seminr
+2:24 O console
+2:55 Criar um modelo no R e trazer para a tela
+3:34 Cuidado com os ausentes
+4:01 Usar o R do seu computador
+4:42 Quando vale a pena
+5:06 Fim da série

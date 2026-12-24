@@ -1,0 +1,13 @@
+0:00 Explaining is not predicting
+0:43 How it does that without new data
+1:20 How it differs from bootstrapping
+1:35 Settings and run
+2:01 Q²predict: does it beat the laziest guess?
+2:39 RMSE: how big the error is
+3:05 The real rival: the linear model
+3:40 The verdict
+4:05 And satisfaction, with "none"?
+4:40 Direct or earliest antecedents
+5:08 A second example: influencers
+5:54 If the result is bad
+6:19 Summary

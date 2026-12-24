@@ -1,0 +1,331 @@
+1
+00:00:00,300 --> 00:00:02,290
+Do I need to know R to use this tool?
+
+2
+00:00:02,890 --> 00:00:03,380
+No.
+
+3
+00:00:03,880 --> 00:00:06,040
+Everything we have seen so far works without it.
+
+4
+00:00:06,540 --> 00:00:08,250
+So why does this menu exist?
+
+5
+00:00:08,850 --> 00:00:12,160
+R is a free language, widely used in statistics.
+
+6
+00:00:12,660 --> 00:00:17,335
+And seminr is an R package for PLS-SEM, used in the book by Hair and colleagues that
+
+7
+00:00:17,335 --> 00:00:18,170
+we follow here.
+
+8
+00:00:18,670 --> 00:00:23,121
+It is good for three things: making your analysis repeatable, checking the numbers
+
+9
+00:00:23,121 --> 00:00:26,540
+with a second program, and going beyond what the screen offers.
+
+10
+00:00:27,754 --> 00:00:31,114
+In View R code, the tool translates your drawing into code.
+
+11
+00:00:31,624 --> 00:00:34,134
+Don't be scared, you can read it like a recipe.
+
+12
+00:00:34,634 --> 00:00:37,304
+First: load the package and open the data file.
+
+13
+00:00:37,804 --> 00:00:43,763
+Second, the measurement model: COMP is made up of comp_1, comp_2 and comp_3, in mode
+
+14
+00:00:43,763 --> 00:00:45,394
+A, which is reflective.
+
+15
+00:00:45,894 --> 00:00:54,047
+Third, the structural model: from COMP to CUSA and CUSL, from LIKE to CUSA and CUSL,
+
+16
+00:00:54,047 --> 00:00:55,794
+from CUSA to CUSL.
+
+17
+00:00:56,294 --> 00:00:58,424
+Those are our five arrows, in writing.
+
+18
+00:00:58,924 --> 00:01:01,114
+Finally, calculate and show the summary.
+
+19
+00:01:02,323 --> 00:01:03,973
+Attach this code to your article.
+
+20
+00:01:04,473 --> 00:01:08,323
+Anyone with R gets the same numbers, even if this tool ceases to exist.
+
+21
+00:01:08,823 --> 00:01:11,993
+For that, the data file must be in the same folder as the code.
+
+22
+00:01:12,493 --> 00:01:16,952
+The code includes bootstrapping, with the number of subsamples and the seed you used
+
+23
+00:01:16,952 --> 00:01:17,483
+on screen.
+
+24
+00:01:17,983 --> 00:01:20,753
+If you have not run it yet, it comes with 10 thousand.
+
+25
+00:01:21,253 --> 00:01:24,783
+With the same seed, the confidence intervals also come out the same.
+
+26
+00:01:25,283 --> 00:01:29,857
+Only the p value may differ a little: seminr shows the p value by proportion, which
+
+27
+00:01:29,857 --> 00:01:33,163
+the tool gives in a separate table, just below the main one.
+
+28
+00:01:34,389 --> 00:01:36,269
+Why believe the numbers in this tool?
+
+29
+00:01:36,869 --> 00:01:38,389
+Don't believe them: check.
+
+30
+00:01:38,889 --> 00:01:43,365
+In Check against seminr, the same model is calculated again in R, by another
+
+31
+00:01:43,365 --> 00:01:45,309
+program, written by other people.
+
+32
+00:01:45,809 --> 00:01:53,289
+And everything is compared: coefficients, loadings, weights, R², reliability, HTMT,
+
+33
+00:01:53,289 --> 00:01:53,649
+VIF.
+
+34
+00:01:54,149 --> 00:01:55,089
+They all match.
+
+35
+00:01:55,589 --> 00:01:58,489
+The largest differences come after the tenth decimal place.
+
+36
+00:01:58,989 --> 00:02:00,699
+That is just computer rounding.
+
+37
+00:02:01,199 --> 00:02:05,477
+If a reviewer asks whether the program is reliable, this table is the answer for
+
+38
+00:02:05,477 --> 00:02:06,279
+your own model.
+
+39
+00:02:07,503 --> 00:02:11,013
+The R console runs R inside the browser, with nothing to install.
+
+40
+00:02:11,513 --> 00:02:14,603
+The first time, it downloads about 25 megabytes.
+
+41
+00:02:15,103 --> 00:02:16,643
+Two objects are already there.
+
+42
+00:02:17,143 --> 00:02:21,333
+mydata" is your spreadsheet, and "model" is your drawing, already calculated.
+
+43
+00:02:21,833 --> 00:02:29,955
+I run this line, which asks for the paths, and the familiar numbers appear: 0.162,
+
+44
+00:02:29,955 --> 00:02:31,243
+0.009, 0.424.
+
+45
+00:02:32,466 --> 00:02:36,176
+You can also go the other way: create it in R and bring it to the drawing.
+
+46
+00:02:36,676 --> 00:02:41,159
+This code builds the model without satisfaction: only competence and liking pointing
+
+47
+00:02:41,159 --> 00:02:41,746
+to loyalty.
+
+48
+00:02:42,256 --> 00:02:49,996
+The result: 0.092 for competence, 0.558 for liking and an R² of 0.386.
+
+49
+00:02:50,496 --> 00:02:56,548
+Remember the video about the report, where the R² of loyalty fell from 0.562 to
+
+50
+00:02:56,548 --> 00:02:58,616
+0.386 without satisfaction?
+
+51
+00:02:59,216 --> 00:03:00,666
+This is that calculation.
+
+52
+00:03:01,166 --> 00:03:04,476
+I click Bring to the canvas, and the model becomes a drawing.
+
+53
+00:03:05,686 --> 00:03:10,773
+A word of caution: I used "mydata", and not "corp_rep_data", which is the same data
+
+54
+00:03:10,773 --> 00:03:11,876
+set inside seminr.
+
+55
+00:03:12,376 --> 00:03:16,978
+In it, missing answers are marked as minus 99, and if you don't say so, they enter
+
+56
+00:03:16,978 --> 00:03:17,876
+the calculation.
+
+57
+00:03:18,376 --> 00:03:22,676
+The R² plunges from 0.386 to 0.017.
+
+58
+00:03:23,176 --> 00:03:26,376
+It is the same mistake as in video 2, now in R.
+
+59
+00:03:26,876 --> 00:03:30,286
+The "mydata" object already comes with missing answers taken care of.
+
+60
+00:03:31,493 --> 00:03:34,643
+If you already have R installed, you can connect the tool to it.
+
+61
+00:03:35,143 --> 00:03:37,963
+On Windows, download the file and double-click it.
+
+62
+00:03:38,463 --> 00:03:41,923
+Windows may show a blue warning, because the file came from the internet.
+
+63
+00:03:42,423 --> 00:03:44,753
+Click More info, and then Run anyway.
+
+64
+00:03:45,253 --> 00:03:50,109
+On Mac, on Linux or in RStudio, copy the line shown here, paste it into the R
+
+65
+00:03:50,109 --> 00:03:51,623
+console and press Enter.
+
+66
+00:03:52,123 --> 00:03:55,133
+The tool opens in a new tab, already connected to R.
+
+67
+00:03:55,633 --> 00:03:59,693
+The first time, it installs what is missing, and that may take a few minutes.
+
+68
+00:04:00,193 --> 00:04:02,033
+Only this computer has access.
+
+69
+00:04:02,533 --> 00:04:06,840
+And to take your project to that new tab, export the whole project and import it
+
+70
+00:04:06,840 --> 00:04:07,163
+there.
+
+71
+00:04:08,371 --> 00:04:10,111
+Which engine should you use day to day?
+
+72
+00:04:10,711 --> 00:04:13,301
+The browser's fast core, which is the default.
+
+73
+00:04:13,801 --> 00:04:16,491
+It gives the same numbers and usually finishes sooner.
+
+74
+00:04:16,991 --> 00:04:20,636
+Use local R when you want to run your own code with other packages and with files
+
+75
+00:04:20,636 --> 00:04:21,491
+from your computer.
+
+76
+00:04:21,991 --> 00:04:25,071
+For that very reason, only run code there that you trust.
+
+77
+00:04:26,285 --> 00:04:27,445
+We have reached the end.
+
+78
+00:04:27,945 --> 00:04:31,960
+You imported and checked data, drew a theory, tested the ruler, measured the
+
+79
+00:04:31,960 --> 00:04:36,293
+effects, checked whether they are solid and whether the model predicts, dealt with
+
+80
+00:04:36,293 --> 00:04:40,625
+an "it depends", recorded every step and checked everything with a second program.
+
+81
+00:04:41,125 --> 00:04:42,635
+Now it is your data's turn.
+
+82
+00:04:43,135 --> 00:04:47,965
+If you get stuck on any screen, press F1: the help for that screen opens right away.
+
+83
+00:04:48,465 --> 00:04:49,875
+Good luck with your research!

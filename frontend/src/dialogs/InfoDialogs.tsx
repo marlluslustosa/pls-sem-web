@@ -2,8 +2,10 @@ import { FolderOpen, Play, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { examples, openExample, type Example } from '../data/examples.ts'
 import { help, shortcuts, smartpls } from '../help/content.ts'
+import { Author } from '../help/Credits.tsx'
+import { Player } from '../help/Player.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
-import { embed, useVideos } from '../help/videos.ts'
+import { useVideos } from '../help/videos.ts'
 import { translator, useLangStore, useT } from '../i18n.ts'
 import { deleteProject, listProjects, loadProject, type ProjectInfo } from '../state/storage.ts'
 import { useProject } from '../state/project.ts'
@@ -96,30 +98,6 @@ export function Projects() {
   )
 }
 
-function Player({ screen }: { screen: string }) {
-  const { t, lang } = useT()
-  const v = useVideos()[screen]?.[lang]
-  const [on, setOn] = useState(false)
-  const media = v?.url ? embed(v.url) : null
-  if (!media)
-    return (
-      <div className="player" aria-disabled="true">
-        <span className="player-button"><Play /></span>
-        <p><b>{t('Vídeo em breve', 'Video coming soon')}</b>{t('Enquanto isso, siga o passo a passo escrito.', 'Meanwhile, follow the written steps.')}</p>
-      </div>
-    )
-  if (!on)
-    return (
-      <button className="player" onClick={() => setOn(true)}>
-        <span className="player-button"><Play /></span>
-        <p><b>{v!.title}</b>{v!.duration}</p>
-      </button>
-    )
-  return media.kind === 'frame' ? (
-    <iframe className="player-frame" src={`${media.src}?autoplay=1`} title={v!.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-  ) : <video className="player-frame" src={media.src} controls autoPlay />
-}
-
 export function Help({ screen }: { screen: string }) {
   const { t, x } = useT()
   const set = useUi((s) => s.set)
@@ -146,7 +124,7 @@ export function Videos() {
   const set = useUi((s) => s.set)
   const videos = useVideos()
   return (
-    <Modal title={t('Vídeos e passo a passo', 'Videos and step by step')} lead={t('Um tema por tela. Os vídeos entram aqui assim que forem publicados.', 'One topic per screen. Videos will appear here as soon as they are published.')}>
+    <Modal title={t('Vídeos e passo a passo', 'Videos and step by step')} lead={t('Um tema por tela, com vídeo e passo a passo escrito.', 'One topic per screen, with a video and written steps.')}>
       <ul className="projects">
         {Object.entries(help).map(([id, topic]) => {
           const v = videos[id]?.[lang]
@@ -196,6 +174,7 @@ export function About() {
         <a href="LICENSE.txt" target="_blank" rel="noreferrer">GNU GPL 3</a>
         {t('. Inclui o R e os pacotes seminr (GPL-3) e jsonlite (MIT).', '. Includes R and the packages seminr (GPL-3) and jsonlite (MIT).')}
       </p>
+      <Author />
       <h3>{t('Referências', 'References')}</h3>
       <p>{t('Os limites da tela seguem Hair et al. (2021), livro de acesso aberto. Os de outras fontes aparecem ao lado, para comparar.', 'The cutoffs on screen follow Hair et al. (2021), an open access book. Those from other sources are shown next to them, for comparison.')}</p>
       <ul className="tips">

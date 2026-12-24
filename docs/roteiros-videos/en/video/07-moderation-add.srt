@@ -1,0 +1,431 @@
+1
+00:00:00,300 --> 00:00:02,670
+Is a satisfied customer a loyal customer?
+
+2
+00:00:03,270 --> 00:00:04,510
+Usually, yes.
+
+3
+00:00:05,020 --> 00:00:08,770
+But think of someone tied to a contract, with a heavy fine for leaving.
+
+4
+00:00:09,270 --> 00:00:12,230
+That person stays with the company whether satisfied or not.
+
+5
+00:00:12,730 --> 00:00:15,370
+For them, satisfaction makes less difference.
+
+6
+00:00:15,870 --> 00:00:17,900
+So the answer is: it depends.
+
+7
+00:00:18,400 --> 00:00:20,600
+It depends on how costly it is to switch.
+
+8
+00:00:21,100 --> 00:00:25,250
+When the strength of a relationship depends on a third thing, we have a moderation.
+
+9
+00:00:25,750 --> 00:00:27,640
+And that third thing is the moderator.
+
+10
+00:00:28,877 --> 00:00:31,357
+The names are similar, but the ideas are not.
+
+11
+00:00:31,857 --> 00:00:34,777
+The mediator is a bridge: the effect passes through it.
+
+12
+00:00:35,277 --> 00:00:39,927
+The moderator is a volume knob: it turns up or down an effect that already exists.
+
+13
+00:00:40,427 --> 00:00:45,177
+That is why, on the drawing, the moderator's arrow does not point to an ellipse.
+
+14
+00:00:45,677 --> 00:00:47,097
+It points to another arrow.
+
+15
+00:00:48,358 --> 00:00:53,095
+Our hypothesis: the higher the cost of switching providers, the weaker the effect of
+
+16
+00:00:53,095 --> 00:00:54,448
+satisfaction on loyalty.
+
+17
+00:00:54,948 --> 00:00:59,006
+The data already have four questions about this: whether switching takes a lot of
+
+18
+00:00:59,006 --> 00:01:02,863
+time, whether it is expensive, whether it takes effort to get used to another
+
+19
+00:01:02,863 --> 00:01:05,368
+company's rules, and whether it would be a hassle.
+
+20
+00:01:06,571 --> 00:01:11,011
+I select the four and drag them onto the canvas, below the arrow I am interested in.
+
+21
+00:01:11,511 --> 00:01:15,841
+The suggested name is SWITCH, and I change it to SC, for switching costs.
+
+22
+00:01:16,341 --> 00:01:17,741
+That is what the book calls it.
+
+23
+00:01:18,241 --> 00:01:21,651
+Reflective, because they are four signs of the same difficulty.
+
+24
+00:01:22,151 --> 00:01:23,991
+The numbers vanished from the drawing.
+
+25
+00:01:24,491 --> 00:01:28,929
+Don't worry: SC is still loose, and the tool only calculates when everything is
+
+26
+00:01:28,929 --> 00:01:29,491
+connected.
+
+27
+00:01:30,710 --> 00:01:35,165
+I press C, for connect, and drag from SC to the middle of the arrow between
+
+28
+00:01:35,165 --> 00:01:36,650
+satisfaction and loyalty.
+
+29
+00:01:37,150 --> 00:01:39,810
+I drop it on top of the line, not on the ellipse.
+
+30
+00:01:40,310 --> 00:01:41,370
+Two things appeared.
+
+31
+00:01:41,870 --> 00:01:44,100
+The dashed purple line is the moderation.
+
+32
+00:01:44,600 --> 00:01:47,990
+And there is also a regular arrow, from SC straight to loyalty.
+
+33
+00:01:48,490 --> 00:01:52,538
+The tool creates this arrow because the calculation needs it: without the effect of
+
+34
+00:01:52,538 --> 00:01:56,390
+switching costs themselves, that effect would get mixed up with the moderation.
+
+35
+00:01:56,890 --> 00:02:04,160
+If you prefer to type, the Hypotheses tab accepts: SC, asterisk, CUSA, arrow, CUSL.
+
+36
+00:02:05,387 --> 00:02:06,607
+What happens inside?
+
+37
+00:02:07,207 --> 00:02:08,537
+There are two stages.
+
+38
+00:02:09,037 --> 00:02:13,927
+In the first, the tool calculates each person's score on each construct, as always.
+
+39
+00:02:14,427 --> 00:02:18,307
+In the second, it multiplies the satisfaction score by the switching cost score.
+
+40
+00:02:18,807 --> 00:02:22,107
+That product becomes a new column, the interaction term.
+
+41
+00:02:22,607 --> 00:02:23,607
+Why multiply?
+
+42
+00:02:24,207 --> 00:02:28,036
+Because the product is only high when both scores move away from the average on the
+
+43
+00:02:28,036 --> 00:02:28,497
+same side.
+
+44
+00:02:28,997 --> 00:02:32,827
+It captures exactly the "together" part, which neither one shows alone.
+
+45
+00:02:33,327 --> 00:02:37,127
+If this column helps to explain loyalty, then the combination matters.
+
+46
+00:02:38,394 --> 00:02:42,334
+SC is a construct like the others, so the ruler comes first.
+
+47
+00:02:42,834 --> 00:02:50,714
+Loadings above 0.708, an AVE of 0.705, a composite reliability of 0.905.
+
+48
+00:02:51,214 --> 00:02:51,734
+Good.
+
+49
+00:02:52,967 --> 00:02:53,877
+Now the test.
+
+50
+00:02:54,377 --> 00:02:56,877
+Bootstrapping with 10 thousand subsamples.
+
+51
+00:02:57,377 --> 00:02:59,037
+I open the Moderation section.
+
+52
+00:03:03,337 --> 00:03:08,867
+The interaction term is minus 0.071, with a p of 0.025.
+
+53
+00:03:09,367 --> 00:03:10,427
+It is significant.
+
+54
+00:03:10,927 --> 00:03:15,265
+The negative sign confirms the direction of the hypothesis: the higher the switching
+
+55
+00:03:15,265 --> 00:03:17,537
+cost, the weaker the effect of satisfaction.
+
+56
+00:03:18,047 --> 00:03:22,957
+The confidence interval goes from minus 0.136 to minus 0.012.
+
+57
+00:03:23,457 --> 00:03:25,777
+Zero is outside, but only just.
+
+58
+00:03:26,277 --> 00:03:28,627
+There is moderation, and it is modest.
+
+59
+00:03:29,840 --> 00:03:34,010
+Minus 0.071 does not say much to someone outside the field.
+
+60
+00:03:34,510 --> 00:03:35,510
+The chart does.
+
+61
+00:03:36,010 --> 00:03:38,930
+There are three lines, one for each type of customer.
+
+62
+00:03:39,430 --> 00:03:42,770
+The steeper the line, the larger the effect of satisfaction.
+
+63
+00:03:43,270 --> 00:03:48,703
+For those who find it easy to switch, one standard deviation below the average, the
+
+64
+00:03:48,703 --> 00:03:49,750
+effect is 0.538.
+
+65
+00:03:50,250 --> 00:03:53,190
+For those at the average, 0.466.
+
+66
+00:03:53,690 --> 00:03:57,070
+For those who find it hard to switch, 0.395.
+
+67
+00:03:57,570 --> 00:04:03,280
+The arithmetic is simple: 0.466, plus or minus 0.071.
+
+68
+00:04:03,780 --> 00:04:06,200
+In every group, satisfaction matters.
+
+69
+00:04:06,700 --> 00:04:09,040
+But it matters more for those who are free to leave.
+
+70
+00:04:10,247 --> 00:04:13,567
+The f² of the interaction is 0.014.
+
+71
+00:04:14,067 --> 00:04:16,807
+By the usual cutoffs, it would be less than small.
+
+72
+00:04:17,307 --> 00:04:24,445
+But interactions are naturally small, and they have cutoffs of their own: 0.005
+
+73
+00:04:24,445 --> 00:04:27,337
+small, 0.01 medium, 0.025 large.
+
+74
+00:04:27,837 --> 00:04:29,207
+So ours is medium.
+
+75
+00:04:30,413 --> 00:04:32,613
+Here is a detail that trips up many people.
+
+76
+00:04:33,113 --> 00:04:37,523
+Before, the arrow from satisfaction to loyalty was 0.504.
+
+77
+00:04:38,023 --> 00:04:40,113
+Now it is 0.466.
+
+78
+00:04:40,613 --> 00:04:42,593
+It is no longer the overall effect.
+
+79
+00:04:43,093 --> 00:04:46,093
+It is the effect for someone with an average switching cost.
+
+80
+00:04:46,593 --> 00:04:50,563
+So, to test the main effect, use the model without the moderation.
+
+81
+00:04:51,063 --> 00:04:53,523
+And use the model with it to test the moderation.
+
+82
+00:04:54,757 --> 00:04:56,207
+Not everything turned green.
+
+83
+00:04:58,707 --> 00:05:04,407
+The HTMT between competence and switching cost is 0.850, right at the limit.
+
+84
+00:05:04,907 --> 00:05:10,587
+In the 95% interval, which is the one on screen, the upper bound is 0.909.
+
+85
+00:05:11,087 --> 00:05:17,876
+And in the 90% one, which we saw is better suited to the HTMT, the upper bound is
+
+86
+00:05:17,876 --> 00:05:19,887
+0.900, still above 0.85.
+
+87
+00:05:20,387 --> 00:05:24,557
+In other words, in this sample, people do not separate the two ideas well.
+
+88
+00:05:25,057 --> 00:05:28,857
+In an article, I would report this as a limitation and discuss the questions.
+
+89
+00:05:29,357 --> 00:05:33,798
+Adding a construct means checking the ruler again, and sometimes a new problem shows
+
+90
+00:05:33,798 --> 00:05:33,957
+up.
+
+91
+00:05:35,203 --> 00:05:36,503
+Now an opposite case.
+
+92
+00:05:37,003 --> 00:05:41,350
+The hypothesis: product quality weighs more on purchase intention when the person
+
+93
+00:05:41,350 --> 00:05:43,013
+finds the influencer competent.
+
+94
+00:05:43,513 --> 00:05:48,283
+The interaction is 0.047, with a p of 0.292.
+
+95
+00:05:48,783 --> 00:05:54,203
+The interval goes from minus 0.038 to plus 0.134 and includes zero.
+
+96
+00:05:54,703 --> 00:05:55,813
+We found no support.
+
+97
+00:05:56,313 --> 00:06:03,613
+And watch out for the trap: the slopes seem to grow, from 0.063 to 0.109 and 0.156.
+
+98
+00:06:04,113 --> 00:06:07,353
+If I showed only the chart, it would look like a beautiful story.
+
+99
+00:06:07,853 --> 00:06:10,543
+But the difference between the lines may be just chance.
+
+100
+00:06:11,043 --> 00:06:12,723
+First the test, then the chart.
+
+101
+00:06:13,223 --> 00:06:14,583
+Never the other way around.
+
+102
+00:06:15,796 --> 00:06:16,556
+To remember.
+
+103
+00:06:17,056 --> 00:06:18,686
+Moderation means "it depends".
+
+104
+00:06:19,186 --> 00:06:21,066
+Drag from the moderator to the arrow.
+
+105
+00:06:21,566 --> 00:06:24,726
+What decides is the interaction term, in bootstrapping.
+
+106
+00:06:25,226 --> 00:06:27,716
+And what explains is the chart with the three levels.
+
+107
+00:06:28,216 --> 00:06:32,565
+In the next video: how to keep all this, take it to another computer, and hand in a
+
+108
+00:06:32,565 --> 00:06:34,346
+document with every step you took.

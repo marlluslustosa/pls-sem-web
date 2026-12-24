@@ -73,7 +73,7 @@ export function RConsole() {
   const kept = useProject((s) => s.project!.console)
   const setCode = useProject((s) => s.setConsole)
   const [first] = useState(() =>
-    input ? `summary(${rObjects(t).model})$paths` : `${rObjects(t).data} <- corp_rep_data\n${rObjects(t).model} <- estimate_pls(\n  data = ${rObjects(t).data},\n  measurement_model = constructs(\n    composite("COMP", multi_items("comp_", 1:3)),\n    composite("LIKE", multi_items("like_", 1:3)),\n    composite("CUSL", multi_items("cusl_", 1:3))\n  ),\n  structural_model = relationships(\n    paths(from = c("COMP", "LIKE"), to = "CUSL")\n  )\n)`)
+    input ? `summary(${rObjects(t).model})$paths` : `${rObjects(t).data} <- corp_rep_data\n${rObjects(t).data}[${rObjects(t).data} == -99] <- NA  # ${t('−99 marca resposta ausente', '−99 marks a missing answer')}\n${rObjects(t).model} <- estimate_pls(\n  data = ${rObjects(t).data},\n  measurement_model = constructs(\n    composite("COMP", multi_items("comp_", 1:3)),\n    composite("LIKE", multi_items("like_", 1:3)),\n    composite("CUSL", multi_items("cusl_", 1:3))\n  ),\n  structural_model = relationships(\n    paths(from = c("COMP", "LIKE"), to = "CUSL")\n  )\n)`)
   // O código fica no projeto: fechar a janela ou recarregar a página não o apaga.
   const code = kept ?? first
   const [out, setOut] = useState<{ text: string; error: boolean; model: unknown } | null>(() => {

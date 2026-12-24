@@ -1,0 +1,427 @@
+1
+00:00:00,300 --> 00:00:03,820
+Before you touch the program, write your hypotheses in plain words.
+
+2
+00:00:04,320 --> 00:00:07,710
+If you cannot say the sentence, it is not yet time to draw the arrow.
+
+3
+00:00:08,210 --> 00:00:09,160
+Here are ours.
+
+4
+00:00:09,660 --> 00:00:12,060
+Competence and liking increase satisfaction.
+
+5
+00:00:12,560 --> 00:00:14,350
+Both also increase loyalty.
+
+6
+00:00:14,850 --> 00:00:16,880
+And satisfaction increases loyalty.
+
+7
+00:00:17,380 --> 00:00:19,620
+Five relationships, four ideas.
+
+8
+00:00:20,120 --> 00:00:20,990
+Let's draw them.
+
+9
+00:00:22,223 --> 00:00:24,253
+On the left are the questions from the spreadsheet.
+
+10
+00:00:24,753 --> 00:00:28,943
+I search for "comp", click the first one, hold Shift and click the last one.
+
+11
+00:00:29,443 --> 00:00:31,283
+I drag all three onto the canvas.
+
+12
+00:00:31,783 --> 00:00:35,858
+The tool suggests the name COMP, taken from the beginning of the columns, and asks
+
+13
+00:00:35,858 --> 00:00:38,293
+whether the construct is reflective or formative.
+
+14
+00:00:38,793 --> 00:00:40,603
+I will explain that choice in a moment.
+
+15
+00:00:41,103 --> 00:00:42,423
+For now, reflective.
+
+16
+00:00:42,923 --> 00:00:43,403
+Create.
+
+17
+00:00:44,604 --> 00:00:48,574
+You can repeat this for each construct, or ask the tool to build from the data.
+
+18
+00:00:49,074 --> 00:00:51,294
+It groups the columns by the beginning of the name.
+
+19
+00:00:51,794 --> 00:00:55,634
+I tick only the ones I want: LIKE, CUSA and CUSL.
+
+20
+00:00:59,134 --> 00:01:01,844
+CUSA comes unticked because it has only one question.
+
+21
+00:01:02,344 --> 00:01:04,154
+That is what we call a single item.
+
+22
+00:01:04,654 --> 00:01:09,630
+It works for simple, direct ideas, such as "overall, I am satisfied", but it has a
+
+23
+00:01:09,630 --> 00:01:14,424
+price: with a single question, there is no way to check whether it is reliable.
+
+24
+00:01:14,924 --> 00:01:16,544
+Use it when you have a good reason.
+
+25
+00:01:17,044 --> 00:01:19,314
+I click Arrange to tidy up the canvas.
+
+26
+00:01:20,514 --> 00:01:23,054
+The dashed red borders say that something is missing.
+
+27
+00:01:23,554 --> 00:01:27,014
+The panel on the right says what: the constructs are not connected.
+
+28
+00:01:27,514 --> 00:01:30,784
+A construct with no arrow takes part in no hypothesis.
+
+29
+00:01:31,284 --> 00:01:33,744
+If you click the warning, the tool takes you to it.
+
+30
+00:01:34,952 --> 00:01:39,432
+To connect, I press the C key, for connect, and drag from COMP to CUSA.
+
+31
+00:01:39,932 --> 00:01:44,024
+Direction matters: the arrow leaves the one that influences and arrives at the one
+
+32
+00:01:44,024 --> 00:01:44,972
+that is influenced.
+
+33
+00:01:45,472 --> 00:01:46,482
+I can also type.
+
+34
+00:01:46,982 --> 00:01:53,039
+In the Hypotheses tab, I type LIKE, minus sign, greater-than sign, CUSA, and press
+
+35
+00:01:53,039 --> 00:01:53,482
+Enter.
+
+36
+00:01:53,982 --> 00:01:55,472
+The arrow appears by itself.
+
+37
+00:01:55,972 --> 00:01:57,462
+I do the same with the other three.
+
+38
+00:01:57,962 --> 00:02:01,722
+Notice: while there was still a loose construct, no numbers appeared.
+
+39
+00:02:02,222 --> 00:02:06,231
+When the last one was connected, they showed up, and they changed with every new
+
+40
+00:02:06,231 --> 00:02:06,532
+arrow.
+
+41
+00:02:07,032 --> 00:02:10,692
+That is how it works: each arrow shares the explanation with the others.
+
+42
+00:02:11,192 --> 00:02:13,372
+Only read the result when the model is complete.
+
+43
+00:02:13,872 --> 00:02:14,992
+Now it is complete.
+
+44
+00:02:15,492 --> 00:02:22,333
+The R² of satisfaction is 0.295 and that of loyalty is 0.562: the same as the model
+
+45
+00:02:22,333 --> 00:02:23,322
+in the book.
+
+46
+00:02:23,822 --> 00:02:26,092
+You have just redone a published analysis.
+
+47
+00:02:27,306 --> 00:02:30,894
+What if I think that a loyal customer also starts to see the company as more
+
+48
+00:02:30,894 --> 00:02:31,366
+competent?
+
+49
+00:02:31,966 --> 00:02:34,306
+I will try to connect loyalty to competence.
+
+50
+00:02:34,816 --> 00:02:38,788
+It won't let me, because that would create a cycle: competence leads to
+
+51
+00:02:38,788 --> 00:02:42,816
+satisfaction, which leads to loyalty, which would go back to competence.
+
+52
+00:02:43,316 --> 00:02:46,406
+The method calculates each ellipse from the ones that come before it.
+
+53
+00:02:46,906 --> 00:02:48,546
+In a circle there is no "before".
+
+54
+00:02:49,046 --> 00:02:53,905
+If your theory has that loop, the usual way out is to measure at two points in time:
+
+55
+00:02:53,905 --> 00:02:57,376
+loyalty today, and perceived competence six months from now.
+
+56
+00:02:58,577 --> 00:03:00,657
+Now, the choice we left behind.
+
+57
+00:03:01,157 --> 00:03:04,117
+In a reflective construct, the questions are symptoms.
+
+58
+00:03:04,627 --> 00:03:09,167
+The person has an infection, and because of it has fever, pain and tiredness.
+
+59
+00:03:09,667 --> 00:03:11,587
+The symptoms rise and fall together.
+
+60
+00:03:12,087 --> 00:03:15,347
+If I stop measuring one of them, I can still recognize the illness.
+
+61
+00:03:15,847 --> 00:03:18,867
+In a formative construct, the questions are ingredients.
+
+62
+00:03:19,367 --> 00:03:23,621
+Think of the stress someone went through in a year: they lost their job, moved to
+
+63
+00:03:23,621 --> 00:03:24,987
+another city, had a child.
+
+64
+00:03:25,487 --> 00:03:29,157
+One thing does not bring the other, but together they add up to the stress.
+
+65
+00:03:29,657 --> 00:03:32,197
+If I take out an ingredient, I change the dish.
+
+66
+00:03:33,398 --> 00:03:34,538
+Three questions help.
+
+67
+00:03:35,038 --> 00:03:39,258
+First: does the idea cause the answers, or do the answers build the idea?
+
+68
+00:03:39,858 --> 00:03:42,208
+Second: are the questions interchangeable?
+
+69
+00:03:42,808 --> 00:03:45,658
+If you can swap one for a similar one, it is reflective.
+
+70
+00:03:46,158 --> 00:03:49,148
+Third: if one goes up, should the others go up with it?
+
+71
+00:03:49,748 --> 00:03:51,208
+If so, reflective.
+
+72
+00:03:51,708 --> 00:03:55,608
+What decides is the theory and the original questionnaire, never the result.
+
+73
+00:03:56,108 --> 00:03:58,668
+Don't choose the type that gave the prettiest R².
+
+74
+00:03:59,871 --> 00:04:01,671
+I will switch COMP just to show you.
+
+75
+00:04:02,171 --> 00:04:03,781
+Right-click, Make formative.
+
+76
+00:04:04,281 --> 00:04:08,041
+The arrows of the indicators changed direction, and so did the numbers.
+
+77
+00:04:08,541 --> 00:04:14,651
+Before, we saw loadings: 0.858, 0.798 and 0.818.
+
+78
+00:04:15,151 --> 00:04:18,261
+A loading tells how closely each question moves with the construct.
+
+79
+00:04:18,761 --> 00:04:24,771
+Now we see weights: 0.873, 0.202 and 0.031.
+
+80
+00:04:25,281 --> 00:04:29,300
+A weight tells how much each question contributes on its own, setting the others
+
+81
+00:04:29,300 --> 00:04:29,601
+aside.
+
+82
+00:04:30,101 --> 00:04:38,278
+The R² of satisfaction rose from 0.295 to 0.310, and the path went from 0.162 to
+
+83
+00:04:38,278 --> 00:04:38,891
+0.226.
+
+84
+00:04:39,391 --> 00:04:44,675
+It is tempting, but it would be wrong: comp_1, comp_2 and comp_3 are symptoms of the
+
+85
+00:04:44,675 --> 00:04:45,681
+same perception.
+
+86
+00:04:46,181 --> 00:04:47,771
+I undo it with Control Z.
+
+87
+00:04:48,984 --> 00:04:53,158
+The extended model, which comes in the same project, has legitimate formative
+
+88
+00:04:53,158 --> 00:04:53,754
+constructs.
+
+89
+00:04:54,264 --> 00:04:59,129
+QUAL is perceived quality, made up of eight ingredients: product quality,
+
+90
+00:04:59,129 --> 00:05:02,794
+innovation, value for money, service, trust and others.
+
+91
+00:05:03,294 --> 00:05:06,624
+A company can innovate a lot and serve its customers badly.
+
+92
+00:05:07,124 --> 00:05:09,084
+They are different pieces of the same whole.
+
+93
+00:05:10,352 --> 00:05:15,179
+Below the drawing you choose what appears: on the arrows, the coefficient or the
+
+94
+00:05:15,179 --> 00:05:20,005
+effect size; in the ellipses, the R² or reliability measures; on the rectangles,
+
+95
+00:05:20,005 --> 00:05:21,212
+loadings or weights.
+
+96
+00:05:21,712 --> 00:05:25,832
+If the model looks crowded, hide the indicators of a construct with a right-click.
+
+97
+00:05:26,332 --> 00:05:27,982
+This changes only the picture.
+
+98
+00:05:28,482 --> 00:05:30,082
+The calculation is the same.
+
+99
+00:05:31,292 --> 00:05:34,152
+Before testing a variation, duplicate the model.
+
+100
+00:05:34,652 --> 00:05:37,672
+Each copy keeps its own drawing, with the same data.
+
+101
+00:05:38,172 --> 00:05:40,082
+And Control Z undoes any step.
+
+102
+00:05:41,292 --> 00:05:42,082
+Let's recap.
+
+103
+00:05:42,582 --> 00:05:44,502
+First the sentence, then the arrow.
+
+104
+00:05:45,002 --> 00:05:48,062
+A symptom is reflective, an ingredient is formative.
+
+105
+00:05:48,562 --> 00:05:50,542
+No cycles and no loose constructs.
+
+106
+00:05:51,042 --> 00:05:54,742
+With the model ready, I click Calculate, and the report opens.
+
+107
+00:05:55,242 --> 00:05:57,662
+That is what we will learn to read in the next video.

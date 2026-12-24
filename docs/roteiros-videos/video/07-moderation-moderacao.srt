@@ -1,0 +1,427 @@
+1
+00:00:00,300 --> 00:00:02,820
+Cliente satisfeito é cliente fiel?
+
+2
+00:00:03,520 --> 00:00:04,820
+Em geral, sim.
+
+3
+00:00:05,420 --> 00:00:09,450
+Mas pense em alguém preso a um contrato, com multa alta para sair.
+
+4
+00:00:10,050 --> 00:00:13,360
+Essa pessoa continua na empresa satisfeita ou não.
+
+5
+00:00:13,960 --> 00:00:16,970
+Para ela, a satisfação faz menos diferença.
+
+6
+00:00:17,570 --> 00:00:19,590
+Então a resposta é: depende.
+
+7
+00:00:20,190 --> 00:00:22,390
+Depende do quanto custa trocar.
+
+8
+00:00:22,990 --> 00:00:27,900
+Quando a força de uma relação depende de uma terceira coisa, temos uma moderação.
+
+9
+00:00:28,500 --> 00:00:31,100
+E essa terceira coisa é o moderador.
+
+10
+00:00:32,414 --> 00:00:35,164
+Os nomes são parecidos, mas as ideias não.
+
+11
+00:00:35,764 --> 00:00:38,774
+O mediador é uma ponte: o efeito passa por ele.
+
+12
+00:00:39,374 --> 00:00:44,644
+O moderador é um botão de volume: ele aumenta ou diminui um efeito que já existe.
+
+13
+00:00:45,244 --> 00:00:49,234
+Por isso, no desenho, a seta do moderador não aponta para uma elipse.
+
+14
+00:00:49,834 --> 00:00:51,684
+Ela aponta para outra seta.
+
+15
+00:00:53,027 --> 00:00:58,308
+A nossa hipótese: quanto maior o custo de trocar de operadora, mais fraco é o efeito
+
+16
+00:00:58,308 --> 00:01:00,257
+da satisfação sobre a lealdade.
+
+17
+00:01:00,857 --> 00:01:06,097
+Os dados já trazem quatro perguntas sobre isso: se trocar leva muito tempo, se custa
+
+18
+00:01:06,097 --> 00:01:11,337
+caro, se dá trabalho se acostumar às regras de outra empresa e se seria um incômodo.
+
+19
+00:01:12,639 --> 00:01:17,009
+Seleciono as quatro e arrasto para a tela, abaixo da seta que me interessa.
+
+20
+00:01:17,609 --> 00:01:22,689
+O nome sugerido é SWITCH, e eu troco para SC, de "switching costs", custos de troca.
+
+21
+00:01:23,289 --> 00:01:24,779
+É como o livro chama.
+
+22
+00:01:25,379 --> 00:01:29,499
+Reflexivo, porque são quatro manifestações da mesma dificuldade.
+
+23
+00:01:30,099 --> 00:01:32,149
+Os números sumiram do desenho.
+
+24
+00:01:32,749 --> 00:01:37,825
+Não se preocupe: SC ainda está solto, e a ferramenta só calcula quando tudo está
+
+25
+00:01:37,825 --> 00:01:38,269
+ligado.
+
+26
+00:01:39,573 --> 00:01:44,687
+Aperto C, de conectar, e arrasto de SC até o meio da seta entre satisfação e
+
+27
+00:01:44,687 --> 00:01:45,293
+lealdade.
+
+28
+00:01:45,893 --> 00:01:48,343
+Solto em cima da linha, não na elipse.
+
+29
+00:01:48,943 --> 00:01:50,733
+Apareceram duas coisas.
+
+30
+00:01:51,333 --> 00:01:54,063
+A linha roxa tracejada é a moderação.
+
+31
+00:01:54,663 --> 00:01:58,823
+E surgiu também uma seta comum, de SC direto para lealdade.
+
+32
+00:01:59,423 --> 00:02:04,481
+A ferramenta cria essa seta porque a conta precisa dela: sem o efeito próprio do
+
+33
+00:02:04,481 --> 00:02:07,643
+custo de troca, ele se misturaria com a moderação.
+
+34
+00:02:08,243 --> 00:02:13,933
+Se preferir escrever, a aba Hipóteses aceita: SC, asterisco, CUSA, seta, CUSL.
+
+35
+00:02:15,251 --> 00:02:17,021
+O que acontece por dentro?
+
+36
+00:02:17,721 --> 00:02:19,131
+São dois estágios.
+
+37
+00:02:19,731 --> 00:02:24,715
+No primeiro, a ferramenta calcula a nota de cada pessoa em cada constructo, como
+
+38
+00:02:24,715 --> 00:02:25,151
+sempre.
+
+39
+00:02:25,751 --> 00:02:30,631
+No segundo, ela multiplica a nota de satisfação pela nota de custo de troca.
+
+40
+00:02:31,231 --> 00:02:35,141
+Essa multiplicação vira uma coluna nova, o termo de interação.
+
+41
+00:02:35,741 --> 00:02:37,291
+Por que multiplicar?
+
+42
+00:02:37,991 --> 00:02:43,122
+Porque o produto só fica alto quando as duas notas se afastam da média para o mesmo
+
+43
+00:02:43,122 --> 00:02:43,431
+lado.
+
+44
+00:02:44,031 --> 00:02:48,301
+Ele capta justamente o "junto", o que nenhuma das duas mostra sozinha.
+
+45
+00:02:48,901 --> 00:02:53,361
+Se essa coluna ajuda a explicar a lealdade, então a combinação importa.
+
+46
+00:02:54,723 --> 00:02:58,583
+SC é um constructo como os outros, então a régua vem primeiro.
+
+47
+00:02:59,183 --> 00:03:08,483
+Cargas acima de 0,708, AVE de 0,705, confiabilidade composta de 0,905.
+
+48
+00:03:09,083 --> 00:03:09,783
+Bom.
+
+49
+00:03:11,123 --> 00:03:12,403
+Agora o teste.
+
+50
+00:03:13,003 --> 00:03:15,603
+Bootstrapping com 10 mil subamostras.
+
+51
+00:03:16,203 --> 00:03:17,993
+Abro a seção Moderação.
+
+52
+00:03:18,593 --> 00:03:24,743
+O termo de interação é menos 0,071, com p de 0,025.
+
+53
+00:03:25,343 --> 00:03:26,813
+É significativo.
+
+54
+00:03:27,413 --> 00:03:32,788
+O sinal negativo confirma a direção da hipótese: quanto maior o custo de troca, mais
+
+55
+00:03:32,788 --> 00:03:34,643
+fraco o efeito da satisfação.
+
+56
+00:03:35,243 --> 00:03:41,373
+O intervalo de confiança vai de menos 0,136 a menos 0,012.
+
+57
+00:03:41,973 --> 00:03:44,353
+O zero ficou de fora, mas por pouco.
+
+58
+00:03:44,953 --> 00:03:47,323
+Existe moderação, e ela é modesta.
+
+59
+00:03:48,640 --> 00:03:52,860
+Menos 0,071 não diz muito para quem não é da área.
+
+60
+00:03:53,460 --> 00:03:54,770
+O gráfico diz.
+
+61
+00:03:55,370 --> 00:03:58,350
+São três retas, uma para cada tipo de cliente.
+
+62
+00:03:58,950 --> 00:04:02,390
+Quanto mais inclinada, maior o efeito da satisfação.
+
+63
+00:04:02,990 --> 00:04:09,560
+Para quem acha fácil trocar, um desvio-padrão abaixo da média, o efeito é 0,538.
+
+64
+00:04:10,160 --> 00:04:13,700
+Para quem está na média, 0,466.
+
+65
+00:04:14,300 --> 00:04:18,370
+Para quem acha difícil trocar, 0,395.
+
+66
+00:04:18,970 --> 00:04:24,780
+A conta é simples: 0,466, mais ou menos 0,071.
+
+67
+00:04:25,380 --> 00:04:28,190
+Em todos os grupos a satisfação importa.
+
+68
+00:04:28,790 --> 00:04:32,140
+Mas importa mais para quem está livre para ir embora.
+
+69
+00:04:33,457 --> 00:04:36,977
+O f² da interação é 0,014.
+
+70
+00:04:37,577 --> 00:04:40,227
+Pelos cortes comuns, seria menor que pequeno.
+
+71
+00:04:40,827 --> 00:04:49,494
+Mas interações são naturalmente pequenas, e têm cortes próprios: 0,005 pequeno, 0,01
+
+72
+00:04:49,494 --> 00:04:51,557
+médio, 0,025 grande.
+
+73
+00:04:52,157 --> 00:04:53,927
+Então o nosso é médio.
+
+74
+00:04:55,233 --> 00:04:57,533
+Um detalhe que derruba muita gente.
+
+75
+00:04:58,133 --> 00:05:03,213
+Antes, a seta de satisfação para lealdade era 0,504.
+
+76
+00:05:03,813 --> 00:05:06,463
+Agora é 0,466.
+
+77
+00:05:07,063 --> 00:05:09,133
+Ela não é mais o efeito geral.
+
+78
+00:05:09,733 --> 00:05:12,763
+É o efeito para quem tem custo de troca médio.
+
+79
+00:05:13,363 --> 00:05:17,583
+Por isso, para testar o efeito principal, use o modelo sem a moderação.
+
+80
+00:05:18,183 --> 00:05:21,143
+E use o modelo com ela para testar a moderação.
+
+81
+00:05:22,483 --> 00:05:24,213
+Nem tudo ficou verde.
+
+82
+00:05:24,813 --> 00:05:31,743
+O HTMT entre competência e custo de troca é 0,850, bem em cima do limite.
+
+83
+00:05:32,343 --> 00:05:38,553
+No intervalo de 95%, que é o que está na tela, o teto é 0,909.
+
+84
+00:05:39,153 --> 00:05:47,672
+E no de 90%, que vimos ser o mais adequado para o HTMT, o teto é 0,900, ainda acima
+
+85
+00:05:47,672 --> 00:05:48,493
+de 0,85.
+
+86
+00:05:49,093 --> 00:05:53,513
+Ou seja, nesta amostra, as pessoas não separam bem as duas ideias.
+
+87
+00:05:54,113 --> 00:05:58,873
+Em um artigo, eu relataria isso como limitação e discutiria as perguntas.
+
+88
+00:05:59,473 --> 00:06:04,501
+Acrescentar um constructo exige revisar a régua de novo, e às vezes aparece um
+
+89
+00:06:04,501 --> 00:06:05,403
+problema novo.
+
+90
+00:06:06,747 --> 00:06:08,457
+Agora um caso oposto.
+
+91
+00:06:09,057 --> 00:06:14,315
+A hipótese: a qualidade do produto pesa mais na intenção de compra quando a pessoa
+
+92
+00:06:14,315 --> 00:06:16,367
+acha o influenciador competente.
+
+93
+00:06:16,967 --> 00:06:22,367
+A interação é 0,047, com p de 0,292.
+
+94
+00:06:22,967 --> 00:06:29,087
+O intervalo vai de menos 0,038 a mais 0,134 e inclui o zero.
+
+95
+00:06:29,687 --> 00:06:31,287
+Não encontramos apoio.
+
+96
+00:06:31,887 --> 00:06:41,277
+E olhe a armadilha: as inclinações parecem crescer, de 0,063 para 0,109 e 0,156.
+
+97
+00:06:41,877 --> 00:06:45,287
+Se eu mostrasse só o gráfico, pareceria uma bela história.
+
+98
+00:06:45,887 --> 00:06:49,367
+Mas a diferença entre as retas pode ser só acaso.
+
+99
+00:06:49,967 --> 00:06:52,317
+Primeiro o teste, depois o gráfico.
+
+100
+00:06:52,917 --> 00:06:54,327
+Nunca ao contrário.
+
+101
+00:06:55,635 --> 00:06:56,685
+Para guardar.
+
+102
+00:06:57,285 --> 00:06:59,025
+Moderação é "depende".
+
+103
+00:06:59,625 --> 00:07:01,865
+Arraste do moderador até a seta.
+
+104
+00:07:02,465 --> 00:07:05,795
+Quem decide é o termo de interação, no bootstrapping.
+
+105
+00:07:06,395 --> 00:07:09,425
+E quem explica é o gráfico com os três níveis.
+
+106
+00:07:10,025 --> 00:07:15,307
+No próximo vídeo: como guardar tudo isso, levar para outro computador e entregar um
+
+107
+00:07:15,307 --> 00:07:17,725
+documento com cada passo que você deu.

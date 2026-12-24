@@ -1,0 +1,395 @@
+1
+00:00:00,300 --> 00:00:02,680
+Why does a customer stay loyal to a company?
+
+2
+00:00:03,280 --> 00:00:05,020
+Because they find the company competent?
+
+3
+00:00:05,620 --> 00:00:06,550
+Because they like it?
+
+4
+00:00:07,150 --> 00:00:08,720
+Or because they are satisfied?
+
+5
+00:00:09,320 --> 00:00:12,450
+And if it is a bit of everything, how much does each part weigh?
+
+6
+00:00:13,050 --> 00:00:15,890
+Notice that none of these ideas can be measured with a ruler.
+
+7
+00:00:16,390 --> 00:00:19,100
+There is no device that reads "liking equals seven".
+
+8
+00:00:19,600 --> 00:00:20,960
+What you can do is ask.
+
+9
+00:00:21,460 --> 00:00:25,596
+And this is where partial least squares structural equation modeling comes in:
+
+10
+00:00:25,596 --> 00:00:26,020
+PLS-SEM.
+
+11
+00:00:26,520 --> 00:00:30,570
+In this video you will see the tool from end to end, with a ready-made example.
+
+12
+00:00:31,070 --> 00:00:34,220
+You don't need to know statistics, and you don't need to install anything.
+
+13
+00:00:35,448 --> 00:00:40,120
+This is the best-known example in the field: 344 mobile phone customers answering
+
+14
+00:00:40,120 --> 00:00:41,908
+questions about their provider.
+
+15
+00:00:42,408 --> 00:00:46,128
+Each ellipse is a construct: an idea you cannot measure directly.
+
+16
+00:00:46,628 --> 00:00:48,838
+LIKE is how much the person likes the company.
+
+17
+00:00:49,338 --> 00:00:51,838
+COMP is how competent they think the company is.
+
+18
+00:00:52,338 --> 00:00:55,768
+CUSA is satisfaction, and CUSL is loyalty.
+
+19
+00:00:56,268 --> 00:00:59,738
+Each rectangle is an indicator: one question from the survey.
+
+20
+00:01:00,238 --> 00:01:04,273
+To measure how much people like the company, the researchers asked three things:
+
+21
+00:01:04,273 --> 00:01:08,359
+whether they identify with this company more than with others, whether they would
+
+22
+00:01:08,359 --> 00:01:12,444
+regret it if the company no longer existed, and whether they see it as a likeable
+
+23
+00:01:12,444 --> 00:01:12,848
+company.
+
+24
+00:01:13,348 --> 00:01:14,318
+Think of a fever.
+
+25
+00:01:14,818 --> 00:01:19,286
+You cannot see the infection, but you can see the temperature, the body aches and
+
+26
+00:01:19,286 --> 00:01:20,058
+the tiredness.
+
+27
+00:01:20,558 --> 00:01:22,258
+The infection is the construct.
+
+28
+00:01:22,758 --> 00:01:24,438
+The symptoms are the indicators.
+
+29
+00:01:25,644 --> 00:01:28,144
+Each arrow is one of the researcher's hypotheses.
+
+30
+00:01:28,644 --> 00:01:33,224
+This one says: the more customers like the company, the more satisfied they are.
+
+31
+00:01:33,724 --> 00:01:35,974
+The number on the arrow is the path coefficient.
+
+32
+00:01:36,474 --> 00:01:39,044
+It usually lies between minus 1 and plus 1.
+
+33
+00:01:39,544 --> 00:01:42,114
+Near zero, there is almost no effect.
+
+34
+00:01:42,614 --> 00:01:44,784
+The further from zero, the stronger.
+
+35
+00:01:45,284 --> 00:01:48,494
+From LIKE to CUSA the coefficient is 0.424.
+
+36
+00:01:48,994 --> 00:01:52,114
+From COMP to CUSA it is 0.162.
+
+37
+00:01:52,614 --> 00:01:56,844
+So, for satisfaction, liking the company weighs more than finding it competent.
+
+38
+00:01:57,344 --> 00:02:02,733
+More precisely: when LIKE goes up by one standard deviation, satisfaction tends to
+
+39
+00:02:02,733 --> 00:02:06,544
+go up by 0.424 standard deviations, holding COMP constant.
+
+40
+00:02:07,044 --> 00:02:11,364
+A standard deviation is the typical distance between one person and the average.
+
+41
+00:02:11,864 --> 00:02:15,304
+Using this unit lets you compare questions asked on different scales.
+
+42
+00:02:16,533 --> 00:02:19,523
+Inside the ellipses that receive arrows you see the R².
+
+43
+00:02:20,023 --> 00:02:23,643
+It tells you what share of the differences between people the model can explain.
+
+44
+00:02:24,143 --> 00:02:27,303
+Some customers are very loyal, others hardly at all.
+
+45
+00:02:27,803 --> 00:02:30,853
+The R² of loyalty is 0.562.
+
+46
+00:02:31,353 --> 00:02:36,198
+That means 56.2% of those differences go along with what the model measures:
+
+47
+00:02:36,198 --> 00:02:38,493
+competence, liking and satisfaction.
+
+48
+00:02:38,993 --> 00:02:43,183
+The rest comes from things that are not here, such as price, coverage or habit.
+
+49
+00:02:43,683 --> 00:02:48,943
+For satisfaction, the R² is 0.295, or 29.5%.
+
+50
+00:02:49,443 --> 00:02:51,143
+That is not a flaw in the study.
+
+51
+00:02:51,643 --> 00:02:55,433
+It is a sign that there is more behind satisfaction than these two ideas.
+
+52
+00:02:56,690 --> 00:03:00,748
+The tool always follows four steps, and the footer shows which one you are in and
+
+53
+00:03:00,748 --> 00:03:01,700
+what is left to do.
+
+54
+00:03:02,200 --> 00:03:03,390
+Step 1, Data.
+
+55
+00:03:03,890 --> 00:03:05,000
+This is your spreadsheet.
+
+56
+00:03:05,500 --> 00:03:08,270
+Each row is a person and each column is a question.
+
+57
+00:03:08,770 --> 00:03:12,220
+Here we have 344 rows and 41 columns.
+
+58
+00:03:12,720 --> 00:03:16,573
+This is the screen where you find out that someone typed 55 where it should have
+
+59
+00:03:16,573 --> 00:03:16,910
+been 5.
+
+60
+00:03:18,540 --> 00:03:19,950
+Step 2, Model.
+
+61
+00:03:20,450 --> 00:03:22,020
+This is where you draw your theory.
+
+62
+00:03:22,520 --> 00:03:25,840
+The numbers on the drawing update by themselves with every change.
+
+63
+00:03:26,340 --> 00:03:27,950
+Step 3, Calculate.
+
+64
+00:03:28,450 --> 00:03:30,220
+What does the program do at this point?
+
+65
+00:03:30,820 --> 00:03:34,900
+It combines the questions of each construct into a single score for each person.
+
+66
+00:03:35,400 --> 00:03:38,300
+It is an average in which some questions weigh more than others.
+
+67
+00:03:38,800 --> 00:03:42,750
+Then it adjusts those weights, again and again, until they stop changing.
+
+68
+00:03:43,250 --> 00:03:45,410
+In this example, 4 rounds were enough.
+
+69
+00:03:45,910 --> 00:03:49,852
+These rounds are called iterations, and when the weights stop changing we say the
+
+70
+00:03:49,852 --> 00:03:51,020
+algorithm has converged.
+
+71
+00:03:51,520 --> 00:03:54,310
+With the scores ready, it calculates every arrow.
+
+72
+00:03:54,810 --> 00:03:56,310
+That is the heart of the method.
+
+73
+00:03:57,530 --> 00:03:59,110
+Step 4, Interpret.
+
+74
+00:03:59,610 --> 00:04:04,050
+The report opens with a summary: what the model explains, and a list of checks.
+
+75
+00:04:04,550 --> 00:04:06,620
+Here, every criterion was met.
+
+76
+00:04:07,120 --> 00:04:11,170
+Each table tells you whether a number is met, needs attention or is not met.
+
+77
+00:04:11,670 --> 00:04:16,008
+And below it is the criterion, with the book and the page, so you can cite it in
+
+78
+00:04:16,008 --> 00:04:16,550
+your work.
+
+79
+00:04:17,050 --> 00:04:19,960
+When there is something to do, a box also tells you what.
+
+80
+00:04:21,177 --> 00:04:23,207
+One important question is still open.
+
+81
+00:04:23,707 --> 00:04:26,817
+These numbers came from these 344 customers.
+
+82
+00:04:27,317 --> 00:04:32,107
+If I interviewed another 344, would I find something similar, or was this luck?
+
+83
+00:04:32,707 --> 00:04:36,117
+The answer comes from bootstrapping, which has a video of its own.
+
+84
+00:04:36,617 --> 00:04:41,064
+And there is also PLSpredict, which tests whether the model can predict people it
+
+85
+00:04:41,064 --> 00:04:41,887
+has never seen.
+
+86
+00:04:42,387 --> 00:04:44,027
+Both are in the Calculate menu.
+
+87
+00:04:45,233 --> 00:04:49,203
+An important point for anyone doing research: the data stay in your browser.
+
+88
+00:04:49,703 --> 00:04:53,953
+The calculation happens on your computer, and your spreadsheet is not sent anywhere.
+
+89
+00:04:54,453 --> 00:04:58,471
+For that same reason, to take your work to another computer you need to export the
+
+90
+00:04:58,471 --> 00:04:58,863
+project.
+
+91
+00:04:59,363 --> 00:05:00,813
+There is a video about that.
+
+92
+00:05:01,313 --> 00:05:02,633
+So, where do you start?
+
+93
+00:05:03,233 --> 00:05:07,603
+If you want to learn by drawing, click Tutorial: it follows every click with you.
+
+94
+00:05:08,103 --> 00:05:10,833
+If you already have your spreadsheet, click Use my data.
+
+95
+00:05:11,333 --> 00:05:15,923
+And if you are coming from SmartPLS, the Help menu shows where each command lives.
+
+96
+00:05:17,566 --> 00:05:22,409
+To remember: an ellipse is an idea, a rectangle is a question, an arrow is a
+
+97
+00:05:22,409 --> 00:05:26,296
+hypothesis, and the R² tells you how much the model explains.
+
+98
+00:05:26,796 --> 00:05:29,646
+Data, model, calculate, interpret.
+
+99
+00:05:30,146 --> 00:05:34,236
+In the next video, we take the first step: importing and checking the data.

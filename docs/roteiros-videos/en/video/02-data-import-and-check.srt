@@ -1,0 +1,443 @@
+1
+00:00:00,300 --> 00:00:02,960
+The calculation will never complain about bad data.
+
+2
+00:00:03,460 --> 00:00:07,269
+If you hand it an absurd number, it gives you back a result with three decimal
+
+3
+00:00:07,269 --> 00:00:08,930
+places that looks perfectly right.
+
+4
+00:00:09,430 --> 00:00:11,380
+The one who has to be suspicious is you.
+
+5
+00:00:11,880 --> 00:00:14,050
+Today I will show you how to import your spreadsheet.
+
+6
+00:00:14,550 --> 00:00:19,210
+Then I will ruin the data on purpose, twice, so you can see how much damage it does.
+
+7
+00:00:20,411 --> 00:00:25,275
+The rule is simple: one row per person, one column per question, and the name of the
+
+8
+00:00:25,275 --> 00:00:26,781
+question in the first row.
+
+9
+00:00:27,281 --> 00:00:29,451
+Short names with the same beginning work best.
+
+10
+00:00:29,951 --> 00:00:34,161
+Here, comp_1, comp_2 and comp_3 measure the same idea.
+
+11
+00:00:34,661 --> 00:00:37,651
+The tool uses that beginning to build the constructs by itself.
+
+12
+00:00:38,151 --> 00:00:42,695
+Keep one column for each question, with no columns of averages mixed in and no total
+
+13
+00:00:42,695 --> 00:00:43,561
+rows at the end.
+
+14
+00:00:44,061 --> 00:00:49,141
+You can use CSV, TXT, TSV and XLSX files.
+
+15
+00:00:49,641 --> 00:00:56,301
+If yours is in the old XLS format or in SPSS format, save it as CSV or XLSX first.
+
+16
+00:00:57,504 --> 00:00:59,614
+I click Use my data and choose the file.
+
+17
+00:01:00,114 --> 00:01:06,229
+Before importing, the tool shows what it understood: 344 cases, 41 columns, all
+
+18
+00:01:06,229 --> 00:01:08,784
+numeric, separated by semicolons.
+
+19
+00:01:09,284 --> 00:01:10,764
+Read that line carefully.
+
+20
+00:01:11,264 --> 00:01:17,194
+If you interviewed 344 people and you see 345 cases, there is one row too many.
+
+21
+00:01:17,694 --> 00:01:21,811
+If a rating question shows up as text, someone typed a word where a number should
+
+22
+00:01:21,811 --> 00:01:21,964
+be.
+
+23
+00:01:23,166 --> 00:01:24,436
+Now, this field.
+
+24
+00:01:24,936 --> 00:01:26,636
+Many people leave questions blank.
+
+25
+00:01:27,136 --> 00:01:31,906
+Some survey programs mark the blank with an impossible number, such as minus 99.
+
+26
+00:01:32,406 --> 00:01:35,606
+It is a convention: minus 99 means "no answer".
+
+27
+00:01:36,106 --> 00:01:40,036
+The tool recognized the minus 99 and suggested treating it as missing.
+
+28
+00:01:40,536 --> 00:01:41,916
+I confirm and import.
+
+29
+00:01:42,416 --> 00:01:45,986
+There are 11 missing answers, 0.1% of the total.
+
+30
+00:01:46,496 --> 00:01:47,636
+That is very little.
+
+31
+00:01:48,136 --> 00:01:49,426
+And what happens to them?
+
+32
+00:01:50,026 --> 00:01:54,216
+By default, the tool replaces each missing answer with the mean of that question.
+
+33
+00:01:54,716 --> 00:01:58,657
+The book by Hair and colleagues accepts this when less than 5% of the answers to a
+
+34
+00:01:58,657 --> 00:01:59,666
+question are missing.
+
+35
+00:02:00,166 --> 00:02:02,536
+Above that, the column is highlighted here.
+
+36
+00:02:03,747 --> 00:02:06,657
+I will open the example that already has the model drawn.
+
+37
+00:02:07,157 --> 00:02:14,494
+Keep these numbers in mind: the R² of satisfaction is 0.295, and that of loyalty,
+
+38
+00:02:14,494 --> 00:02:15,037
+0.562.
+
+39
+00:02:15,537 --> 00:02:19,757
+Now I will delete the code minus 99, as if I had forgotten about it.
+
+40
+00:02:20,257 --> 00:02:25,629
+The tool now believes that 11 answers really are minus 99, on a scale that goes from
+
+41
+00:02:25,629 --> 00:02:26,077
+1 to 7.
+
+42
+00:02:26,577 --> 00:02:27,547
+Look at the model.
+
+43
+00:02:28,047 --> 00:02:33,047
+The R² of satisfaction dropped from 0.295 to 0.015.
+
+44
+00:02:33,547 --> 00:02:40,027
+The path from LIKE to satisfaction, which was 0.424, became minus 0.047: even the
+
+45
+00:02:40,027 --> 00:02:41,067
+sign changed.
+
+46
+00:02:41,567 --> 00:02:47,547
+And the loading of cusl_1, which tells whether this question moves together with
+
+47
+00:02:47,547 --> 00:02:50,537
+loyalty, went from 0.833 to minus 0.002.
+
+48
+00:02:51,037 --> 00:02:53,787
+That is 11 cells out of more than 14 thousand.
+
+49
+00:02:54,287 --> 00:02:58,197
+They destroyed the conclusion of the study, and no error message appeared.
+
+50
+00:02:59,436 --> 00:03:01,226
+How would you notice this on your own?
+
+51
+00:03:01,826 --> 00:03:03,406
+With the table of statistics.
+
+52
+00:03:03,906 --> 00:03:06,966
+Always start with two columns: minimum and maximum.
+
+53
+00:03:07,466 --> 00:03:11,556
+If the scale goes from 1 to 7, nothing can be below 1 or above 7.
+
+54
+00:03:12,056 --> 00:03:14,036
+Here the minimum is minus 99.
+
+55
+00:03:14,536 --> 00:03:15,676
+There, we found it.
+
+56
+00:03:16,176 --> 00:03:21,946
+The standard deviation is shouting too: 9.812 on a scale from 1 to 7 is impossible.
+
+57
+00:03:22,446 --> 00:03:25,226
+It measures how far answers usually fall from the mean.
+
+58
+00:03:25,726 --> 00:03:31,926
+I put the minus 99 back in the field, and everything returns: a mean of 5.129, a
+
+59
+00:03:31,926 --> 00:03:34,096
+standard deviation of 1.515.
+
+60
+00:03:35,307 --> 00:03:37,027
+Quickly, the rest of the table.
+
+61
+00:03:37,527 --> 00:03:39,267
+Valid is how many people answered.
+
+62
+00:03:39,767 --> 00:03:41,047
+The mean you already know.
+
+63
+00:03:41,547 --> 00:03:45,537
+The median is the answer of the person right in the middle of the line, when we sort
+
+64
+00:03:45,537 --> 00:03:47,057
+everyone from lowest to highest.
+
+65
+00:03:47,557 --> 00:03:50,517
+Skewness shows whether the answers pile up on one side.
+
+66
+00:03:51,017 --> 00:03:54,267
+For example, when almost everyone marks 6 or 7.
+
+67
+00:03:54,767 --> 00:03:59,734
+Excess kurtosis shows whether there are very extreme answers, or very concentrated
+
+68
+00:03:59,734 --> 00:04:00,037
+ones.
+
+69
+00:04:00,537 --> 00:04:03,467
+Values beyond plus 2 or minus 2 are highlighted.
+
+70
+00:04:03,967 --> 00:04:08,834
+PLS-SEM does not require the data to follow the normal curve, so a highlight here
+
+71
+00:04:08,834 --> 00:04:10,457
+does not stop the analysis.
+
+72
+00:04:10,957 --> 00:04:13,187
+It asks you to look at the column and report it.
+
+73
+00:04:14,433 --> 00:04:15,433
+Second test.
+
+74
+00:04:15,933 --> 00:04:19,183
+In the Cases tab I see the whole spreadsheet and can correct values.
+
+75
+00:04:19,683 --> 00:04:24,737
+I will do the opposite: the first customer answered 4 in comp_1, and I will type 55,
+
+76
+00:04:24,737 --> 00:04:26,963
+like someone who bumped the keyboard.
+
+77
+00:04:27,463 --> 00:04:30,293
+The little orange bar marks that this value was changed.
+
+78
+00:04:30,793 --> 00:04:33,503
+If I hover over it, it shows the imported value.
+
+79
+00:04:34,003 --> 00:04:40,052
+In the model, a single wrong number, from a single person, made the loading of
+
+80
+00:04:40,052 --> 00:04:46,411
+comp_1 fall from 0.858 to 0.511, and the effect of competence on satisfaction fall
+
+81
+00:04:46,411 --> 00:04:49,203
+from 0.162 to 0.073: less than half.
+
+82
+00:04:50,426 --> 00:04:53,166
+Control Z, and everything is back to normal.
+
+83
+00:04:53,666 --> 00:04:56,326
+The original file on your computer is never changed.
+
+84
+00:04:56,826 --> 00:05:01,393
+A word on method: only correct a value when you have a way of knowing the right one,
+
+85
+00:05:01,393 --> 00:05:04,166
+for example, by looking at the paper questionnaire.
+
+86
+00:05:04,666 --> 00:05:06,336
+If you don't, clear the cell.
+
+87
+00:05:06,836 --> 00:05:08,256
+Empty counts as missing.
+
+88
+00:05:08,756 --> 00:05:12,729
+Changing a value because it "spoils the result" is not correction, it is
+
+89
+00:05:12,729 --> 00:05:13,446
+manipulation.
+
+90
+00:05:14,683 --> 00:05:17,333
+What if I don't want to replace missing answers with the mean?
+
+91
+00:05:17,933 --> 00:05:20,163
+The alternative is to leave the whole person out.
+
+92
+00:05:20,663 --> 00:05:22,753
+In Algorithm options I can change that.
+
+93
+00:05:23,253 --> 00:05:31,500
+In this model, 336 of the 344 customers remain, and the R² of satisfaction goes from
+
+94
+00:05:31,500 --> 00:05:32,973
+0.295 to 0.296.
+
+95
+00:05:33,473 --> 00:05:36,933
+Practically nothing changed, because very few answers were missing.
+
+96
+00:05:37,433 --> 00:05:41,433
+When the choice does not change the conclusion, great, say so in your text.
+
+97
+00:05:41,933 --> 00:05:46,233
+When it does, the problem is not the option: there are too many missing answers.
+
+98
+00:05:46,733 --> 00:05:48,113
+I will leave it at the default.
+
+99
+00:05:50,781 --> 00:05:52,441
+Did more questionnaires arrive?
+
+100
+00:05:53,041 --> 00:05:54,231
+Use Replace data.
+
+101
+00:05:54,731 --> 00:05:58,191
+The drawing stays, and the tool recalculates with the new file.
+
+102
+00:05:58,691 --> 00:06:00,601
+The columns need to have the same names.
+
+103
+00:06:01,101 --> 00:06:04,041
+If one that the model uses is missing, you are warned.
+
+104
+00:06:05,293 --> 00:06:07,863
+Before leaving this screen, five questions.
+
+105
+00:06:08,363 --> 00:06:11,183
+One: is the number of cases what I expected?
+
+106
+00:06:11,783 --> 00:06:13,773
+Two: are the columns numeric?
+
+107
+00:06:14,373 --> 00:06:17,113
+Three: were the missing value codes declared?
+
+108
+00:06:17,713 --> 00:06:20,623
+Four: do minimum and maximum respect the scale?
+
+109
+00:06:21,223 --> 00:06:24,363
+Five: does any column have more than 5% missing?
+
+110
+00:06:24,963 --> 00:06:27,393
+Five good answers, and you can draw the model.
+
+111
+00:06:27,893 --> 00:06:29,243
+That is the next video.

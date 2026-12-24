@@ -1,0 +1,331 @@
+1
+00:00:00,300 --> 00:00:02,650
+I reloaded the page and nothing was lost.
+
+2
+00:00:03,150 --> 00:00:05,900
+The tool saves by itself, with every change.
+
+3
+00:00:06,400 --> 00:00:07,500
+But where does it save?
+
+4
+00:00:08,100 --> 00:00:10,040
+In this browser, on this computer.
+
+5
+00:00:10,540 --> 00:00:12,570
+There is no account, and no cloud.
+
+6
+00:00:13,070 --> 00:00:15,480
+That is great for the privacy of your respondents.
+
+7
+00:00:15,980 --> 00:00:20,310
+But there is another side: if you clear your browser data or change machines, the
+
+8
+00:00:20,310 --> 00:00:21,860
+project does not go with you.
+
+9
+00:00:22,360 --> 00:00:24,260
+The one in charge of the backup is you.
+
+10
+00:00:25,465 --> 00:00:27,295
+In Export, Whole project.
+
+11
+00:00:27,795 --> 00:00:33,396
+The dot plsweb file carries everything: data, drawing, results, R code and the
+
+12
+00:00:33,396 --> 00:00:34,545
+record of steps.
+
+13
+00:00:35,045 --> 00:00:36,825
+The shortcut is Control S.
+
+14
+00:00:37,325 --> 00:00:41,205
+Make it a habit: at the end of each day, a copy in a safe place.
+
+15
+00:00:41,705 --> 00:00:44,505
+Remember that your respondents' data go inside the file.
+
+16
+00:00:45,005 --> 00:00:48,811
+Treat it as carefully as the spreadsheet, and follow what your ethics committee
+
+17
+00:00:48,811 --> 00:00:49,245
+approved.
+
+18
+00:00:50,494 --> 00:00:53,234
+On the other computer, Import, Whole project.
+
+19
+00:00:55,734 --> 00:00:59,494
+The screen comes back as it was, with the results already calculated.
+
+20
+00:00:59,994 --> 00:01:04,003
+You can also send this file to your supervisor, who opens it and sees exactly what
+
+21
+00:01:04,003 --> 00:01:04,394
+you saw.
+
+22
+00:01:04,894 --> 00:01:09,020
+And what if I import it on the same computer, where the project already exists and
+
+23
+00:01:09,020 --> 00:01:09,624
+has changed?
+
+24
+00:01:11,824 --> 00:01:14,484
+The tool opens it as a copy, with another name.
+
+25
+00:01:14,984 --> 00:01:16,694
+It does not erase what is there.
+
+26
+00:01:17,906 --> 00:01:19,856
+The same menu has smaller outputs.
+
+27
+00:01:20,356 --> 00:01:22,936
+Excel and HTML carry the whole report.
+
+28
+00:01:23,436 --> 00:01:28,966
+SVG and PNG carry the figure of the model: use SVG when the journal asks for an
+
+29
+00:01:28,966 --> 00:01:33,866
+image that stays sharp when enlarged, and PNG to paste into your text.
+
+30
+00:01:34,366 --> 00:01:37,226
+Construct scores are each person's score on each ellipse.
+
+31
+00:01:37,726 --> 00:01:42,036
+They are useful for other analyses, such as comparing groups in another program.
+
+32
+00:01:42,536 --> 00:01:44,476
+And R code is for the next video.
+
+33
+00:01:45,677 --> 00:01:50,063
+Now, a question from a thesis committee: what did you do between the spreadsheet and
+
+34
+00:01:50,063 --> 00:01:50,637
+this table?
+
+35
+00:01:51,237 --> 00:01:52,737
+Did you remove any question?
+
+36
+00:01:53,337 --> 00:01:54,247
+In what order?
+
+37
+00:01:54,847 --> 00:01:56,617
+How did you treat missing answers?
+
+38
+00:01:57,217 --> 00:01:59,517
+Six months later, nobody remembers.
+
+39
+00:02:00,027 --> 00:02:03,197
+And without that, another researcher cannot repeat your work.
+
+40
+00:02:03,697 --> 00:02:06,337
+Repeating is what separates a result from an opinion.
+
+41
+00:02:06,837 --> 00:02:09,597
+That is why the tool writes down every step while you work.
+
+42
+00:02:10,827 --> 00:02:12,637
+Export, Execution steps.
+
+43
+00:02:13,137 --> 00:02:18,007
+The Steps tab has the stages of the analysis, in the order they happened, with date,
+
+44
+00:02:18,007 --> 00:02:19,457
+time and a short summary.
+
+45
+00:02:19,957 --> 00:02:26,893
+For example: "Explains 29.5% of the variance of CUSA and 56.2% of the variance of
+
+46
+00:02:26,893 --> 00:02:27,407
+CUSL".
+
+47
+00:02:27,907 --> 00:02:31,157
+The Complete record has every action, even the small ones.
+
+48
+00:02:31,657 --> 00:02:33,337
+That includes going back and forth.
+
+49
+00:02:33,837 --> 00:02:36,597
+If you tried something and went back, the record shows it.
+
+50
+00:02:37,097 --> 00:02:41,577
+It is not a snitch: it is your defense, because it proves that nothing was hidden.
+
+51
+00:02:42,810 --> 00:02:48,240
+I fill in the cover: institution, program, author, title, city and year.
+
+52
+00:02:48,740 --> 00:02:50,730
+Whatever is left blank does not appear.
+
+53
+00:02:51,230 --> 00:02:53,710
+And the tool remembers these details in this project.
+
+54
+00:02:54,922 --> 00:02:57,712
+PDF to hand in, ODT to edit.
+
+55
+00:02:58,212 --> 00:03:02,256
+The ODT opens in LibreOffice, and you can complete the text with your own
+
+56
+00:03:02,256 --> 00:03:03,142
+interpretations.
+
+57
+00:03:04,342 --> 00:03:05,262
+Let's leaf through it.
+
+58
+00:03:05,762 --> 00:03:11,492
+Cover, abstract, contents and introduction, in the ABNT format, the Brazilian
+
+59
+00:03:11,492 --> 00:03:12,832
+academic standard.
+
+60
+00:03:13,332 --> 00:03:18,073
+Then, each step brings three things: what it solves, why it is carried out and what
+
+61
+00:03:18,073 --> 00:03:20,472
+you did, with the tables from that moment.
+
+62
+00:03:20,972 --> 00:03:24,492
+This point is important: the numbers are the ones from when you ran the step.
+
+63
+00:03:24,992 --> 00:03:29,221
+If you changed the model later, the document shows the before and the after, in the
+
+64
+00:03:29,221 --> 00:03:29,832
+right order.
+
+65
+00:03:30,332 --> 00:03:34,661
+At the end are the page on how to cite the tool, the references, the chronological
+
+66
+00:03:34,661 --> 00:03:35,822
+record and the R code.
+
+67
+00:03:37,025 --> 00:03:38,135
+A frank warning.
+
+68
+00:03:38,635 --> 00:03:40,825
+This document describes the execution.
+
+69
+00:03:41,325 --> 00:03:42,925
+It does not write your discussion.
+
+70
+00:03:43,425 --> 00:03:47,696
+It does not know why your hypothesis makes sense, or what the result means for your
+
+71
+00:03:47,696 --> 00:03:48,005
+field.
+
+72
+00:03:48,505 --> 00:03:52,967
+Use it as an appendix, as supplementary material or as a basis for the methods
+
+73
+00:03:52,967 --> 00:03:53,425
+chapter.
+
+74
+00:03:53,925 --> 00:03:55,865
+The interpretation is still yours.
+
+75
+00:03:56,365 --> 00:03:58,295
+And read everything before handing it in.
+
+76
+00:03:59,534 --> 00:04:04,585
+A suggested folder for each article: the original data, untouched; the plsweb
+
+77
+00:04:04,585 --> 00:04:09,374
+project, with the date in its name; the PDF of the steps; and the R code.
+
+78
+00:04:09,874 --> 00:04:13,024
+With these four items, anyone can redo your analysis.
+
+79
+00:04:14,250 --> 00:04:15,010
+To remember.
+
+80
+00:04:15,510 --> 00:04:18,210
+The browser saves by itself, but only there.
+
+81
+00:04:18,710 --> 00:04:21,490
+The dot plsweb file carries everything.
+
+82
+00:04:21,990 --> 00:04:25,250
+And the execution steps tell, in order, what you did.
+
+83
+00:04:25,750 --> 00:04:29,360
+In the last video of the series: using R to check and to go further.

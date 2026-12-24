@@ -29,8 +29,26 @@ dist-ssr/
 
 # Environment
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
+
+# Senhas, chaves e tokens
+.dev.vars*
+.wrangler/
+.npmrc
+.netrc
+.Renviron
+rclone.conf
+credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Índice de código local
+.codegraph/
 
 # Logs
 logs/

@@ -1,0 +1,13 @@
+0:00 Explicar não é prever
+0:46 Como ele faz isso sem dados novos
+1:31 Diferença para o bootstrapping
+1:48 Configurar e rodar
+2:16 Q²predict: ganha do palpite mais preguiçoso?
+3:01 RMSE: de quanto é o erro
+3:29 O rival de verdade: o modelo linear
+4:06 O veredito
+4:33 E a satisfação, com "nenhum"?
+5:10 Antecedentes diretos ou mais remotos
+5:43 Um segundo exemplo: influenciadores
+6:35 Se o resultado for ruim
+7:01 Resumo

@@ -1,0 +1,12 @@
+0:00 Why check before calculating
+0:20 What the spreadsheet should look like
+0:57 Import
+1:22 The missing value code
+2:03 First damage: forgetting to declare −99
+2:59 How the statistics give the problem away
+3:35 The other columns of the table
+4:14 Second damage: a typing error
+4:50 Undo, and correct for real
+5:14 Mean, or leave the person out?
+5:50 Replace the file without losing the drawing
+6:04 Checklist

@@ -1,0 +1,17 @@
+0:00 O problema: e se fosse outra amostra?
+0:48 A ideia, com bolinhas
+1:36 Por que isso funciona
+2:26 Configurar
+3:16 Rodar
+3:34 Ler a tabela, coluna por coluna
+4:42 O que o valor-p não é
+5:13 O intervalo de confiança
+5:53 A hipótese que não passou
+6:30 As hipóteses no desenho
+6:51 Mediação
+8:32 A mesma semente, a mesma resposta
+9:24 O HTMT, agora com intervalo
+10:13 Os pesos dos formativos
+10:58 Quando o resultado fica em cima do muro
+11:45 Se você mudar algo depois
+11:57 Resumo

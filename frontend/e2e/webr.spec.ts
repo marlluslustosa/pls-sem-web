@@ -36,6 +36,23 @@ test('console R: dados, modelo, erro e modelo trazido do código', async ({ app 
   await expect(app.locator('.canvas')).toContainText('R² 0,')
 })
 
+test('console R com a tela vazia: o código inicial trata o −99 como ausente', async ({ app }) => {
+  await app.getByRole('button', { name: 'Tutorial', exact: true }).click()
+  await app.getByRole('button', { name: 'Sair do tutorial' }).click()
+  await app.getByRole('menuitem', { name: 'R', exact: true }).click()
+  await app.getByRole('menuitem', { name: /Console R/ }).click()
+  await app.getByRole('button', { name: 'Executar' }).click()
+  await app.getByRole('button', { name: 'Trazer para a tela' }).click({ timeout: 60_000 })
+  await expect(app.locator('.canvas')).toContainText('R² 0,386')
+  // O valor da tela vem dos dados do projeto; o do R precisa ser o mesmo.
+  await app.getByRole('menuitem', { name: 'R', exact: true }).click()
+  await app.getByRole('menuitem', { name: /Console R/ }).click()
+  const code = app.getByLabel('Código R')
+  await code.fill(`${await code.inputValue()}\nround(modelo$rSquared["Rsq", "CUSL"], 3)`)
+  await app.getByRole('button', { name: 'Executar' }).click()
+  await expect(app.locator('.code.output')).toContainText('0.386', { timeout: 60_000 })
+})
+
 test('bootstrap pelo R do navegador dá os mesmos números do núcleo', async ({ app }) => {
   await example(app, 'modelo simples')
   const run = async () => {

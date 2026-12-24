@@ -1,0 +1,12 @@
+0:00 Por que conferir antes de calcular
+0:23 Como a planilha deve estar
+1:03 Importar
+1:34 O código de ausente
+2:24 Primeiro estrago: esquecer de declarar o -99
+3:28 Como a estatística denuncia o problema
+4:08 As outras colunas da tabela
+4:53 Segundo estrago: um erro de digitação
+5:34 Desfazer e corrigir de verdade
+6:01 Média ou excluir a pessoa?
+6:41 Trocar o arquivo sem perder o desenho
+6:58 Lista de conferência

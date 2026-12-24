@@ -1,0 +1,743 @@
+1
+00:00:00,300 --> 00:00:04,981
+The report has many tables, but it follows a single logic: first the ruler, then the
+
+2
+00:00:04,981 --> 00:00:05,650
+measurement.
+
+3
+00:00:06,150 --> 00:00:07,640
+The ruler is the questionnaire.
+
+4
+00:00:08,140 --> 00:00:11,220
+Do the satisfaction questions really measure satisfaction?
+
+5
+00:00:11,820 --> 00:00:15,556
+Only after trusting the ruler does it make sense to ask whether satisfaction
+
+6
+00:00:15,556 --> 00:00:16,490
+influences loyalty.
+
+7
+00:00:16,990 --> 00:00:20,750
+If the ruler is bent, every measurement you take with it is bent too.
+
+8
+00:00:21,250 --> 00:00:24,977
+Books call the first part the measurement model and the second part the structural
+
+9
+00:00:24,977 --> 00:00:25,250
+model.
+
+10
+00:00:26,462 --> 00:00:28,432
+The Summary is the dashboard of the car.
+
+11
+00:00:28,932 --> 00:00:32,362
+It shows how many values were assessed and how many need attention.
+
+12
+00:00:32,862 --> 00:00:34,842
+In this example, everything was met.
+
+13
+00:00:35,342 --> 00:00:38,562
+There are three signs: met, attention and not met.
+
+14
+00:00:39,062 --> 00:00:43,556
+Below each table is the criterion, with the page from the 2021 book by Hair and
+
+15
+00:00:43,556 --> 00:00:44,182
+colleagues.
+
+16
+00:00:44,682 --> 00:00:48,349
+When other authors use different limits, they appear separately, just for
+
+17
+00:00:48,349 --> 00:00:48,902
+comparison.
+
+18
+00:00:50,121 --> 00:00:52,011
+First table: outer loadings.
+
+19
+00:00:52,511 --> 00:00:53,561
+What does it test?
+
+20
+00:00:54,161 --> 00:00:57,161
+Whether each question moves together with the idea it should measure.
+
+21
+00:00:57,661 --> 00:01:00,671
+It is a correlation: the closer to 1, the better.
+
+22
+00:01:01,171 --> 00:01:03,301
+The limit is 0.708.
+
+23
+00:01:03,811 --> 00:01:05,701
+Where does such an odd number come from?
+
+24
+00:01:06,301 --> 00:01:11,581
+From a simple calculation: 0.708 squared is about 0.50.
+
+25
+00:01:12,081 --> 00:01:16,442
+So, from that value up, half or more of the variation in the question comes from the
+
+26
+00:01:16,442 --> 00:01:16,961
+construct.
+
+27
+00:01:17,461 --> 00:01:20,051
+Below it, the question has more noise than signal.
+
+28
+00:01:20,551 --> 00:01:21,701
+Here they all pass.
+
+29
+00:01:22,201 --> 00:01:25,421
+The lowest is comp_2, with 0.798.
+
+30
+00:01:25,921 --> 00:01:30,964
+Between 0.40 and 0.708, don't remove a question automatically: check whether
+
+31
+00:01:30,964 --> 00:01:36,406
+removing it improves reliability or the AVE, and whether the question is essential
+
+32
+00:01:36,406 --> 00:01:37,401
+to the concept.
+
+33
+00:01:37,901 --> 00:01:40,311
+Below 0.40, remove it.
+
+34
+00:01:41,564 --> 00:01:43,714
+Step on the scale three times in a row.
+
+35
+00:01:44,224 --> 00:01:47,854
+If it reads 70, 70 and 71, it is reliable.
+
+36
+00:01:48,354 --> 00:01:52,104
+If it reads 70, 55 and 92, it is not.
+
+37
+00:01:52,604 --> 00:01:56,809
+Reliability is just that: do the questions of the same construct agree with each
+
+38
+00:01:56,809 --> 00:01:57,124
+other?
+
+39
+00:01:57,724 --> 00:01:59,094
+There are three measures.
+
+40
+00:01:59,594 --> 00:02:03,823
+Cronbach's alpha is the most cautious one, and it treats all questions as equally
+
+41
+00:02:03,823 --> 00:02:04,084
+good.
+
+42
+00:02:04,584 --> 00:02:08,784
+Composite reliability, rho C, usually gives the highest value.
+
+43
+00:02:09,284 --> 00:02:11,414
+Rho A generally falls between the two.
+
+44
+00:02:11,914 --> 00:02:15,784
+The expected range is 0.70 to 0.95.
+
+45
+00:02:16,284 --> 00:02:21,644
+For COMP we have 0.776, 0.832 and 0.865.
+
+46
+00:02:22,144 --> 00:02:22,984
+All of them are met.
+
+47
+00:02:23,484 --> 00:02:24,814
+Why is there an upper limit?
+
+48
+00:02:25,414 --> 00:02:28,704
+Because above 0.95 the questions are almost copies.
+
+49
+00:02:29,214 --> 00:02:30,734
+Asking "are you satisfied?
+
+50
+00:02:31,334 --> 00:02:32,704
+and "do you feel satisfied?
+
+51
+00:02:33,304 --> 00:02:35,954
+raises the alpha, but teaches you nothing new.
+
+52
+00:02:37,214 --> 00:02:40,904
+The last column is the AVE, average variance extracted.
+
+53
+00:02:41,404 --> 00:02:46,359
+The name is scary, the idea is not: on average, how much of the answers comes from
+
+54
+00:02:46,359 --> 00:02:48,414
+the construct, and not from noise?
+
+55
+00:02:49,014 --> 00:02:51,114
+It is the average of the squared loadings.
+
+56
+00:02:51,614 --> 00:03:00,624
+For COMP: 0.858, 0.798 and 0.818 squared, added up and divided by three, give 0.681.
+
+57
+00:03:01,124 --> 00:03:06,172
+In other words, 68.1% of the variation in these questions comes from perceived
+
+58
+00:03:06,172 --> 00:03:06,884
+competence.
+
+59
+00:03:07,384 --> 00:03:09,614
+The minimum is 0.50.
+
+60
+00:03:10,114 --> 00:03:12,104
+And why does CUSA say "not applicable"?
+
+61
+00:03:12,714 --> 00:03:14,324
+Because it has only one question.
+
+62
+00:03:14,824 --> 00:03:16,454
+There is nothing to compare it with.
+
+63
+00:03:17,680 --> 00:03:21,470
+The next question is: are the constructs really different from each other?
+
+64
+00:03:22,070 --> 00:03:25,350
+Suppose I tell you that I measure joy and happiness as two things.
+
+65
+00:03:25,850 --> 00:03:29,440
+If the answers are practically the same, I have one thing with two names.
+
+66
+00:03:29,940 --> 00:03:33,752
+The HTMT compares how similar questions from different constructs are with how
+
+67
+00:03:33,752 --> 00:03:36,000
+similar questions from the same construct are.
+
+68
+00:03:36,500 --> 00:03:39,120
+Near 1, the two constructs blur together.
+
+69
+00:03:39,620 --> 00:03:45,207
+The limit is 0.85, or 0.90 when the concepts are naturally close, such as
+
+70
+00:03:45,207 --> 00:03:47,120
+satisfaction and loyalty.
+
+71
+00:03:47,620 --> 00:03:52,040
+Here the highest is 0.780, between competence and liking.
+
+72
+00:03:52,540 --> 00:03:53,580
+Criterion met.
+
+73
+00:03:54,080 --> 00:03:57,979
+The screen also shows Fornell-Larcker and cross-loadings, which you will find in
+
+74
+00:03:57,979 --> 00:03:58,710
+older articles.
+
+75
+00:03:59,210 --> 00:04:02,010
+What is recommended today is the HTMT.
+
+76
+00:04:03,223 --> 00:04:04,813
+So far it has been easy.
+
+77
+00:04:05,313 --> 00:04:10,598
+But your study may look more like this one: another example, with 250 customers,
+
+78
+00:04:10,598 --> 00:04:13,703
+also from mobile phones, and several red signs.
+
+79
+00:04:14,203 --> 00:04:15,513
+Start with the loadings.
+
+80
+00:04:16,013 --> 00:04:22,033
+CUSL2, one of the loyalty questions, has a loading of 0.202.
+
+81
+00:04:22,533 --> 00:04:24,443
+Far below 0.40.
+
+82
+00:04:24,943 --> 00:04:27,003
+Before removing it, find out why.
+
+83
+00:04:27,503 --> 00:04:31,320
+The other two loyalty questions are about choosing the same provider again and
+
+84
+00:04:31,320 --> 00:04:32,103
+recommending it.
+
+85
+00:04:32,603 --> 00:04:37,172
+But CUSL2 asks how much the competitor would have to lower the price for the person
+
+86
+00:04:37,172 --> 00:04:37,723
+to switch.
+
+87
+00:04:38,223 --> 00:04:41,043
+It is a question about price, and hard to answer.
+
+88
+00:04:41,543 --> 00:04:44,063
+It makes sense that it does not move with the others.
+
+89
+00:04:45,308 --> 00:04:49,358
+I go to the model, click Loyalty and remove CUSL2.
+
+90
+00:04:49,858 --> 00:04:51,018
+I calculate again.
+
+91
+00:04:51,518 --> 00:04:57,318
+The alpha of loyalty went from 0.472, a fail, to 0.703.
+
+92
+00:04:57,818 --> 00:05:02,008
+The AVE went from 0.517 to 0.766.
+
+93
+00:05:02,508 --> 00:05:07,508
+And the R² hardly changed: from 0.457 to 0.454.
+
+94
+00:05:08,008 --> 00:05:10,268
+The ruler got better and the conclusion held.
+
+95
+00:05:10,768 --> 00:05:14,790
+In your article, say that you removed it, give the reason and show the loading the
+
+96
+00:05:14,790 --> 00:05:15,428
+question had.
+
+97
+00:05:15,928 --> 00:05:17,698
+Hiding this is bad practice.
+
+98
+00:05:18,979 --> 00:05:20,309
+Did that solve everything?
+
+99
+00:05:20,909 --> 00:05:21,399
+No.
+
+100
+00:05:21,899 --> 00:05:26,899
+The AVE of Image is 0.478, a little below 0.50.
+
+101
+00:05:27,399 --> 00:05:31,279
+If I took out IMAG3, it would rise to 0.537.
+
+102
+00:05:31,779 --> 00:05:32,559
+Sounds great.
+
+103
+00:05:33,059 --> 00:05:39,589
+But the HTMT between image and quality, which was already high, would rise from
+
+104
+00:05:39,589 --> 00:05:40,829
+0.929 to 0.947.
+
+105
+00:05:41,329 --> 00:05:43,549
+Better on one side, worse on the other.
+
+106
+00:05:44,049 --> 00:05:50,306
+Expectation is worse: without its weakest question, the AVE passes, but the alpha
+
+107
+00:05:50,306 --> 00:05:53,859
+only goes from 0.452 to 0.491 and still fails.
+
+108
+00:05:54,359 --> 00:05:59,859
+And quality and satisfaction have an HTMT of 0.954: in this sample, people hardly
+
+109
+00:05:59,859 --> 00:06:01,489
+tell one from the other.
+
+110
+00:06:01,989 --> 00:06:05,359
+You don't solve that by deleting questions until the table turns green.
+
+111
+00:06:05,859 --> 00:06:09,909
+It is a limitation of the questionnaire, and it has to be discussed in the text.
+
+112
+00:06:10,409 --> 00:06:14,996
+Remove one question at a time, always with a theoretical reason, and know when to
+
+113
+00:06:14,996 --> 00:06:15,279
+stop.
+
+114
+00:06:16,491 --> 00:06:20,661
+Everything we have seen applies to reflective constructs, the ones with symptoms.
+
+115
+00:06:23,161 --> 00:06:27,278
+In formative ones, the ones with ingredients, it makes no sense to require the
+
+116
+00:06:27,278 --> 00:06:28,281
+questions to agree.
+
+117
+00:06:28,781 --> 00:06:30,661
+Flour and eggs don't have to be alike.
+
+118
+00:06:31,161 --> 00:06:32,551
+Here there are three tests.
+
+119
+00:06:33,051 --> 00:06:36,701
+First: does the sum of the ingredients represent the whole concept?
+
+120
+00:06:37,301 --> 00:06:39,611
+Second: is any ingredient repeated?
+
+121
+00:06:40,211 --> 00:06:42,521
+Third: does each ingredient contribute?
+
+122
+00:06:43,833 --> 00:06:48,492
+For the first test, the questionnaire needs a general question, such as "overall, is
+
+123
+00:06:48,492 --> 00:06:50,433
+the quality of this company high?".
+
+124
+00:06:50,933 --> 00:06:54,243
+In this data set there is one, and it is called qual_global.
+
+125
+00:06:54,743 --> 00:06:59,353
+I create a model with just QUAL, formative, pointing to that general question.
+
+126
+00:07:04,653 --> 00:07:07,223
+The path came out as 0.805.
+
+127
+00:07:07,723 --> 00:07:12,681
+The book asks for at least 0.708, the same reasoning as before: half of the
+
+128
+00:07:12,681 --> 00:07:14,003
+variation in common.
+
+129
+00:07:14,503 --> 00:07:17,293
+The eight ingredients represent quality as a whole well.
+
+130
+00:07:17,793 --> 00:07:19,693
+Think about this before collecting data.
+
+131
+00:07:20,193 --> 00:07:24,004
+If your questionnaire does not have the general question, this test cannot be done
+
+132
+00:07:24,004 --> 00:07:24,283
+later.
+
+133
+00:07:25,503 --> 00:07:28,903
+The second test is the VIF, which looks for repetition.
+
+134
+00:07:29,403 --> 00:07:33,313
+Imagine two witnesses who tell exactly the same story, word for word.
+
+135
+00:07:33,813 --> 00:07:36,223
+You don't have two pieces of evidence, you have one.
+
+136
+00:07:36,723 --> 00:07:38,723
+And you cannot tell how much each one is worth.
+
+137
+00:07:39,223 --> 00:07:40,883
+Below 3, no problem.
+
+138
+00:07:41,383 --> 00:07:43,313
+From 3 to 5, attention.
+
+139
+00:07:43,813 --> 00:07:45,343
+From 5 up, critical.
+
+140
+00:07:45,843 --> 00:07:49,863
+Among the ingredients of QUAL, the highest is 2.269.
+
+141
+00:07:50,363 --> 00:07:50,973
+All good.
+
+142
+00:07:51,473 --> 00:07:54,423
+The inner model table asks the same thing about the constructs.
+
+143
+00:07:54,923 --> 00:07:58,953
+QUAL shows 3.487: it resembles the other antecedents.
+
+144
+00:07:59,453 --> 00:08:02,883
+It deserves attention, but it does not stop the analysis.
+
+145
+00:08:03,383 --> 00:08:04,963
+The third test is the weights.
+
+146
+00:08:05,463 --> 00:08:09,243
+The weight of qual_6 is 0.398, the highest.
+
+147
+00:08:09,743 --> 00:08:12,003
+That of qual_4 is practically zero.
+
+148
+00:08:12,503 --> 00:08:16,310
+To know whether a weight differs from zero you need bootstrapping, in the next
+
+149
+00:08:16,310 --> 00:08:16,603
+video.
+
+150
+00:08:17,811 --> 00:08:22,161
+With the ruler approved, I go back to the simple model and look at the hypotheses.
+
+151
+00:08:24,861 --> 00:08:29,121
+In the path coefficients, the row is the origin and the column is the destination.
+
+152
+00:08:29,621 --> 00:08:34,081
+Satisfaction is what pushes loyalty the most: 0.504.
+
+153
+00:08:34,581 --> 00:08:42,281
+For the R², the book uses 0.25 as weak, 0.50 as moderate and 0.75 as substantial.
+
+154
+00:08:42,781 --> 00:08:46,481
+Loyalty, with 0.562, is moderate.
+
+155
+00:08:46,981 --> 00:08:50,711
+Satisfaction, with 0.295, is weak.
+
+156
+00:08:51,211 --> 00:08:52,751
+But "weak" depends on the field.
+
+157
+00:08:53,251 --> 00:08:57,271
+In human behavior, explaining 29.5% can be relevant.
+
+158
+00:08:57,771 --> 00:08:59,831
+Compare it with studies similar to yours.
+
+159
+00:09:00,331 --> 00:09:04,741
+And prefer the adjusted R² when comparing models with different numbers of arrows,
+
+160
+00:09:04,741 --> 00:09:07,591
+because the ordinary R² never falls when you add one.
+
+161
+00:09:08,813 --> 00:09:12,883
+The f² answers: if I took this piece out, how much would it be missed?
+
+162
+00:09:13,483 --> 00:09:18,073
+With satisfaction in the model, the R² of loyalty is 0.562.
+
+163
+00:09:18,573 --> 00:09:21,293
+Without it, it falls to 0.386.
+
+164
+00:09:21,793 --> 00:09:27,093
+The difference, divided by what is still left to explain, gives about 0.40.
+
+165
+00:09:27,593 --> 00:09:29,003
+That is a large effect.
+
+166
+00:09:29,503 --> 00:09:35,923
+The cutoffs are 0.02 for small, 0.15 for medium and 0.35 for large.
+
+167
+00:09:36,423 --> 00:09:43,123
+As for competence to loyalty, it is 0.000: take that arrow out, and nothing is lost.
+
+168
+00:09:44,357 --> 00:09:46,777
+An effect can go direct or make a stopover.
+
+169
+00:09:47,277 --> 00:09:51,377
+Competence hardly acts directly on loyalty: 0.009.
+
+170
+00:09:51,877 --> 00:09:55,827
+But it increases satisfaction, and satisfaction increases loyalty.
+
+171
+00:09:56,327 --> 00:10:02,997
+Multiplying the two legs, 0.162 times 0.504, we get 0.082.
+
+172
+00:10:03,497 --> 00:10:05,047
+That is the indirect effect.
+
+173
+00:10:05,547 --> 00:10:09,787
+Direct plus indirect gives the total effect: 0.091.
+
+174
+00:10:10,287 --> 00:10:13,957
+If we looked only at the direct arrow, we would say that competence is useless.
+
+175
+00:10:14,457 --> 00:10:16,857
+With the stopover, the story changes.
+
+176
+00:10:17,357 --> 00:10:20,607
+Whether this is significant or not, bootstrapping will tell.
+
+177
+00:10:21,827 --> 00:10:24,247
+Copy table takes the table to your text editor.
+
+178
+00:10:24,747 --> 00:10:28,657
+At the end of the list, Excel and HTML export the whole report.
+
+179
+00:10:29,860 --> 00:10:30,620
+To remember.
+
+180
+00:10:31,130 --> 00:10:35,750
+Reflective: loadings, reliability, AVE and HTMT.
+
+181
+00:10:36,250 --> 00:10:39,220
+Formative: redundancy, VIF and weights.
+
+182
+00:10:39,720 --> 00:10:44,170
+Structural: inner VIF, paths, R² and f².
+
+183
+00:10:44,670 --> 00:10:45,590
+In that order.
+
+184
+00:10:46,100 --> 00:10:49,877
+We still need to know whether the numbers are solid, or just the luck of this
+
+185
+00:10:49,877 --> 00:10:50,220
+sample.
+
+186
+00:10:50,720 --> 00:10:53,680
+That is the subject of the next video: bootstrapping.

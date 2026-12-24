@@ -1,0 +1,719 @@
+1
+00:00:00,300 --> 00:00:05,400
+O relatório tem muitas tabelas, mas segue uma lógica só: primeiro a régua, depois a
+
+2
+00:00:05,400 --> 00:00:05,830
+medida.
+
+3
+00:00:06,430 --> 00:00:08,130
+A régua é o questionário.
+
+4
+00:00:08,730 --> 00:00:12,700
+Será que as perguntas de satisfação medem mesmo satisfação?
+
+5
+00:00:13,400 --> 00:00:18,756
+Só depois de confiar na régua faz sentido perguntar se satisfação influencia
+
+6
+00:00:18,756 --> 00:00:19,390
+lealdade.
+
+7
+00:00:19,990 --> 00:00:23,810
+Se a régua está torta, qualquer medida que sai dela também está.
+
+8
+00:00:24,410 --> 00:00:29,361
+Os livros chamam a primeira parte de modelo de mensuração e a segunda de modelo
+
+9
+00:00:29,361 --> 00:00:30,050
+estrutural.
+
+10
+00:00:31,355 --> 00:00:33,385
+O Resumo é o painel do carro.
+
+11
+00:00:33,985 --> 00:00:38,165
+Ele mostra quantos valores foram avaliados e quantos pedem atenção.
+
+12
+00:00:38,765 --> 00:00:41,135
+Neste exemplo, tudo foi atendido.
+
+13
+00:00:41,735 --> 00:00:45,035
+São três sinais: atende, atenção e não atende.
+
+14
+00:00:45,635 --> 00:00:50,681
+Embaixo de cada tabela está o critério, com a página do livro de Hair e
+
+15
+00:00:50,681 --> 00:00:52,315
+colaboradores, de 2021.
+
+16
+00:00:52,915 --> 00:00:57,933
+Quando outros autores usam limites diferentes, eles aparecem separados, só para
+
+17
+00:00:57,933 --> 00:00:58,505
+comparar.
+
+18
+00:00:59,817 --> 00:01:02,147
+Primeira tabela: cargas externas.
+
+19
+00:01:02,747 --> 00:01:04,067
+O que ela testa?
+
+20
+00:01:04,767 --> 00:01:08,387
+Se cada pergunta anda junto com a ideia que deveria medir.
+
+21
+00:01:08,987 --> 00:01:11,917
+É uma correlação: quanto mais perto de 1, melhor.
+
+22
+00:01:12,517 --> 00:01:15,347
+O limite é 0,708.
+
+23
+00:01:15,947 --> 00:01:18,167
+De onde vem esse número esquisito?
+
+24
+00:01:18,867 --> 00:01:24,887
+De uma conta: 0,708 ao quadrado dá mais ou menos 0,50.
+
+25
+00:01:25,487 --> 00:01:30,240
+Então, a partir desse valor, metade ou mais da variação da pergunta vem do
+
+26
+00:01:30,240 --> 00:01:30,947
+constructo.
+
+27
+00:01:31,547 --> 00:01:34,917
+Abaixo disso, a pergunta tem mais ruído do que sinal.
+
+28
+00:01:35,517 --> 00:01:36,947
+Aqui todas passam.
+
+29
+00:01:37,547 --> 00:01:40,877
+A menor é comp_2, com 0,798.
+
+30
+00:01:41,477 --> 00:01:47,533
+Entre 0,40 e 0,708, não retire no automático: veja se a retirada melhora a
+
+31
+00:01:47,533 --> 00:01:53,507
+confiabilidade ou a AVE, e se a pergunta não é essencial para o conceito.
+
+32
+00:01:54,107 --> 00:01:57,117
+Abaixo de 0,40, retire.
+
+33
+00:01:58,476 --> 00:02:01,056
+Suba na balança três vezes seguidas.
+
+34
+00:02:01,656 --> 00:02:05,386
+Se ela marca 70, 70 e 71, é confiável.
+
+35
+00:02:05,986 --> 00:02:09,596
+Se marca 70, 55 e 92, não é.
+
+36
+00:02:10,196 --> 00:02:15,106
+Confiabilidade é isso: as perguntas do mesmo constructo concordam entre si?
+
+37
+00:02:15,806 --> 00:02:17,236
+Há três medidas.
+
+38
+00:02:17,836 --> 00:02:23,295
+O alfa de Cronbach é a mais cautelosa e trata todas as perguntas como igualmente
+
+39
+00:02:23,295 --> 00:02:23,636
+boas.
+
+40
+00:02:24,236 --> 00:02:28,436
+A confiabilidade composta, rô C, costuma dar o valor mais alto.
+
+41
+00:02:29,036 --> 00:02:31,786
+O rô A geralmente fica entre as duas.
+
+42
+00:02:32,386 --> 00:02:36,746
+O esperado é de 0,70 a 0,95.
+
+43
+00:02:37,346 --> 00:02:44,186
+Para COMP temos 0,776, 0,832 e 0,865.
+
+44
+00:02:44,786 --> 00:02:46,066
+Todas atendem.
+
+45
+00:02:46,666 --> 00:02:48,846
+Por que existe um limite de cima?
+
+46
+00:02:49,546 --> 00:02:53,856
+Porque acima de 0,95 as perguntas são quase cópias.
+
+47
+00:02:54,456 --> 00:02:56,806
+Perguntar "você está satisfeito?
+
+48
+00:02:57,506 --> 00:02:59,656
+e "você se sente satisfeito?
+
+49
+00:03:00,356 --> 00:03:03,236
+aumenta o alfa, mas não ensina nada novo.
+
+50
+00:03:04,603 --> 00:03:08,063
+A última coluna é a AVE, variância média extraída.
+
+51
+00:03:08,663 --> 00:03:13,866
+O nome assusta, a ideia não: em média, quanto das respostas vem do constructo, e não
+
+52
+00:03:13,866 --> 00:03:14,423
+de ruído?
+
+53
+00:03:15,123 --> 00:03:17,513
+É a média das cargas ao quadrado.
+
+54
+00:03:18,113 --> 00:03:28,132
+Para COMP: 0,858, 0,798 e 0,818 ao quadrado, somadas e divididas por três, dão
+
+55
+00:03:28,132 --> 00:03:28,903
+0,681.
+
+56
+00:03:29,503 --> 00:03:35,943
+Ou seja, 68,1% da variação dessas perguntas vem da competência percebida.
+
+57
+00:03:36,543 --> 00:03:39,023
+O mínimo é 0,50.
+
+58
+00:03:39,623 --> 00:03:41,923
+E por que CUSA diz "não se aplica"?
+
+59
+00:03:42,623 --> 00:03:44,503
+Porque tem uma pergunta só.
+
+60
+00:03:45,103 --> 00:03:46,813
+Não há com quem comparar.
+
+61
+00:03:48,147 --> 00:03:52,347
+A próxima pergunta é: os constructos são mesmo diferentes entre si?
+
+62
+00:03:53,047 --> 00:03:57,507
+Imagine que eu diga que meço alegria e felicidade como duas coisas.
+
+63
+00:03:58,107 --> 00:04:03,077
+Se as respostas são praticamente as mesmas, eu tenho uma coisa só com dois nomes.
+
+64
+00:04:03,677 --> 00:04:08,730
+O HTMT compara a semelhança entre perguntas de constructos diferentes com a
+
+65
+00:04:08,730 --> 00:04:11,897
+semelhança entre perguntas do mesmo constructo.
+
+66
+00:04:12,497 --> 00:04:15,497
+Perto de 1, os dois constructos se confundem.
+
+67
+00:04:16,097 --> 00:04:22,968
+O limite é 0,85, ou 0,90 quando os conceitos são naturalmente próximos, como
+
+68
+00:04:22,968 --> 00:04:24,957
+satisfação e lealdade.
+
+69
+00:04:25,557 --> 00:04:30,227
+Aqui o maior é 0,780, entre competência e simpatia.
+
+70
+00:04:30,827 --> 00:04:31,807
+Atende.
+
+71
+00:04:32,407 --> 00:04:37,613
+A tela traz também Fornell-Larcker e cargas cruzadas, que você vai encontrar em
+
+72
+00:04:37,613 --> 00:04:38,997
+artigos mais antigos.
+
+73
+00:04:39,597 --> 00:04:42,247
+O recomendado hoje é o HTMT.
+
+74
+00:04:43,560 --> 00:04:45,180
+Até agora foi fácil.
+
+75
+00:04:45,780 --> 00:04:51,635
+Mas a sua pesquisa talvez se pareça mais com esta: outro exemplo, com 250 clientes,
+
+76
+00:04:51,635 --> 00:04:54,950
+também de telefonia, e vários sinais vermelhos.
+
+77
+00:04:55,550 --> 00:04:57,130
+Comece pelas cargas.
+
+78
+00:04:57,730 --> 00:05:03,810
+CUSL2, uma das perguntas de lealdade, tem carga de 0,202.
+
+79
+00:05:04,410 --> 00:05:07,190
+Muito abaixo de 0,40.
+
+80
+00:05:07,790 --> 00:05:10,130
+Antes de retirar, descubra o porquê.
+
+81
+00:05:10,730 --> 00:05:16,269
+As outras duas perguntas de lealdade falam em escolher a mesma operadora de novo e
+
+82
+00:05:16,269 --> 00:05:17,350
+em recomendá-la.
+
+83
+00:05:17,950 --> 00:05:23,529
+Já CUSL2 pergunta quanto o concorrente precisaria baixar o preço para a pessoa
+
+84
+00:05:23,529 --> 00:05:24,030
+trocar.
+
+85
+00:05:24,630 --> 00:05:27,810
+É uma pergunta sobre preço, difícil de responder.
+
+86
+00:05:28,410 --> 00:05:31,140
+Faz sentido que ela não ande com as outras.
+
+87
+00:05:32,491 --> 00:05:36,271
+Vou ao modelo, clico em Loyalty e retiro CUSL2.
+
+88
+00:05:36,871 --> 00:05:38,271
+Calculo de novo.
+
+89
+00:05:38,871 --> 00:05:45,681
+O alfa da lealdade foi de 0,472, reprovado, para 0,703.
+
+90
+00:05:46,281 --> 00:05:51,271
+A AVE foi de 0,517 para 0,766.
+
+91
+00:05:51,871 --> 00:05:58,341
+E o R² quase não mudou: de 0,457 para 0,454.
+
+92
+00:05:58,941 --> 00:06:01,791
+A régua ficou melhor e a conclusão se manteve.
+
+93
+00:06:02,391 --> 00:06:07,471
+No artigo, conte que retirou, diga o motivo e mostre a carga que a pergunta tinha.
+
+94
+00:06:08,071 --> 00:06:10,121
+Esconder isso é má prática.
+
+95
+00:06:11,429 --> 00:06:12,689
+Resolveu tudo?
+
+96
+00:06:13,389 --> 00:06:14,219
+Não.
+
+97
+00:06:14,819 --> 00:06:20,879
+A AVE de Image é 0,478, um pouco abaixo de 0,50.
+
+98
+00:06:21,479 --> 00:06:26,089
+Se eu tirasse IMAG3, ela subiria para 0,537.
+
+99
+00:06:26,689 --> 00:06:27,919
+Parece ótimo.
+
+100
+00:06:28,519 --> 00:06:37,379
+Mas o HTMT entre imagem e qualidade, que já era alto, subiria de 0,929 para 0,947.
+
+101
+00:06:37,979 --> 00:06:40,219
+Melhora de um lado, piora do outro.
+
+102
+00:06:40,819 --> 00:06:48,193
+Expectation é pior: tirando a pergunta mais fraca, a AVE passa, mas o alfa vai só de
+
+103
+00:06:48,193 --> 00:06:51,529
+0,452 para 0,491 e continua reprovado.
+
+104
+00:06:52,129 --> 00:06:58,807
+E qualidade e satisfação têm HTMT de 0,954: nesta amostra, as pessoas quase não
+
+105
+00:06:58,807 --> 00:07:01,089
+separam uma coisa da outra.
+
+106
+00:07:01,689 --> 00:07:06,019
+Isso não se resolve apagando perguntas até a tabela ficar verde.
+
+107
+00:07:06,619 --> 00:07:10,439
+É um limite do questionário, e precisa ser discutido no texto.
+
+108
+00:07:11,039 --> 00:07:15,559
+Retire uma pergunta por vez, sempre com motivo teórico, e saiba parar.
+
+109
+00:07:16,867 --> 00:07:20,797
+Tudo o que vimos vale para constructos reflexivos, os dos sintomas.
+
+110
+00:07:21,397 --> 00:07:26,240
+Nos formativos, os dos ingredientes, não faz sentido exigir que as perguntas
+
+111
+00:07:26,240 --> 00:07:26,877
+concordem.
+
+112
+00:07:27,477 --> 00:07:30,227
+Farinha e ovo não precisam se parecer.
+
+113
+00:07:30,827 --> 00:07:32,407
+Aqui são três testes.
+
+114
+00:07:33,007 --> 00:07:36,777
+Primeiro: a soma dos ingredientes representa o conceito inteiro?
+
+115
+00:07:37,477 --> 00:07:39,827
+Segundo: há ingrediente repetido?
+
+116
+00:07:40,527 --> 00:07:43,047
+Terceiro: cada ingrediente contribui?
+
+117
+00:07:44,450 --> 00:07:49,603
+Para o primeiro teste, o questionário precisa ter uma pergunta geral, como "no todo,
+
+118
+00:07:49,603 --> 00:07:51,750
+a qualidade desta empresa é alta?".
+
+119
+00:07:52,350 --> 00:07:55,200
+Nesta base ela existe e se chama qual_global.
+
+120
+00:07:55,800 --> 00:08:00,110
+Crio um modelo só com QUAL formativo apontando para essa pergunta geral.
+
+121
+00:08:00,710 --> 00:08:03,550
+O caminho deu 0,805.
+
+122
+00:08:04,150 --> 00:08:10,870
+O livro pede ao menos 0,708, a mesma conta de antes: metade da variação em comum.
+
+123
+00:08:11,470 --> 00:08:15,500
+Os oito ingredientes representam bem a qualidade como um todo.
+
+124
+00:08:16,100 --> 00:08:18,320
+Pense nisso antes de coletar.
+
+125
+00:08:18,920 --> 00:08:23,000
+Se o seu questionário não tem a pergunta geral, esse teste fica impossível depois.
+
+126
+00:08:25,330 --> 00:08:28,640
+O segundo teste é o VIF, que procura repetição.
+
+127
+00:08:29,240 --> 00:08:34,008
+Imagine duas testemunhas que contam exatamente a mesma história, palavra por
+
+128
+00:08:34,008 --> 00:08:34,510
+palavra.
+
+129
+00:08:35,110 --> 00:08:37,320
+Você não tem duas provas, tem uma.
+
+130
+00:08:37,920 --> 00:08:40,630
+E não consegue dizer quanto cada uma vale.
+
+131
+00:08:41,230 --> 00:08:43,180
+Abaixo de 3, tranquilo.
+
+132
+00:08:43,780 --> 00:08:45,740
+De 3 a 5, atenção.
+
+133
+00:08:46,340 --> 00:08:48,390
+De 5 em diante, crítico.
+
+134
+00:08:48,990 --> 00:08:53,060
+Nos ingredientes de QUAL, o maior é 2,269.
+
+135
+00:08:53,660 --> 00:08:54,540
+Tudo bem.
+
+136
+00:08:55,140 --> 00:08:59,250
+A tabela do modelo interno faz a mesma pergunta entre constructos.
+
+137
+00:08:59,850 --> 00:09:05,680
+QUAL aparece com 3,487: ela se parece com os outros antecedentes.
+
+138
+00:09:06,280 --> 00:09:09,070
+Merece atenção, mas não impede a análise.
+
+139
+00:09:09,670 --> 00:09:11,890
+O terceiro teste são os pesos.
+
+140
+00:09:12,490 --> 00:09:15,950
+O de qual_6 é 0,398, o maior.
+
+141
+00:09:16,550 --> 00:09:19,060
+O de qual_4 é praticamente zero.
+
+142
+00:09:19,660 --> 00:09:24,720
+Para saber se um peso é diferente de zero, é preciso o bootstrapping, no próximo
+
+143
+00:09:24,720 --> 00:09:25,100
+vídeo.
+
+144
+00:09:26,414 --> 00:09:30,484
+Com a régua aprovada, volto ao modelo simples e olho as hipóteses.
+
+145
+00:09:31,084 --> 00:09:35,544
+Nos coeficientes de caminho, a linha é a origem e a coluna é o destino.
+
+146
+00:09:36,144 --> 00:09:41,334
+A satisfação é quem mais empurra a lealdade: 0,504.
+
+147
+00:09:41,934 --> 00:09:50,806
+No R², o livro usa como referência 0,25 para fraco, 0,50 para moderado e 0,75 para
+
+148
+00:09:50,806 --> 00:09:52,104
+substancial.
+
+149
+00:09:52,704 --> 00:09:56,444
+A lealdade, com 0,562, é moderada.
+
+150
+00:09:57,044 --> 00:10:00,714
+A satisfação, com 0,295, é fraca.
+
+151
+00:10:01,314 --> 00:10:03,314
+Mas "fraco" depende da área.
+
+152
+00:10:03,914 --> 00:10:09,634
+Em comportamento humano, explicar 29,5% pode ser relevante.
+
+153
+00:10:10,234 --> 00:10:12,814
+Compare com estudos parecidos com o seu.
+
+154
+00:10:13,414 --> 00:10:19,066
+E prefira o R² ajustado ao comparar modelos com números diferentes de setas, porque
+
+155
+00:10:19,066 --> 00:10:22,334
+o R² comum nunca cai quando você acrescenta uma.
+
+156
+00:10:23,678 --> 00:10:27,818
+O f² responde: se eu tirasse esta peça, que falta ela faria?
+
+157
+00:10:28,518 --> 00:10:33,918
+Com a satisfação no modelo, o R² da lealdade é 0,562.
+
+158
+00:10:34,518 --> 00:10:37,668
+Sem ela, cai para 0,386.
+
+159
+00:10:38,268 --> 00:10:44,248
+A diferença, dividida pelo que ainda falta explicar, dá cerca de 0,40.
+
+160
+00:10:44,848 --> 00:10:46,298
+É um efeito grande.
+
+161
+00:10:46,898 --> 00:10:54,528
+Os cortes são 0,02 para pequeno, 0,15 para médio e 0,35 para grande.
+
+162
+00:10:55,128 --> 00:11:01,768
+Já o de competência para lealdade é 0,000: retirando essa seta, nada se perde.
+
+163
+00:11:03,076 --> 00:11:06,066
+Um efeito pode ir direto ou fazer escala.
+
+164
+00:11:06,666 --> 00:11:11,906
+Competência quase não age direto na lealdade: 0,009.
+
+165
+00:11:12,506 --> 00:11:16,846
+Mas ela aumenta a satisfação, e a satisfação aumenta a lealdade.
+
+166
+00:11:17,446 --> 00:11:25,656
+Multiplicando os dois trechos, 0,162 vezes 0,504, temos 0,082.
+
+167
+00:11:26,256 --> 00:11:27,936
+É o efeito indireto.
+
+168
+00:11:28,536 --> 00:11:33,086
+Direto mais indireto dá o efeito total: 0,091.
+
+169
+00:11:33,686 --> 00:11:38,656
+Se a gente olhasse só a seta direta, diria que competência não serve para nada.
+
+170
+00:11:39,256 --> 00:11:41,286
+Com a escala, a história muda.
+
+171
+00:11:41,886 --> 00:11:45,746
+Se isso é significativo ou não, o bootstrapping vai dizer.
+
+172
+00:11:47,052 --> 00:11:50,592
+Copiar tabela leva a tabela para o seu editor de texto.
+
+173
+00:11:51,192 --> 00:11:55,372
+No fim da lista, Excel e HTML exportam o relatório inteiro.
+
+174
+00:11:56,678 --> 00:11:57,728
+Para guardar.
+
+175
+00:11:58,328 --> 00:12:02,268
+Reflexivo: cargas, confiabilidade, AVE e HTMT.
+
+176
+00:12:02,868 --> 00:12:05,748
+Formativo: redundância, VIF e pesos.
+
+177
+00:12:06,348 --> 00:12:10,168
+Estrutural: VIF interno, caminhos, R² e f².
+
+178
+00:12:10,768 --> 00:12:11,938
+Nessa ordem.
+
+179
+00:12:12,538 --> 00:12:16,898
+Falta saber se os números são firmes ou se foram sorte desta amostra.
+
+180
+00:12:17,498 --> 00:12:20,288
+É o assunto do próximo vídeo: bootstrapping.

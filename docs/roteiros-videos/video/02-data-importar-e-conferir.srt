@@ -1,0 +1,431 @@
+1
+00:00:00,300 --> 00:00:03,310
+O cálculo nunca vai reclamar de um dado errado.
+
+2
+00:00:03,910 --> 00:00:09,320
+Se você entregar um número absurdo, ele devolve um resultado com três casas decimais
+
+3
+00:00:09,320 --> 00:00:10,350
+e cara de certo.
+
+4
+00:00:10,950 --> 00:00:13,380
+Quem precisa desconfiar é você.
+
+5
+00:00:13,980 --> 00:00:19,233
+Hoje eu vou mostrar como importar a sua planilha e, depois, vou estragar os dados de
+
+6
+00:00:19,233 --> 00:00:22,860
+propósito duas vezes, para você ver o tamanho do prejuízo.
+
+7
+00:00:24,162 --> 00:00:28,819
+A regra é simples: uma linha por pessoa, uma coluna por pergunta, e o nome da
+
+8
+00:00:28,819 --> 00:00:30,452
+pergunta na primeira linha.
+
+9
+00:00:31,052 --> 00:00:33,982
+Vale usar nomes curtos e com o mesmo começo.
+
+10
+00:00:34,582 --> 00:00:38,072
+Aqui, comp_1, comp_2 e comp_3 medem a mesma ideia.
+
+11
+00:00:38,672 --> 00:00:42,342
+A ferramenta usa esse começo para montar os constructos sozinha.
+
+12
+00:00:42,942 --> 00:00:48,231
+Deixe uma coluna para cada pergunta, sem colunas de médias misturadas e sem linhas
+
+13
+00:00:48,231 --> 00:00:49,392
+de total no final.
+
+14
+00:00:49,992 --> 00:00:54,532
+São aceitos arquivos CSV, TXT, TSV e XLSX.
+
+15
+00:00:55,132 --> 00:01:02,682
+Se o seu estiver em XLS antigo ou no formato do SPSS, salve antes como CSV ou XLSX.
+
+16
+00:01:04,019 --> 00:01:06,709
+Clico em Usar meus dados e escolho o arquivo.
+
+17
+00:01:07,309 --> 00:01:13,621
+Antes de importar, a ferramenta mostra o que entendeu: 344 casos, 41 colunas, todas
+
+18
+00:01:13,621 --> 00:01:16,739
+numéricas, separadas por ponto e vírgula.
+
+19
+00:01:17,339 --> 00:01:19,299
+Confira essa linha com calma.
+
+20
+00:01:19,899 --> 00:01:27,409
+Se você entrevistou 344 pessoas e aparecem 345 casos, há uma linha a mais.
+
+21
+00:01:28,009 --> 00:01:33,081
+Se uma pergunta de nota aparece como texto, alguém escreveu uma palavra no lugar do
+
+22
+00:01:33,081 --> 00:01:33,509
+número.
+
+23
+00:01:34,812 --> 00:01:36,302
+Agora, este campo.
+
+24
+00:01:36,902 --> 00:01:39,422
+Muita gente deixa pergunta em branco.
+
+25
+00:01:40,022 --> 00:01:45,381
+Alguns programas de questionário marcam o branco com um número impossível, como
+
+26
+00:01:45,381 --> 00:01:45,992
+menos 99.
+
+27
+00:01:46,592 --> 00:01:50,462
+É um combinado: menos 99 quer dizer "não respondeu".
+
+28
+00:01:51,062 --> 00:01:55,922
+A ferramenta reconheceu o menos 99 e sugeriu tratá-lo como ausente.
+
+29
+00:01:56,522 --> 00:01:58,202
+Eu confirmo e importo.
+
+30
+00:01:58,802 --> 00:02:02,902
+São 11 respostas ausentes, 0,1% do total.
+
+31
+00:02:03,502 --> 00:02:04,672
+É muito pouco.
+
+32
+00:02:05,272 --> 00:02:07,152
+E o que acontece com elas?
+
+33
+00:02:07,852 --> 00:02:12,312
+Por padrão, a ferramenta troca cada ausente pela média daquela pergunta.
+
+34
+00:02:12,912 --> 00:02:18,547
+O livro de Hair e colaboradores aceita essa saída quando faltam menos de 5% das
+
+35
+00:02:18,547 --> 00:02:20,402
+respostas de uma pergunta.
+
+36
+00:02:21,002 --> 00:02:23,982
+Acima disso, a coluna aparece destacada aqui.
+
+37
+00:02:25,297 --> 00:02:28,267
+Vou abrir o exemplo que já tem o modelo desenhado.
+
+38
+00:02:28,867 --> 00:02:37,077
+Guarde estes números: o R² da satisfação é 0,295 e o da lealdade, 0,562.
+
+39
+00:02:37,677 --> 00:02:42,667
+Agora vou apagar o código menos 99, como se eu tivesse esquecido dele.
+
+40
+00:02:43,267 --> 00:02:49,326
+A ferramenta passa a acreditar que 11 respostas valem mesmo menos 99, em uma escala
+
+41
+00:02:49,326 --> 00:02:50,567
+que vai de 1 a 7.
+
+42
+00:02:51,167 --> 00:02:52,207
+Olhe o modelo.
+
+43
+00:02:52,807 --> 00:02:58,847
+O R² da satisfação caiu de 0,295 para 0,015.
+
+44
+00:02:59,447 --> 00:03:07,566
+O caminho de LIKE para satisfação, que era 0,424, virou menos 0,047: mudou até de
+
+45
+00:03:07,566 --> 00:03:08,167
+sinal.
+
+46
+00:03:08,767 --> 00:03:16,542
+E a carga de cusl_1, que mede se essa pergunta anda junto com a lealdade, foi de
+
+47
+00:03:16,542 --> 00:03:18,777
+0,833 para menos 0,002.
+
+48
+00:03:19,377 --> 00:03:22,197
+São 11 células em mais de 14 mil.
+
+49
+00:03:22,797 --> 00:03:27,717
+Elas destruíram a conclusão da pesquisa, e nenhuma mensagem de erro apareceu.
+
+50
+00:03:29,065 --> 00:03:31,455
+Como você perceberia isso sozinho?
+
+51
+00:03:32,155 --> 00:03:34,205
+Pela tabela de estatísticas.
+
+52
+00:03:34,805 --> 00:03:37,935
+Comece sempre por duas colunas: mínimo e máximo.
+
+53
+00:03:38,535 --> 00:03:43,145
+Se a escala vai de 1 a 7, nada pode ser menor que 1 nem maior que 7.
+
+54
+00:03:43,745 --> 00:03:46,095
+Aqui o mínimo é menos 99.
+
+55
+00:03:46,695 --> 00:03:47,975
+Pronto, achamos.
+
+56
+00:03:48,575 --> 00:03:54,655
+O desvio-padrão também grita: 9,812 em uma escala de 1 a 7 é impossível.
+
+57
+00:03:55,255 --> 00:03:58,965
+Ele mede o quanto as respostas costumam se afastar da média.
+
+58
+00:03:59,565 --> 00:04:07,655
+Devolvo o menos 99 ao campo, e tudo volta: média de 5,129, desvio-padrão de 1,515.
+
+59
+00:04:08,969 --> 00:04:11,249
+Rapidamente, o resto da tabela.
+
+60
+00:04:11,849 --> 00:04:14,349
+Válidos é quantas pessoas responderam.
+
+61
+00:04:14,949 --> 00:04:16,759
+A média você conhece.
+
+62
+00:04:17,359 --> 00:04:22,401
+A mediana é a resposta de quem está bem no meio da fila, quando ordenamos todos do
+
+63
+00:04:22,401 --> 00:04:23,569
+menor para o maior.
+
+64
+00:04:24,169 --> 00:04:27,969
+Assimetria mostra se as respostas se amontoam em um dos lados.
+
+65
+00:04:28,569 --> 00:04:31,869
+Por exemplo, quando quase todo mundo marca 6 ou 7.
+
+66
+00:04:32,469 --> 00:04:37,419
+Curtose em excesso mostra se há respostas muito extremas ou muito concentradas.
+
+67
+00:04:38,019 --> 00:04:41,709
+Valores além de mais 2 ou menos 2 ficam destacados.
+
+68
+00:04:42,309 --> 00:04:47,781
+O PLS-SEM não exige que os dados sigam a curva normal, então um destaque aqui não
+
+69
+00:04:47,781 --> 00:04:48,929
+impede a análise.
+
+70
+00:04:49,529 --> 00:04:52,319
+Ele pede que você olhe a coluna e relate.
+
+71
+00:04:53,672 --> 00:04:54,952
+Segundo teste.
+
+72
+00:04:55,552 --> 00:04:59,652
+Na aba Casos eu vejo a planilha inteira e posso corrigir valores.
+
+73
+00:05:00,252 --> 00:05:05,992
+Vou fazer o contrário: o primeiro cliente respondeu 4 em comp_1, e eu vou digitar
+
+74
+00:05:05,992 --> 00:05:08,402
+55, como quem esbarrou no teclado.
+
+75
+00:05:09,002 --> 00:05:12,242
+A barrinha laranja marca que esse valor foi alterado.
+
+76
+00:05:12,842 --> 00:05:15,952
+Se eu passar o mouse, ela mostra o valor importado.
+
+77
+00:05:16,572 --> 00:05:23,848
+No modelo, um único número errado, de uma única pessoa, fez a carga de comp_1 cair
+
+78
+00:05:23,848 --> 00:05:31,301
+de 0,858 para 0,511, e o efeito da competência sobre a satisfação cair de 0,162 para
+
+79
+00:05:31,301 --> 00:05:33,342
+0,073: menos da metade.
+
+80
+00:05:34,676 --> 00:05:36,976
+Control Z, e tudo volta ao normal.
+
+81
+00:05:37,576 --> 00:05:41,786
+O arquivo original no seu computador não é alterado em nenhum momento.
+
+82
+00:05:42,386 --> 00:05:47,250
+Um cuidado de método: só corrija quando você tem como saber o valor certo, por
+
+83
+00:05:47,250 --> 00:05:49,806
+exemplo, olhando o questionário em papel.
+
+84
+00:05:50,406 --> 00:05:52,346
+Se não tem, apague a célula.
+
+85
+00:05:52,946 --> 00:05:54,846
+Vazio conta como ausente.
+
+86
+00:05:55,446 --> 00:06:00,116
+Trocar um valor porque ele "atrapalha o resultado" não é correção, é manipulação.
+
+87
+00:06:01,459 --> 00:06:04,429
+E se eu não quiser trocar o ausente pela média?
+
+88
+00:06:05,129 --> 00:06:07,809
+A alternativa é excluir a pessoa inteira.
+
+89
+00:06:08,409 --> 00:06:10,869
+Em Opções do algoritmo eu mudo isso.
+
+90
+00:06:11,479 --> 00:06:22,307
+Neste modelo, sobram 336 dos 344 clientes, e o R² da satisfação vai de 0,295 para
+
+91
+00:06:22,307 --> 00:06:23,109
+0,296.
+
+92
+00:06:23,709 --> 00:06:27,829
+Praticamente nada mudou, porque faltavam pouquíssimas respostas.
+
+93
+00:06:28,429 --> 00:06:32,309
+Quando a escolha não muda a conclusão, ótimo, diga isso no texto.
+
+94
+00:06:32,909 --> 00:06:36,779
+Quando muda, o problema não é a opção: são ausentes demais.
+
+95
+00:06:37,379 --> 00:06:38,979
+Vou deixar no padrão.
+
+96
+00:06:41,595 --> 00:06:43,475
+Chegaram mais questionários?
+
+97
+00:06:44,175 --> 00:06:45,985
+Use Substituir dados.
+
+98
+00:06:46,585 --> 00:06:50,345
+O desenho fica, e a ferramenta recalcula com o arquivo novo.
+
+99
+00:06:50,945 --> 00:06:53,625
+As colunas precisam ter os mesmos nomes.
+
+100
+00:06:54,225 --> 00:06:57,325
+Se faltar alguma que o modelo usa, você é avisado.
+
+101
+00:06:58,685 --> 00:07:01,525
+Antes de sair desta tela, cinco perguntas.
+
+102
+00:07:02,125 --> 00:07:04,785
+Um: o número de casos é o que eu esperava?
+
+103
+00:07:05,485 --> 00:07:07,605
+Dois: as colunas são numéricas?
+
+104
+00:07:08,305 --> 00:07:11,305
+Três: os códigos de ausente foram declarados?
+
+105
+00:07:12,005 --> 00:07:14,865
+Quatro: mínimo e máximo respeitam a escala?
+
+106
+00:07:15,565 --> 00:07:19,475
+Cinco: alguma coluna tem mais de 5% de ausentes?
+
+107
+00:07:20,175 --> 00:07:23,525
+Cinco respostas boas, e você pode desenhar o modelo.
+
+108
+00:07:24,125 --> 00:07:25,555
+É o próximo vídeo.

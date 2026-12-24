@@ -1,0 +1,10 @@
+0:00 Is R required?
+0:27 View the code
+1:02 What this code is for
+1:34 Check against seminr
+2:07 The console
+2:32 Create a model in R and bring it to the canvas
+3:05 Careful with missing values
+3:31 Use the R on your computer
+4:08 When it is worth it
+4:25 End of the series

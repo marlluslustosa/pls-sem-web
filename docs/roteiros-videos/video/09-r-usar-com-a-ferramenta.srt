@@ -1,0 +1,335 @@
+1
+00:00:00,300 --> 00:00:03,290
+Preciso saber R para usar esta ferramenta?
+
+2
+00:00:03,990 --> 00:00:04,820
+Não.
+
+3
+00:00:05,420 --> 00:00:08,190
+Tudo o que vimos até aqui funciona sem ele.
+
+4
+00:00:08,790 --> 00:00:10,840
+Então por que existe este menu?
+
+5
+00:00:11,540 --> 00:00:15,270
+O R é uma linguagem gratuita, muito usada na estatística.
+
+6
+00:00:15,870 --> 00:00:21,596
+E o seminr é um pacote de R para PLS-SEM, usado no livro de Hair e colaboradores que
+
+7
+00:00:21,596 --> 00:00:22,550
+seguimos aqui.
+
+8
+00:00:23,150 --> 00:00:28,290
+Ele serve para três coisas: deixar a sua análise repetível, conferir os números com
+
+9
+00:00:28,290 --> 00:00:31,510
+um segundo programa e ir além do que a tela oferece.
+
+10
+00:00:32,826 --> 00:00:36,966
+Em Ver código R, a ferramenta traduz o seu desenho em código.
+
+11
+00:00:37,566 --> 00:00:40,236
+Não se assuste, dá para ler como uma receita.
+
+12
+00:00:40,836 --> 00:00:44,156
+Primeiro: carregue o pacote e abra o arquivo de dados.
+
+13
+00:00:44,756 --> 00:00:50,356
+Segundo, o modelo de mensuração: COMP é formado por comp_1, comp_2 e comp_3, no modo
+
+14
+00:00:50,356 --> 00:00:51,756
+A, que é o reflexivo.
+
+15
+00:00:52,356 --> 00:00:58,686
+Terceiro, o modelo estrutural: de COMP para CUSA e CUSL, de LIKE para CUSA e CUSL,
+
+16
+00:00:58,686 --> 00:01:00,076
+de CUSA para CUSL.
+
+17
+00:01:00,676 --> 00:01:03,066
+São as nossas cinco setas, escritas.
+
+18
+00:01:03,666 --> 00:01:06,036
+Por fim, calcule e mostre o resumo.
+
+19
+00:01:07,339 --> 00:01:09,389
+Anexe esse código ao artigo.
+
+20
+00:01:09,989 --> 00:01:15,155
+Qualquer pessoa com R chega aos mesmos números, mesmo que esta ferramenta deixe de
+
+21
+00:01:15,155 --> 00:01:15,659
+existir.
+
+22
+00:01:16,259 --> 00:01:20,529
+Para isso, o arquivo de dados precisa estar na mesma pasta do código.
+
+23
+00:01:21,129 --> 00:01:26,239
+O código inclui o bootstrapping, com o número de subamostras e a semente que você
+
+24
+00:01:26,239 --> 00:01:27,059
+usou na tela.
+
+25
+00:01:27,659 --> 00:01:30,199
+Se ainda não rodou, ele vem com 10 mil.
+
+26
+00:01:30,799 --> 00:01:35,319
+Com a mesma semente, os intervalos de confiança também saem iguais.
+
+27
+00:01:35,919 --> 00:01:41,168
+Só o valor-p pode diferir um pouco: o seminr mostra o valor-p por proporção, que a
+
+28
+00:01:41,168 --> 00:01:45,329
+ferramenta traz em uma tabela separada, logo abaixo da principal.
+
+29
+00:01:46,679 --> 00:01:49,669
+Por que acreditar nos números desta ferramenta?
+
+30
+00:01:50,369 --> 00:01:52,179
+Não acredite: confira.
+
+31
+00:01:52,779 --> 00:01:57,554
+Em Conferir com o seminr, o mesmo modelo é calculado de novo em R, por outro
+
+32
+00:01:57,554 --> 00:01:59,879
+programa, escrito por outras pessoas.
+
+33
+00:02:00,479 --> 00:02:06,969
+E tudo é comparado: coeficientes, cargas, pesos, R², confiabilidade, HTMT, VIF.
+
+34
+00:02:07,569 --> 00:02:08,929
+Todos coincidem.
+
+35
+00:02:09,529 --> 00:02:13,629
+As maiores diferenças estão depois da décima casa decimal.
+
+36
+00:02:14,229 --> 00:02:16,659
+É só arredondamento do computador.
+
+37
+00:02:17,259 --> 00:02:22,130
+Se um revisor perguntar se o programa é confiável, esta tabela é a resposta para o
+
+38
+00:02:22,130 --> 00:02:23,259
+seu próprio modelo.
+
+39
+00:02:24,587 --> 00:02:28,637
+O Console R roda R dentro do navegador, sem instalar nada.
+
+40
+00:02:29,237 --> 00:02:33,037
+Na primeira vez ele baixa cerca de 25 megabytes.
+
+41
+00:02:33,637 --> 00:02:35,877
+Dois objetos já estão prontos.
+
+42
+00:02:36,477 --> 00:02:40,407
+dados" é a sua planilha, e "modelo" é o seu desenho já calculado.
+
+43
+00:02:41,007 --> 00:02:49,883
+Executo esta linha, que pede os caminhos, e aparecem os números de sempre: 0,162,
+
+44
+00:02:49,883 --> 00:02:51,307
+0,009, 0,424.
+
+45
+00:02:51,907 --> 00:02:54,637
+O R escreve com ponto no lugar da vírgula.
+
+46
+00:02:55,961 --> 00:03:00,631
+Também dá para fazer o caminho inverso: criar no R e trazer para o desenho.
+
+47
+00:03:01,231 --> 00:03:06,754
+Este código monta o modelo sem a satisfação: só competência e simpatia apontando
+
+48
+00:03:06,754 --> 00:03:07,721
+para lealdade.
+
+49
+00:03:08,321 --> 00:03:17,871
+O resultado: 0,092 para competência, 0,558 para simpatia e R² de 0,386.
+
+50
+00:03:18,471 --> 00:03:26,774
+Lembra do vídeo do relatório, em que o R² da lealdade caía de 0,562 para 0,386 sem a
+
+51
+00:03:26,774 --> 00:03:27,861
+satisfação?
+
+52
+00:03:28,561 --> 00:03:29,731
+É esta conta.
+
+53
+00:03:30,331 --> 00:03:33,391
+Clico em Trazer para a tela, e o modelo vira desenho.
+
+54
+00:03:34,693 --> 00:03:39,364
+Um cuidado: eu usei "dados", e não "corp_rep_data", que é a mesma base dentro do
+
+55
+00:03:39,364 --> 00:03:39,773
+seminr.
+
+56
+00:03:40,373 --> 00:03:46,346
+Nela, os ausentes estão marcados como menos 99, e se você não avisar, eles entram na
+
+57
+00:03:46,346 --> 00:03:46,773
+conta.
+
+58
+00:03:47,373 --> 00:03:52,943
+O R² despenca de 0,386 para 0,017.
+
+59
+00:03:53,543 --> 00:03:56,223
+É o mesmo erro do vídeo 2, agora no R.
+
+60
+00:03:56,823 --> 00:04:00,153
+O objeto "dados" já vem com os ausentes tratados.
+
+61
+00:04:01,459 --> 00:04:05,409
+Se você já tem o R instalado, pode ligar a ferramenta a ele.
+
+62
+00:04:06,009 --> 00:04:08,719
+No Windows, baixe o arquivo e dê dois cliques.
+
+63
+00:04:09,319 --> 00:04:13,539
+O Windows pode mostrar um aviso azul, porque o arquivo veio da internet.
+
+64
+00:04:14,139 --> 00:04:17,469
+Clique em Mais informações e em Executar assim mesmo.
+
+65
+00:04:18,069 --> 00:04:23,460
+No Mac, no Linux ou no RStudio, copie a linha que aparece aqui, cole no console do R
+
+66
+00:04:23,460 --> 00:04:24,359
+e tecle Enter.
+
+67
+00:04:24,959 --> 00:04:28,179
+A ferramenta abre em uma nova aba, já ligada ao R.
+
+68
+00:04:28,779 --> 00:04:33,219
+Na primeira vez ele instala o que falta, e pode demorar alguns minutos.
+
+69
+00:04:33,819 --> 00:04:36,079
+O acesso é só deste computador.
+
+70
+00:04:36,679 --> 00:04:41,784
+E para levar o seu projeto para essa nova aba, exporte o projeto completo e importe
+
+71
+00:04:41,784 --> 00:04:41,969
+lá.
+
+72
+00:04:43,281 --> 00:04:45,521
+Qual motor usar no dia a dia?
+
+73
+00:04:46,221 --> 00:04:48,891
+O núcleo rápido do navegador, que é o padrão.
+
+74
+00:04:49,491 --> 00:04:52,961
+Ele dá os mesmos números e costuma terminar antes.
+
+75
+00:04:53,561 --> 00:04:58,718
+Use o R local quando quiser rodar o seu próprio código com outros pacotes e com
+
+76
+00:04:58,718 --> 00:05:00,481
+arquivos do seu computador.
+
+77
+00:05:01,081 --> 00:05:05,211
+Justamente por isso, só execute ali código em que você confia.
+
+78
+00:05:06,528 --> 00:05:07,788
+Chegamos ao fim.
+
+79
+00:05:08,388 --> 00:05:13,019
+Você importou e conferiu dados, desenhou uma teoria, testou a régua, mediu os
+
+80
+00:05:13,019 --> 00:05:17,950
+efeitos, verificou se eles são firmes e se o modelo prevê, lidou com um "depende",
+
+81
+00:05:17,950 --> 00:05:21,618
+registrou cada passo e conferiu tudo com um segundo programa.
+
+82
+00:05:22,218 --> 00:05:24,158
+Agora é com os seus dados.
+
+83
+00:05:24,758 --> 00:05:29,448
+Se travar em alguma tela, aperte F1: a ajuda daquela tela abre na hora.
+
+84
+00:05:30,048 --> 00:05:31,268
+Boa pesquisa!

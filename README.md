@@ -16,7 +16,7 @@ Modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no
 | Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, mediação, moderação; critérios de Hair et al. (2021), com a página, e limites de outras fontes para comparar; Excel, HTML, SVG e PNG |
 | Registro | Tudo o que o usuário faz fica guardado, passo a passo; **Exportar, Passos da execução** gera um documento em PDF ou ODT, no formato ABNT |
 | Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.plsweb`, e **Importar** continua em outro computador |
-| Ajuda | Tutorial guiado, passo a passo por tela, lugar reservado para vídeos, quatro exemplos da literatura |
+| Ajuda | Tutorial guiado, vídeo e passo a passo por tela, quatro exemplos da literatura |
 
 A interface está em português e inglês.
 
@@ -76,7 +76,7 @@ npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 | `frontend/src/audit` | Registro do que o usuário faz e agrupamento em passos |
 | `frontend/src/document` | Documento de passos: textos, blocos, PDF e ODT. Como citar a ferramenta está em `tool.ts` |
 | `frontend/public/fonts` | Fontes livres do PDF, preparadas por `frontend/scripts/fontes.py` |
-| `frontend/public/videos.json` | Vídeos por tela; é o único arquivo a editar para publicar um |
+| `frontend/public/videos.json` | Endereço (MP4) e duração do vídeo de cada tela |
 | `frontend/vendor/r-wasm` | Pacotes R compilados para o navegador |
 | `r/plsweb` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |
 | `r/abrir.R` | Instala o que falta e abre o R local; publicado com a página |
@@ -86,10 +86,16 @@ npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 
 O resultado é um site estático: publique `frontend/dist`. Há configuração pronta para GitHub Pages, Netlify e Vercel. Não são necessários cabeçalhos especiais.
 
+Para o Cloudflare, `docs/roteiros-videos/publicar/publicar.sh` envia a ferramenta ao Pages e os vídeos ao R2; o passo a passo está em `docs/roteiros-videos/README.md`.
+
 ## Referências
 
 - Hair, J. F., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). *A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)* (3rd ed.). Sage.
 - Hair, J. F., et al. (2021). *Partial Least Squares Structural Equation Modeling (PLS-SEM) Using R*. Springer.
+
+## Autor
+
+Desenvolvido por Marllus Lustosa: [marllus.com/sobre](https://marllus.com/sobre). Código-fonte: [github.com/marlluslustosa/pls-sem-web](https://github.com/marlluslustosa/pls-sem-web).
 
 ## Licença
 
