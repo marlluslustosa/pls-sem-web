@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { toolName } from './document/tool.ts'
 
 export type Lang = 'pt' | 'en'
 /** Texto nos dois idiomas. Usado em conteúdo declarado fora de componentes. */
@@ -16,10 +17,17 @@ export const useLangStore = create<{ lang: Lang; setLang: (l: Lang) => void }>((
   lang: saved === 'pt' || saved === 'en' ? saved : browser.toLowerCase().startsWith('pt') ? 'pt' : 'en',
   setLang: (lang) => {
     localStorage.setItem('plsweb.lang', lang)
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'
     set({ lang })
+    labelPage()
   },
 }))
+
+/** Idioma e título da página, para a aba do navegador e o leitor de tela. */
+export function labelPage() {
+  const { lang } = useLangStore.getState()
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'
+  document.title = toolName(translator(lang))
+}
 
 const translators: Record<Lang, T> = { pt: (pt) => pt, en: (_, en) => en }
 /** Mesma função a cada chamada, para poder entrar em dependências de memo. */

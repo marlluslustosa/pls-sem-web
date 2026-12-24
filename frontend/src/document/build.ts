@@ -19,7 +19,7 @@ import type { Results } from '../state/analysis.ts'
 import type { BootstrapSummary, Project } from '../state/project.ts'
 import { flat, join, listing, marked, plain, rich as R, type Block, type Doc, type Grid, type Rich } from './blocks.ts'
 import { sectionIntro, topicIntro, type Cite, type Intro } from './texts.ts'
-import { TOOL } from './tool.ts'
+import { TOOL, toolName } from './tool.ts'
 
 export interface DocumentInput {
   project: Project
@@ -94,7 +94,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
 
   // -------------------------------------------------------------- tabelas e figuras
   const count = { grid: 0, frame: 0, figure: 0 }
-  const source = t('Fonte: elaboração própria, com o ', 'Source: prepared by the author, with ') + `${TOOL.name} (${TOOL.call}, ${TOOL.year}).`
+  const source = t('Fonte: elaboração própria, com o ', 'Source: prepared by the author, with ') + `${toolName(t)} (${TOOL.call}, ${TOOL.year}).`
   /** Tabela traz números; quadro, texto. */
   function grid(g: Omit<Grid, 'kind' | 'id' | 'label' | 'source'>): Grid {
     const k = g.closed ? ++count.frame : ++count.grid
@@ -454,8 +454,8 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
   h1('introducao', '1', t('Introdução', 'Introduction'))
   body.push(
     p(x(
-      R`Este documento registra os passos executados na análise do projeto ${quote(project.name)}, feita ${period} com a ferramenta ${TOOL.name}, versão ${TOOL.version} ${w.toolCall}. O método é a modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), que estima relações entre constructos medidos por vários indicadores ${cite(['hair2021'])}.`,
-      R`This document records the steps taken in the analysis of the project ${quote(project.name)}, carried out ${period} with the tool ${TOOL.name}, version ${TOOL.version} ${w.toolCall}. The method is partial least squares structural equation modeling (PLS-SEM), which estimates relationships between constructs measured by several indicators ${cite(['hair2021'])}.`)),
+      R`Este documento registra os passos executados na análise do projeto ${quote(project.name)}, feita ${period} com a ferramenta ${toolName(t)}, versão ${TOOL.version} ${w.toolCall}. O método é a modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), que estima relações entre constructos medidos por vários indicadores ${cite(['hair2021'])}.`,
+      R`This document records the steps taken in the analysis of the project ${quote(project.name)}, carried out ${period} with the tool ${toolName(t)}, version ${TOOL.version} ${w.toolCall}. The method is partial least squares structural equation modeling (PLS-SEM), which estimates relationships between constructs measured by several indicators ${cite(['hair2021'])}.`)),
     p(x(
       R`Quem analisa dados costuma testar opções, corrigir valores e rever o modelo, e depois não consegue repetir exatamente o que fez. Um registro completo resolve esse problema: permite refazer a análise, conferir cada número e relatar o método com precisão ${cite(['peng2011'])}.`,
       R`People who analyze data often test options, correct values and revise the model, and are later unable to repeat exactly what they did. A complete record solves this problem: it makes it possible to redo the analysis, check every number and report the method precisely ${cite(['peng2011'])}.`)),
@@ -551,7 +551,7 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
   h1('citar', '5', t('Como citar esta ferramenta', 'How to cite this tool'))
   const access = (url: string) => t(` Disponível em: ${url}. Acesso em: ${w.accessed}.`, ` Available at: ${url}. Accessed on: ${w.accessed}.`)
   const toolRef: Rich = [
-    { text: `${TOOL.author}. ` }, { text: TOOL.name, bold: true }, { text: `. ${t('Versão', 'Version')} ${TOOL.version}. [S. l.], ${TOOL.year}.${access(TOOL.url)}` },
+    { text: `${TOOL.author}. ` }, { text: toolName(t), bold: true }, { text: `. ${t('Versão', 'Version')} ${TOOL.version}. [S. l.], ${TOOL.year}.${access(TOOL.url)}` },
   ]
   const seminrUsed = entries.some((e) => e.kind === 'verify' || (e.kind === 'estimate' && e.engine !== 'core') || (e.kind === 'console' && !e.error)) || w.used.has('ray2026')
   body.push(
@@ -559,8 +559,8 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
     { kind: 'ref', text: toolRef },
     p(plain(t(`No texto, a chamada é (${TOOL.call}, ${TOOL.year}). Uma frase possível para a seção de método é:`, `In the text, the citation is (${TOOL.call}, ${TOOL.year}). A possible sentence for the method section is:`))),
     p(plain(t(
-      `“Os dados foram analisados por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no ${TOOL.name}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year})${b ? `, com ${w.bootText(b)}` : ''}.”`,
-      `“The data were analyzed with partial least squares structural equation modeling (PLS-SEM) in ${TOOL.name}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year})${b ? `, with ${w.bootText(b)}` : ''}.”`))),
+      `“Os dados foram analisados por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no ${toolName(t)}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year})${b ? `, com ${w.bootText(b)}` : ''}.”`,
+      `“The data were analyzed with partial least squares structural equation modeling (PLS-SEM) in ${toolName(t)}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year})${b ? `, with ${w.bootText(b)}` : ''}.”`))),
     ...(seminrUsed ? [p(x(
       R`Como o pacote _seminr_ também foi usado ou citado, convém referenciá-lo ${cite(['ray2026'])}.`,
       R`As the _seminr_ package was also used or cited, it should be referenced too ${cite(['ray2026'])}.`))] : []),
@@ -604,11 +604,11 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
     lang, ...cover, title: cover.title || t('Sumário executivo da análise', 'Executive summary of the analysis'), subtitle: t(`passos executados no projeto ${quote(project.name)}`, `steps taken in the project ${quote(project.name)}`),
     year: cover.year || String(now.getFullYear()),
     nature: t(
-      `Relatório dos passos executados na modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), gerado com a ferramenta ${TOOL.name}, versão ${TOOL.version}.`,
-      `Report of the steps taken in partial least squares structural equation modeling (PLS-SEM), generated with the tool ${TOOL.name}, version ${TOOL.version}.`),
+      `Relatório dos passos executados na modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), gerado com a ferramenta ${toolName(t)}, versão ${TOOL.version}.`,
+      `Report of the steps taken in partial least squares structural equation modeling (PLS-SEM), generated with the tool ${toolName(t)}, version ${TOOL.version}.`),
     abstract: plain(t(
-      `Este documento registra, na ordem em que ocorreram, os passos da análise do projeto ${quote(project.name)}, feita por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) na ferramenta ${TOOL.name}. O objetivo é permitir que a análise seja repetida, conferida e relatada com precisão.${data ? ` A base ${quote(data.name)} tem ${n(data.rows)} casos e ${data.columns} colunas.` : ''}${model?.constructs.length ? ` O modelo final, ${quote(model.name)}, tem ${model.constructs.length} constructos e ${model.paths.length} caminhos.` : ''} Foram registrados ${steps.length} passos e ${n(actions)} ações ${period}. Para cada passo, o texto explica o que ele resolve, por que se executa e para que serve no trabalho, e mostra os dados, os nomes, as tabelas e as figuras daquele momento.${lastSnap && current(lastSnap) ? ` No último cálculo consultado, o modelo explica ${w.explained(lastSnap)}.` : ''}${b ? ` A significância foi testada por bootstrapping, com ${n(b.samples)} subamostras.` : ''} O documento traz ainda o roteiro para repetir a análise, a forma de citar a ferramenta, o registro completo das ações e o código R equivalente.`,
-      `This document records, in the order in which they took place, the steps of the analysis of the project ${quote(project.name)}, carried out with partial least squares structural equation modeling (PLS-SEM) in the tool ${TOOL.name}. The aim is to allow the analysis to be repeated, checked and reported precisely.${data ? ` The data ${quote(data.name)} have ${n(data.rows)} cases and ${data.columns} columns.` : ''}${model?.constructs.length ? ` The final model, ${quote(model.name)}, has ${model.constructs.length} constructs and ${model.paths.length} paths.` : ''} ${steps.length} steps and ${n(actions)} actions were recorded ${period}. For each step, the text explains what it solves, why it is done and what it is for in the paper, and shows the data, the names, the tables and the figures of that moment.${lastSnap && current(lastSnap) ? ` In the last calculation viewed, the model explains ${w.explained(lastSnap)}.` : ''}${b ? ` Significance was tested with bootstrapping, with ${n(b.samples)} subsamples.` : ''} The document also brings the script to repeat the analysis, how to cite the tool, the complete record of actions and the equivalent R code.`)),
+      `Este documento registra, na ordem em que ocorreram, os passos da análise do projeto ${quote(project.name)}, feita por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) na ferramenta ${toolName(t)}. O objetivo é permitir que a análise seja repetida, conferida e relatada com precisão.${data ? ` A base ${quote(data.name)} tem ${n(data.rows)} casos e ${data.columns} colunas.` : ''}${model?.constructs.length ? ` O modelo final, ${quote(model.name)}, tem ${model.constructs.length} constructos e ${model.paths.length} caminhos.` : ''} Foram registrados ${steps.length} passos e ${n(actions)} ações ${period}. Para cada passo, o texto explica o que ele resolve, por que se executa e para que serve no trabalho, e mostra os dados, os nomes, as tabelas e as figuras daquele momento.${lastSnap && current(lastSnap) ? ` No último cálculo consultado, o modelo explica ${w.explained(lastSnap)}.` : ''}${b ? ` A significância foi testada por bootstrapping, com ${n(b.samples)} subamostras.` : ''} O documento traz ainda o roteiro para repetir a análise, a forma de citar a ferramenta, o registro completo das ações e o código R equivalente.`,
+      `This document records, in the order in which they took place, the steps of the analysis of the project ${quote(project.name)}, carried out with partial least squares structural equation modeling (PLS-SEM) in the tool ${toolName(t)}. The aim is to allow the analysis to be repeated, checked and reported precisely.${data ? ` The data ${quote(data.name)} have ${n(data.rows)} cases and ${data.columns} columns.` : ''}${model?.constructs.length ? ` The final model, ${quote(model.name)}, has ${model.constructs.length} constructs and ${model.paths.length} paths.` : ''} ${steps.length} steps and ${n(actions)} actions were recorded ${period}. For each step, the text explains what it solves, why it is done and what it is for in the paper, and shows the data, the names, the tables and the figures of that moment.${lastSnap && current(lastSnap) ? ` In the last calculation viewed, the model explains ${w.explained(lastSnap)}.` : ''}${b ? ` Significance was tested with bootstrapping, with ${n(b.samples)} subsamples.` : ''} The document also brings the script to repeat the analysis, how to cite the tool, the complete record of actions and the equivalent R code.`)),
     keywords: [t('modelagem de equações estruturais', 'structural equation modeling'), t('mínimos quadrados parciais', 'partial least squares'), 'PLS-SEM', t('reprodutibilidade', 'reproducibility')],
     acronyms: acronyms(lang).filter(([k]) => new RegExp(`(^|[^\\p{L}\\p{N}])${k}(?![\\p{L}\\p{N}])`, 'u').test(text)),
     body,

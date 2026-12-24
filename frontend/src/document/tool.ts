@@ -1,6 +1,10 @@
-/** Como a ferramenta aparece nas citações. Mudou o nome ou o endereço, muda só aqui. */
+import type { T } from '../i18n.ts'
+
+/** O nome segue a ordem de cada idioma. */
+export const toolName = (t: T) => t('PLS-SEM Web', 'Web PLS-SEM')
+
+/** Como a ferramenta aparece nas citações. Mudou o endereço, muda só aqui. */
 export const TOOL = {
-  name: 'PLS-SEM Web',
   version: '1.0',
   year: 2026,
   author: 'LUSTOSA, Marllus',

@@ -7,6 +7,7 @@ import { engineLabel as engineName } from '../report/names.ts'
 import { openedByR } from '../engines/local.ts'
 import type { EngineId } from '../engines/types.ts'
 import { startTutorial } from '../help/startTutorial.ts'
+import { toolName } from '../document/tool.ts'
 import { useT, useLangStore } from '../i18n.ts'
 import { exportProject } from '../report/export.tsx'
 import { runEstimate, useAnalysis } from '../state/analysis.ts'
@@ -54,7 +55,7 @@ export function MenuBar() {
   return (
     <header className={`topbar ${has ? '' : 'is-home'}`}>
       <div className="topbar-start">
-        {has ? null : <b className="brand">PLS-SEM Web</b>}
+        {has ? null : <b className="brand">{toolName(t)}</b>}
       <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
         {has ? (
           <Menu label={t('Arquivo', 'File')}>

@@ -2,6 +2,7 @@ import { FolderOpen, Play, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { examples, openExample, type Example } from '../data/examples.ts'
 import { help, shortcuts, smartpls } from '../help/content.ts'
+import { toolName } from '../document/tool.ts'
 import { Author } from '../help/Credits.tsx'
 import { Player } from '../help/Player.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
@@ -166,7 +167,7 @@ export function Shortcuts() {
 export function About() {
   const { t } = useT()
   return (
-    <Modal title="PLS-SEM Web">
+    <Modal title={toolName(t)}>
       <p>{t('Modelagem de equações estruturais por mínimos quadrados parciais no navegador. Versão 1.0.', 'Partial least squares structural equation modeling in the browser. Version 1.0.')}</p>
       <p>{t('O núcleo rápido foi conferido número a número com o pacote seminr 2.5.0 do R, que também pode rodar aqui dentro (menu R, Conferir com o seminr).', 'The fast core was checked number by number against the R package seminr 2.5.0, which can also run in here (R menu, Check against seminr).')}</p>
       <p>

@@ -92,7 +92,7 @@ abrir <- function(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, 
   endereco <- sprintf("http://127.0.0.1:%d/?chave=%s", porta, chave)
   # Quem abre pelo site em inglês recebe as mensagens em inglês (ver r/abrir.R).
   ingles <- isTRUE(getOption("plsweb.ingles"))
-  message(if (ingles) "PLS-SEM Web is open at " else "PLS-SEM Web aberto em ", endereco)
+  message(if (ingles) "Web PLS-SEM is open at " else "PLS-SEM Web aberto em ", endereco)
   message(if (ingles) "Only this computer has access. To quit: " else "Só este computador tem acesso. Para encerrar: ",
           if (interactive()) "plsweb::fechar()" else if (ingles) "close this window or press Ctrl+C" else "feche esta janela ou pressione Ctrl+C")
   if (isTRUE(navegador)) utils::browseURL(endereco)

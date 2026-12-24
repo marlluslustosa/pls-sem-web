@@ -1,3 +1,5 @@
+import { translator } from '../i18n.ts'
+import { toolName } from './tool.ts'
 import { strToU8, zipSync, type Zippable } from 'fflate'
 import { fit, letter, type Block, type Doc, type Grid, type Rich } from './blocks.ts'
 import { illustrations, labels, outline, tables, upper, type Listed } from './parts.ts'
@@ -173,7 +175,7 @@ export function toOdt(doc: Doc, pictures: Pictures, pages: Map<string, number>):
     mimetype: [strToU8('application/vnd.oasis.opendocument.text'), { level: 0 }],
     'content.xml': strToU8(`<?xml version="1.0" encoding="UTF-8"?><office:document-content ${NS} office:version="1.3"><office:font-face-decls/><office:automatic-styles>${auto.join('')}</office:automatic-styles><office:body><office:text>${text}</office:text></office:body></office:document-content>`),
     'styles.xml': strToU8(styles(doc)),
-    'meta.xml': strToU8(`<?xml version="1.0" encoding="UTF-8"?><office:document-meta ${NS} office:version="1.3"><office:meta><meta:generator>PLS-SEM Web</meta:generator><dc:title>${esc(`${doc.title}: ${doc.subtitle}`)}</dc:title><dc:description>${esc(doc.nature)}</dc:description>${doc.author ? `<meta:initial-creator>${esc(doc.author)}</meta:initial-creator><dc:creator>${esc(doc.author)}</dc:creator>` : ''}${doc.keywords.map((k) => `<meta:keyword>${esc(k)}</meta:keyword>`).join('')}<meta:creation-date>${now}</meta:creation-date><dc:date>${now}</dc:date><dc:language>${doc.lang === 'pt' ? 'pt-BR' : 'en-US'}</dc:language></office:meta></office:document-meta>`),
+    'meta.xml': strToU8(`<?xml version="1.0" encoding="UTF-8"?><office:document-meta ${NS} office:version="1.3"><office:meta><meta:generator>${toolName(translator(doc.lang))}</meta:generator><dc:title>${esc(`${doc.title}: ${doc.subtitle}`)}</dc:title><dc:description>${esc(doc.nature)}</dc:description>${doc.author ? `<meta:initial-creator>${esc(doc.author)}</meta:initial-creator><dc:creator>${esc(doc.author)}</dc:creator>` : ''}${doc.keywords.map((k) => `<meta:keyword>${esc(k)}</meta:keyword>`).join('')}<meta:creation-date>${now}</meta:creation-date><dc:date>${now}</dc:date><dc:language>${doc.lang === 'pt' ? 'pt-BR' : 'en-US'}</dc:language></office:meta></office:document-meta>`),
     'META-INF/manifest.xml': strToU8(`<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3"><manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="application/vnd.oasis.opendocument.text"/>${manifest}</manifest:manifest>`),
     ...files,
   })

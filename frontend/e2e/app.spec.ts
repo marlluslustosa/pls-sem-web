@@ -314,10 +314,21 @@ test('R local: arquivo para Windows e linha única para os outros', async ({ app
   for (const f of ['abrir.R', 'plsweb-versao.txt', 'plsweb.tar.gz']) expect((await app.request.get(f)).status(), f).toBe(200)
 })
 
+test('trocar o idioma troca também o nome da ferramenta', async ({ app }) => {
+  await expect(app).toHaveTitle('PLS-SEM Web')
+  await app.getByRole('button', { name: 'Mudar para inglês' }).click()
+  await expect(app.locator('.brand')).toHaveText('Web PLS-SEM')
+  await expect(app).toHaveTitle('Web PLS-SEM')
+  await app.getByRole('button', { name: 'Switch to Portuguese' }).click()
+  await expect(app.locator('.brand')).toHaveText('PLS-SEM Web')
+})
+
 test.describe('em inglês', () => {
   test.use({ locale: 'en-US' })
   test('nenhuma tela mostra português', async ({ app }) => {
-    const portuguese = /[ãõçáéíóúâêôà]|\b(de|da|das|dos|não|para|com|uma|ou|dados|modelo|ajuda|abrir|cada|pelo|pela|mais|seta|carga|peso)\b/i
+    await expect(app).toHaveTitle('Web PLS-SEM')
+    await expect(app.locator('.brand')).toHaveText('Web PLS-SEM')
+    const portuguese = /PLS-SEM Web|[ãõçáéíóúâêôà]|\b(de|da|das|dos|não|para|com|uma|ou|dados|modelo|ajuda|abrir|cada|pelo|pela|mais|seta|carga|peso)\b/i
     const check = async () => {
       const text = await app.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[title],[aria-label],[placeholder]')].map((e) => ['title', 'aria-label', 'placeholder'].map((a) => e.getAttribute(a) ?? '').join(' '))].join('\n'))
       expect(text.split('\n').filter((l) => portuguese.test(l.replace('marllus.com', '')) && !l.includes('plsweb::abrir()'))).toEqual([])

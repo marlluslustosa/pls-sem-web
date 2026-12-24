@@ -1,3 +1,5 @@
+import { translator } from '../i18n.ts'
+import { toolName } from './tool.ts'
 import { fit, type Block, type Doc, type Grid, type Rich } from './blocks.ts'
 import { illustrations, labels, outline, tables, upper } from './parts.ts'
 
@@ -155,7 +157,7 @@ function definition(doc: Doc, pictures: Pictures, pages: Map<string, number>, no
   const [pictureList, tableList] = [illustrations(doc), tables(doc)]
   return {
     pageSize: 'A4', pageMargins: [LEFT, TOP, RIGHT, BOTTOM], language: doc.lang === 'pt' ? 'pt-BR' : 'en', displayTitle: true,
-    info: { title: `${doc.title}: ${doc.subtitle}`, ...(doc.author ? { author: doc.author } : {}), subject: doc.nature, keywords: doc.keywords.join('; '), creator: 'PLS-SEM Web' },
+    info: { title: `${doc.title}: ${doc.subtitle}`, ...(doc.author ? { author: doc.author } : {}), subject: doc.nature, keywords: doc.keywords.join('; '), creator: toolName(translator(doc.lang)) },
     defaultStyle: { font: 'Tinos', fontSize: 12, lineHeight: WIDE },
     header: (n: number) => (start && n >= start ? { text: String(n - 1), alignment: 'right', fontSize: 10, margin: [LEFT, 2 * CM - 10, RIGHT, 0] } : ''),
     // Chamado para cada bloco depois do desenho: serve só para saber a página dele.
