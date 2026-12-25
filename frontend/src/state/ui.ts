@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { z } from 'zod'
 import type { AnalysisId } from '../analyses/compute.ts'
+import type { DataAnalysisId } from '../stats/compute.ts'
 import type { Construct, Path } from '../model/types.ts'
 
 export type View = Screen['view']
@@ -14,6 +15,9 @@ export type DialogId =
   | { id: 'predict' }
   | { id: 'analysis'; analysis: AnalysisId }
   | { id: 'more' }
+  | { id: 'data-more' }
+  /** `run`: uma análise já feita, para mudar as opções. */
+  | { id: 'data-analysis'; analysis: DataAnalysisId; run?: string }
   | { id: 'sample' }
   | { id: 'fromData' }
   | { id: 'newConstruct'; items: string[]; x: number; y: number }
@@ -51,6 +55,8 @@ export interface Toast {
   id: number
   kind: 'info' | 'error' | 'ok'
   text: string
+  /** Um botão no aviso, como Desfazer. */
+  action?: { label: string; run(): void }
 }
 
 interface UiState extends Screen {
@@ -63,7 +69,7 @@ interface UiState extends Screen {
   toasts: Toast[]
   focusName: number
   set(p: Partial<Omit<UiState, 'set' | 'toast' | 'dismiss'>>): void
-  toast(text: string, kind?: Toast['kind']): void
+  toast(text: string, kind?: Toast['kind'], action?: Toast['action']): void
   dismiss(id: number): void
 }
 
@@ -84,10 +90,10 @@ export const useUi = create<UiState>((set) => ({
   focusName: 0,
   // Ir para outra tela sai da etapa Calcular, salvo quando é ela que se pede.
   set: (p) => set(p.view ? { calculate: false, ...p } : p),
-  toast: (text, kind = 'info') => {
+  toast: (text, kind = 'info', action) => {
     const id = ++toastId
-    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, kind, text }] }))
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), kind === 'error' ? 9000 : 5000)
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, kind, text, ...(action ? { action } : {}) }] }))
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), kind === 'error' || action ? 9000 : 5000)
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })),
 }))

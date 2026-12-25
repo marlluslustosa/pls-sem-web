@@ -9,6 +9,7 @@ import { groupsSection } from './groups.report.ts'
 import { modelsSection } from './models.report.ts'
 import { ncaSection } from './nca.report.ts'
 import { pcmSection } from './pcm.report.ts'
+import { cbsemSection, invarianceSection } from './cbsem.report.ts'
 import { qcaSection } from './qca.report.ts'
 import { redundancySection } from './redundancy.report.ts'
 import { treeSection } from './tree.report.ts'
@@ -83,6 +84,25 @@ export function describeAnalyses(t: T): { [K in AnalysisId]: Definition<OptionsO
         seedField(t),
       ],
       sections: (r, label) => [copulaSection(r, t, label)],
+    },
+    cbsem: {
+      name: t('Comparar com o CB-SEM', 'Compare with CB-SEM'),
+      question: t('E pelo CB-SEM, o método do AMOS?', 'What about CB-SEM, the AMOS method?'),
+      lead: t('Calcula o mesmo desenho pelos dois métodos e mostra CFI, TLI, RMSEA e SRMR. Não precisa redesenhar nada.', 'Calculates the same drawing with both methods and shows CFI, TLI, RMSEA and SRMR. Nothing to redraw.'),
+      defaults: { samples: 0, seed: 123 },
+      fields: [
+        { key: 'samples', label: t('Subamostras de bootstrapping', 'Bootstrapping subsamples'), min: 0, max: 5000, step: 100, hint: t('0 usa só os erros-padrão robustos, que bastam na maioria dos casos. Com 1.000, vêm também as faixas e o teste de Bollen-Stine.', '0 uses only the robust standard errors, enough in most cases. With 1,000, the ranges and the Bollen-Stine test also come.') },
+        seedField(t),
+      ],
+      sections: (r, label) => [cbsemSection(r, t, label)],
+    },
+    invariance: {
+      name: t('Invariância da mensuração', 'Measurement invariance'),
+      question: t('As perguntas querem dizer o mesmo nos dois grupos?', 'Do the questions mean the same in both groups?'),
+      lead: t('Testa, passo a passo, se cargas, interceptos e resíduos são iguais. Serve para comparar médias dos constructos.', 'Tests, step by step, whether loadings, intercepts and residuals are equal. Used to compare construct means.'),
+      defaults: { column: '', a: '', b: '' },
+      fields: [],
+      sections: (r, label) => [invarianceSection(r, t, label)],
     },
     qca: {
       name: t('Combinações que bastam (fsQCA)', 'Combinations that are enough (fsQCA)'),

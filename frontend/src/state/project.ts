@@ -9,6 +9,7 @@ import {
   dataOrigin, datasetSchema, defaultSettings, dimensionOwners, emptyModel, modelSchema, sameOrigin, settingsSchema, uid,
   type Construct, type Dataset, type Model, type Note, type Settings, type Side,
 } from '../model/types.ts'
+import type { DataRun } from '../stats/compute.ts'
 import { screenSchema } from './ui.ts'
 
 const stat = z.object({
@@ -58,6 +59,11 @@ export const projectSchema = z.object({
   models: z.array(modelSchema).min(1),
   activeModel: z.string(),
   settings: settingsSchema,
+  /** Análises feitas só com os dados (desde a 2.0). Uma desconhecida, de versão futura, é guardada sem ser lida. */
+  dataRuns: z.array(z.object({
+    uid: z.string(), id: z.string(), key: z.string(), value: z.unknown(),
+    options: z.looseObject({ roles: z.record(z.string(), z.array(z.string())), categorical: z.array(z.string()).optional() }),
+  })).optional(),
   results: z.record(z.string(), savedResultSchema),
   /** Ausentes em arquivos de antes do registro de passos. */
   audit: auditSchema.default(emptyAudit),
@@ -91,6 +97,9 @@ interface Actions {
   setDataset(d: Dataset): void
   setSettings(s: Partial<Settings>): void
   saveResult(modelId: string, r: Partial<SavedResult>): void
+  /** Guarda uma análise só com os dados, ou atualiza a de mesmo identificador. */
+  saveDataRun(r: DataRun): void
+  removeDataRun(uid: string): void
   setCell(column: string, row: number, value: number | string | null): void
   setCover(c: Cover): void
   setConsole(code: string): void
@@ -204,6 +213,11 @@ export const useProject = create<ProjectState>()(
         setSettings: (s) => edit((p) => ({ ...p, settings: { ...p.settings, ...s } })),
         saveResult: (id, r) => edit((p) => ({ ...p, results: { ...p.results, [id]: { ...p.results[id], ...r, ...(r.analyses ? { analyses: { ...p.results[id]?.analyses, ...r.analyses } } : {}) } } })),
 
+        saveDataRun: (r) => edit((p) => {
+          const runs = p.dataRuns ?? []
+          return { ...p, dataRuns: runs.some((x) => x.uid === r.uid) ? runs.map((x) => (x.uid === r.uid ? r : x)) : [...runs, r] }
+        }),
+        removeDataRun: (id) => edit((p) => ({ ...p, dataRuns: p.dataRuns?.filter((x) => x.uid !== id) })),
         setCell: (column, row, value) =>
           edit((p) => {
             const d = p.dataset

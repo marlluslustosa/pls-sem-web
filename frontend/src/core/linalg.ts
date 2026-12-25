@@ -106,3 +106,14 @@ export function regressSkippingAliased(
     return b
   })
 }
+
+/** Inversa de matriz quadrada, por colunas; nulo se for singular. */
+export function inverse(A: Float64Array, n: number): Float64Array | null {
+  const out = new Float64Array(n * n)
+  for (let j = 0; j < n; j++) {
+    const x = solve(A, Float64Array.from({ length: n }, (_, i) => (i === j ? 1 : 0)), n)
+    if (!x) return null
+    for (let i = 0; i < n; i++) out[i * n + j] = x[i]
+  }
+  return out
+}

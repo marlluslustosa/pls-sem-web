@@ -206,6 +206,96 @@ const list = {
     full: 'RASOOLIMANESH, S. Mostafa; RINGLE, Christian M.; SARSTEDT, Marko; OLYA, Hossein. The combined use of symmetric and asymmetric approaches: partial least squares-structural equation modeling and fuzzy-set qualitative comparative analysis. **International Journal of Contemporary Hospitality Management**, v. 33, n. 5, p. 1571-1592, 2021. DOI: 10.1108/IJCHM-10-2020-1164.',
     link: 'https://doi.org/10.1108/IJCHM-10-2020-1164',
   },
+  yuan2000: {
+    names: ['Yuan', 'Bentler'], year: 2000,
+    full: 'YUAN, Ke-Hai; BENTLER, Peter M. Three likelihood-based methods for mean and covariance structure analysis with nonnormal missing data. **Sociological Methodology**, v. 30, n. 1, p. 165-200, 2000. DOI: 10.1111/0081-1750.00078.',
+    link: 'https://doi.org/10.1111/0081-1750.00078',
+  },
+  rosseel2012: {
+    names: ['Rosseel'], year: 2012,
+    full: 'ROSSEEL, Yves. lavaan: an R package for structural equation modeling. **Journal of Statistical Software**, v. 48, n. 2, p. 1-36, 2012. DOI: 10.18637/jss.v048.i02.',
+    link: 'https://doi.org/10.18637/jss.v048.i02',
+  },
+  cheung2002: {
+    names: ['Cheung', 'Rensvold'], year: 2002,
+    full: 'CHEUNG, Gordon W.; RENSVOLD, Roger B. Evaluating goodness-of-fit indexes for testing measurement invariance. **Structural Equation Modeling**, v. 9, n. 2, p. 233-255, 2002. DOI: 10.1207/S15328007SEM0902_5.',
+    link: 'https://doi.org/10.1207/S15328007SEM0902_5',
+  },
+  chen2007: {
+    names: ['Chen'], year: 2007,
+    full: 'CHEN, Fang Fang. Sensitivity of goodness of fit indexes to lack of measurement invariance. **Structural Equation Modeling**, v. 14, n. 3, p. 464-504, 2007. DOI: 10.1080/10705510701301834.',
+    link: 'https://doi.org/10.1080/10705510701301834',
+  },
+  satorra2001: {
+    names: ['Satorra', 'Bentler'], year: 2001,
+    full: 'SATORRA, Albert; BENTLER, Peter M. A scaled difference chi-square test statistic for moment structure analysis. **Psychometrika**, v. 66, n. 4, p. 507-514, 2001. DOI: 10.1007/BF02296192.',
+    link: 'https://doi.org/10.1007/BF02296192',
+  },
+  marsh2004: {
+    names: ['Marsh', 'Wen', 'Hau'], year: 2004,
+    full: 'MARSH, Herbert W.; WEN, Zhonglin; HAU, Kit-Tai. Structural equation models of latent interactions: evaluation of alternative estimation strategies and indicator construction. **Psychological Methods**, v. 9, n. 3, p. 275-300, 2004. DOI: 10.1037/1082-989X.9.3.275.',
+    link: 'https://doi.org/10.1037/1082-989X.9.3.275',
+  },
+  rosseel2024: {
+    names: ['Rosseel', 'Loh'], year: 2024,
+    full: 'ROSSEEL, Yves; LOH, Wen Wei. A structural after measurement approach to structural equation modeling. **Psychological Methods**, v. 29, n. 3, p. 561-588, 2024. DOI: 10.1037/met0000503.',
+    link: 'https://doi.org/10.1037/met0000503',
+  },
+  bollen1996: {
+    names: ['Bollen'], year: 1996,
+    full: 'BOLLEN, Kenneth A. An alternative two stage least squares (2SLS) estimator for latent variable equations. **Psychometrika**, v. 61, n. 1, p. 109-121, 1996. DOI: 10.1007/BF02296961.',
+    link: 'https://doi.org/10.1007/BF02296961',
+  },
+  bollen1992: {
+    names: ['Bollen', 'Stine'], year: 1992,
+    full: 'BOLLEN, Kenneth A.; STINE, Robert A. Bootstrapping goodness-of-fit measures in structural equation models. **Sociological Methods & Research**, v. 21, n. 2, p. 205-229, 1992. DOI: 10.1177/0049124192021002004.',
+    link: 'https://doi.org/10.1177/0049124192021002004',
+  },
+  preacher2008: {
+    names: ['Preacher', 'Hayes'], year: 2008,
+    full: 'PREACHER, Kristopher J.; HAYES, Andrew F. Asymptotic and resampling strategies for assessing and comparing indirect effects in multiple mediator models. **Behavior Research Methods**, v. 40, n. 3, p. 879-891, 2008. DOI: 10.3758/BRM.40.3.879.',
+    link: 'https://doi.org/10.3758/BRM.40.3.879',
+  },
+  hayes2007: {
+    names: ['Hayes', 'Cai'], year: 2007,
+    full: 'HAYES, Andrew F.; CAI, Li. Using heteroskedasticity-consistent standard error estimators in OLS regression: an introduction and software implementation. **Behavior Research Methods**, v. 39, n. 4, p. 709-722, 2007. DOI: 10.3758/BF03192961.',
+    link: 'https://doi.org/10.3758/BF03192961',
+  },
+  breusch1979: {
+    names: ['Breusch', 'Pagan'], year: 1979,
+    full: 'BREUSCH, T. S.; PAGAN, A. R. A simple test for heteroscedasticity and random coefficient variation. **Econometrica**, v. 47, n. 5, p. 1287-1294, 1979. DOI: 10.2307/1911963.',
+    link: 'https://doi.org/10.2307/1911963',
+  },
+  koenker1981: {
+    names: ['Koenker'], year: 1981,
+    full: 'KOENKER, Roger. A note on studentizing a test for heteroscedasticity. **Journal of Econometrics**, v. 17, n. 1, p. 107-112, 1981. DOI: 10.1016/0304-4076(81)90062-2.',
+    link: 'https://doi.org/10.1016/0304-4076(81)90062-2',
+  },
+  shapiro1965: {
+    names: ['Shapiro', 'Wilk'], year: 1965,
+    full: 'SHAPIRO, S. S.; WILK, M. B. An analysis of variance test for normality (complete samples). **Biometrika**, v. 52, n. 3-4, p. 591-611, 1965. DOI: 10.1093/biomet/52.3-4.591.',
+    link: 'https://doi.org/10.1093/biomet/52.3-4.591',
+  },
+  cook1977: {
+    names: ['Cook'], year: 1977,
+    full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',
+    link: 'https://doi.org/10.1080/00401706.1977.10489493',
+  },
+  nagelkerke1991: {
+    names: ['Nagelkerke'], year: 1991,
+    full: 'NAGELKERKE, N. J. D. A note on a general definition of the coefficient of determination. **Biometrika**, v. 78, n. 3, p. 691-692, 1991. DOI: 10.1093/biomet/78.3.691.',
+    link: 'https://doi.org/10.1093/biomet/78.3.691',
+  },
+  hosmer2013: {
+    names: ['Hosmer', 'Lemeshow', 'Sturdivant'], year: 2013,
+    full: 'HOSMER, David W.; LEMESHOW, Stanley; STURDIVANT, Rodney X. **Applied logistic regression**. 3. ed. Hoboken: Wiley, 2013. DOI: 10.1002/9781118548387.',
+    link: 'https://doi.org/10.1002/9781118548387',
+  },
+  cameron2013: {
+    names: ['Cameron', 'Trivedi'], year: 2013,
+    full: 'CAMERON, A. Colin; TRIVEDI, Pravin K. **Regression analysis of count data**. 2. ed. Cambridge: Cambridge University Press, 2013. DOI: 10.1017/CBO9781139013567.',
+    link: 'https://doi.org/10.1017/CBO9781139013567',
+  },
   lamberti2016: {
     names: ['Lamberti', 'Aluja', 'Sanchez'], year: 2016,
     full: 'LAMBERTI, Giuseppe; ALUJA, Tomàs Banet; SANCHEZ, Gaston. The Pathmox approach for PLS path modeling segmentation. **Applied Stochastic Models in Business and Industry**, v. 32, n. 4, p. 453-468, 2016. DOI: 10.1002/asmb.2168.',

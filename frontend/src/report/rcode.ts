@@ -7,6 +7,8 @@ import type { Groups } from '../analyses/groups.ts'
 import type { Nca } from '../analyses/nca.ts'
 import type { Pos } from '../analyses/pos.ts'
 import type { Pcm } from '../analyses/pcm.ts'
+import { productItems, sharedErrors } from '../core/semChecks.ts'
+import type { Cbsem } from '../analyses/cbsem.ts'
 import type { Qca } from '../analyses/qca.ts'
 import type { Tree } from '../analyses/tree.ts'
 import type { Redundancy } from '../analyses/redundancy.ts'
@@ -80,7 +82,9 @@ print(${t('comparacao', 'comparison')})
 
 type Options = Parameters<typeof rScript>[1]
 /** O que o relatório traz além da estimação: sempre o que sai do próprio modelo e, das análises, só as já feitas. */
-function followUps({ spec }: EngineInput, o: Options, itemsOf: (construct: string) => string, name: (id: string) => string, r: ReturnType<typeof rObjects>, t: T): string {
+function followUps(input: EngineInput, o: Options, itemsOf: (construct: string) => string, name: (id: string) => string, r: ReturnType<typeof rObjects>, t: T): string {
+  const { spec } = input
+  const item = (id: string) => rNames(input).item.get(id)!
   const q = (id: string) => `"${name(id)}"`
   const out: string[] = []
   const scores = t('escores', 'scores')
@@ -193,6 +197,34 @@ for (y in c("Y", "~Y")) {
     print(minimize(tv, include = "?", details = TRUE))  # ${t('solução enxuta', 'lean solution')}
   }
 }`)
+  }
+  const factor = o.analyses?.cbsem as Cbsem | undefined
+  if (factor || o.analyses?.invariance) {
+    const drawing = t('fatores', 'factors')
+    const measured = [...spec.constructs, ...(spec.dimensions ?? [])].map((c) => `${name(c.id)} =~ ${itemsOf(c.id).replace(/"/g, '').replace(/, /g, ' + ')}`)
+    const F = (id: string) => (spec.interactions.some((x) => x.id === id) ? `mod${spec.interactions.findIndex((x) => x.id === id) + 1}` : name(id))
+    const products = factor ? spec.interactions.map((x) => ({ id: F(x.id), items: factor.full.coefficients.filter((c) => c.kind === 'load' && c.from === x.id).map((c) => c.to) })) : []
+    const column = new Map(products.flatMap((x, i) => x.items.map((k, j) => [k, `prod${i + 1}_${j + 1}`] as const)))
+    const single = new Set(spec.constructs.filter((c) => c.items.length === 1).map((c) => c.items[0]))
+    const extra = [...products.map((x) => `${x.id} =~ ${x.items.map((k) => column.get(k)).join(' + ')}`), ...sharedErrors(products.map((x) => x.items), single).map(([a, b]) => `${column.get(a)} ~~ ${column.get(b)}`)]
+    const center = t('centrar', 'center')
+    if (products.length) out.push(`# ${t('Moderação no CB-SEM: produtos de itens, em pares, com centragem dupla', 'Moderation in CB-SEM: products of items, in pairs, with double mean centering')}
+${center} <- function(v) v - mean(v)
+${[...column].map(([k, v]) => { const [a, b] = productItems(k)!.map((i) => `${r.data}[["${item(i)}"]]`); return `${r.data}$${v} <- ${center}(${center}(${a}) * ${center}(${b}))` }).join('\n')}`)
+    out.push(`# CB-SEM (${t('requer', 'requires')} install.packages("lavaan")): ${t('fatores comuns, com erros-padrão e qui-quadrado robustos', 'common factors, with robust standard errors and chi-square')}
+library(lavaan)
+${drawing} <- "
+${measured.join('\n')}
+"
+${factor ? `cb <- sem(paste(${drawing}, "
+${extra.map((x) => `${x}\n`).join('')}${[...new Set(spec.paths.map(([, y]) => y))].map((y) => `${F(y)} ~ ${spec.paths.filter(([, k]) => k === y).map(([a]) => F(a)).join(' + ')}`).join('\n')}
+"), data = ${r.data}, estimator = "MLR")
+print(fitMeasures(cb, c("chisq.scaled", "df", "pvalue.scaled", "cfi.robust", "tli.robust", "rmsea.robust", "srmr_bentler_nomean")))
+print(standardizedSolution(cb))
+print(head(modindices(cb, sort. = TRUE), 10))
+` : ''}${o.analyses?.invariance ? `# ${t('Invariância: junte a dados a coluna que separa os grupos e troque o nome abaixo', 'Invariance: add to mydata the column that splits the groups and change the name below')}
+# ${t('niveis', 'levels')} <- list(NULL, "loadings", c("loadings", "intercepts"), c("loadings", "intercepts", "residuals"))
+# print(lapply(${t('niveis', 'levels')}, function(e) fitMeasures(cfa(${drawing}, ${r.data}, estimator = "MLR", group = "${t('grupo', 'group')}", group.equal = e), c("cfi.robust", "rmsea.robust"))))` : ''}`)
   }
   const tree = o.analyses?.tree as Tree | undefined
   if (tree && !spec.consistent && !spec.dimensions && !spec.interactions.length)
@@ -335,5 +367,5 @@ print(${r.summary}$validity$vif_items)
 # Bootstrapping (${t('pode demorar', 'may take a while')})
 bootstrap <- bootstrap_model(${r.model}, nboot = ${b?.samples ?? 10000}, seed = ${b?.seed ?? 123})
 print(summary(bootstrap, alpha = ${b ? (b.tails === 2 ? b.alpha : 2 * b.alpha) : 0.05}))
-${bare ? '' : followUps(input, o, (id) => spec.constructs.find((c) => c.id === id)!.items.map((i) => q(item.get(i)!)).join(', '), name, r, t)}`
+${bare ? '' : followUps(input, o, (id) => [...spec.constructs, ...(spec.dimensions ?? [])].find((c) => c.id === id)!.items.map((i) => q(item.get(i) ?? construct.get(i)!)).join(', '), name, r, t)}`
 }

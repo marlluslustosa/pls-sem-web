@@ -1,4 +1,5 @@
 import type { AnalysisId } from '../analyses/compute.ts'
+import type { DataAnalysisId } from '../stats/compute.ts'
 import type { Rich } from '../document/blocks.ts'
 import type { RefKey, Via } from './references.ts'
 
@@ -43,7 +44,7 @@ export interface Criterion {
   /** Limite de outra fonte, diferente do principal. Informa, mas não muda os sinais. */
   other?: boolean
 }
-export type GroupId = 'overview' | 'final' | 'quality' | 'boot' | 'predict' | 'more' | 'config'
+export type GroupId = 'overview' | 'final' | 'quality' | 'boot' | 'predict' | 'more' | 'data' | 'config'
 
 export interface SlopeLine {
   level: string
@@ -85,6 +86,8 @@ export interface Distribution {
 export interface Section {
   /** Análise que aprofunda esta parte, oferecida no fim dela. */
   next?: { analysis: AnalysisId; question: string }
+  /** Análise só com os dados que gerou esta parte. */
+  run?: string
   /** Análise cujos segmentos podem virar uma coluna dos dados. */
   segment?: 'fimix' | 'pos' | 'tree'
   id: string
@@ -107,6 +110,8 @@ export interface Missing {
   id: string
   group: GroupId
   title: string
-  needs: 'bootstrap' | 'predict' | AnalysisId
+  needs: 'bootstrap' | 'predict' | AnalysisId | DataAnalysisId
+  /** Análise só com os dados a recalcular. */
+  run?: string
   stale: boolean
 }

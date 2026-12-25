@@ -175,6 +175,19 @@ GSCA e a estimação ordinal não aceitam moderação nem ordem superior, e a ro
 
 Diferenças de propósito em relação aos pacotes R: o MDL5 do FIMIX usa o fator 5; partidas degeneradas são descartadas; o valor-p da árvore tem correção de Bonferroni. Defeitos encontrados no cSEM 0.6: com constructo formativo antes de um reflexivo, a GSCA troca cargas; as correlações policóricas erram em pares com casas vazias. As referências daqui contornam os dois: a GSCA vem de uma implementação direta em R, igual ao cSEM onde ele acerta, e a policórica vem do lavaan. No seminr 2.5, `summary()` falha com ordem superior somada; o script gerado evita essa função.
 
+### Fase 4 (versão 2.0)
+
+**Situação em 25/12/2026: implementada.** Entraram três cartões e um botão:
+
+- Em Mais análises: “E pelo CB-SEM, o método do AMOS?” e “As perguntas querem dizer o mesmo nos dois grupos?”.
+- Em Dados, o botão **Outras análises**, para o que só precisa das colunas: Regressão, e Mediação e moderação. Essas análises ficam guardadas no projeto, podem ser várias, e não dependem do desenho.
+- Sem botão: teste da diferença para a mensuração (R057), conferência por SAM e por instrumentos (R058) e moderação por produto de itens (R056) aparecem no relatório do CB-SEM quando cabem.
+- A matriz de correlação ou covariância (R062) entra pela importação comum. A ferramenta cria casos fictícios com exatamente aquela matriz e mantém o aviso à vista.
+
+Referências: lavaan 0.7 (ajuste, índices de modificação, invariância, SAM, moderação), MIIVsem 0.5.8 (instrumentos e Sargan), MASS, nnet, sandwich e lmtest (regressões) e `lm` com reamostragem na mesma ordem (mediação e moderação). Os scripts R gerados rodam nos testes e repetem os números.
+
+Ficaram de fora, por simplicidade: diferença do qui-quadrado e teste de Vuong entre dois modelos desenhados pelo usuário (R057; existe só a diferença entre o modelo completo e a mensuração), WLSMV, GLS e ULS, moderação latente por LMS ou QML, SAM com erro-padrão próprio, teste de Brant, e resultado ou mediador de duas categorias na mediação.
+
 ## 6. NCA (R026, fase 2)
 
 Núcleo próprio, sem o pacote R na página: ele tem 87 dependências, e o teste no navegador não terminou em 2 minutos.

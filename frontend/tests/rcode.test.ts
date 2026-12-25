@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { bootstrapChunk, bootstrapOriginal, summarize } from '../src/core/bootstrap.ts'
 import { copula } from '../src/analyses/copula.ts'
 import { cta } from '../src/analyses/cta.ts'
+import { cbsem, fitsCbsem } from '../src/analyses/cbsem.ts'
+import { invariance } from '../src/analyses/invariance.ts'
 import { curves } from '../src/analyses/curves.ts'
 import { fimix } from '../src/analyses/fimix.ts'
 import { groups } from '../src/analyses/groups.ts'
@@ -90,6 +92,44 @@ describe('código R gerado', () => {
       mine.forEach((v, i) => expect(Math.abs(v - theirs[i])).toBeLessThan(estimation === 'ordinal' ? 0.02 : 1e-5))
     } finally {
       rmSync(dir, { recursive: true })
+    }
+  })
+  const hasLavaan = spawnSync('Rscript', ['-e', 'library(lavaan)']).status === 0
+  it.skipIf(!hasLavaan).each([['simples', false], ['moderação', false], ['ordem superior', true]] as const)('o código para o lavaan dá o mesmo CB-SEM (%s)', { timeout: 90_000 }, (kind, top) => {
+    const base = top ? higher : model
+    const moderated = kind === 'moderação'
+    const plain: Model = moderated
+      ? { ...base, moderations: [...base.moderations, { id: 'y', path: 'r1', moderator: 'm' }], constructs: base.constructs.map((k) => ({ ...k, mode: 'A' })) }
+      : { ...base, moderations: [], constructs: base.constructs.filter((k) => k.id !== 'm').map((k) => ({ ...k, mode: 'A' })), paths: base.paths.filter((k) => k.source !== 'm' && k.target !== 'm') }
+    const input = toEngine(plain, dataset, defaultSettings)
+    expect(fitsCbsem(input.spec)).toBe(true)
+    const r = cbsem.finish(input.spec, input.data, { samples: 0, seed: 1 }, new Float64Array())
+    const n = input.data[0].length
+    const o = { column: 'g', a: '1', b: '2', member: Array.from({ length: n }, (_, i) => (i % 2 ? 2 : 1)) } as never
+    const steps = kind !== 'simples' ? null : invariance.finish(input.spec, input.data, o)
+    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    try {
+      const code = rScript(input, { modelName: 'm', bootstrap: { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary, analyses: { cbsem: r, ...(steps ? { invariance: steps } : {}) } }, (pt) => pt)
+      // O trecho da invariância sai comentado, à espera da coluna de grupo; aqui ele roda como o usuário o rodaria.
+      const ready = code.replace(/^# (niveis <- |print\(lapply\(niveis)/gm, (_all, x: string) => (x.startsWith('niveis') ? `dados$grupo <- rep(1:2, length.out = nrow(dados))\n${x}` : x))
+      writeFileSync(join(dir, 'dados.csv'), rData(input))
+      writeFileSync(join(dir, 'm.R'), `${ready}
+cat("F:", format(as.numeric(fitMeasures(cb, c("cfi.robust", "rmsea.robust", "srmr_bentler_nomean"))), digits = 10), "\\n")
+z <- ${moderated ? 'transform(parameterEstimates(cb), est.std = est)' : 'standardizedSolution(cb)'}; cat("C:", format(z$est.std[z$op == "~"], digits = 10), "\\n")
+${steps ? 'for (e in niveis) cat("I:", format(as.numeric(fitMeasures(cfa(fatores, dados, estimator = "MLR", group = "grupo", group.equal = e), c("cfi.robust", "rmsea.robust"))), digits = 10), "\\n")' : ''}`)
+      const run = spawnSync('Rscript', ['m.R'], { cwd: dir, encoding: 'utf8' })
+      expect(run.status, run.stderr).toBe(0)
+      const lines = (key: string) => [...run.stdout.matchAll(new RegExp(`^${key}: (.*)$`, 'gm'))].map((m) => m[1].trim().split(/\s+/).map(Number))
+      const near = (mine: number[], theirs: number[]) => {
+        expect(theirs).toHaveLength(mine.length)
+        mine.forEach((v, i) => expect(Math.abs(v - theirs[i]), `${v} ${theirs[i]}`).toBeLessThan(kind === 'moderação' ? 5e-4 : 1e-4)) // o lavaan para antes em modelos maiores
+      }
+      near([r.full.fit.cfi, r.full.fit.rmsea, r.full.fit.srmr], lines('F')[0])
+      const sorted = (v: number[]) => [...v].sort((x, y) => x - y)
+      near(sorted(r.full.coefficients.filter((k) => k.kind === 'path').map((k) => (moderated ? k.value : k.standard))), sorted(lines('C')[0]))
+      steps?.steps.forEach((k, i) => near([k.cfi, k.rmsea], lines('I')[i]))
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
     }
   })
   it.skipIf(!hasR)('as análises do relatório rodam em R e dão os mesmos números', { timeout: 120_000 }, () => {

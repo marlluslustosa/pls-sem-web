@@ -1,5 +1,7 @@
 import { definitionOf, type AnalysisId } from '../analyses/index.ts'
 import type { FileKind, Entry, How, JobName } from './log.ts'
+import { isDataAnalysis } from '../stats/compute.ts'
+import { dataDefinition } from '../stats/index.ts'
 import { formatNumber, translator, type Lang, type T } from '../i18n.ts'
 import type { EngineId } from '../engines/types.ts'
 import { engineLabel } from '../report/names.ts'
@@ -25,7 +27,7 @@ export const howText = (how: How, name: string, t: T): string =>
     first: t(`Projeto ${quote(name)}, anterior ao registro de passos`, `Project ${quote(name)}, older than the step log`),
   })[how]
 
-export const jobName = (j: JobName, t: T): string => ({ estimate: t('Algoritmo PLS-SEM', 'PLS-SEM algorithm'), bootstrap: 'Bootstrapping', predict: 'PLSpredict' } as Partial<Record<JobName, string>>)[j] ?? definitionOf(j as AnalysisId, t).name
+export const jobName = (j: JobName, t: T): string => ({ estimate: t('Algoritmo PLS-SEM', 'PLS-SEM algorithm'), bootstrap: 'Bootstrapping', predict: 'PLSpredict' } as Partial<Record<JobName, string>>)[j] ?? (isDataAnalysis(j) ? dataDefinition(j, t).name : definitionOf(j as AnalysisId, t).name)
 export const modeName = (m: 'A' | 'B', t: T): string => (m === 'A' ? t('reflexivo', 'reflective') : t('formativo', 'formative'))
 export const fileName = (k: FileKind, t: T): string =>
   ({
@@ -123,6 +125,7 @@ const phrase: { [K in Entry['kind']]: (e: Of<K>, t: T, lang: Lang) => string } =
   estimate: (e, t) => t(`Modelo estimado com ${engineFull(e.engine, e.version, t)}`, `Model estimated with ${engineFull(e.engine, e.version, t)}`),
   bootstrap: (_e, t) => t('Bootstrapping concluído', 'Bootstrapping finished'),
   predict: (_e, t) => t('PLSpredict concluído', 'PLSpredict finished'),
+  'data-analysis': (e, t) => t(`${e.title}: concluído`, `${e.title}: finished`),
   analysis: (e, t) => t(`${jobName(e.id, t)}: concluído`, `${jobName(e.id, t)}: finished`),
   stopped: (e, t) => `${jobName(e.job, t)}: ${e.reason === 'cancel' ? t('cancelado antes do fim', 'cancelled before the end') : e.reason === 'reload' ? t('interrompido pela recarga da página e reiniciado com as mesmas opções', 'interrupted by a page reload and restarted with the same options') : t(`não concluído. ${e.detail}`, `not finished. ${e.detail}`)}`,
   section: (e, t) => t(`Relatório, ${quote(e.title)} consultado`, `Report, ${quote(e.title)} viewed`),

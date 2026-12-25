@@ -6,7 +6,7 @@ import { submatrix, vifs } from './linalg.ts'
 import { lowerScores, ModelError, prepare, type Prepared } from './model.ts'
 import { Estimator, htmt, rhoA, scoreOf, totalEffects } from './solver.ts'
 
-export const CORE_VERSION = '1.3'
+export const CORE_VERSION = '2.0'
 
 type Num = number | null
 const clean = (v: number): Num => (Number.isFinite(v) ? v : null)

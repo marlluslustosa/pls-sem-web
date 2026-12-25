@@ -1,5 +1,6 @@
 import type { EngineData, EngineSpec, Estimate, Prediction } from '../contract/engine.ts'
-import { computeOf, type AnalysisId } from '../analyses/compute.ts'
+import type { AnalysisId } from '../analyses/compute.ts'
+import { anyCompute, type DataAnalysisId } from '../stats/compute.ts'
 import type { CoreReply, CoreRequest } from './core.worker.ts'
 import { EngineError, type Engine, type Progress } from './types.ts'
 
@@ -82,8 +83,8 @@ export const jackknife = (spec: EngineSpec, data: EngineData, signal: AbortSigna
   inParts(data[0].length, spec, data, signal, () => undefined, (w, from, to) => w.ask<Float64Array>({ action: 'jackknife', from, to }))
 
 /** Análises do catálogo. Rodam sempre no núcleo próprio. */
-export async function analyze(analysis: AnalysisId, spec: EngineSpec, data: EngineData, options: unknown, onProgress: Progress, signal: AbortSignal): Promise<unknown> {
-  const total = computeOf(analysis).total(options)
+export async function analyze(analysis: AnalysisId | DataAnalysisId, spec: EngineSpec, data: EngineData, options: unknown, onProgress: Progress, signal: AbortSignal): Promise<unknown> {
+  const total = anyCompute(analysis).total(options)
   const rows = await inParts(total, spec, data, signal, onProgress, (w, from, to) => w.ask<Float64Array>({ action: 'analysis', analysis, options, from, to }))
   return withWorkers(1, spec, data, signal, ([w]) => w.ask({ action: 'finish', analysis, options, rows }))
 }

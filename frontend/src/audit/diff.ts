@@ -101,7 +101,7 @@ function diffData(a: Dataset | null, b: Dataset | null): Action[] {
   if (!a || !sameOrigin(a, b))
     return [{
       kind: 'data', name: b.name, rows: b.rows, columns: b.columns.length, numeric: b.columns.filter((c) => c.kind === 'number').length,
-      codes: b.missingCodes, replaced: a?.name ?? null,
+      codes: b.missingCodes, replaced: a?.name ?? null, ...(b.matrix ? { matrix: true } : {}),
     }]
   const out: Action[] = []
   b.columns.forEach((c, i) => {

@@ -1,5 +1,6 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
-import { computeOf, type AnalysisId } from '../analyses/compute.ts'
+import type { AnalysisId } from '../analyses/compute.ts'
+import { anyCompute, type DataAnalysisId } from '../stats/compute.ts'
 import { bootstrapChunk, jackknifeChunk } from '../core/bootstrap.ts'
 import { estimate } from '../core/estimate.ts'
 import { ModelError } from '../core/model.ts'
@@ -10,8 +11,8 @@ export type CoreRequest =
   | { id: number; action: 'estimate' }
   | { id: number; action: 'bootstrap'; seed: number; from: number; to: number }
   | { id: number; action: 'jackknife'; from: number; to: number }
-  | { id: number; action: 'analysis'; analysis: AnalysisId; options: unknown; from: number; to: number }
-  | { id: number; action: 'finish'; analysis: AnalysisId; options: unknown; rows: Float64Array }
+  | { id: number; action: 'analysis'; analysis: AnalysisId | DataAnalysisId; options: unknown; from: number; to: number }
+  | { id: number; action: 'finish'; analysis: AnalysisId | DataAnalysisId; options: unknown; rows: Float64Array }
   | { id: number; action: 'predict'; options: PredictOptions }
 
 export type CoreReply =
@@ -34,9 +35,9 @@ self.onmessage = (e: MessageEvent<CoreRequest>) => {
       const rows = bootstrapChunk(spec, data, q.seed, q.from, q.to)
       send({ id: q.id, ok: true, result: rows }, [rows.buffer as ArrayBuffer])
     } else if (q.action === 'analysis') {
-      const rows = computeOf(q.analysis).chunk(spec, data, q.options, q.from, q.to)
+      const rows = anyCompute(q.analysis).chunk(spec, data, q.options, q.from, q.to)
       send({ id: q.id, ok: true, result: rows }, [rows.buffer as ArrayBuffer])
-    } else if (q.action === 'finish') send({ id: q.id, ok: true, result: computeOf(q.analysis).finish(spec, data, q.options, q.rows) })
+    } else if (q.action === 'finish') send({ id: q.id, ok: true, result: anyCompute(q.analysis).finish(spec, data, q.options, q.rows) })
     else if (q.action === 'jackknife') {
       const rows = jackknifeChunk(spec, data, q.from, q.to)
       send({ id: q.id, ok: true, result: rows }, [rows.buffer as ArrayBuffer])

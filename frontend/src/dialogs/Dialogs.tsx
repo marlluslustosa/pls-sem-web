@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { useUi } from '../state/ui.ts'
 import { AnalysisDialog, MoreAnalyses } from './Analysis.tsx'
+import { DataAnalysisDialog, OtherAnalyses } from './DataAnalysis.tsx'
 import { FromData } from './FromData.tsx'
 import { Import } from './Import.tsx'
 import { About, Examples, Help, Projects, Shortcuts, SmartPls, Videos } from './InfoDialogs.tsx'
@@ -23,6 +24,8 @@ export function Dialogs() {
     case 'bootstrap': return <BootstrapDialog />
     case 'predict': return <PredictDialog />
     case 'analysis': return <AnalysisDialog key={d.analysis} id={d.analysis} />
+    case 'data-more': return <OtherAnalyses />
+    case 'data-analysis': return <DataAnalysisDialog key={`${d.analysis}${d.run}`} id={d.analysis} run={d.run} />
     case 'more': return <MoreAnalyses />
     case 'sample': return <SampleSize />
     case 'fromData': return <FromData />

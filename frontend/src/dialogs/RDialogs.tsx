@@ -12,6 +12,8 @@ import type { EngineInput } from '../model/toEngine.ts'
 import { uid } from '../model/types.ts'
 import { rData, rObjects, rScript, safeNames } from '../report/rcode.ts'
 import { comparable, engines, explain, useAnalysis, useResults } from '../state/analysis.ts'
+import { allData } from '../stats/columns.ts'
+import { allName, dataScript } from '../stats/index.ts'
 import { newProject, useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { download, openProject } from '../ui/files.ts'
@@ -22,7 +24,10 @@ export function RCode() {
   const { input, bootstrap, prediction, analyses } = useResults()
   const model = useModel()!
   const toast = useUi((s) => s.toast)
-  const code = useMemo(() => (input ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses }, t) : ''), [input, model.name, bootstrap, prediction, analyses, t])
+  const dataset = useProject((s) => s.project!.dataset)
+  const runs = useProject((s) => s.project!.dataRuns)
+  const free = useMemo(() => (dataset && runs ? dataScript(runs, dataset, t) : ''), [dataset, runs, t])
+  const code = useMemo(() => [input ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses }, t) : '', free].filter(Boolean).join('\n'), [input, model.name, bootstrap, prediction, analyses, free, t])
   return (
     <Modal
       wide title={t('Código R', 'R code')}
@@ -37,14 +42,18 @@ export function RCode() {
             record({ kind: 'file', what: 'rdata', name: rObjects(t).dataFile })
             download(rObjects(t).dataFile, rData(input!), 'text/csv;charset=utf-8')
           }} disabled={!input}><Download />{rObjects(t).dataFile}</button>
+          {free ? <button className="button" onClick={() => {
+            record({ kind: 'file', what: 'rdata', name: allName(t).file })
+            download(allName(t).file, allData(dataset!), 'text/csv;charset=utf-8')
+          }}><Download />{allName(t).file}</button> : null}
           <button className="button primary" onClick={() => {
             record({ kind: 'file', what: 'rscript', name: rObjects(t).scriptFile })
             download(rObjects(t).scriptFile, code)
-          }} disabled={!input}><Download />{rObjects(t).scriptFile}</button>
+          }} disabled={!code}><Download />{rObjects(t).scriptFile}</button>
         </>
       }
     >
-      {input ? <pre className="code">{code}</pre> : <p>{t('Complete o modelo para gerar o código.', 'Complete the model to generate the code.')}</p>}
+      {code ? <pre className="code">{code}</pre> : <p>{t('Complete o modelo para gerar o código.', 'Complete the model to generate the code.')}</p>}
     </Modal>
   )
 }

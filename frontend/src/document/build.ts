@@ -20,7 +20,9 @@ import type { Criterion, Section, Table } from '../report/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapSummary, Project } from '../state/project.ts'
 import { flat, join, listing, marked, plain, rich as R, type Block, type Doc, type Grid, type Rich } from './blocks.ts'
-import { sectionIntro, topicIntro, type Cite, type Intro } from './texts.ts'
+import { isDataAnalysis } from '../stats/compute.ts'
+import { dataDefinition, dataScript } from '../stats/index.ts'
+import { dataIntro, sectionIntro, topicIntro, type Cite, type Intro } from './texts.ts'
 import { TOOL, toolName } from './tool.ts'
 
 export interface DocumentInput {
@@ -162,6 +164,22 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
     ]
   }
 
+  /** Critérios, tabelas, figuras e avisos de uma parte do relatório. */
+  function partOf(sec: Section, first: boolean): { names: string[]; blocks: Block[] } {
+    const tables = sec.tables.flatMap((tb) => reportTable(tb, sec.title))
+    const plots = (sec.plots ?? []).map((k) => figure(t(`Efeito de ${k.x} em ${k.y} conforme ${k.moderator}`, `Effect of ${k.x} on ${k.y} by ${k.moderator}`), slopeSvg(k, lang)))
+    plots.push(...(sec.scatters ?? []).map((k) => figure(k.title, scatterSvg(k, lang))))
+    return {
+      names: tables.map((g) => g.label),
+      blocks: [
+        ...(first ? criteria(sec) : []),
+        ...(sec.text ?? []).flatMap((k) => k.text.map((r) => p([{ text: `${k.title}. `, bold: true }, ...r]))),
+        ...tables, ...plots,
+        ...(sec.advice.length ? [p(plain(t('A ferramenta assinalou:', 'The tool pointed out:'))), { kind: 'items' as const, items: sec.advice.map(plain) }] : []),
+      ],
+    }
+  }
+
   // ------------------------------------------------------------------- modelo
   function modelGrids(m: ModelState): Block[] {
     const name = quote(m.name)
@@ -276,6 +294,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
           : t(`${cells.length} valores avaliados, todos atendem`, `${cells.length} values assessed, all met`)
       }
       case 'analysis': return listing([...new Set(s.entries.flatMap((k) => (k.kind === 'analysis' ? [jobName(k.id, t)] : [])))], and)
+      case 'data-analysis': return e.kind === 'data-analysis' ? e.title : ''
       case 'stopped': return s.entries.map((k) => (k.kind === 'stopped' ? jobName(k.job, t) : '')).join('; ')
       case 'files': case 'code': return upFirst(listing([...new Set(s.entries.map((k) => (k.kind === 'file' ? fileName(k.what, t) : k.kind === 'copy' ? (k.what === 'table' ? t(`tabela ${quote(k.title)}`, `table ${quote(k.title)}`) : t('código R copiado', 'R code copied')) : '')))], and))
       case 'console': return s.entries.length === 1 ? t('1 execução', '1 run') : t(`${s.entries.length} execuções`, `${s.entries.length} runs`)
@@ -299,7 +318,9 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
         return [p(plain(`${what} ${t('em', 'on')} ${date(e.at)}, ${t('às', 'at')} ${time(e.at)}.${state}`)), ...(m && data ? modelGrids(m) : [])]
       }
       case 'data':
-        return s.entries.flatMap((d) => d.kind !== 'data' ? [] : [p(plain(t(
+        return s.entries.flatMap((d) => d.kind !== 'data' ? [] : d.matrix ? [p(plain(t(
+          `Em ${date(d.at)}, às ${time(d.at)}, foi importada a matriz ${quote(d.name)}${d.replaced ? `, no lugar de ${quote(d.replaced)}` : ''}, com ${d.columns} variáveis e ${n(d.rows)} casos. A ferramenta criou casos fictícios, de curva normal, que reproduzem exatamente essa matriz.`,
+          `On ${date(d.at)}, at ${time(d.at)}, the matrix ${quote(d.name)} was imported${d.replaced ? `, replacing ${quote(d.replaced)}` : ''}, with ${d.columns} variables and ${n(d.rows)} cases. The tool created fictitious cases, on a normal curve, that reproduce that matrix exactly.`)))] : [p(plain(t(
           `Em ${date(d.at)}, às ${time(d.at)}, foi importada a base ${quote(d.name)}${d.replaced ? `, no lugar de ${quote(d.replaced)}` : ''}, com ${n(d.rows)} casos e ${d.columns} colunas, das quais ${d.numeric} numéricas. Códigos de ausente informados: ${listCodes(d.codes, lang)}.`,
           `On ${date(d.at)}, at ${time(d.at)}, the data ${quote(d.name)} were imported${d.replaced ? `, replacing ${quote(d.replaced)}` : ''}, with ${n(d.rows)} cases and ${d.columns} columns, ${d.numeric} of them numeric. Missing value codes: ${listCodes(d.codes, lang)}.`)))])
       case 'column': return [p(plain(`${when}: ${s.entries.map((k) => describeEntry(k, lang)).join('; ')}.`))]
@@ -394,19 +415,24 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
         const r = snap(q.snap)
         const sec = reportOf(q.snap, q.boot, q.pred, q.extra).find((k) => k.id === q.id)
         if (!r || !sec) return [p(plain(t(`${when}, foi consultada a parte ${quote(q.title)} do relatório.`, `${when}, the ${quote(q.title)} part of the report was viewed.`)))]
-        const tables = sec.tables.flatMap((tb) => reportTable(tb, sec.title))
-        const names = tables.map((g) => g.label)
-        const plots = (sec.plots ?? []).map((k) => figure(t(`Efeito de ${k.x} em ${k.y} para três níveis de ${k.moderator}`, `Effect of ${k.x} on ${k.y} at three levels of ${k.moderator}`), slopeSvg(k, lang)))
-        plots.push(...(sec.scatters ?? []).map((k) => figure(k.title, scatterSvg(k, lang))))
+        const { names, blocks } = partOf(sec, s.earlier === undefined)
         return [
           p(plain(t(
             `${when}, foi consultada a parte ${quote(sec.title)} do relatório do modelo ${quote(r.model.name)}${s.revisits ? `, vista depois mais ${s.revisits === 1 ? 'uma vez' : `${s.revisits} vezes`} com os mesmos números` : ''}. ${names.length ? `Os valores estão ${where(names)}.` : ''}`,
             `${when}, the ${quote(sec.title)} part of the report of the model ${quote(r.model.name)} was viewed${s.revisits ? `, and later viewed again ${s.revisits === 1 ? 'once' : `${s.revisits} times`} with the same numbers` : ''}. ${names.length ? `The values are ${where(names)}.` : ''}`))),
-          ...(s.earlier === undefined ? criteria(sec) : []),
-          ...(sec.text ?? []).flatMap((k) => k.text.map((r) => p([{ text: `${k.title}. `, bold: true }, ...r]))),
-          ...tables, ...plots,
-          ...(sec.advice.length ? [p(plain(t('A ferramenta assinalou:', 'The tool pointed out:'))), { kind: 'items' as const, items: sec.advice.map(plain) }] : []),
+          ...blocks,
         ]
+      }
+      case 'data-analysis': {
+        const run = e.kind === 'data-analysis' ? (snapshots[e.result] as { id: string; value: unknown } | undefined) : undefined
+        if (!run || !isDataAnalysis(run.id)) return []
+        return dataDefinition(run.id, t).sections(run.value).flatMap((sec, i) => {
+          const { names, blocks } = partOf(sec, s.earlier === undefined)
+          return [
+            p(plain(`${i ? '' : t(`${when}, foi feita a análise ${quote(sec.title)}, só com os dados. `, `${when}, the analysis ${quote(sec.title)} was done, with the data only. `)}${sec.lead}${names.length ? t(` Os valores estão ${where(names)}.`, ` The values are ${where(names)}.`) : ''}`)),
+            ...blocks,
+          ]
+        })
       }
       case 'stopped': case 'files': case 'code':
         return [
@@ -432,8 +458,8 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
 
   const number = (i: number) => `2.${i + 1}`
   const introOf = (s: Step, c: Cite = cite): Intro =>
-    (s.section ? sectionIntro(s.section.id, lang, c) : null) ??
-    (s.topic === 'section' ? { title: s.section!.title, solves: plain(t('Este passo consulta uma parte do relatório.', 'This step views a part of the report.')), why: [], use: [] } : topicIntro(s.topic, lang, c))
+    (s.section ? sectionIntro(s.section.id, lang, c) : s.entries[0].kind === 'data-analysis' ? dataIntro(s.entries[0].id, lang, c) : null) ??
+    (s.topic === 'section' ? { title: s.section!.title, solves: plain(t('Este passo consulta uma parte do relatório.', 'This step views a part of the report.')), why: [], use: [] } : topicIntro(s.topic as Exclude<typeof s.topic, 'data-analysis'>, lang, c))
   /** Título, com a ordem quando o assunto se repete: "Revisão do modelo (2)". */
   const titles = (() => {
     const times = new Map<string, number>()
@@ -611,7 +637,9 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
         p(x(R`Código do pacote _seminr_ equivalente à última versão calculada do modelo ${quote(s.model.name)}:`, R`Code for the _seminr_ package equivalent to the last calculated version of the model ${quote(s.model.name)}:`)),
         { kind: 'code', text: rScript(s.input, { modelName: s.model.name, bootstrap: k }, t).trim() },
       )
-  else body.push(p(plain(t('Nenhum modelo foi calculado até aqui.', 'No model has been calculated so far.'))))
+  const freeCode = project.dataset && project.dataRuns ? dataScript(project.dataRuns, project.dataset, t) : ''
+  if (freeCode) body.push(p(plain(t('Código das análises feitas só com os dados:', 'Code of the analyses done with the data only:'))), { kind: 'code', text: freeCode.trim() })
+  if (!finals.size && !freeCode) body.push(p(plain(t('Nenhum modelo foi calculado até aqui.', 'No model has been calculated so far.'))))
 
   const text = body.map((q) => ('text' in q ? (typeof q.text === 'string' ? q.text : flat(q.text)) : q.kind === 'items' ? q.items.map(flat).join(' ') : q.kind === 'grid' ? [q.caption, ...q.head, ...q.rows.flat()].join(' ') : '')).join('\n')
   return {

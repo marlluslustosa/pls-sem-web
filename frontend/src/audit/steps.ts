@@ -5,7 +5,7 @@ import { replay } from './replay.ts'
 /** Assunto de um passo. Cada um tem a sua introdução no documento. */
 export type Topic =
   | 'open' | 'data' | 'codes' | 'column' | 'cells' | 'explore' | 'model' | 'revision' | 'settings' | 'engine'
-  | 'estimate' | 'section' | 'bootstrap' | 'predict' | 'analysis' | 'stopped' | 'files' | 'code' | 'console' | 'verify'
+  | 'estimate' | 'section' | 'bootstrap' | 'predict' | 'analysis' | 'data-analysis' | 'stopped' | 'files' | 'code' | 'console' | 'verify'
 
 export interface Step {
   topic: Topic
@@ -72,7 +72,7 @@ export function toSteps(entries: Entry[]): Step[] {
       out.push(last)
       continue
     }
-    if (last && last.topic === topic && topic !== 'open') {
+    if (last && last.topic === topic && topic !== 'open' && topic !== 'data-analysis') {
       last.entries.push(e)
       last.state = state
       continue
@@ -82,7 +82,8 @@ export function toSteps(entries: Entry[]): Step[] {
   }
   const kept = out.filter((s) => (s.topic !== 'model' && s.topic !== 'revision') || s.entries.some((e) => e.kind !== 'layout' && e.kind !== 'look' && !(e.kind === 'model' && e.what === 'select')))
   kept.forEach((s, i) => {
-    const key = s.section ? `section|${s.section.id}` : s.topic
+    const own = s.entries[0]
+    const key = s.section ? `section|${s.section.id}` : own.kind === 'data-analysis' ? `data|${own.id}` : s.topic
     if (first.has(key)) s.earlier = first.get(key)
     else first.set(key, i)
   })

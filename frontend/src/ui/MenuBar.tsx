@@ -88,12 +88,13 @@ export function MenuBar() {
               <Item onSelect={() => set({ dialog: { id: 'bootstrap' } })} disabled={blocked}>Bootstrapping…</Item>
               <Item onSelect={() => set({ dialog: { id: 'predict' } })} disabled={blocked}>PLSpredict…</Item>
               <Item onSelect={() => set({ dialog: { id: 'more' } })} disabled={blocked}>{t('Mais análises…', 'More analyses…')}</Item>
+              <Item onSelect={() => set({ dialog: { id: 'data-more' } })} disabled={!project.dataset}>{t('Outras análises, só com os dados…', 'Other analyses, data only…')}</Item>
               <Line />
               <Item onSelect={() => set({ dialog: { id: 'sample' } })}>{t('Tamanho da amostra…', 'Sample size…')}</Item>
               <Item onSelect={() => set({ dialog: { id: 'settings' } })}>{t('Opções do algoritmo…', 'Algorithm options…')}</Item>
             </Menu>
             <Menu label="R">
-              <Item onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={blocked}>{t('Ver código R', 'View R code')}</Item>
+              <Item onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={blocked && !project.dataRuns?.length}>{t('Ver código R', 'View R code')}</Item>
               <Item onSelect={() => set({ dialog: { id: 'console' } })}>{t('Console R e trazer modelo do R…', 'R console and import model from R…')}</Item>
               <Item onSelect={() => set({ dialog: { id: 'verify' } })} disabled={blocked}>{t('Conferir com o seminr…', 'Check against seminr…')}</Item>
               <Line />

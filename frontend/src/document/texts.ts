@@ -1,3 +1,4 @@
+import type { DataAnalysisId } from '../stats/compute.ts'
 import type { Topic } from '../audit/steps.ts'
 import type { Call } from '../report/references.ts'
 import type { Lang } from '../i18n.ts'
@@ -14,7 +15,7 @@ export interface Intro {
 export type Cite = (...refs: Call[]) => Rich
 
 export type SectionId =
-  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'qca' | 'models' | 'curves' | 'copula' | 'pcm' | 'tree' | 'fimix' | 'pos' | 'redundancy' | 'cta' | 'bias' | 'sample'
+  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'qca' | 'cbsem' | 'invariance' | 'models' | 'curves' | 'copula' | 'pcm' | 'tree' | 'fimix' | 'pos' | 'redundancy' | 'cta' | 'bias' | 'sample'
   | 'boot-paths' | 'boot-indirect' | 'boot-totals' | 'boot-measurement' | 'boot-htmt' | 'boot-r2' | 'mediation' | 'predict-items' | 'config'
 
 type Pair = [title: string, solves: Rich, why: Rich, use: Rich]
@@ -25,8 +26,36 @@ const intro = (lang: Lang, pt: () => Pair, en: () => Pair): Intro => {
 }
 const R = rich
 
-export function topicIntro(topic: Exclude<Topic, 'section'>, lang: Lang, c: Cite): Intro {
-  const all: Record<Exclude<Topic, 'section'>, () => Intro> = {
+/** Introdução de cada análise feita só com os dados. */
+export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
+  const all: Record<DataAnalysisId, () => Intro> = {
+    regression: () => intro(lang, () => [
+      'Regressão',
+      R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,
+      R`O tipo de regressão acompanha o resultado: linear para números, logística para duas categorias, ordinal ou multinomial para várias e de contagem para número de vezes. Na linear, quando o teste de Breusch-Pagan ${c(['breusch1979'])}, na versão de Koenker ${c(['koenker1981'])}, acusa variação desigual, a leitura passa aos erros-padrão robustos ${c(['hayes2007'])}. A curva normal dos resíduos é verificada pelo teste de Shapiro-Wilk ${c(['shapiro1965'])}.`,
+      R`No trabalho, responde quais variáveis se associam ao resultado, em que direção e com que força.`,
+    ], () => [
+      'Regression',
+      R`This step measures how much each variable explains an outcome, with the effect of the others already discounted.`,
+      R`The type of regression follows the outcome: linear for numbers, logistic for two categories, ordinal or multinomial for several and count regression for number of times. In the linear one, when the Breusch-Pagan test ${c(['breusch1979'])}, in the version by Koenker ${c(['koenker1981'])}, flags unequal spread, the reading moves to robust standard errors ${c(['hayes2007'])}. The normal curve of the residuals is checked with the Shapiro-Wilk test ${c(['shapiro1965'])}.`,
+      R`In the paper, it answers which variables are associated with the outcome, in which direction and how strongly.`,
+    ]),
+    process: () => intro(lang, () => [
+      'Mediação e moderação',
+      R`Este passo verifica por que caminho uma variável afeta outra, e se esse efeito muda conforme uma terceira.`,
+      R`Cada mediador e o resultado têm sua própria regressão. O efeito indireto é o produto dos coeficientes ao longo do caminho; como a distribuição desse produto não é normal, a conclusão vem da faixa de 95% das subamostras ${c(['preacher2008'])}. Quando um moderador altera o caminho, o índice da mediação moderada diz se a mudança se sustenta ${c(['hayes2015'])}. Na moderação simples, a técnica de Johnson-Neyman mostra em que valores do moderador o efeito existe ${c(['spiller2013'])}.`,
+      R`No trabalho, responde como, para quem ou em que condições o efeito acontece.`,
+    ], () => [
+      'Mediation and moderation',
+      R`This step checks through which path one variable affects another, and whether that effect changes with a third one.`,
+      R`Each mediator and the outcome have their own regression. The indirect effect is the product of the coefficients along the path; since the distribution of that product is not normal, the conclusion comes from the 95% range of the subsamples ${c(['preacher2008'])}. When a moderator changes the path, the index of moderated mediation tells whether the change holds ${c(['hayes2015'])}. In simple moderation, the Johnson-Neyman technique shows at which values of the moderator the effect exists ${c(['spiller2013'])}.`,
+      R`In the paper, it answers how, for whom or under which conditions the effect happens.`,
+    ]),
+  }
+  return all[id]()
+}
+export function topicIntro(topic: Exclude<Topic, 'section' | 'data-analysis'>, lang: Lang, c: Cite): Intro {
+  const all: Record<Exclude<Topic, 'section' | 'data-analysis'>, () => Intro> = {
     open: () => intro(lang, () => [
       'Abertura do projeto',
       R`Este passo reúne em um só lugar os dados, o modelo e os resultados da pesquisa.`,
@@ -494,6 +523,28 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
       R`This step looks, among the columns that describe the people, for those that separate groups with different paths.`,
       R`At each split, an F test compares the single model with one model for each side, and the split in which the paths differ the most is kept ${c(['lamberti2016'])}. The p-value was corrected for the number of splits tested.`,
       R`In the paper, it shows which column is worth using to compare groups.`,
+    ]),
+    cbsem: () => intro(lang, () => [
+      'PLS-SEM e CB-SEM lado a lado',
+      R`Este passo calcula o mesmo modelo pelo método baseado em covariância e compara os resultados.`,
+      R`O CB-SEM trata os constructos como fatores comuns e mede se o modelo reproduz as covariâncias dos dados. A estimação foi por máxima verossimilhança, com erros-padrão robustos e qui-quadrado corrigido para dados não normais ${c(['yuan2000'])}, como no pacote lavaan ${c(['rosseel2012'])}. O ajuste foi lido pelas referências usuais ${c(['hu1999'])}. Quando o modelo permite, os caminhos são conferidos por outras duas contas: em duas etapas ${c(['rosseel2024'])} e por instrumentos ${c(['bollen1996'])}. Quando há moderação, ela entra por produtos de itens ${c(['marsh2004'])}.`,
+      R`No trabalho, mostra se as conclusões dependem do método escolhido.`,
+    ], () => [
+      'PLS-SEM and CB-SEM side by side',
+      R`This step calculates the same model with the covariance-based method and compares the results.`,
+      R`CB-SEM treats the constructs as common factors and measures whether the model reproduces the covariances of the data. The estimation was by maximum likelihood, with robust standard errors and a chi-square corrected for nonnormal data ${c(['yuan2000'])}, as in the lavaan package ${c(['rosseel2012'])}. The fit was read with the usual references ${c(['hu1999'])}. When the model allows it, the paths are checked with two other calculations: in two steps ${c(['rosseel2024'])} and by instruments ${c(['bollen1996'])}. When there is moderation, it enters through products of items ${c(['marsh2004'])}.`,
+      R`In the paper, it shows whether the conclusions depend on the chosen method.`,
+    ]),
+    invariance: () => intro(lang, () => [
+      'Invariância da mensuração',
+      R`Este passo verifica se os itens medem os constructos do mesmo jeito nos dois grupos.`,
+      R`Quatro modelos de fatores comuns foram comparados em sequência: mesma forma, mesmas cargas, mesmos interceptos e mesmos resíduos. O primeiro precisa ter bom ajuste ${c(['hu1999'])}. Cada passo seguinte se sustenta se o CFI não cai mais que 0,01 ${c(['cheung2002'])} e o RMSEA não sobe mais que 0,015; com até 300 casos, os limites são 0,005 e 0,010 ${c(['chen2007'])}.`,
+      R`No trabalho, autoriza a comparar caminhos (mesmas cargas) e médias (mesmos interceptos) entre os grupos.`,
+    ], () => [
+      'Measurement invariance',
+      R`This step checks whether the items measure the constructs in the same way in both groups.`,
+      R`Four common factor models were compared in sequence: same form, same loadings, same intercepts and same residuals. The first needs good fit ${c(['hu1999'])}. Each following step holds if the CFI does not drop more than 0.01 ${c(['cheung2002'])} and the RMSEA does not rise more than 0.015; with up to 300 cases, the limits are 0.005 and 0.010 ${c(['chen2007'])}.`,
+      R`In the paper, it allows comparing paths (same loadings) and means (same intercepts) between the groups.`,
     ]),
     qca: () => intro(lang, () => [
       'Combinações que bastam (fsQCA)',

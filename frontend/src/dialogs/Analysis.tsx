@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { fitsCbsem } from '../analyses/cbsem.ts'
 import { groupings } from '../analyses/groupings.ts'
 import { definitionOf, sectionOf, type AnalysisId } from '../analyses/index.ts'
 import { triples } from '../analyses/pcm.ts'
@@ -157,7 +158,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const people = useProject((s) => s.project?.dataset?.rows ?? 0)
   const [options, setOptions] = useState<Options>(() => ({
     ...d.defaults,
-    ...(id === 'groups' && list[0] ? firstGroups(list[0]) : {}),
+    ...((id === 'groups' || id === 'invariance') && list[0] ? firstGroups(list[0]) : {}),
     ...(id === 'redundancy' ? { construct: formative.constructs[0]?.id ?? '' } : {}),
     // O último constructo da cadeia é, em geral, o que a pesquisa quer explicar.
     ...(id === 'qca' ? { outcome: outcomes.at(-1)?.id ?? '', cases: people < 150 ? 2 : 3 } : {}),
@@ -166,8 +167,9 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const project = useProject((s) => s.project)
   const model = useModel()
   const rivals = useMemo(() => (id === 'models' && project?.dataset && model ? rivalsOf(model, project.models, project.dataset, project.settings) : []), [id, project, model])
-  const ready = id === 'groups' ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id !== 'models' || !!rivals.length
-  const chosen = id === 'groups' || id === 'models' || id === 'redundancy' || id === 'qca'
+  const paired = id === 'groups' || id === 'invariance'
+  const ready = paired ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id !== 'models' || !!rivals.length
+  const chosen = paired || id === 'cbsem' || id === 'models' || id === 'redundancy' || id === 'qca'
   const start = async () => {
     set({ dialog: null })
     const o = Object.fromEntries(Object.entries(options).map(([k, v]) => {
@@ -200,12 +202,12 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
       <div className="fields">
         {weighted ? <p className="notice">{t('Esta análise não usa os pesos amostrais: cada caso conta uma vez.', 'This analysis does not use the sampling weights: each case counts once.')}</p> : null}
         {ranked ? <p className="notice">{t('Esta análise usa as correlações comuns entre os itens, não as do tipo de estimação escolhido.', 'This analysis uses the ordinary correlations between items, not those of the chosen estimation type.')}</p> : null}
-        {id === 'groups' ? <GroupFields options={options} change={setOptions} /> : null}
+        {paired ? <GroupFields options={options} change={setOptions} /> : null}
         {id === 'pos' ? <MethodField options={options} change={setOptions} /> : null}
         {id === 'qca' ? <OutcomeField options={options} change={setOptions} /> : null}
         {id === 'redundancy' ? <RedundancyFields options={options} change={setOptions} /> : null}
         {id === 'models' ? <RivalList names={rivals.map((r) => r.name)} /> : null}
-        {chosen && ready ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>{numbers}</details> : null}
+        {chosen && ready && d.fields.length ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>{numbers}</details> : null}
         {chosen ? null : numbers}
       </div>
     </Modal>
@@ -218,6 +220,7 @@ export function MoreAnalyses() {
   const set = useUi((s) => s.set)
   // Só aparece o que serve ao modelo atual.
   const formative = useRedundancy().constructs.length > 0
+  const factors = useAnalysis((s) => !!s.input && fitsCbsem(s.input.spec))
   const combined = useOutcomes().length > 0
   const mediated = useAnalysis((s) => !!s.input && triples(s.input.spec).length > 0)
   const sample = {
@@ -226,10 +229,10 @@ export function MoreAnalyses() {
     name: t('Tamanho da amostra', 'Sample size'),
   }
   const topics: { title: string; ids: (AnalysisId | 'sample')[] }[] = [
-    { title: t('Sobre as pessoas', 'About the people'), ids: ['groups', 'tree', 'fimix', 'pos', 'sample'] },
+    { title: t('Sobre as pessoas', 'About the people'), ids: ['groups', 'invariance', 'tree', 'fimix', 'pos', 'sample'] },
     { title: t('Sobre os efeitos', 'About the effects'), ids: ['nca', 'curves', 'qca', 'copula', 'pcm'] },
     { title: t('Sobre os constructos', 'About the constructs'), ids: ['cta', 'redundancy'] },
-    { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['models', 'exactFit'] },
+    { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['cbsem', 'models', 'exactFit'] },
   ]
   return (
     <Modal wide title={t('Mais análises', 'More analyses')} lead={t('O que você quer saber sobre o seu modelo?', 'What do you want to know about your model?')}>
@@ -237,7 +240,7 @@ export function MoreAnalyses() {
         <section key={title} className="topic">
           <h3>{title}</h3>
           <ul className="cards">
-            {ids.filter((id) => (id !== 'redundancy' || formative) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined)).map((id) => {
+            {ids.filter((id) => (id !== 'redundancy' || formative) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)).map((id) => {
               const d = id === 'sample' ? sample : definitionOf(id, t)
               return (
                 <li key={id}>

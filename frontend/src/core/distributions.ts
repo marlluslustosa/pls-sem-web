@@ -1,4 +1,4 @@
-function logGamma(x: number): number {
+export function logGamma(x: number): number {
   const g = [
     676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905,
     -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
@@ -94,4 +94,67 @@ export function normalQuantile(p: number): number {
     if (Math.abs(step) < 1e-14 * (1 + Math.abs(z))) break
   }
   return z
+}
+
+/** P(X > x) de uma qui-quadrado com `df` graus de liberdade. */
+export function chiSquareUpper(x: number, df: number): number {
+  if (!(x > 0)) return 1
+  const [a, z] = [df / 2, x / 2]
+  const front = Math.exp(a * Math.log(z) - z - logGamma(a))
+  if (z < a + 1) {
+    let term = 1 / a
+    let sum = term
+    for (let n = 1; n < 2000 && term > sum * 1e-16; n++) sum += term *= z / (a + n)
+    return Math.max(0, 1 - sum * front)
+  }
+  // Fração contínua de Lentz.
+  let b = z + 1 - a
+  let c = 1e300
+  let d = 1 / b
+  let h = d
+  for (let n = 1; n < 2000; n++) {
+    const an = -n * (n - a)
+    b += 2
+    d = 1 / (an * d + b || 1e-300)
+    c = b + an / c || 1e-300
+    h *= d * c
+    if (Math.abs(d * c - 1) < 1e-15) break
+  }
+  return Math.min(1, front * h)
+}
+/** P(X > x) de uma qui-quadrado não central: mistura de Poisson em torno do termo mais provável. */
+export function chiSquareUpperNoncentral(x: number, df: number, ncp: number): number {
+  if (ncp <= 0) return chiSquareUpper(x, df)
+  const h = ncp / 2
+  const weight = (j: number) => Math.exp(j * Math.log(h) - h - logGamma(j + 1))
+  const mid = Math.floor(h)
+  let sum = 0
+  for (let j = mid; j >= 0; j--) { const w = weight(j); sum += w * chiSquareUpper(x, df + 2 * j); if (w < 1e-14) break }
+  for (let j = mid + 1; ; j++) { const w = weight(j); sum += w * chiSquareUpper(x, df + 2 * j); if (w < 1e-14) break }
+  return Math.min(1, sum)
+}
+
+/** Quantil bilateral da t de Student: o `t` com P(|T| > t) = alpha. */
+export function studentCritical(alpha: number, df: number): number {
+  let [low, high] = [0, 2]
+  while (studentTwoTailed(high, df) > alpha) high *= 2
+  for (let i = 0; i < 200 && high - low > 1e-13 * high; i++) {
+    const mid = (low + high) / 2
+    if (studentTwoTailed(mid, df) > alpha) low = mid
+    else high = mid
+  }
+  return (low + high) / 2
+}
+/** Primeira e segunda derivadas do logaritmo da função gama. */
+export function digamma(x: number): number {
+  let [s, y] = [0, x]
+  for (; y < 10; y++) s -= 1 / y
+  const q = 1 / (y * y)
+  return s + Math.log(y) - 0.5 / y - q * (1 / 12 - q * (1 / 120 - q * (1 / 252 - q * (1 / 240 - q / 132))))
+}
+export function trigamma(x: number): number {
+  let [s, y] = [0, x]
+  for (; y < 10; y++) s += 1 / (y * y)
+  const q = 1 / (y * y)
+  return s + 1 / y + q / 2 + (q / y) * (1 / 6 - q * (1 / 30 - q * (1 / 42 - q * (1 / 30 - (q * 5) / 66))))
 }

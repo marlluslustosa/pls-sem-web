@@ -82,7 +82,7 @@ export function SlopeChart({ plot, interactive = true }: { plot: SlopePlot; inte
     e.preventDefault()
     setAt((v) => Math.max(-1, Math.min(1, (v ?? 0) + (e.key === 'ArrowLeft' ? -0.25 : 0.25))))
   }
-  const title = t(`Efeito de ${plot.x} em ${plot.y} para três níveis de ${plot.moderator}`, `Effect of ${plot.x} on ${plot.y} at three levels of ${plot.moderator}`)
+  const title = t(`Efeito de ${plot.x} em ${plot.y} conforme ${plot.moderator}`, `Effect of ${plot.x} on ${plot.y} by ${plot.moderator}`)
   return (
     <figure className="chart">
       <figcaption>{title}</figcaption>

@@ -32,6 +32,8 @@ export function Transfer() {
   const project = useProject((s) => s.project)
   const drawn = !!useModel()?.constructs.length
   const { estimate, input } = useResults()
+  // Uma análise só com os dados também rende relatório e código.
+  const extra = !!project?.dataRuns?.length
   return (
     <>
       <Drop icon={<FolderOpen />} label={t('Importar', 'Import')}>
@@ -51,15 +53,15 @@ export function Transfer() {
             {t('Passos da execução…', 'Execution steps…')}
           </Entry>
           <DropdownMenu.Separator className="menu-line" />
-          <Entry onSelect={() => void exportWord()} disabled={!estimate}>{t('Relatório em Word', 'Report in Word')}</Entry>
-          <Entry onSelect={() => void exportWorkbook()} disabled={!estimate}>{t('Relatório em Excel', 'Report in Excel')}</Entry>
-          <Entry onSelect={exportHtml} disabled={!estimate}>{t('Relatório em HTML', 'Report in HTML')}</Entry>
+          <Entry onSelect={() => void exportWord()} disabled={!estimate && !extra}>{t('Relatório em Word', 'Report in Word')}</Entry>
+          <Entry onSelect={() => void exportWorkbook()} disabled={!estimate && !extra}>{t('Relatório em Excel', 'Report in Excel')}</Entry>
+          <Entry onSelect={exportHtml} disabled={!estimate && !extra}>{t('Relatório em HTML', 'Report in HTML')}</Entry>
           <Entry onSelect={() => exportFigure('svg')} disabled={!drawn}>{t('Figura em SVG', 'Figure in SVG')}</Entry>
           <Entry onSelect={() => exportFigure('png')} disabled={!drawn}>{t('Figura em PNG', 'Figure in PNG')}</Entry>
           <Entry onSelect={exportScores} disabled={!estimate}>{t('Escores dos constructos (CSV)', 'Construct scores (CSV)')}</Entry>
-          <Entry onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={!input}>{t('Código R e dados…', 'R code and data…')}</Entry>
+          <Entry onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={!input && !extra}>{t('Código R e dados…', 'R code and data…')}</Entry>
           <DropdownMenu.Sub>
-            <DropdownMenu.SubTrigger className="menu-item" disabled={!estimate}><span>{t('Mais formatos', 'More formats')}</span><ChevronRight className="caret" /></DropdownMenu.SubTrigger>
+            <DropdownMenu.SubTrigger className="menu-item" disabled={!estimate && !extra}><span>{t('Mais formatos', 'More formats')}</span><ChevronRight className="caret" /></DropdownMenu.SubTrigger>
             <DropdownMenu.Portal>
               <DropdownMenu.SubContent className="menu">
                 <Entry onSelect={() => void exportOther('tex')}>{t('Relatório em LaTeX', 'Report in LaTeX')}</Entry>

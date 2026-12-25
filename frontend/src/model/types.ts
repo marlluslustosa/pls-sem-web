@@ -55,6 +55,8 @@ export const datasetSchema = z.object({
   columns: z.array(columnSchema),
   /** Códigos numéricos tratados como ausentes, como -99. */
   missingCodes: z.array(z.number()),
+  /** Os casos são fictícios, criados a partir de uma matriz de correlação ou covariância (desde a 2.0). */
+  matrix: z.literal(true).optional(),
 })
 export type Dataset = z.infer<typeof datasetSchema>
 

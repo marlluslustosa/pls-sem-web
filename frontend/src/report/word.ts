@@ -39,7 +39,8 @@ export interface WordInput {
   /** Quem assina o arquivo; vazio quando a capa não foi preenchida. */
   author: string
   sections: Section[]
-  figure: { png: Uint8Array; width: number; height: number }
+  /** Ausente quando não há desenho. */
+  figure?: { png: Uint8Array; width: number; height: number }
   /** Gráficos de cada parte do relatório, pela chave da parte. */
   figures?: Map<string, { title: string; png: Uint8Array; width: number; height: number }[]>
   lang: Lang
@@ -57,7 +58,7 @@ export function toDocx({ title, subtitle, author, sections, figure, figures, lan
     const id = media.push(f.png)
     return p(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="${esc(t('Figura', 'Figure'))} ${id}" descr="${esc(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="figura${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`, '', '<w:jc w:val="center"/>')
   }
-  const drawing = picture(figure, title)
+  const drawing = figure ? picture(figure, title) : ''
   const bullet = (s: string) => p(run(s), 'Item')
   // O texto pronto vem primeiro: é o que quase todo mundo procura no Word.
   const ordered = [...sections.filter((s) => s.text), ...sections.filter((s) => !s.text)]

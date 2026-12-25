@@ -5,6 +5,7 @@ import { translator, useLangStore } from '../i18n.ts'
 import { toEngine } from '../model/toEngine.ts'
 import { validate } from '../model/validate.ts'
 import { currentResults, type Results } from '../state/analysis.ts'
+import { dataReport } from '../stats/index.ts'
 import { currentModel, useProject } from '../state/project.ts'
 import { currentScreen, useUi } from '../state/ui.ts'
 import { download, safeName } from '../ui/files.ts'
@@ -22,8 +23,11 @@ function context() {
   const model = currentModel()!
   const results = currentResults()
   const name = safeName(`${project.name} - ${model.name}`)
-  const sections = project.dataset && results.input && results.estimate
-    ? buildReport({ model, facts: reportFacts(model, project.dataset, results.input), settings: project.settings, results, lang }).sections : []
+  const sections = [
+    ...(project.dataset && results.input && results.estimate
+      ? buildReport({ model, facts: reportFacts(model, project.dataset, results.input), settings: project.settings, results, lang }).sections : []),
+    ...dataReport(project.dataRuns ?? [], project.dataset, t).sections,
+  ]
   const ui = useUi.getState()
   const figure = () => figureSvg(model, diagramLabels(results, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang), results.input)
   return { lang, t, project, model, results, name, sections, figure, toast: ui.toast }
@@ -61,7 +65,7 @@ export function exportProject(): void {
 
 /** Nome de aba válido no Excel: até 31 caracteres, sem símbolos reservados e sem repetição. */
 function sheetName(s: string, used: Set<string>): string {
-  const base = s.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31).trim()
+  const base = s.replace(/[\\/?*[\]:]/g, ' ').replace(/ +/g, ' ').slice(0, 31).trim()
   let name = base
   for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base.slice(0, 28)} ${i}`
   used.add(name.toLowerCase())
@@ -108,14 +112,14 @@ export async function exportWord(): Promise<void> {
   const { sections, name, lang, t, model, project, figure, toast } = context()
   if (!sections.length) return
   const { toDocx } = await import('./word.ts')
-  const f = figure()
+  const f = model.constructs.length ? figure() : null
   try {
-    const png = new Uint8Array(await (await toPng(f)).arrayBuffer())
+    const png = f && new Uint8Array(await (await toPng(f)).arrayBuffer())
     const figures = new Map(await Promise.all(sections.map(async (s) =>
       [s.id, await Promise.all(sectionFigures(s, lang).map(async (g) => ({ title: g.title, width: g.width, height: g.height, png: new Uint8Array(await (await toPng(g)).arrayBuffer()) })))] as const)))
     const file = toDocx({
       title: model.name, subtitle: `${project.name}. ${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US')}`, author: project.cover?.author ?? '',
-      sections, figure: { png, width: f.width, height: f.height }, figures, lang, t,
+      sections, figure: f && png ? { png, width: f.width, height: f.height } : undefined, figures, lang, t,
     })
     record({ kind: 'file', what: 'docx', name: `${name}.docx` })
     download(`${name}.docx`, new Blob([file as Uint8Array<ArrayBuffer>], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }))
@@ -152,7 +156,7 @@ export function exportHtml(): void {
   const html = `<!doctype html><html lang="${lang === 'pt' ? 'pt-BR' : 'en'}"><meta charset="utf-8"><title>${escapeHtml(name)}</title><style>
 body{font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#1c2b33;max-width:1100px;margin:40px auto;padding:0 24px}h1{font-size:26px}h2{font-size:20px;margin-top:44px;border-top:1px solid #d5dcdf;padding-top:20px}
 .t{overflow-x:auto;margin:14px 0 22px}.n{color:#55646c;font-size:13px}svg{max-width:100%;height:auto}small.ok{color:#22684a}small.warn{color:#8a5a00}small.bad{color:#a02c22}li{margin:4px 0}</style>
-<h1>${escapeHtml(model.name)}</h1><p>${escapeHtml(project.name)}. ${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US')}</p>${figure().svg}${sections.map((s) => sectionHtml(s, lang)).join('')}</html>`
+<h1>${escapeHtml(model.name)}</h1><p>${escapeHtml(project.name)}. ${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US')}</p>${model.constructs.length ? figure().svg : ''}${sections.map((s) => sectionHtml(s, lang)).join('')}</html>`
   record({ kind: 'file', what: 'html', name: `${name}.html` })
   download(`${name}.html`, html, 'text/html;charset=utf-8')
   toast(t('Relatório salvo em HTML na pasta de downloads.', 'Report saved as HTML to the downloads folder.'), 'ok')

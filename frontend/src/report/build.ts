@@ -12,6 +12,7 @@ import type { Model, Settings } from '../model/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapRow } from '../state/project.ts'
 import { engineFull, intervalName, settingValue } from '../audit/phrases.ts'
+import { beyondMatrix, matrixNotice } from '../data/matrix.ts'
 import type { ReportFacts } from './facts.ts'
 import { MAIN, screenCite, type RefKey, type Via } from './references.ts'
 import { writeUp } from './writeup.ts'
@@ -853,7 +854,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
       ],
     }],
   })
-  return { sections: [summary(sections, e, input, t, L, r2Name, endogenous), ...order(sections)], missing }
+  return { sections: [summary(sections, facts, e, input, t, L, r2Name, endogenous), ...order(sections).map((s) => (facts.matrix && beyondMatrix.has(s.id) ? { ...s, advice: [matrixNotice(t), ...s.advice] } : s))], missing }
 }
 
 /** FIT de Hwang e Takane (2004), sobre itens e constructos juntos. */
@@ -868,7 +869,7 @@ const GROUPS = ['overview', 'final', 'quality', 'boot', 'predict', 'more', 'conf
 const order = (s: Section[]) => [...s].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
 
 /** Conta os sinais das outras seções: o usuário vê primeiro onde olhar. */
-function summary(sections: Section[], e: Estimate, input: EngineInput, t: (pt: string, en: string) => string, L: (id: string) => string, r2Name: (v: number | null) => string, endogenous: string[]): Section {
+function summary(sections: Section[], facts: ReportFacts, e: Estimate, input: EngineInput, t: (pt: string, en: string) => string, L: (id: string) => string, r2Name: (v: number | null) => string, endogenous: string[]): Section {
   const checks: Row[] = sections.flatMap((s) => {
     const cells = s.tables.flatMap((x) => x.rows.flatMap((r) => r.cells)).filter((c) => c.status)
     if (!cells.length) return []
@@ -893,6 +894,9 @@ function summary(sections: Section[], e: Estimate, input: EngineInput, t: (pt: s
       },
       { title: t('Verificação dos critérios', 'Criteria check'), corner: t('Seção', 'Section'), columns: [t('Valores avaliados', 'Values assessed'), t('Atenção', 'Attention'), t('Não atendem', 'Not met'), t('Situação', 'Status')], rows: checks },
     ],
-    advice: e.converged ? [] : [t('O algoritmo não convergiu. Aumente o máximo de iterações nas opções ou revise o modelo.', 'The algorithm did not converge. Increase the maximum iterations in the options or review the model.')],
+    advice: [
+      ...(facts.matrix ? [matrixNotice(t)] : []),
+      ...(e.converged ? [] : [t('O algoritmo não convergiu. Aumente o máximo de iterações nas opções ou revise o modelo.', 'The algorithm did not converge. Increase the maximum iterations in the options or review the model.')]),
+    ],
   }
 }

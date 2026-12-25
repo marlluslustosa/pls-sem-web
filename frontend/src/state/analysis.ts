@@ -18,6 +18,8 @@ import { translator, useLangStore, type T } from '../i18n.ts'
 import { numericColumn, toEngine, type EngineInput } from '../model/toEngine.ts'
 import type { Model } from '../model/types.ts'
 import { validate } from '../model/validate.ts'
+import { isDataAnalysis, type DataAnalysisId } from '../stats/compute.ts'
+import type { DataOptions } from '../stats/types.ts'
 import { currentModel, useProject, type BootstrapSummary, type Project, type SavedResult } from './project.ts'
 import { useUi } from './ui.ts'
 
@@ -179,6 +181,14 @@ export function explain(e: unknown, t: T): string {
   if (code === 'zeroVariance') return t('Um indicador tem sempre o mesmo valor.', 'One indicator is constant.')
   if (code === 'tooFewRows')
     return t('Há poucos casos válidos para este cálculo.', 'There are too few valid cases for this calculation.')
+  if (code === 'separation')
+    return t(
+      'Não há solução: alguma variável separa por completo as categorias do resultado, ou há variáveis repetidas. Tire uma variável por vez para descobrir qual é.',
+      'There is no solution: some variable completely separates the categories of the outcome, or some variables are repeated. Remove one variable at a time to find out which.',
+    )
+  if (code === 'levels') return t('O resultado tem categorias demais.', 'The outcome has too many categories.')
+  if (code === 'counts') return t('Uma contagem só tem números inteiros a partir de zero.', 'A count only has whole numbers from zero up.')
+  if (code === 'variables') return t('Faltam colunas para esta análise.', 'Columns are missing for this analysis.')
   if (code === 'offline')
     return t('O R local não respondeu. Verifique se a janela do R continua aberta.', 'Local R did not respond. Check that the R window is still open.')
   const detail = e instanceof Error ? e.message : String(e)
@@ -194,6 +204,7 @@ type Pending = { project: string; model: string } & (
   | { kind: 'bootstrap'; options: BootstrapOptions }
   | { kind: 'predict'; options: PredictOptions }
   | { kind: AnalysisId; options: Record<string, unknown> }
+  | { kind: DataAnalysisId; options: DataOptions; replace?: string }
 )
 type Task = Pending extends infer P ? (P extends Pending ? Omit<P, 'project' | 'model'> : never) : never
 function keepJob(task: Task) {
@@ -212,20 +223,25 @@ export async function resumeJob(): Promise<void> {
   if (!raw) return
   const j = JSON.parse(raw) as Pending
   const { project } = useProject.getState()
-  if (project?.id !== j.project || project.activeModel !== j.model) return
+  if (project?.id !== j.project || (project.activeModel !== j.model && !isDataAnalysis(j.kind))) return
   await engineReady
   record({ kind: 'stopped', job: j.kind, reason: 'reload', detail: '' })
   const t = translator(useLangStore.getState().lang)
   const { toast } = useUi.getState()
   toast(t('A página foi recarregada durante um cálculo. Ele recomeçou com as mesmas opções.', 'The page was reloaded during a calculation. It started again with the same options.'))
-  const ok = await (j.kind === 'bootstrap' ? runBootstrap(j.options) : j.kind === 'predict' ? runPredict(j.options) : j.kind === 'estimate' ? runEstimate() : runAnalysis(j.kind, j.options))
+  const ok = await (j.kind === 'bootstrap' ? runBootstrap(j.options) : j.kind === 'predict' ? runPredict(j.options) : j.kind === 'estimate' ? runEstimate()
+    // Importado na hora: aquele módulo depende deste.
+    : isDataAnalysis(j.kind) ? import('./dataRuns.ts').then((m) => m.runData(j.kind as DataAnalysisId, j.options as DataOptions, (j as { replace?: string }).replace))
+    : runAnalysis(j.kind as AnalysisId, j.options as Record<string, unknown>))
   if (ok) toast(t('Cálculo concluído. Veja no Relatório.', 'Calculation finished. See it in the Report.'), 'ok')
 }
 
-async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>): Promise<R | null> {
+/** Conduz um cálculo demorado. As análises só com os dados não precisam de modelo e rodam sempre no núcleo próprio. */
+export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>): Promise<R | null> {
   const { input, job } = useAnalysis.getState()
-  if (!input || job) return null
-  const engine = engineFor(input)
+  const free = isDataAnalysis(task.kind)
+  if (job || (!input && !free)) return null
+  const engine = free ? 'core' : engineFor(input!)
   abort = new AbortController()
   const startedAt = Date.now()
   const { kind } = task
@@ -233,7 +249,7 @@ async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: Abo
   useAnalysis.setState({ job: { kind, engine, done: 0, total: 1, left: null } })
   const t = translator(useLangStore.getState().lang)
   try {
-    return await f(engines[engine], input, abort.signal, (done, total) => {
+    return await f(engines[engine], input!, abort.signal, (done, total) => {
       const part = done / total
       const left = part > 0.03 ? ((Date.now() - startedAt) * (1 - part)) / part / 1000 : null
       useAnalysis.setState({ job: { kind, engine, done, total, left } })
@@ -290,7 +306,7 @@ function origin() {
   const at = snapshot(currentResults())
   return {
     /** Guarda e registra o resultado; falso se o projeto já é outro. */
-    finish(kind: Exclude<JobName, 'estimate'>, value: StoredResult | null): boolean {
+    finish(kind: Exclude<JobName, 'estimate' | DataAnalysisId>, value: StoredResult | null): boolean {
       if (!value || !input || !model || useProject.getState().project?.id !== project?.id) return false
       const own = kind === 'bootstrap' || kind === 'predict'
       const entry = { [kind]: { key: input.key, value } }
@@ -356,7 +372,7 @@ export async function runAnalysis(id: AnalysisId, o: Record<string, unknown>): P
   const { dataset, models, settings } = useProject.getState().project ?? {}
   const model = currentModel()
   // O grupo de cada linha só viaja para o cálculo: as opções guardadas trazem a coluna.
-  const full = id === 'groups' && dataset ? { ...o, member: membership(dataset, o as unknown as GroupsOptions) }
+  const full = (id === 'groups' || id === 'invariance') && dataset ? { ...o, member: membership(dataset, o as unknown as GroupsOptions) }
     : (id === 'fimix' || id === 'pos' || id === 'tree') && dataset && model ? { ...o, columns: descriptors(dataset, new Set(model.constructs.flatMap((c) => c.items))) }
     : id === 'redundancy' && dataset ? { ...o, values: numericColumn(dataset, String(o.column)) }
     : id === 'models' && dataset && model ? { ...o, name: model.name, rivals: rivalsOf(model, models!, dataset, settings!) }

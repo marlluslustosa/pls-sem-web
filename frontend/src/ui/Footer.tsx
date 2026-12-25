@@ -93,6 +93,7 @@ export function Toasts() {
       {toasts.map((x) => (
         <div key={x.id} className={`toast ${x.kind}`} role={x.kind === 'error' ? 'alert' : undefined}>
           <span>{x.text}</span>
+          {x.action ? <button className="toast-action" onClick={() => { x.action!.run(); dismiss(x.id) }}>{x.action.label}</button> : null}
           <button className="tool icon small" aria-label={t('Fechar aviso', 'Dismiss')} onClick={() => dismiss(x.id)}><X /></button>
         </div>
       ))}

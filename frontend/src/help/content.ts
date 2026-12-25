@@ -173,6 +173,54 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Depois confirme com Comparar grupos, usando a coluna que apareceu.', en: 'Then confirm with Compare groups, using the column that appeared.' },
     ],
   },
+  matrix: {
+    title: { pt: 'Começar por uma matriz de correlação', en: 'Start from a correlation matrix' },
+    intro: { pt: 'Para refazer o modelo de um artigo que publicou só a tabela de correlações.', en: 'To redo the model of an article that published only the correlation table.' },
+    steps: [
+      { pt: 'Copie a tabela para uma planilha: nomes das variáveis na primeira linha e na primeira coluna. Pode ser só um dos triângulos.', en: 'Copy the table to a spreadsheet: variable names in the first row and in the first column. One of the triangles is enough.' },
+      { pt: 'Se o artigo trouxer, acrescente embaixo uma linha “Média”, uma “DP” e uma “N”.', en: 'If the article has them, add below a “Mean” row, an “SD” row and an “N” row.' },
+      { pt: 'Importe o arquivo como qualquer outro. A janela reconhece a matriz e pergunta quantos casos tinha o estudo.', en: 'Import the file like any other. The window recognizes the matrix and asks how many cases the study had.' },
+      { pt: 'Desenhe e calcule. Caminhos, confiabilidade, R² e ajuste saem iguais aos dos dados originais. Moderação, curvas, grupos e o que depende de cada pessoa não valem, porque os casos são fictícios.', en: 'Draw and calculate. Paths, reliability, R² and fit are the same as with the original data. Moderation, curves, groups and what depends on each person are not valid, because the cases are fictitious.' },
+    ],
+  },
+  regression: {
+    title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
+    intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “O que explica este resultado?”.', en: 'In Data, click Other analyses and choose “What explains this outcome?”.' },
+      { pt: 'Escolha o resultado e marque o que pode explicá-lo. A janela diz qual regressão será usada, e por quê.', en: 'Choose the outcome and check what may explain it. The window tells which regression will be used, and why.' },
+      { pt: 'No relatório, leia primeiro O que fazer. Você pode fazer várias regressões; cada uma fica guardada no projeto.', en: 'In the report, read What to do first. You can run several regressions; each one is kept in the project.' },
+      { pt: 'Se corrigir os dados, a regressão pede para recalcular. Mudar o desenho do modelo não a afeta.', en: 'If you correct the data, the regression asks to be recalculated. Changing the model drawing does not affect it.' },
+    ],
+  },
+  process: {
+    title: { pt: 'Mediação e moderação, sem modelo', en: 'Mediation and moderation, without a model' },
+    intro: { pt: 'Para saber por que caminho, ou para quem, uma variável afeta outra, usando só as colunas dos dados. É o que o PROCESS faz no SPSS.', en: 'To find out through which path, or for whom, one variable affects another, using only the columns of the data. It is what PROCESS does in SPSS.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Por que caminho, ou para quem, X afeta Y?”.', en: 'In Data, click Other analyses and choose “Through which path, or for whom, does X affect Y?”.' },
+      { pt: 'Escolha a causa e o resultado. Depois marque os mediadores, o moderador ou os dois. A janela escreve o caminho que será calculado.', en: 'Choose the cause and the outcome. Then check the mediators, the moderator or both. The window writes the path that will be calculated.' },
+      { pt: 'No efeito indireto, veja se a faixa de 95% deixa o zero de fora. Na moderação, leia o efeito em cada nível e o gráfico.', en: 'In the indirect effect, see whether the 95% range leaves zero out. In moderation, read the effect at each level and the chart.' },
+      { pt: 'Se o conceito tem vários itens, prefira desenhar o modelo: ele desconta o erro de medida.', en: 'If the concept has several items, prefer drawing the model: it discounts measurement error.' },
+    ],
+  },
+  cbsem: {
+    title: { pt: 'Calcular também pelo CB-SEM', en: 'Also calculate with CB-SEM' },
+    intro: { pt: 'O CB-SEM é o método do AMOS, do LISREL e do lavaan. A ferramenta usa o desenho que você já fez.', en: 'CB-SEM is the method of AMOS, LISREL and lavaan. The tool uses the drawing you already made.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “E pelo CB-SEM, o método do AMOS?”. A pergunta só aparece quando todos os constructos são reflexivos.', en: 'Calculate, More analyses, “What about CB-SEM, the AMOS method?”. The question only appears when all constructs are reflective.' },
+      { pt: 'Leia primeiro CFI, TLI, RMSEA e SRMR: eles dizem se o modelo reproduz os dados.', en: 'Read CFI, TLI, RMSEA and SRMR first: they tell whether the model reproduces the data.' },
+      { pt: 'Depois compare os caminhos nos dois métodos. O mesmo sinal e a mesma conclusão dão mais segurança.', en: 'Then compare the paths in both methods. The same sign and the same conclusion give more confidence.' },
+    ],
+  },
+  invariance: {
+    title: { pt: 'Testar a invariância', en: 'Test invariance' },
+    intro: { pt: 'Antes de dizer que um grupo tem média maior que outro, é preciso saber se as perguntas querem dizer o mesmo para os dois.', en: 'Before saying that one group has a higher mean than another, you need to know whether the questions mean the same for both.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “As perguntas querem dizer o mesmo nos dois grupos?”. Escolha a coluna e inicie.', en: 'Calculate, More analyses, “Do the questions mean the same in both groups?”. Choose the column and start.' },
+      { pt: 'Leia de cima para baixo e pare no primeiro passo que não se sustenta.', en: 'Read from top to bottom and stop at the first step that does not hold.' },
+      { pt: 'Até o passo 2, compare caminhos. Até o passo 3, compare também médias.', en: 'Up to step 2, compare paths. Up to step 3, also compare means.' },
+    ],
+  },
   qca: {
     title: { pt: 'Encontrar combinações que bastam', en: 'Find combinations that are enough' },
     intro: { pt: 'Um coeficiente mede o efeito de um constructo sozinho. O fsQCA procura receitas: conjuntos de condições que, juntas, levam ao resultado.', en: 'A coefficient measures the effect of a construct on its own. fsQCA looks for recipes: sets of conditions that, together, lead to the outcome.' },

@@ -1,8 +1,9 @@
-import { FileUp, Waypoints } from 'lucide-react'
+import { ChartScatter, FileUp, Waypoints } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { shown } from '../audit/phrases.ts'
 import { record } from '../audit/record.ts'
 import { describe, parseCell, type Describe } from '../data/import.ts'
+import { matrixNotice } from '../data/matrix.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
 import { useProject } from '../state/project.ts'
@@ -153,8 +154,10 @@ export function DataView() {
           <input value={text} placeholder="-99" onChange={(e) => setCodes(e.target.value)} onBlur={saveCodes} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         </label>
         <button className="button" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Substituir dados', 'Replace data')}</button>
+        <button className="button" onClick={() => set({ dialog: { id: 'data-more' } })}><ChartScatter />{t('Outras análises', 'Other analyses')}</button>
         <button className="button primary" onClick={() => set({ view: 'model' })}><Waypoints />{t('Ir para o modelo', 'Go to the model')}</button>
       </header>
+      {dataset.matrix ? <p className="notice warning">{matrixNotice(t)}</p> : null}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'stats'} onClick={() => setTab('stats')}>{t('Estatísticas', 'Statistics')}</button>
         <button role="tab" aria-selected={tab === 'rows'} onClick={() => setTab('rows')}>{t('Casos', 'Cases')}</button>

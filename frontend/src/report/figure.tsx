@@ -87,7 +87,7 @@ export interface SectionFigure {
 export function sectionFigures(s: Section, lang: Lang): SectionFigure[] {
   const t = translator(lang)
   return [
-    ...(s.plots ?? []).map((k) => ({ title: t(`Efeito de ${k.x} em ${k.y} para três níveis de ${k.moderator}`, `Effect of ${k.x} on ${k.y} at three levels of ${k.moderator}`), ...slopeSvg(k, lang) })),
+    ...(s.plots ?? []).map((k) => ({ title: t(`Efeito de ${k.x} em ${k.y} conforme ${k.moderator}`, `Effect of ${k.x} on ${k.y} by ${k.moderator}`), ...slopeSvg(k, lang) })),
     ...(s.scatters ?? []).map((k) => ({ title: k.title, ...scatterSvg(k, lang) })),
   ]
 }

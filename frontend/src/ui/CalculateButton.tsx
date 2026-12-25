@@ -35,6 +35,7 @@ export function CalculateButton() {
   const { t } = useT()
   const errors = useIssues().filter((i) => i.level === 'error')
   const job = useAnalysis((s) => s.job)
+  const hasData = useProject((s) => !!s.project?.dataset)
   const set = useUi((s) => s.set)
   const called = useUi((s) => s.calculate)
   const [why, setWhy] = useState(false)
@@ -77,6 +78,9 @@ export function CalculateButton() {
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item tall" disabled={blocked} onSelect={() => set({ dialog: { id: 'more' } })}>
               {t('Mais análises…', 'More analyses…')}<small>{t('Comparar grupos e outras perguntas', 'Compare groups and other questions')}</small>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className="menu-item tall" disabled={!hasData} onSelect={() => set({ dialog: { id: 'data-more' } })}>
+              {t('Outras análises…', 'Other analyses…')}<small>{t('Só com os dados, sem modelo', 'With the data only, no model')}</small>
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="menu-line" />
             <DropdownMenu.Item className="menu-item" onSelect={() => set({ dialog: { id: 'settings' } })}>{t('Opções do algoritmo…', 'Algorithm options…')}</DropdownMenu.Item>

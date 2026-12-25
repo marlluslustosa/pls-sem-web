@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { Describe } from '../data/import.ts'
 import type { Side } from '../model/types.ts'
 import type { AnalysisId } from '../analyses/compute.ts'
+import type { DataAnalysisId } from '../stats/compute.ts'
 import type { EngineId } from '../engines/types.ts'
 
 /**
@@ -21,7 +22,7 @@ export interface OpenState {
   models: ModelState[]
   active: string
 }
-export type JobName = 'estimate' | 'bootstrap' | 'predict' | AnalysisId
+export type JobName = 'estimate' | 'bootstrap' | 'predict' | AnalysisId | DataAnalysisId
 export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'svg' | 'png' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
 
 /** De onde o projeto veio. `first`: já existia antes de haver registro. */
@@ -31,7 +32,7 @@ export type Action =
   | { kind: 'open'; how: How; name: string; state: OpenState }
   | { kind: 'resume' }
   | { kind: 'project-name'; before: string; after: string }
-  | { kind: 'data'; name: string; rows: number; columns: number; numeric: number; codes: number[]; replaced: string | null }
+  | { kind: 'data'; name: string; rows: number; columns: number; numeric: number; codes: number[]; replaced: string | null; matrix?: true }
   | { kind: 'codes'; before: number[]; after: number[] }
   /** Coluna criada a partir de uma análise. */
   | { kind: 'column'; name: string; from: AnalysisId }
@@ -58,6 +59,8 @@ export type Action =
   | { kind: 'bootstrap'; snap: string; result: string }
   | { kind: 'predict'; snap: string; result: string }
   | { kind: 'analysis'; id: AnalysisId; snap: string; result: string }
+  /** Análise só com os dados; `result` guarda opções e números. */
+  | { kind: 'data-analysis'; id: DataAnalysisId; title: string; result: string }
   | { kind: 'stopped'; job: JobName; reason: 'cancel' | 'error' | 'reload'; detail: string }
   | { kind: 'section'; id: string; title: string; snap: string; boot: string | null; pred: string | null; /** Resultados das análises do catálogo, por identificador. */ extra?: Record<string, string> }
   | { kind: 'file'; what: FileKind; name: string }
