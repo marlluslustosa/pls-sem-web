@@ -349,6 +349,25 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Leia o efeito do conjunto e o I². Com I² alto, procure o que torna os estudos diferentes.', en: 'Read the effect of the whole and the I². With a high I², look for what makes the studies different.' },
     ],
   },
+  network: {
+    title: { pt: 'Descobrir quais perguntas puxam as outras', en: 'Find out which questions pull the others' },
+    intro: { pt: 'A rede psicológica mostra as ligações diretas entre as perguntas, sem supor um conceito por trás delas.', en: 'The psychological network shows the direct links between the questions, without assuming a concept behind them.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Quais perguntas puxam as outras?”.', en: 'In Data, click Other analyses and choose “Which questions pull the others?”.' },
+      { pt: 'Marque de 5 a 30 perguntas e clique em Iniciar. Se há um modelo desenhado, as perguntas dele já vêm marcadas.', en: 'Check from 5 to 30 questions and click Start. If there is a drawn model, its questions come already checked.' },
+      { pt: 'No desenho, a linha grossa é uma ligação forte. A cor do círculo mostra a comunidade.', en: 'In the drawing, a thick line is a strong link. The colour of the circle shows the community.' },
+      { pt: 'Antes de dizer qual pergunta é a mais central, veja “Dá para confiar nessa ordem?”: a estabilidade precisa passar de 25%.', en: 'Before saying which question is the most central, see “Can this order be trusted?”: stability must be above 25%.' },
+    ],
+  },
+  networks: {
+    title: { pt: 'Comparar a rede de dois grupos', en: 'Compare the network of two groups' },
+    intro: { pt: 'Para saber se as perguntas se ligam de outro jeito em cada grupo.', en: 'To find out whether the questions are linked in another way in each group.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “A rede é diferente entre dois grupos?”.', en: 'In Data, click Other analyses and choose “Is the network different between two groups?”.' },
+      { pt: 'Marque as perguntas e escolha uma coluna com dois grupos.', en: 'Check the questions and choose a column with two groups.' },
+      { pt: 'Leia primeiro a tabela “As redes são diferentes?”. Só olhe ligação por ligação se a estrutura for diferente.', en: 'Read the table “Are the networks different?” first. Only look link by link if the structure is different.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

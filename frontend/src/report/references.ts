@@ -446,6 +446,56 @@ const list = {
     full: 'AZEN, Razia; BUDESCU, David V.. The dominance analysis approach for comparing predictors in multiple regression. **Psychological Methods**, v. 8, n. 2, p. 129-148, 2003. DOI: 10.1037/1082-989X.8.2.129.',
     link: 'https://doi.org/10.1037/1082-989X.8.2.129',
   },
+  epskamp2018a: {
+    names: ['Epskamp', 'Fried'], year: 2018,
+    full: 'EPSKAMP, Sacha; FRIED, Eiko I. A tutorial on regularized partial correlation networks. **Psychological Methods**, v. 23, n. 4, p. 617-634, 2018. DOI: 10.1037/met0000167.',
+    link: 'https://doi.org/10.1037/met0000167',
+  },
+  epskamp2018b: {
+    names: ['Epskamp', 'Borsboom', 'Fried'], year: 2018,
+    full: 'EPSKAMP, Sacha; BORSBOOM, Denny; FRIED, Eiko I. Estimating psychological networks and their accuracy: a tutorial paper. **Behavior Research Methods**, v. 50, n. 1, p. 195-212, 2018. DOI: 10.3758/s13428-017-0862-1.',
+    link: 'https://doi.org/10.3758/s13428-017-0862-1',
+  },
+  christensen2021: {
+    names: ['Christensen', 'Golino'], year: 2021,
+    full: 'CHRISTENSEN, Alexander P.; GOLINO, Hudson. Estimating the stability of psychological dimensions via bootstrap exploratory graph analysis: a Monte Carlo simulation and tutorial. **Psych**, v. 3, n. 3, p. 479-500, 2021. DOI: 10.3390/psych3030032.',
+    link: 'https://doi.org/10.3390/psych3030032',
+  },
+  golino2017: {
+    names: ['Golino', 'Epskamp'], year: 2017,
+    full: 'GOLINO, Hudson F.; EPSKAMP, Sacha. Exploratory graph analysis: a new approach for estimating the number of dimensions in psychological research. **PLOS ONE**, v. 12, n. 6, e0174035, 2017. DOI: 10.1371/journal.pone.0174035.',
+    link: 'https://doi.org/10.1371/journal.pone.0174035',
+  },
+  vanborkulo2022: {
+    names: ['van Borkulo', 'van Bork', 'Boschloo', 'Kossakowski', 'Tio', 'Schoevers', 'Borsboom', 'Waldorp'], year: 2023,
+    full: 'VAN BORKULO, Claudia D. et al. Comparing network structures on three aspects: a permutation test. **Psychological Methods**, v. 28, n. 6, p. 1273-1285, 2023. DOI: 10.1037/met0000476.',
+    link: 'https://doi.org/10.1037/met0000476',
+  },
+  haslbeck2018: {
+    names: ['Haslbeck', 'Waldorp'], year: 2018,
+    full: 'HASLBECK, Jonas M. B.; WALDORP, Lourens J. How well do network models predict observations? On the importance of predictability in network models. **Behavior Research Methods**, v. 50, n. 2, p. 853-861, 2018. DOI: 10.3758/s13428-017-0910-x.',
+    link: 'https://doi.org/10.3758/s13428-017-0910-x',
+  },
+  vanborkulo2014: {
+    names: ['van Borkulo', 'Borsboom', 'Epskamp', 'Blanken', 'Boschloo', 'Schoevers', 'Waldorp'], year: 2014,
+    full: 'VAN BORKULO, Claudia D. et al. A new method for constructing networks from binary data. **Scientific Reports**, v. 4, 5918, 2014. DOI: 10.1038/srep05918.',
+    link: 'https://doi.org/10.1038/srep05918',
+  },
+  pons2006: {
+    names: ['Pons', 'Latapy'], year: 2006,
+    full: 'PONS, Pascal; LATAPY, Matthieu. Computing communities in large networks using random walks. **Journal of Graph Algorithms and Applications**, v. 10, n. 2, p. 191-218, 2006. DOI: 10.7155/jgaa.00124.',
+    link: 'https://doi.org/10.7155/jgaa.00124',
+  },
+  robinaugh2016: {
+    names: ['Robinaugh', 'Millner', 'McNally'], year: 2016,
+    full: 'ROBINAUGH, Donald J.; MILLNER, Alexander J.; McNALLY, Richard J. Identifying highly influential nodes in the complicated grief network. **Journal of Abnormal Psychology**, v. 125, n. 6, p. 747-757, 2016. DOI: 10.1037/abn0000181.',
+    link: 'https://doi.org/10.1037/abn0000181',
+  },
+  bringmann2019: {
+    names: ['Bringmann', 'Elmer', 'Epskamp', 'Krause', 'Schoch', 'Wichers', 'Wigman', 'Snippe'], year: 2019,
+    full: 'BRINGMANN, Laura F. et al. What do centrality measures measure in psychological networks? **Journal of Abnormal Psychology**, v. 128, n. 8, p. 892-903, 2019. DOI: 10.1037/abn0000446.',
+    link: 'https://doi.org/10.1037/abn0000446',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

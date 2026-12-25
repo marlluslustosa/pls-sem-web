@@ -32,7 +32,7 @@ export interface Choice {
   when?(o: DataOptions): boolean
 }
 /** Agrupa as perguntas na janela Outras análises. */
-export type Theme = 'prepare' | 'groups' | 'relations' | 'measure'
+export type Theme = 'prepare' | 'groups' | 'relations' | 'network' | 'measure'
 export interface Definition<O, R> {
   theme: Theme
   name: string
@@ -40,6 +40,8 @@ export interface Definition<O, R> {
   lead: string
   roles: Role[]
   defaults: O
+  /** Guarda de que constructo do modelo aberto é cada coluna. */
+  blocks?: boolean
   /** Primeira escolha, a partir dos indicadores do modelo aberto. */
   start?(items: string[]): DataOptions['roles']
   fields: NumberField[]

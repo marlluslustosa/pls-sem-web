@@ -20,6 +20,7 @@ export type Asked<O extends DataOptions = DataOptions> = O & { variables: Variab
 /** Como `Compute`, sem modelo: `data` traz só as colunas escolhidas, na ordem de `variables`. */
 export interface DataCompute<O extends DataOptions, R> {
   total(o: Asked<O>): number
+  /** Linhas `from` a `to`, contadas de 1 e com as duas pontas incluídas: o navegador pede em blocos e emenda. */
   chunk(spec: EngineSpec, data: EngineData, o: Asked<O>, from: number, to: number): Float64Array
   finish(spec: EngineSpec, data: EngineData, o: Asked<O>, rows: Float64Array): R
 }

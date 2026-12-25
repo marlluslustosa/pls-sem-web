@@ -183,6 +183,28 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`The random-effects model was used, by restricted maximum likelihood, with the Hartung-Knapp adjustment ${c(['inthout2014'])}. The I² measures how much of the difference between studies is not chance ${c(['higgins2003'])}, and Egger's test looks for signs of missing studies ${c(['egger1997'])}.`,
       R`In the paper, it supports the quantitative synthesis of the literature.`,
     ]),
+    network: () => intro(lang, () => [
+      'Rede psicológica',
+      R`Este passo estima as ligações diretas entre as perguntas e mostra quais ocupam o centro da rede.`,
+      R`A rede foi estimada com o corte das ligações fracas, escolhido pelo critério EBIC ${c(['epskamp2018a'])}; com respostas de dois valores, foi usado o modelo de Ising ${c(['vanborkulo2014'])}. A centralidade foi lida pela força e pela influência esperada ${c(['robinaugh2016'])}, e a precisão, por reamostragem e retirada de casos ${c(['epskamp2018b'])}. As comunidades vêm de passeios aleatórios na rede ${c(['pons2006', 'golino2017'])}. Proximidade e intermediação são pouco estáveis e só aparecem para consulta ${c(['bringmann2019'])}.`,
+      R`No trabalho, responde como as perguntas ou os sintomas se ligam. Não prova causa e não substitui o modelo com constructos.`,
+    ], () => [
+      'Psychological network',
+      R`This step estimates the direct links between the questions and shows which ones occupy the centre of the network.`,
+      R`The network was estimated by cutting the weak links, chosen with the EBIC criterion ${c(['epskamp2018a'])}; with answers of two values, the Ising model was used ${c(['vanborkulo2014'])}. Centrality was read through strength and expected influence ${c(['robinaugh2016'])}, and accuracy through resampling and case removal ${c(['epskamp2018b'])}. The communities come from random walks on the network ${c(['pons2006', 'golino2017'])}. Closeness and betweenness are not very stable and appear only for reference ${c(['bringmann2019'])}.`,
+      R`In the paper, it answers how the questions or symptoms are linked. It does not prove cause and does not replace the model with constructs.`,
+    ]),
+    networks: () => intro(lang, () => [
+      'Comparação de redes',
+      R`Este passo verifica se a rede de perguntas muda de um grupo para o outro.`,
+      R`Os grupos foram embaralhados muitas vezes, para saber que diferença surgiria por acaso. O teste compara a estrutura, a força global e cada ligação ${c(['vanborkulo2022'])}.`,
+      R`No trabalho, responde se a organização das respostas é a mesma nos dois grupos.`,
+    ], () => [
+      'Network comparison',
+      R`This step checks whether the network of questions changes from one group to the other.`,
+      R`The groups were shuffled many times, to find out what difference would arise by chance. The test compares the structure, the global strength and each link ${c(['vanborkulo2022'])}.`,
+      R`In the paper, it answers whether the organization of the answers is the same in both groups.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,

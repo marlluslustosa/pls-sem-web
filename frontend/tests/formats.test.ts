@@ -65,7 +65,7 @@ describe('constructo de ordem superior', () => {
 })
 
 describe('texto dos resultados', () => {
-  it.each(examples.flatMap((_, i) => (['pt', 'en'] as const).map((l) => [i, l] as const)))('exemplo %i em %s: cada número do texto está em uma tabela', async (i, lang) => {
+  it.each(examples.flatMap((e, i) => (e.onData ? [] : (['pt', 'en'] as const).map((l) => [i, l] as const))))('exemplo %i em %s: cada número do texto está em uma tabela', async (i, lang) => {
     const sections = await report(i, lang)
     const known = new Set(sections.flatMap((s) => s.tables.flatMap((tb) => tb.rows.flatMap((r) => r.cells.map((c) => cellText(c, lang))))))
     // O R² aparece como porcentagem no texto.

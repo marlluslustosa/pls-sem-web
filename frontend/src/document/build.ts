@@ -13,6 +13,8 @@ import { validate } from '../model/validate.ts'
 import { buildReport, significant } from '../report/build.ts'
 import { figureSvg, slopeSvg } from '../report/figure.tsx'
 import { scatterSvg } from '../report/ScatterChart.tsx'
+import { graphSvg } from '../report/GraphChart.tsx'
+import { barSvg } from '../report/BarChart.tsx'
 import { rScript } from '../report/rcode.ts'
 import { parenthesis, references, sortRefs, type RefKey } from '../report/references.ts'
 import { cellText, isTextColumn } from '../report/render.ts'
@@ -168,6 +170,8 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
   function partOf(sec: Section, first: boolean): { names: string[]; blocks: Block[] } {
     const tables = sec.tables.flatMap((tb) => reportTable(tb, sec.title))
     const plots = (sec.plots ?? []).map((k) => figure(t(`Efeito de ${k.x} em ${k.y} conforme ${k.moderator}`, `Effect of ${k.x} on ${k.y} by ${k.moderator}`), slopeSvg(k, lang)))
+    plots.push(...(sec.graphs ?? []).map((k) => figure(k.title, graphSvg(k, lang))))
+    if (sec.group === 'data') plots.push(...(sec.bars ?? []).map((k) => figure(k.title, barSvg(k, lang))))
     plots.push(...(sec.scatters ?? []).map((k) => figure(k.title, scatterSvg(k, lang))))
     return {
       names: tables.map((g) => g.label),

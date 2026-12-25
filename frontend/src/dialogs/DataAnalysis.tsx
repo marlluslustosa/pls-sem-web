@@ -44,7 +44,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const toast = useUi((s) => s.toast)
   const dataset = useProject((s) => s.project!.dataset!)
   const before = useProject((s) => s.project!.dataRuns?.find((r) => r.uid === run))
-  const items = useModel()?.constructs.flatMap((c) => c.items) ?? []
+  const constructs = useModel()?.constructs ?? []
+  const items = constructs.flatMap((c) => c.items)
   const d = dataDefinition(id, t)
   const [o, setO] = useState<DataOptions>(() => {
     const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles }
@@ -87,7 +88,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     set({ dialog: null })
     const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, Math.round(Number(o[f.key]) || f.min)))]))
     const clean = { ...o, ...numbers, ...(o.categorical ? { categorical: o.categorical.filter((c) => codes.includes(c)) } : {}) }
-    const at = await runData(id, clean, run)
+    const blocks = d.blocks ? Object.fromEntries(constructs.flatMap((c) => c.items.map((i) => [i, c.name]))) : undefined
+    const at = await runData(id, { ...clean, ...(blocks ? { blocks } : {}) }, run)
     if (at) {
       set({ view: 'report', section: runSection(at) })
       toast(t(`${d.name}: concluído.`, `${d.name}: finished.`), 'ok')
@@ -136,6 +138,7 @@ export function OtherAnalyses() {
     { id: 'prepare', name: t('As perguntas e as respostas estão boas?', 'Are the questions and the answers good?') },
     { id: 'groups', name: t('Há diferença entre grupos ou momentos?', 'Is there a difference between groups or moments?') },
     { id: 'relations', name: t('O que se relaciona com o quê?', 'What is related to what?') },
+    { id: 'network', name: t('Como as perguntas se ligam umas às outras?', 'How do the questions link to each other?') },
     { id: 'measure', name: t('Avaliadores, tempo e outros estudos', 'Raters, time and other studies') },
   ]
   return (

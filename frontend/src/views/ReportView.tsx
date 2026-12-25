@@ -11,6 +11,7 @@ import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../re
 import { references } from '../report/references.ts'
 import { BarChart } from '../report/BarChart.tsx'
 import { DistributionChart } from '../report/DistributionChart.tsx'
+import { GraphChart } from '../report/GraphChart.tsx'
 import { ScatterChart } from '../report/ScatterChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
@@ -157,6 +158,7 @@ function SectionView({ s }: { s: Section }) {
       ) : null}
       {s.text ? <WriteUp parts={s.text} /> : null}
       {s.plots?.map((p) => <SlopeChart key={`${p.title}${p.moderator}`} plot={p} />)}
+      {s.graphs?.map((p) => <GraphChart key={p.title} plot={p} />)}
       {s.tables.map((tb, i) =>
         tb.detail ? (
           <details key={i} className="more"><summary>{tb.title}</summary><TableView tb={{ ...tb, title: undefined }} title={tb.title ?? s.title} /></details>

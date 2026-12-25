@@ -7,12 +7,20 @@ import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
 import { canonicalScript, canonicalSection, discriminantScript, discriminantSection } from './discriminant.report.ts'
 import { factorScript, factorSection, reliabilityScript, reliabilitySection } from './factor.report.ts'
 import type { Choice, Definition } from './index.ts'
+import { networkScript, networkSection, networksScript, networksSection } from './network.report.ts'
 import { metaScript, metaSection } from './meta.report.ts'
 import { agreementScript, agreementSection, crosstabScript, crosstabSection, relateScript, relateSection } from './relate.report.ts'
 import { seriesScript, seriesSection } from './series.report.ts'
 import type { DataOptions } from './types.ts'
 
 type Own = Exclude<DataAnalysisId, 'inspect' | 'regression' | 'process'>
+/** Casos completos nas colunas, dentro de um grupo quando pedido. */
+const whole = (d: Dataset, names: string[], only?: { name: string; value: string }) => {
+  const cols = [...names, ...(only ? [only.name] : [])].map((n) => valuesOf(d, d.columns.find((c) => c.name === n)!))
+  let n = 0
+  for (let r = 0; r < d.rows; r++) if (cols.every((c) => c[r] !== null) && (!only || String(cols.at(-1)![r]) === only.value)) n++
+  return n
+}
 const levels = (d: Dataset, name?: string) => { const c = d.columns.find((x) => x.name === name); return c ? levelsOf(d, c) : [] }
 const isText = (d: Dataset, name: string) => d.columns.find((x) => x.name === name)?.kind === 'text'
 /** Primeiro bloco de perguntas do modelo, pelo começo do nome. */
@@ -31,6 +39,10 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     if (l.length !== 2) return { text: t(`${name} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${name} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
     return { text: t(`Será procurado “${o.target === 'first' ? l[0] : l[1]}” em ${name}.`, `“${o.target === 'first' ? l[0] : l[1]}” in ${name} will be looked for.`) }
   }
+  const netChoices: Choice[] = [
+    { key: 'search', label: t('Quais ligações desenhar', 'Which links to draw'), options: [{ value: 'usual', label: t('As usuais (recomendado)', 'The usual ones (recommended)') }, { value: 'strict', label: t('Só as mais seguras', 'Only the safest ones') }, { value: 'explore', label: t('Também as fracas, para explorar', 'Also the weak ones, to explore') }] },
+    { key: 'method', label: t('Tipo de correlação', 'Type of correlation'), options: [{ value: 'pearson', label: 'Pearson' }, { value: 'spearman', label: t('Spearman: respostas muito tortas', 'Spearman: very skewed answers') }, { value: 'polychoric', label: t('Policórica: poucas opções de resposta (mais lenta)', 'Polychoric: few answer options (slower)') }] },
+  ]
   const count = (v: string[] | undefined, one: string, many: string) => ((v ?? []).length === 1 ? v![0] : `${(v ?? []).length} ${(v ?? []).length === 1 ? one : many}`)
   const columns = t('colunas', 'columns')
   return {
@@ -125,6 +137,47 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       plan: (o) => (o.method === 'kendall' && o.roles.controls?.length ? { text: t('O tau de Kendall não tem versão parcial aqui. Use Spearman ou tire as variáveis a descontar.', "Kendall's tau has no partial version here. Use Spearman or remove the variables to discount."), blocked: true } : null),
       title: (o) => t(`Correlação: ${count(o.roles.columns, columns, columns)}`, `Correlation: ${count(o.roles.columns, columns, columns)}`),
       sections: (r) => [relateSection(r, t)], script: (r, _o, all) => relateScript(r, t, all),
+    },
+    network: {
+      theme: 'network', name: t('Rede psicológica', 'Psychological network'), blocks: true,
+      question: t('Quais perguntas puxam as outras?', 'Which questions pull the others?'),
+      lead: t('Desenha a rede: cada círculo é uma pergunta, cada linha é uma ligação direta. Mostra as mais centrais, as comunidades e se dá para confiar no resultado.', 'Draws the network: each circle is a question, each line is a direct link. Shows the most central ones, the communities and whether the result can be trusted.'),
+      roles: [{ key: 'items', label: t('Perguntas ou sintomas', 'Questions or symptoms'), hint: t('De 5 a 30 funciona bem. Evite duas perguntas quase iguais.', 'From 5 to 30 works well. Avoid two nearly identical questions.'), kind: 'number', min: 3, max: 40 }],
+      defaults: { roles: {}, method: 'pearson', search: 'usual', samples: 1000, seed: 123 }, start: (items) => ({ items: items.slice(0, 40) }),
+      choices: [...netChoices], fields: [{ key: 'samples', label: t('Reamostragens', 'Resamples'), min: 100, max: 5000, step: 100, hint: t('Com muitas perguntas, 1.000 levam cerca de um minuto.', 'With many questions, 1,000 take about a minute.') }, seed],
+      plan(o, d) {
+        const items = o.roles.items ?? []
+        if (items.length < 3) return null
+        const n = whole(d, items)
+        if (n < items.length + 10) return { text: t(`Só ${n} casos responderam a tudo. É preciso mais gente, ou menos perguntas.`, `Only ${n} cases answered everything. More people are needed, or fewer questions.`), blocked: true }
+        const yes = items.every((i) => levels(d, i).length === 2)
+        const pairs = (items.length * (items.length - 1)) / 2
+        return { text: `${yes ? t('Respostas de dois valores: será usado o modelo de Ising.', 'Answers with two values: the Ising model will be used.') : t(`${items.length} perguntas, ${n} casos.`, `${items.length} questions, ${n} cases.`)}${n < pairs ? t(` São ${pairs} ligações possíveis para ${n} casos: a rede pode ficar instável.`, ` There are ${pairs} possible links for ${n} cases: the network may be unstable.`) : ''}` }
+      },
+      title: (o) => t(`Rede: ${count(o.roles.items, columns, columns)}`, `Network: ${count(o.roles.items, columns, columns)}`),
+      sections: (r) => [networkSection(r, t)], script: (r, _o, all) => networkScript(r, t, all),
+    },
+    networks: {
+      theme: 'network', name: t('Comparar redes', 'Compare networks'),
+      question: t('A rede é diferente entre dois grupos?', 'Is the network different between two groups?'),
+      lead: t('Desenha as duas redes, com as perguntas no mesmo lugar, e testa se a diferença é maior que a do acaso.', 'Draws the two networks, with the questions in the same place, and tests whether the difference is greater than chance.'),
+      roles: [
+        { key: 'items', label: t('Perguntas ou sintomas', 'Questions or symptoms'), hint: '', kind: 'number', min: 3, max: 40 },
+        { key: 'group', label: t('Grupos (dois)', 'Groups (two)'), hint: '', kind: 'category', min: 1, max: 1 },
+      ],
+      defaults: { roles: {}, method: 'pearson', search: 'usual', samples: 1000, seed: 123 }, start: (items) => ({ items: items.slice(0, 40) }),
+      choices: [...netChoices], fields: [{ key: 'samples', label: t('Embaralhamentos', 'Shuffles'), min: 100, max: 5000, step: 100, hint: t('Com muitas perguntas, 1.000 levam cerca de um minuto.', 'With many questions, 1,000 take about a minute.') }, seed],
+      plan(o, d) {
+        const [items, g] = [o.roles.items ?? [], o.roles.group?.[0]]
+        if (items.length < 3 || !g) return null
+        const l = levels(d, g)
+        if (l.length !== 2) return { text: t(`${g} tem ${l.length} grupos, e aqui são comparados dois. Junte ou retire grupos em Preparar os dados.`, `${g} has ${l.length} groups, and two are compared here. Merge or remove groups in Prepare the data.`), blocked: true }
+        const n = l.map((v) => whole(d, items, { name: g, value: v }))
+        if (Math.min(...n) < items.length + 10) return { text: t(`Um dos grupos tem só ${Math.min(...n)} casos completos: é pouco para ${items.length} perguntas.`, `One of the groups has only ${Math.min(...n)} complete cases: that is too few for ${items.length} questions.`), blocked: true }
+        return { text: `${l[0]}: ${n[0]}; ${l[1]}: ${n[1]}.` }
+      },
+      title: (o) => t(`Duas redes: ${o.roles.group?.[0] ?? ''}`, `Two networks: ${o.roles.group?.[0] ?? ''}`),
+      sections: (r) => [networksSection(r, t)], script: (r, _o, all) => networksScript(r, t, all),
     },
     canonical: {
       theme: 'relations', name: t('Correlação canônica', 'Canonical correlation'),

@@ -157,12 +157,12 @@ export const factor = {
   chunk(_spec, data, o, from, to) {
     const { X } = take(data, o)
     const p = X.length
-    const out = new Float64Array((to - from) * p)
-    for (let s = from; s < to; s++) {
+    const out = new Float64Array((to - from + 1) * p)
+    for (let s = from - 1; s < to; s++) {
       const random = new RRandom(o.seed + 7919 * s)
       // Embaralha cada coluna: a distribuição fica, a relação entre elas some.
       const Z = X.map((x) => { const at = random.permutation(x.length); return Float64Array.from(at, (i) => x[i]) })
-      out.set(Array.from(eigenSymmetric(correlations(Z).R, p).values).sort((a, b) => b - a), (s - from) * p)
+      out.set(Array.from(eigenSymmetric(correlations(Z).R, p).values).sort((a, b) => b - a), (s - from + 1) * p)
     }
     return out
   },

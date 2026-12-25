@@ -217,6 +217,18 @@ Ficaram de fora, por simplicidade: ANOVA bayesiana com mais de um fator, ARIMA, 
 
 Corrigido também um erro que vinha da versão 1.0: ao importar dados com o campo de códigos de ausente vazio, o zero virava resposta em branco.
 
+### Fase 7 (versão 3.0)
+
+**Situação em 25/12/2026: em andamento. R089 (redes psicológicas) implementado.**
+
+- **Quais perguntas puxam as outras?** Rede de correlações parciais (EBICglasso) ou, quando todas as respostas têm dois valores, modelo de Ising. O relatório traz o desenho, a força e a influência esperada, a estabilidade (CS), as comunidades comparadas com os constructos do modelo, a previsibilidade e a precisão de cada ligação.
+- **A rede é diferente entre dois grupos?** As duas redes no mesmo desenho e o teste por permutação.
+- Exemplo novo: **Personalidade em 25 perguntas**, com os dados `bfi` do pacote psych (GPL 2 ou superior, compatível com a licença desta ferramenta).
+- Conferido com qgraph, glasso, igraph, IsingFit, bootnet e NetworkComparisonTest. Os números iguais por definição batem a 1e-6 (Ising, 2e-3; policórica, 1e-3); os que dependem de sorteio, dentro do erro de sorteio.
+- Ficaram de fora: redes mistas, com categorias e números juntos (`mgm`), e a rede dos escores dos constructos.
+
+Corrigido também um erro da versão 2.2, que não foi publicada: na análise fatorial, a análise paralela perdia uma linha a cada 50 embaralhamentos quando o navegador dividia o trabalho. Um teste agora divide o trabalho em blocos, como o navegador, em todas as análises de dados.
+
 ## 6. NCA (R026, fase 2)
 
 Núcleo próprio, sem o pacote R na página: ele tem 87 dependências, e o teste no navegador não terminou em 2 minutos.

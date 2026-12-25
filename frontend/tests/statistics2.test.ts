@@ -15,7 +15,7 @@ type F<R> = { total(o: never): number; chunk(s: never, d: never, o: never, a: nu
 function ask<R>(f: F<R>, roles: Record<string, string[]>, data: Record<string, Col>, more: object = {}, levels: Record<string, string[]> = {}): R {
   const variables = Object.entries(roles).flatMap(([role, names]) => names.map((name) => ({ name, role, ...(levels[name] ? { levels: levels[name] } : {}) })))
   const [d, o] = [variables.map((v) => data[v.name]) as never, { roles, ...more, variables } as never]
-  return f.finish(null as never, d, o, f.chunk(null as never, d, o, 0, f.total(o)) as never)
+  return f.finish(null as never, d, o, f.chunk(null as never, d, o, 1, f.total(o)) as never)
 }
 const near = (a: number | undefined | null, b: number, e = 1e-6, what = '') => expect(Math.abs(a! - b) / Math.max(1e-3, Math.abs(b)), `${what} ${a} ${b}`).toBeLessThan(e)
 const all = (a: (number | undefined | null)[], b: number[], e?: number, what = '') => { expect(a).toHaveLength(b.length); a.forEach((v, i) => near(v, b[i], e, `${what}[${i}]`)) }

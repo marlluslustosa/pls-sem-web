@@ -81,6 +81,16 @@ export interface ScatterPlot {
   xRange: [number, number]
   yRange: [number, number]
 }
+/** Rede: posições de 0 a 1, peso com sinal e grupo de cada nó. */
+export interface GraphPlot {
+  title: string
+  nodes: { name: string; x: number; y: number; group: number }[]
+  edges: { a: number; b: number; v: number }[]
+  /** O que a cor do nó mostra. */
+  by?: string
+  /** Peso da linha mais grossa, para comparar duas redes. */
+  top?: number
+}
 /** Uma barra por linha, com intervalo ou limite opcionais. */
 export interface BarPlot {
   title: string
@@ -117,6 +127,7 @@ export interface Section {
   /** O que fazer com os itens que não atendem. */
   advice: string[]
   plots?: SlopePlot[]
+  graphs?: GraphPlot[]
   scatters?: ScatterPlot[]
   bars?: BarPlot[]
   distributions?: Distribution[]

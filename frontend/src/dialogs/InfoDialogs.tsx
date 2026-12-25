@@ -19,6 +19,7 @@ export async function startExample(e: Example): Promise<void> {
   const { lang } = useLangStore.getState()
   try {
     openProject(await openExample(e, lang), 'example')
+    if (e.onData) useUi.getState().set({ view: 'data' })
   } catch {
     const t = translator(lang)
     useUi.getState().toast(t('Não foi possível abrir o exemplo.', 'The example could not be opened.'), 'error')

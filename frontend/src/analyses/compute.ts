@@ -23,6 +23,7 @@ export interface Compute<O, R> {
   /** Quantas linhas calcular. */
   total(o: O): number
   /** Linhas `from`..`to`, a partir de 1, cada uma com o mesmo número de colunas. */
+  /** Linhas `from` a `to`, contadas de 1 e com as duas pontas incluídas: o navegador pede em blocos e emenda. */
   chunk(spec: EngineSpec, data: EngineData, o: O, from: number, to: number): Float64Array
   finish(spec: EngineSpec, data: EngineData, o: O, rows: Float64Array): R
 }

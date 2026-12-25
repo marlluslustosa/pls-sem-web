@@ -9,11 +9,12 @@ import { regression } from './regression.ts'
 import { agreement, crosstab, relate } from './relate.ts'
 import { meta } from './meta.ts'
 import { series } from './series.ts'
+import { network, networks } from './network.ts'
 import type { DataCompute, DataOptions } from './types.ts'
 
 /** Análises que usam só os dados, sem modelo desenhado. Ficam à parte: quem percorre `computes` supõe um modelo. */
 export const dataComputes = {
-  inspect, reliability, factor, compare, repeated, crosstab, discriminant, relate, regression, process, canonical, agreement, roc, survival, series, meta,
+  inspect, reliability, factor, compare, repeated, crosstab, discriminant, network, networks, relate, regression, process, canonical, agreement, roc, survival, series, meta,
 } satisfies Record<string, DataCompute<never, unknown>>
 export type DataAnalysisId = keyof typeof dataComputes
 export type DataOptionsOf<K extends DataAnalysisId> = Omit<Parameters<(typeof dataComputes)[K]['total']>[0], 'variables'>

@@ -25,6 +25,8 @@ export interface Example {
   models: ModelSpec[]
   /** Modelo que abre ativo, quando o projeto traz mais de um. */
   active?: number
+  /** Abre nos dados: o exemplo é para as análises sem modelo. */
+  onData?: boolean
 }
 
 const simple: ModelSpec = {
@@ -142,6 +144,29 @@ export const examples: Example[] = [
           ['Expectation', 'Value'], ['Expectation', 'Satisfaction'], ['Quality', 'Value'], ['Quality', 'Satisfaction'],
           ['Value', 'Satisfaction'], ['Satisfaction', 'Complaints'], ['Satisfaction', 'Loyalty'], ['Complaints', 'Loyalty'],
         ],
+      },
+    ],
+  },
+  {
+    id: 'bfi', onData: true,
+    title: { pt: 'Personalidade em 25 perguntas (rede)', en: 'Personality in 25 questions (network)' },
+    about: {
+      pt: 'Cinco traços de personalidade, com cinco perguntas cada. Feito para a rede psicológica: em Dados, clique em Outras análises.',
+      en: 'Five personality traits, with five questions each. Made for the psychological network: in Data, click Other analyses.',
+    },
+    source: { pt: 'Exemplo bfi do pacote psych, do projeto SAPA. n = 2.800, 28 colunas.', en: 'The bfi example from the psych package, from the SAPA project. n = 2,800, 28 columns.' },
+    file: 'bfi.json', dataName: 'bfi', missingCodes: [],
+    models: [
+      {
+        name: { pt: 'Cinco traços', en: 'Five traits' },
+        constructs: [
+          ['Agreeableness', 'A', seq('A', 5), 0, 0, 'left'],
+          ['Conscientiousness', 'A', seq('C', 5), 0, 300, 'left'],
+          ['Extraversion', 'A', seq('E', 5), 380, 0, 'right'],
+          ['Neuroticism', 'A', seq('N', 5), 380, 300, 'right'],
+          ['Openness', 'A', seq('O', 5), 190, 560, 'bottom'],
+        ],
+        paths: [],
       },
     ],
   },

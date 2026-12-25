@@ -27,7 +27,7 @@ def folha(nome, cab, linhas, larg, topo=1):
     return ws
 # R033 ficou de fora da 1.2: a literatura recomenda os dois estágios, que a ferramenta já usa.
 # R002 espera a primeira análise que rode em R no navegador. Em R011, R012 e R015 ficou uma parte de fora, por simplicidade.
-PRONTO = {f'R{i:03d}' for i in [1, 3, 4, 5, 6, 7, 8, 9, 10, 14, 16, 17, 19, *range(20, 33), 34, 35, 36, 37, *range(39, 47), 49, 51, *range(52, 57), *range(58, 64), 65, 68, *range(70, 75), *range(77, 85)]}; PARTE = {'R057', 'R064', 'R066', 'R067', 'R069', 'R011', 'R012', 'R013', 'R015', 'R018', 'R038', 'R047', 'R048'}
+PRONTO = {f'R{i:03d}' for i in [1, 3, 4, 5, 6, 7, 8, 9, 10, 14, 16, 17, 19, *range(20, 33), 34, 35, 36, 37, *range(39, 47), 49, 51, *range(52, 57), *range(58, 64), 65, 68, *range(70, 75), *range(77, 85), 89]}; PARTE = {'R057', 'R064', 'R066', 'R067', 'R069', 'R011', 'R012', 'R013', 'R015', 'R018', 'R038', 'R047', 'R048'}
 TAM = {'P': 'Pequeno', 'M': 'Médio', 'G': 'Grande'}
 cab = ['ID', 'Fase', 'Área', 'Recurso', 'Para que serve', 'Situação', 'Onde calcula', 'Como conferir', 'Tamanho', 'Depende de', 'Risco', 'Quantas têm'] + [n for _, n in FERR]
 n0, n1 = 2, len(R) + 1

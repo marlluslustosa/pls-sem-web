@@ -23,6 +23,7 @@ const dataset: Dataset = {
     ...Object.entries(d).map(([k, v]) => number(k, v)),
     text('cidade "A"', d.serviceprovider.map((v) => ['Belém', 'Recife', 'São Paulo', 'Rio'][Number(v) - 1])), text('sexo', d.servicetype.map((v) => (v === 1 ? 'não' : 'sim'))),
     ...['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'].map((k) => number(k, two.fa.data[k])),
+    ...[1, 2, 3, 4].map((k) => number(`sim ${k}`, [...two.fa.data[['qual_1', 'qual_2', 'csor_1', 'csor_2'][k - 1]]].map((v: number) => (v > 4 ? 1 : 0)))),
     number('ar', two.air.x), number('r', two.metar.r), number('pessoas', two.metar.n), text('estudo', two.metar.r.map((_: number, i: number) => `Estudo ${i + 1}`)),
     number('efeito', two.meta.y), number('erro', two.meta.v.map(Math.sqrt)),
     number('tempo', two.surv.data.time), number('status', two.surv.data.status), number('genero', two.surv.data.sex), number('idade', two.surv.data.age),
@@ -37,6 +38,8 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['crosstab', { row: ['cidade "A"'], column: ['sexo'] }], ['crosstab', { row: ['sexo'], column: ['nota A'] }], ['crosstab', { row: ['cidade "A"'], column: ['cusa'] }],
   ['discriminant', { group: ['cidade "A"'], predictors: ['cusa', 'comp_1', 'like_1'] }], ['discriminant', { group: ['sexo'], predictors: ['cusa'] }],
   ['relate', { columns: ['cusa', 'comp_1', 'like_1'], controls: [] }], ['relate', { columns: ['cusa', 'comp_1'], controls: ['like_1'] }, { method: 'spearman' }], ['relate', { columns: ['cusa', 'comp_1'], controls: [] }, { method: 'kendall' }],
+  ['network', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'] }, { samples: 30, blocks: Object.fromEntries(['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'].map((k) => [k, k.slice(0, 4)])) }], ['network', { items: ['sim 1', 'sim 2', 'sim 3', 'sim 4'] }, { samples: 30 }], ['network', { items: ['comp_1', 'comp_2', 'comp_3'] }, { samples: 30, search: 'strict', method: 'polychoric' }],
+  ['networks', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1'], group: ['sexo'] }, { samples: 30 }], ['networks', { items: ['comp_1', 'comp_2', 'comp_3'], group: ['sexo'] }, { samples: 30, method: 'spearman', search: 'explore' }],
   ['canonical', { first: ['csor_1', 'csor_2'], second: ['qual_1', 'qual_2', 'qual_3'] }],
   ['agreement', { raters: ['comp_1', 'comp_2'] }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }], ['agreement', { raters: ['comp_1', 'comp_2'] }, { scale: 'order' }], ['agreement', { raters: ['nota A', 'nota B'] }, { scale: 'category' }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }, { scale: 'category' }],
   ['roc', { outcome: ['sexo'], tests: ['cusa', 'comp_1'] }], ['roc', { outcome: ['nota A'], tests: ['cusa'] }, { target: 'first' }],
@@ -45,16 +48,34 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['meta', { effect: ['efeito'], precision: ['erro'], study: [] }], ['meta', { effect: ['r'], precision: ['pessoas'], study: ['estudo'] }, { kind: 'r' }],
   ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], controls: ['sexo'] }], ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], controls: [] }],
 ]
+interface Runner { total(o: unknown): number; chunk(s: null, d: unknown, o: unknown, a: number, b: number): Float64Array; finish(s: null, d: unknown, o: unknown, r: Float64Array): unknown }
+/** Como o navegador: linhas de 1 ao total, em blocos com as duas pontas incluídas. */
+const inBlocks = (f: Runner, data: unknown, o: unknown, total: number, size = 7) =>
+  Float64Array.from(Array.from({ length: Math.ceil(total / size) }, (_, k) => [...f.chunk(null, data, o, k * size + 1, Math.min(total, (k + 1) * size))]).flat())
 const runs: DataRun[] = cases.map(([id, roles, more], i) => {
   const options = { ...dataDefinition(id, (pt) => pt).defaults, roles, ...more }
   const { variables, data } = gather(dataset, options)
-  const f = anyCompute(id) as unknown as { total(o: unknown): number; chunk(s: null, d: unknown, o: unknown, a: number, b: number): Float64Array; finish(s: null, d: unknown, o: unknown, r: Float64Array): unknown }
+  const f = anyCompute(id) as unknown as Runner
   const full = { ...options, variables }
   const total = f.total(full)
-  return { uid: `r${i}`, id, key: dataKey(dataset, id, options), options, value: f.finish(null, data, full, total ? f.chunk(null, data, full, 0, total) : new Float64Array()) }
+  return { uid: `r${i}`, id, key: dataKey(dataset, id, options), options, value: f.finish(null, data, full, total ? inBlocks(f, data, full, total) : new Float64Array()) }
 })
 
 describe('análises estatísticas gerais, como o usuário as vê', () => {
+  it('dividir o trabalho em blocos, como o navegador faz, não perde nem desloca linhas', () => {
+    let repeated = 0
+    for (const { id, options } of runs) {
+      const { variables, data } = gather(dataset, options)
+      const [f, full] = [anyCompute(id as never) as unknown as Runner, { ...options, variables }]
+      const total = f.total(full)
+      if (total < 2) continue
+      repeated++
+      const whole = f.chunk(null, data, full, 1, total)
+      expect(whole.length % total, id).toBe(0)
+      expect(inBlocks(f, data, full, total), id).toEqual(whole)
+    }
+    expect(repeated).toBeGreaterThan(5)
+  })
   it('todas têm tema, pergunta própria, plano sem bloqueio e texto inteiro nos dois idiomas', () => {
     for (const t of [(pt: string) => pt, (_: string, en: string) => en]) {
       expect(new Set(dataAnalysisIds.map((id) => dataDefinition(id, t).question)).size).toBe(dataAnalysisIds.length)
@@ -80,13 +101,13 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
     expect(plan('relate', { method: 'kendall', roles: { columns: ['cusa', 'comp_1'], controls: ['like_1'] } })!.blocked).toBe(true)
   })
   const hasR = spawnSync('Rscript', ['-e', 'library(MASS);library(survival)']).status === 0
-  it.skipIf(!hasR)('o script R de todas roda do começo ao fim', { timeout: 120_000 }, () => {
+  it.skipIf(!hasR)('o script R de todas roda do começo ao fim', { timeout: 240_000 }, () => {
     const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
     try {
       writeFileSync(join(dir, 'dados_completos.csv'), allData(dataset))
       writeFileSync(join(dir, 'm.R'), dataScript(runs, dataset, (pt) => pt))
       if (process.env.GUARDA_R) for (const f of ['m.R', 'dados_completos.csv']) writeFileSync(join(process.env.GUARDA_R, f), readFileSync(join(dir, f)))
-      const r = spawnSync('Rscript', ['m.R'], { cwd: dir, encoding: 'utf8', timeout: 110_000 })
+      const r = spawnSync('Rscript', ['m.R'], { cwd: dir, encoding: 'utf8', timeout: 230_000 })
       expect(r.status, r.stderr.slice(-800)).toBe(0)
       expect(r.stderr).not.toMatch(/^Err/m)
     } finally { rmSync(dir, { recursive: true, force: true }) }

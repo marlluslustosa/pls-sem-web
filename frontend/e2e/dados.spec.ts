@@ -341,3 +341,17 @@ test('estatística geral: a janela diz o teste, o zero não vira ausente e o rel
   await go(app, 'Relatório')
   await expect(app.getByText(/O zero está marcado como resposta em branco/)).toBeVisible()
 })
+
+test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ app }) => {
+  await app.getByRole('button', { name: /Personalidade em 25 perguntas/ }).click()
+  await app.getByRole('button', { name: 'Outras análises', exact: true }).click()
+  await app.getByRole('dialog').getByRole('button', { name: /Quais perguntas puxam/ }).click()
+  await app.getByRole('dialog').getByText('Mais opções').click()
+  await app.getByLabel(/^Reamostragens/).fill('100')
+  await app.getByRole('dialog').getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.locator('.report h1')).toHaveText('Rede: 25 perguntas', { timeout: 60_000 })
+  await expect(app.locator('.report .chart svg').first().locator('circle')).toHaveCount(25)
+  await expect(app.locator('.report .advice')).toContainText('As perguntas formam 4 comunidades')
+  // Nenhuma reamostra se perde na divisão do trabalho entre os núcleos.
+  await expect(app.locator('.report')).not.toContainText('não tiveram solução')
+})
