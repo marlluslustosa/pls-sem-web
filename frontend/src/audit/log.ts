@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Describe } from '../data/import.ts'
-import type { Side } from '../model/types.ts'
+import type { Prepared, Side } from '../model/types.ts'
 import type { AnalysisId } from '../analyses/compute.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import type { EngineId } from '../engines/types.ts'
@@ -23,7 +23,7 @@ export interface OpenState {
   active: string
 }
 export type JobName = 'estimate' | 'bootstrap' | 'predict' | AnalysisId | DataAnalysisId
-export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'svg' | 'png' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
+export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'replication' | 'svg' | 'png' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
 
 /** De onde o projeto veio. `first`: já existia antes de haver registro. */
 export type How = 'new' | 'example' | 'tutorial' | 'file' | 'copy' | 'list' | 'r' | 'first'
@@ -36,6 +36,8 @@ export type Action =
   | { kind: 'codes'; before: number[]; after: number[] }
   /** Coluna criada a partir de uma análise. */
   | { kind: 'column'; name: string; from: AnalysisId }
+  /** Preparo das colunas ou dos casos; `undone`: foi desfeito. */
+  | { kind: 'prepare'; what: Prepared; rows: number; columns: number; undone?: true }
   | { kind: 'cell'; column: string; row: number; before: number | string | null; after: number | string | null }
   | { kind: 'explore'; revision: string; name: string; rows: number; codes: number[]; stats: Describe[] }
   | { kind: 'model'; what: 'add' | 'copy' | 'remove' | 'select'; name: string; from?: string; /** Modelo que ficou aberto depois de excluir. */ active?: string }

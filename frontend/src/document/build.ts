@@ -265,6 +265,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
       case 'open': return e.kind === 'open' ? howText(e.how, e.name, t) : ''
       case 'data': return s.entries.map((d) => (d.kind === 'data' ? t(`${quote(d.name)}, ${n(d.rows)} casos e ${d.columns} colunas`, `${quote(d.name)}, ${n(d.rows)} cases and ${d.columns} columns`) : '')).join('; ')
       case 'column': return s.entries.map((k) => (k.kind === 'column' ? quote(k.name) : '')).join('; ')
+      case 'prepare': return s.entries.length === 1 ? describeEntry(e, lang) : t(`${s.entries.length} preparos; ${n(s.state.data?.rows ?? 0)} casos no cálculo`, `${s.entries.length} preparations; ${n(s.state.data?.rows ?? 0)} cases in the calculation`)
       case 'codes': return t(`Códigos: ${listCodes(s.state.data?.codes ?? [], lang)}`, `Codes: ${listCodes(s.state.data?.codes ?? [], lang)}`)
       case 'cells': return s.entries.length === 1 ? describeEntry(e, lang) : t(`${s.entries.length} alterações de células`, `${s.entries.length} cell changes`)
       case 'explore': return e.kind === 'explore' ? t(`${e.stats.length} colunas examinadas`, `${e.stats.length} columns examined`) : ''
@@ -323,6 +324,8 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
           `On ${date(d.at)}, at ${time(d.at)}, the matrix ${quote(d.name)} was imported${d.replaced ? `, replacing ${quote(d.replaced)}` : ''}, with ${d.columns} variables and ${n(d.rows)} cases. The tool created fictitious cases, on a normal curve, that reproduce that matrix exactly.`)))] : [p(plain(t(
           `Em ${date(d.at)}, às ${time(d.at)}, foi importada a base ${quote(d.name)}${d.replaced ? `, no lugar de ${quote(d.replaced)}` : ''}, com ${n(d.rows)} casos e ${d.columns} colunas, das quais ${d.numeric} numéricas. Códigos de ausente informados: ${listCodes(d.codes, lang)}.`,
           `On ${date(d.at)}, at ${time(d.at)}, the data ${quote(d.name)} were imported${d.replaced ? `, replacing ${quote(d.replaced)}` : ''}, with ${n(d.rows)} cases and ${d.columns} columns, ${d.numeric} of them numeric. Missing value codes: ${listCodes(d.codes, lang)}.`)))])
+      case 'prepare':
+        return [...s.entries.map((k) => p(plain(`${describeEntry(k, lang)}.`))), p(plain(t(`A base ficou com ${n(s.state.data?.rows ?? 0)} casos e ${s.state.data?.columns ?? 0} colunas.`, `The data now have ${n(s.state.data?.rows ?? 0)} cases and ${s.state.data?.columns ?? 0} columns.`)))]
       case 'column': return [p(plain(`${when}: ${s.entries.map((k) => describeEntry(k, lang)).join('; ')}.`))]
       case 'codes':
         return s.entries.flatMap((d) => d.kind !== 'codes' ? [] : [p(plain(t(

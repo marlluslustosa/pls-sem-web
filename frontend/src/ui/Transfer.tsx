@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, Download, FolderOpen } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { useT } from '../i18n.ts'
-import { exportFigure, exportHtml, exportProject, exportOther, exportScores, exportWord, exportWorkbook } from '../report/export.tsx'
+import { exportFigure, exportHtml, exportProject, exportOther, exportReplication, exportScores, exportWord, exportWorkbook } from '../report/export.tsx'
 import { useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
@@ -58,8 +58,10 @@ export function Transfer() {
           <Entry onSelect={exportHtml} disabled={!estimate && !extra}>{t('Relatório em HTML', 'Report in HTML')}</Entry>
           <Entry onSelect={() => exportFigure('svg')} disabled={!drawn}>{t('Figura em SVG', 'Figure in SVG')}</Entry>
           <Entry onSelect={() => exportFigure('png')} disabled={!drawn}>{t('Figura em PNG', 'Figure in PNG')}</Entry>
+          <Entry onSelect={() => set({ dialog: { id: 'figure' } })} disabled={!drawn}>{t('Figura para revista…', 'Figure for a journal…')}</Entry>
           <Entry onSelect={exportScores} disabled={!estimate}>{t('Escores dos constructos (CSV)', 'Construct scores (CSV)')}</Entry>
           <Entry onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={!input && !extra}>{t('Código R e dados…', 'R code and data…')}</Entry>
+          <Entry onSelect={() => void exportReplication()} disabled={!estimate && !extra} about={t('Dados, código R, relatório e instruções, em um .zip', 'Data, R code, report and instructions, in a .zip')}>{t('Pacote de replicação', 'Replication package')}</Entry>
           <DropdownMenu.Sub>
             <DropdownMenu.SubTrigger className="menu-item" disabled={!estimate && !extra}><span>{t('Mais formatos', 'More formats')}</span><ChevronRight className="caret" /></DropdownMenu.SubTrigger>
             <DropdownMenu.Portal>

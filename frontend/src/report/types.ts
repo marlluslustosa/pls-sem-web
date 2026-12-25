@@ -75,6 +75,14 @@ export interface ScatterPlot {
   xRange: [number, number]
   yRange: [number, number]
 }
+/** Uma barra por linha, com intervalo ou limite opcionais. */
+export interface BarPlot {
+  title: string
+  rows: { name: string; v: number; low?: number; high?: number; status?: Status }[]
+  /** Linha vertical do critério. */
+  limit?: number
+  limitName?: string
+}
 /** Distribuição de um resultado nas subamostras. */
 export interface Distribution {
   name: string
@@ -104,6 +112,7 @@ export interface Section {
   advice: string[]
   plots?: SlopePlot[]
   scatters?: ScatterPlot[]
+  bars?: BarPlot[]
   distributions?: Distribution[]
 }
 export interface Missing {

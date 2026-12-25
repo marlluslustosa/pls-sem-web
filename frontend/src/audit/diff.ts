@@ -29,7 +29,7 @@ export function openState(p: Project): OpenState {
 }
 
 /** O que mudou em um desenho, na ordem em que faz sentido contar: sai, renomeia, entra. */
-function diffModel(a: Model, b: Model): Action[] {
+export function diffModel(a: Model, b: Model): Action[] {
   const out: Action[] = []
   const model = b.name
   const [before, after] = [nameIn(a), nameIn(b)]
@@ -104,7 +104,12 @@ function diffData(a: Dataset | null, b: Dataset | null): Action[] {
       codes: b.missingCodes, replaced: a?.name ?? null, ...(b.matrix ? { matrix: true } : {}),
     }]
   const out: Action[] = []
-  b.columns.forEach((c, i) => {
+  const [was, now] = [a.prepared ?? [], b.prepared ?? []]
+  const size = { rows: b.rows, columns: b.columns.length }
+  for (const what of now) if (!was.some((x) => x.id === what.id)) out.push({ kind: 'prepare', what, ...size })
+  for (const what of was) if (!now.some((x) => x.id === what.id)) out.push({ kind: 'prepare', what, ...size, undone: true })
+  // O preparo já conta o que mudou nos valores.
+  if (!out.length) b.columns.forEach((c, i) => {
     const o = a.columns[i]
     // Coluna acrescentada no fim: quem a criou já registrou.
     if (!o || o === c || o.values === c.values) return

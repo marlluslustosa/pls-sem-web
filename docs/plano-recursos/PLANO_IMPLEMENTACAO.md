@@ -188,6 +188,19 @@ Referências: lavaan 0.7 (ajuste, índices de modificação, invariância, SAM, 
 
 Ficaram de fora, por simplicidade: diferença do qui-quadrado e teste de Vuong entre dois modelos desenhados pelo usuário (R057; existe só a diferença entre o modelo completo e a mensuração), WLSMV, GLS e ULS, moderação latente por LMS ou QML, SAM com erro-padrão próprio, teste de Brant, e resultado ou mediador de duas categorias na mediação.
 
+### Fase 5 (versão 2.1)
+
+**Situação em 25/12/2026: implementada, menos R075 e R076.**
+
+- Em Dados, o botão **Preparar os dados** (R063, R064 e R066), com um cartão por pergunta: inverter a escala, preencher brancos, escolher casos, trocar valores ou criar faixas, média ou soma, texto das perguntas e escores como colunas. Colunas novas não mudam os resultados; os casos deixados de fora podem voltar; cada preparo entra no registro e no documento.
+- Em Outras análises, **Exame dos dados** (R065 e R064): ausentes, teste de Little, Mardia, Shapiro-Wilk, Mahalanobis e respostas iguais em tudo.
+- Em Exportar, **Figura para revista** (R067) e **Pacote de replicação** (R072). Em Editar, **Modelo em texto** (R068) e **Comparar versões** (R070 e R071, na mesma janela). No Relatório, **Lista para revisores** (R073), barras das cargas e dos intervalos (R069).
+- A ferramenta abre sem internet depois da primeira visita e pode ser instalada (R074). O R do navegador só fica guardado se for usado.
+
+Referências: naniar (Little), psych (Mardia, com a covariância de divisor n), norm (EM) e a base do R.
+
+Ficaram de fora, por simplicidade: imputação por KNN e múltipla (R064), resíduos como coluna (R066), cores livres e formas no desenho (R067) e gráficos 3D (R069). R075 (instaladores) depende da assinatura paga. R076 (espanhol) fica para depois das fases 6 e 7, com os textos prontos.
+
 ## 6. NCA (R026, fase 2)
 
 Núcleo próprio, sem o pacote R na página: ele tem 87 dependências, e o teste no navegador não terminou em 2 minutos.

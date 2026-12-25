@@ -183,6 +183,52 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Desenhe e calcule. Caminhos, confiabilidade, R² e ajuste saem iguais aos dos dados originais. Moderação, curvas, grupos e o que depende de cada pessoa não valem, porque os casos são fictícios.', en: 'Draw and calculate. Paths, reliability, R² and fit are the same as with the original data. Moderation, curves, groups and what depends on each person are not valid, because the cases are fictitious.' },
     ],
   },
+  modelText: {
+    title: { pt: 'Escrever o modelo em texto', en: 'Write the model as text' },
+    intro: { pt: 'Para quem vem do lavaan ou quer mudar muita coisa de uma vez.', en: 'For those who come from lavaan or want to change many things at once.' },
+    steps: [
+      { pt: 'Abra Editar, Modelo em texto. O desenho atual já aparece escrito.', en: 'Open Edit, Model as text. The current drawing already appears in writing.' },
+      { pt: 'Use =~ para um constructo reflexivo, <~ para um formativo, ~ para os caminhos e A:B para a moderação.', en: 'Use =~ for a reflective construct, <~ for a formative one, ~ for the paths and A:B for moderation.' },
+      { pt: 'O aviso embaixo aponta a linha com problema. Sem avisos, clique em Atualizar o desenho.', en: 'The notice below points to the line with a problem. With no notices, click Update the drawing.' },
+    ],
+  },
+  publish: {
+    title: { pt: 'Preparar a entrega do trabalho', en: 'Prepare the submission' },
+    intro: { pt: 'Figura, conferência e arquivos para o revisor repetir a análise.', en: 'Figure, check and files for the reviewer to repeat the analysis.' },
+    steps: [
+      { pt: 'No Relatório, leia a Lista para revisores: ela mostra o que falta.', en: 'In the Report, read the Checklist for reviewers: it shows what is missing.' },
+      { pt: 'Em Exportar, Figura para revista, escolha o tamanho e a resolução que a revista pede.', en: 'In Export, Figure for a journal, choose the size and resolution that the journal asks for.' },
+      { pt: 'Em Exportar, Pacote de replicação, baixe os dados, o código R e o relatório juntos. Confira se os dados podem ser publicados.', en: 'In Export, Replication package, download the data, the R code and the report together. Check whether the data may be published.' },
+    ],
+  },
+  versions: {
+    title: { pt: 'Comparar versões do modelo', en: 'Compare versions of the model' },
+    intro: { pt: 'Cada cálculo que você vê no relatório fica guardado no projeto.', en: 'Each calculation you see in the report is kept in the project.' },
+    steps: [
+      { pt: 'Abra Editar, Comparar versões, ou o botão no fim da lista do Relatório.', en: 'Open Edit, Compare versions, or the button at the end of the Report list.' },
+      { pt: 'Escolha as duas versões. A janela mostra o que mudou no desenho e nos números.', en: 'Choose the two versions. The window shows what changed in the drawing and in the numbers.' },
+      { pt: 'Quer voltar atrás? Clique em Abrir esta versão: ela vira um novo modelo, e o atual fica na lista.', en: 'Want to go back? Click Open this version: it becomes a new model, and the current one stays in the list.' },
+    ],
+  },
+  prepare: {
+    title: { pt: 'Preparar os dados', en: 'Prepare the data' },
+    intro: { pt: 'Ajustes comuns antes de calcular, sem voltar à planilha.', en: 'Common adjustments before calculating, without going back to the spreadsheet.' },
+    steps: [
+      { pt: 'Em Dados, clique em Preparar os dados e escolha a pergunta que descreve o seu caso.', en: 'In Data, click Prepare the data and choose the question that describes your case.' },
+      { pt: 'Uma pergunta escrita ao contrário vira uma coluna nova, terminada em _inv. No modelo, use essa no lugar da original.', en: 'A question worded in reverse becomes a new column, ending in _inv. In the model, use it instead of the original.' },
+      { pt: 'Os casos deixados de fora não são apagados: o aviso em Dados tem o botão Trazer de volta.', en: 'The cases left out are not deleted: the notice in Data has the Bring back button.' },
+      { pt: 'Abra “Preparo feito” para ver o que mudou. O documento dos passos conta cada item.', en: 'Open “Preparation done” to see what changed. The steps document tells each item.' },
+    ],
+  },
+  inspect: {
+    title: { pt: 'Examinar os dados', en: 'Check the data for problems' },
+    intro: { pt: 'Um exame rápido antes de calcular evita surpresas depois.', en: 'A quick check before calculating avoids surprises later.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Há algo estranho nos meus dados?”. As perguntas do seu modelo já vêm marcadas.', en: 'In Data, click Other analyses and choose “Is there anything odd in my data?”. The questions of your model are already checked.' },
+      { pt: 'Leia O que fazer: ele resume as respostas em branco, quem marcou tudo igual e os casos distantes dos outros.', en: 'Read What to do: it sums up the blank answers, who gave the same answer to everything and the cases far from the others.' },
+      { pt: 'Abra a aba Casos e confira as linhas apontadas. Só exclua um caso com motivo, e conte isso no trabalho.', en: 'Open the Cases tab and check the rows pointed out. Exclude a case only for a reason, and tell it in the paper.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

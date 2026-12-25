@@ -5,6 +5,7 @@ import type { Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'
 import { dataKey, levelsOf } from './columns.ts'
 import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResultOf, type DataRun } from './compute.ts'
+import { inspectScript, inspectSection } from './inspect.report.ts'
 import { processName, processScript, processSection } from './process.report.ts'
 import { familyName, regressionScript, regressionSection } from './regression.report.ts'
 import { familyOf, MAX_LEVELS } from './regression.ts'
@@ -35,6 +36,8 @@ interface Definition<O, R> {
   lead: string
   roles: Role[]
   defaults: O
+  /** Primeira escolha, a partir dos indicadores do modelo aberto. */
+  start?(items: string[]): DataOptions['roles']
   fields: NumberField[]
   choices?: Choice[]
   /** Papéis cujas colunas de poucos números podem ser lidas como categorias. */
@@ -49,6 +52,18 @@ const seed = (t: T): NumberField => ({ key: 'seed', label: t('Semente aleatória
 
 export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
   return {
+    inspect: {
+      name: t('Exame dos dados', 'Data check'),
+      question: t('Há algo estranho nos meus dados?', 'Is there anything odd in my data?'),
+      lead: t('Respostas em branco, distribuições tortas, casos distantes e quem marcou tudo igual, de uma vez.', 'Blank answers, skewed distributions, distant cases and who gave the same answer to everything, at once.'),
+      roles: [{ key: 'columns', label: t('Colunas a examinar', 'Columns to check'), hint: t('Escolha as perguntas do questionário. Deixe de fora idade, renda e códigos.', 'Choose the questions of the questionnaire. Leave out age, income and codes.'), kind: 'number', min: 1, max: 60 }],
+      defaults: { roles: {} },
+      start: (items) => ({ columns: items }),
+      fields: [],
+      title: (o) => { const c = o.roles.columns ?? []; return t(`Exame dos dados: ${c.length === 1 ? c[0] : `${c.length} colunas`}`, `Data check: ${c.length === 1 ? c[0] : `${c.length} columns`}`) },
+      sections: (r) => [inspectSection(r, t)],
+      script: (r, _o, all) => inspectScript(r, t, all),
+    },
     regression: {
       name: t('Regressão', 'Regression'),
       question: t('O que explica este resultado?', 'What explains this outcome?'),

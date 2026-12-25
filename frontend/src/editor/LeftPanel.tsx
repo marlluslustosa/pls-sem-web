@@ -130,7 +130,7 @@ function Indicators() {
             <button
               className="indicator" draggable={c.kind === 'number'} disabled={c.kind === 'text'} aria-pressed={chosen.includes(c.name)}
               onClick={(e) => click(e, c.name)} onDragStart={(e) => start(e, c.name)} data-item={c.name}
-              title={c.kind === 'text' ? t('Coluna de texto: não pode ser indicador', 'Text column: cannot be an indicator') : undefined}
+              title={c.kind === 'text' ? t('Coluna de texto: não pode ser indicador', 'Text column: cannot be an indicator') : c.label}
             >
               <span>{c.name}</span>
               <small>{c.kind === 'text' ? t('texto', 'text') : (owner.get(c.name) ?? '')}</small>

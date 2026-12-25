@@ -42,10 +42,21 @@ export const modelSchema = z.object({
 export type Model = z.infer<typeof modelSchema>
 
 export const columnSchema = z.union([
-  z.object({ name: z.string(), kind: z.literal('number'), values: z.array(z.number().nullable()) }),
-  z.object({ name: z.string(), kind: z.literal('text'), values: z.array(z.string().nullable()) }),
+  z.object({ name: z.string(), kind: z.literal('number'), values: z.array(z.number().nullable()), /** Texto da pergunta (desde a 2.1). */ label: z.string().optional() }),
+  z.object({ name: z.string(), kind: z.literal('text'), values: z.array(z.string().nullable()), label: z.string().optional() }),
 ])
 export type Column = z.infer<typeof columnSchema>
+
+/** Um preparo feito nas colunas ou nos casos (desde a 2.1). */
+export const preparedSchema = z.object({
+  id: z.string(), kind: z.string(),
+  /** Colunas criadas. */
+  made: z.array(z.string()),
+  /** Respostas ou casos afetados. */
+  count: z.number(),
+  from: z.array(z.string()).optional(), how: z.string().optional(),
+})
+export type Prepared = z.infer<typeof preparedSchema>
 
 export const datasetSchema = z.object({
   /** Muda a cada alteração dos dados; entra na chave dos resultados. */
@@ -57,6 +68,9 @@ export const datasetSchema = z.object({
   missingCodes: z.array(z.number()),
   /** Os casos são fictícios, criados a partir de uma matriz de correlação ou covariância (desde a 2.0). */
   matrix: z.literal(true).optional(),
+  prepared: z.array(preparedSchema).optional(),
+  /** Casos fora do cálculo, com a posição na base inteira. Podem voltar. */
+  excluded: z.object({ cases: z.array(z.number()), columns: z.array(columnSchema) }).optional(),
 })
 export type Dataset = z.infer<typeof datasetSchema>
 

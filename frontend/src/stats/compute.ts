@@ -1,10 +1,11 @@
 import { analysisIds, computeOf, type AnalysisId, type Compute } from '../analyses/compute.ts'
+import { inspect } from './inspect.ts'
 import { process } from './process.ts'
 import { regression } from './regression.ts'
 import type { DataCompute, DataOptions } from './types.ts'
 
 /** Análises que usam só os dados, sem modelo desenhado. Ficam à parte: quem percorre `computes` supõe um modelo. */
-export const dataComputes = { regression, process } satisfies Record<string, DataCompute<never, unknown>>
+export const dataComputes = { inspect, regression, process } satisfies Record<string, DataCompute<never, unknown>>
 export type DataAnalysisId = keyof typeof dataComputes
 export type DataOptionsOf<K extends DataAnalysisId> = Omit<Parameters<(typeof dataComputes)[K]['total']>[0], 'variables'>
 export type DataResultOf<K extends DataAnalysisId> = ReturnType<(typeof dataComputes)[K]['finish']>

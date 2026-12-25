@@ -83,6 +83,26 @@
     "pt": { "title": "Começar por uma matriz de correlação", "url": "", "duration": "" },
     "en": { "title": "Start from a correlation matrix", "url": "", "duration": "" }
   },
+  "modelText": {
+    "pt": { "title": "Escrever o modelo em texto", "url": "", "duration": "" },
+    "en": { "title": "Write the model as text", "url": "", "duration": "" }
+  },
+  "publish": {
+    "pt": { "title": "Preparar a entrega do trabalho", "url": "", "duration": "" },
+    "en": { "title": "Prepare the submission", "url": "", "duration": "" }
+  },
+  "versions": {
+    "pt": { "title": "Comparar versões do modelo", "url": "", "duration": "" },
+    "en": { "title": "Compare versions of the model", "url": "", "duration": "" }
+  },
+  "prepare": {
+    "pt": { "title": "Preparar os dados", "url": "", "duration": "" },
+    "en": { "title": "Prepare the data", "url": "", "duration": "" }
+  },
+  "inspect": {
+    "pt": { "title": "Examinar os dados", "url": "", "duration": "" },
+    "en": { "title": "Check the data for problems", "url": "", "duration": "" }
+  },
   "regression": {
     "pt": { "title": "Fazer uma regressão, sem modelo", "url": "", "duration": "" },
     "en": { "title": "Run a regression, without a model", "url": "", "duration": "" }

@@ -4,18 +4,19 @@ Modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no
 
 - **Sem instalação e sem cadastro.** Os dados ficam no computador de quem usa.
 - **Gestos conhecidos.** Quem usa SmartPLS encontra os mesmos comandos; o menu Ajuda traz a correspondência.
+- **Funciona sem internet** depois da primeira visita, e pode ser instalado como aplicativo.
 - **R opcional.** O programa funciona sem ele. Quem quiser pode ver o código `seminr` do modelo, usar um console R dentro da página ou ligar o R instalado no computador.
 
 ## O que faz
 
 | Etapa | Recursos |
 |---|---|
-| Dados | CSV (vírgula ou ponto e vírgula, vírgula decimal, UTF-8 ou Windows-1252), XLSX, ODS, XLS, SPSS (`.sav`, `.zsav`) e Stata (`.dta`); códigos de ausente; estatísticas descritivas; correção de um valor com um clique; matriz de correlação ou covariância no lugar dos casos |
-| Modelo | Arrastar indicadores, montar a partir dos dados, tabela de hipóteses, reflexivo e formativo, item único, moderação, constructos de ordem superior (dois estágios), alinhar e organizar, desfazer, vários modelos por projeto |
+| Dados | CSV (vírgula ou ponto e vírgula, vírgula decimal, UTF-8 ou Windows-1252), XLSX, ODS, XLS, SPSS (`.sav`, `.zsav`) e Stata (`.dta`); códigos de ausente; estatísticas descritivas; correção de um valor com um clique; matriz de correlação ou covariância no lugar dos casos; preparo das colunas (inverter escala, preencher brancos, escolher casos, trocar valores, faixas, média ou soma) |
+| Modelo | Arrastar indicadores, montar a partir dos dados, tabela de hipóteses, reflexivo e formativo, item único, moderação, constructos de ordem superior (dois estágios), modelo em texto no estilo do lavaan, comparação de versões, alinhar e organizar, desfazer, vários modelos por projeto |
 | Cálculo | Algoritmo PLS (ponderação por caminhos, fatorial ou centroide), PLS consistente, itens ordinais (OrdPLSc), correlações robustas, GSCA, componentes principais e soma dos itens, pesos amostrais, bootstrapping com intervalo percentil, BC ou BCa, teste de ajuste exato, PLSpredict com CVPAT |
 | Mais análises | Comparação de grupos (MICOM, permutação e PLS-MGA), condições necessárias (NCA), comparação de modelos (BIC, AIC e CVPAT), relações em curva, tamanho da amostra, reflexivo ou formativo (CTA-PLS), análise de redundância, endogeneidade (cópula gaussiana e Hausman), grupos escondidos (FIMIX-PLS), segmentos pela predição (PLS-POS e REBUS-PLS), árvore de grupos (PATHMOX), contribuição do mediador (PCM), combinações que bastam (fsQCA), o mesmo modelo pelo CB-SEM (com ajuste, moderação por produto de itens, bootstrapping e Bollen-Stine) e invariância da mensuração |
-| Outras análises, sem modelo | Regressão linear, logística, ordinal, multinomial e de contagem, com conferência das suposições; mediação e moderação com variáveis observadas |
-| Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, ajuste do modelo (SRMR, d_ULS, d_G, NFI), HTMT2, Q², importância e desempenho, mediação, moderação (com faixa de Johnson-Neyman e mediação moderada) e um rascunho do texto dos resultados; critérios de Hair et al. (2021), com a página, e limites de outras fontes para comparar; Word, Excel, HTML, LaTeX, CSV, JSON, SVG e PNG |
+| Outras análises, sem modelo | Exame dos dados (ausentes, teste de Little, normalidade e casos distantes); regressão linear, logística, ordinal, multinomial e de contagem, com conferência das suposições; mediação e moderação com variáveis observadas |
+| Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, ajuste do modelo (SRMR, d_ULS, d_G, NFI), HTMT2, Q², importância e desempenho, mediação, moderação (com faixa de Johnson-Neyman e mediação moderada) e um rascunho do texto dos resultados; critérios de Hair et al. (2021), com a página, e limites de outras fontes para comparar; Word, Excel, HTML, LaTeX, CSV, JSON, SVG e PNG; figura para revista em 300 ou 600 dpi, lista para revisores e pacote de replicação |
 | Registro | Tudo o que o usuário faz fica guardado, passo a passo; **Exportar, Passos da execução** gera um documento em PDF ou ODT, no formato ABNT |
 | Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.plsweb`, e **Importar** continua em outro computador |
 | Ajuda | Tutorial guiado, vídeo e passo a passo por tela, quatro exemplos da literatura |

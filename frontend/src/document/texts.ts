@@ -29,6 +29,17 @@ const R = rich
 /** Introdução de cada análise feita só com os dados. */
 export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
   const all: Record<DataAnalysisId, () => Intro> = {
+    inspect: () => intro(lang, () => [
+      'Exame dos dados',
+      R`Este passo procura, antes do cálculo, respostas em branco, distribuições tortas e casos estranhos.`,
+      R`Colunas com mais de 5% de respostas em branco e com assimetria ou curtose além de ±2 foram marcadas ${c(['hair2022'])}. O teste de Little indica se as respostas em branco parecem ser por acaso ${c(['little1988'])}, a distância de Mahalanobis aponta combinações raras de respostas ${c(['leys2018'])} e o teste de Mardia verifica a normalidade do conjunto ${c(['mardia1970'])}.`,
+      R`No trabalho, sustenta o tratamento dado aos ausentes e aos casos extremos, na seção de método.`,
+    ], () => [
+      'Data check',
+      R`This step looks, before the calculation, for blank answers, skewed distributions and odd cases.`,
+      R`Columns with more than 5% of blank answers and with skewness or kurtosis beyond ±2 were flagged ${c(['hair2022'])}. Little's test tells whether the blank answers seem to be random ${c(['little1988'])}, the Mahalanobis distance points to rare combinations of answers ${c(['leys2018'])} and the Mardia test checks the normality of the set ${c(['mardia1970'])}.`,
+      R`In the paper, it supports the treatment given to missing values and extreme cases, in the method section.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,
@@ -88,6 +99,17 @@ export function topicIntro(topic: Exclude<Topic, 'section' | 'data-analysis'>, l
       R`This step stored the segment of each case in the data.`,
       R`With the column, the segments can be compared or described like any other group.`,
       R`In the paper, it allows saying who is in each segment.`,
+    ]),
+    prepare: () => intro(lang, () => [
+      'Preparo dos dados',
+      R`Este passo ajustou as colunas ou escolheu os casos antes do cálculo. O arquivo original não mudou.`,
+      R`Perguntas escritas ao contrário precisam ter a escala invertida, para que todas apontem para o mesmo lado. O preenchimento previsto usa as outras respostas do mesmo caso, pelo algoritmo EM ${c(['dempster1977'])}, e preserva melhor as relações do que a média da coluna; ainda assim, trata o valor previsto como se fosse observado, o que diminui um pouco os erros-padrão ${c(['schafer2002'])}.`,
+      R`No trabalho, a seção de método deve contar cada preparo, quantos casos saíram e por quê.`,
+    ], () => [
+      'Preparing the data',
+      R`This step adjusted the columns or chose the cases before the calculation. The original file did not change.`,
+      R`Questions worded in reverse need a reversed scale, so that they all point the same way. The predicted filling uses the other answers of the same case, with the EM algorithm ${c(['dempster1977'])}, and preserves the relationships better than the column mean; even so, it treats the predicted value as if it had been observed, which slightly reduces the standard errors ${c(['schafer2002'])}.`,
+      R`In the paper, the method section should tell each preparation, how many cases left and why.`,
     ]),
     codes: () => intro(lang, () => [
       'Definição dos códigos de valor ausente',

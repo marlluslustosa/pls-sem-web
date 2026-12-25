@@ -5,14 +5,16 @@ import { translator, useLangStore } from '../i18n.ts'
 import { toEngine } from '../model/toEngine.ts'
 import { validate } from '../model/validate.ts'
 import { currentResults, type Results } from '../state/analysis.ts'
-import { dataReport } from '../stats/index.ts'
+import { allData } from '../stats/columns.ts'
+import { allName, dataReport, dataScript } from '../stats/index.ts'
+import { TOOL, toolName } from '../document/tool.ts'
 import { currentModel, useProject } from '../state/project.ts'
 import { currentScreen, useUi } from '../state/ui.ts'
 import { download, safeName } from '../ui/files.ts'
 import { buildReport } from './build.ts'
 import { reportFacts } from './facts.ts'
 import { figureSvg, sectionFigures, toPng } from './figure.tsx'
-import { rScript } from './rcode.ts'
+import { rData, rObjects, rScript } from './rcode.ts'
 import { escapeHtml, tableHtml } from './render.ts'
 import type { Section } from './types.ts'
 
@@ -38,10 +40,7 @@ function context() {
  * desenho já prontos, para quem abrir o arquivo sem a ferramenta; ao importar,
  * ele é ignorado e refeito a partir do modelo.
  */
-export function exportProject(): void {
-  if (!useProject.getState().project) return
-  // Antes de ler: o próprio arquivo registra que foi exportado.
-  record({ kind: 'file', what: 'project', name: `${safeName(useProject.getState().project!.name)}.plsweb` })
+function projectJson(): string {
   const project = useProject.getState().project!
   const { lang } = useLangStore.getState()
   const t = translator(lang)
@@ -59,8 +58,16 @@ export function exportProject(): void {
       svg: model.constructs.length ? figureSvg(model, labels, input).svg : null,
     }
   })
-  download(`${safeName(project.name)}.plsweb`, JSON.stringify({ ...project, screen: currentScreen(), derived }), 'application/json')
-  ui.toast(t('Projeto completo salvo na pasta de downloads. Use Importar para continuar em outro computador.', 'Whole project saved to the downloads folder. Use Import to continue on another computer.'), 'ok')
+  return JSON.stringify({ ...project, screen: currentScreen(), derived })
+}
+export function exportProject(): void {
+  const { project } = useProject.getState()
+  if (!project) return
+  const t = translator(useLangStore.getState().lang)
+  // Antes de ler: o próprio arquivo registra que foi exportado.
+  record({ kind: 'file', what: 'project', name: `${safeName(project.name)}.plsweb` })
+  download(`${safeName(project.name)}.plsweb`, projectJson(), 'application/json')
+  useUi.getState().toast(t('Projeto completo salvo na pasta de downloads. Use Importar para continuar em outro computador.', 'Whole project saved to the downloads folder. Use Import to continue on another computer.'), 'ok')
 }
 
 /** Nome de aba válido no Excel: até 31 caracteres, sem símbolos reservados e sem repetição. */
@@ -150,15 +157,18 @@ function sectionHtml(s: Section, lang: 'pt' | 'en'): string {
     s.advice.length ? `<h3>${t('O que fazer', 'What to do')}</h3><ul>${s.advice.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}</section>`
 }
 
-export function exportHtml(): void {
-  const { sections, name, lang, t, model, project, figure, toast } = context()
-  if (!sections.length) return
-  const html = `<!doctype html><html lang="${lang === 'pt' ? 'pt-BR' : 'en'}"><meta charset="utf-8"><title>${escapeHtml(name)}</title><style>
+function reportHtml(): string {
+  const { sections, name, lang, model, project, figure } = context()
+  return `<!doctype html><html lang="${lang === 'pt' ? 'pt-BR' : 'en'}"><meta charset="utf-8"><title>${escapeHtml(name)}</title><style>
 body{font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#1c2b33;max-width:1100px;margin:40px auto;padding:0 24px}h1{font-size:26px}h2{font-size:20px;margin-top:44px;border-top:1px solid #d5dcdf;padding-top:20px}
 .t{overflow-x:auto;margin:14px 0 22px}.n{color:#55646c;font-size:13px}svg{max-width:100%;height:auto}small.ok{color:#22684a}small.warn{color:#8a5a00}small.bad{color:#a02c22}li{margin:4px 0}</style>
 <h1>${escapeHtml(model.name)}</h1><p>${escapeHtml(project.name)}. ${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US')}</p>${model.constructs.length ? figure().svg : ''}${sections.map((s) => sectionHtml(s, lang)).join('')}</html>`
+}
+export function exportHtml(): void {
+  const { sections, name, t, toast } = context()
+  if (!sections.length) return
   record({ kind: 'file', what: 'html', name: `${name}.html` })
-  download(`${name}.html`, html, 'text/html;charset=utf-8')
+  download(`${name}.html`, reportHtml(), 'text/html;charset=utf-8')
   toast(t('Relatório salvo em HTML na pasta de downloads.', 'Report saved as HTML to the downloads folder.'), 'ok')
 }
 
@@ -196,4 +206,51 @@ export function exportScores(): void {
   record({ kind: 'file', what: 'scores', name: file })
   download(file, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8')
   toast(t('Escores salvos em CSV na pasta de downloads.', 'Scores saved as CSV to the downloads folder.'), 'ok')
+}
+
+/** O desenho pronto, com ou sem os indicadores, para a figura de revista. */
+export function drawFigure(items: boolean): { svg: string; width: number; height: number; name: string } {
+  const { lang, model, results, name } = context()
+  const ui = useUi.getState()
+  const m = items ? model : { ...model, constructs: model.constructs.map((c) => ({ ...c, collapsed: true })) }
+  return { ...figureSvg(m, diagramLabels(results, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang), results.input), name }
+}
+
+/** Tudo o que outra pessoa precisa para repetir a análise no R, em um .zip. */
+export async function exportReplication(): Promise<void> {
+  const { lang, t, project, model, results, sections, name, toast } = context()
+  if (!sections.length) return
+  const { strToU8, zipSync } = await import('fflate')
+  const o = rObjects(t)
+  const { input } = results
+  const free = project.dataset && project.dataRuns?.length ? dataScript(project.dataRuns, project.dataset, t) : ''
+  const code = [input ? rScript(input, { modelName: model.name, bootstrap: results.bootstrap, prediction: results.prediction, analyses: results.analyses }, t) : '', free].filter(Boolean).join('\n')
+  const file = `${name} - ${t('replicação', 'replication')}.zip`
+  record({ kind: 'file', what: 'replication', name: file })
+  const [tables, script, page, session] = [t('resultados.json', 'results.json'), o.scriptFile, t('relatorio.html', 'report.html'), t('versoes-do-r.txt', 'r-versions.txt')]
+  const { toJson } = await import('./formats.ts')
+  const about = [
+    `${t('Pacote de replicação', 'Replication package')}: ${project.name}, ${model.name}`,
+    `${t('Gerado em', 'Generated on')} ${new Date().toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US')}, ${toolName(t)} ${TOOL.version} (${TOOL.url})`, '',
+    t('COMO REPETIR', 'HOW TO REPEAT'),
+    t('1. Extraia todos os arquivos para uma pasta.', '1. Extract all files to a folder.'),
+    t('2. No R, instale os pacotes citados no começo do script. O principal é o seminr.', '2. In R, install the packages named at the beginning of the script. The main one is seminr.'),
+    t(`3. Abra essa pasta como pasta de trabalho e rode: source("${script}", echo = TRUE)`, `3. Set that folder as the working directory and run: source("${script}", echo = TRUE)`),
+    t(`4. Compare com ${page}. Resultados com sorteio, como o bootstrapping, mudam um pouco entre programas; os demais devem coincidir.`, `4. Compare with ${page}. Results that use random draws, such as bootstrapping, change slightly between programs; the others should match.`), '',
+    t('ARQUIVOS', 'FILES'),
+    ...(input ? [`${o.dataFile}: ${t('as colunas usadas no modelo', 'the columns used in the model')}`] : []),
+    ...(free ? [`${allName(t).file}: ${t('a base inteira, para as análises sem modelo', 'the whole data, for the analyses without a model')}`] : []),
+    `${script}: ${t('o código R', 'the R code')}`, `${page}: ${t('o relatório completo', 'the full report')}`, `${tables}: ${t('as tabelas, com todas as casas decimais', 'the tables, with all decimal places')}`,
+    t('projeto.plsweb: abre a análise inteira na ferramenta, em Importar', 'project.plsweb: opens the whole analysis in the tool, under Import'),
+    `${session}: ${t('criado quando o script roda; traz as versões do R e dos pacotes', 'created when the script runs; holds the versions of R and of the packages')}`, '',
+    t('ATENÇÃO: os dados vão junto. Antes de publicar, confira se nenhuma coluna identifica as pessoas.', 'NOTE: the data are included. Before publishing, check that no column identifies people.'),
+  ]
+  const files: Record<string, string> = {
+    [t('LEIA-ME.txt', 'README.txt')]: about.join('\r\n'),
+    ...(input ? { [o.dataFile]: rData(input) } : {}), ...(free ? { [allName(t).file]: allData(project.dataset!) } : {}),
+    [script]: `${code}\n# ${t('Guarda as versões usadas', 'Stores the versions used')}\nwriteLines(capture.output(sessionInfo()), "${session}")\n`,
+    [page]: reportHtml(), [tables]: toJson(sections, model.name, t), [t('projeto.plsweb', 'project.plsweb')]: projectJson(),
+  }
+  download(file, new Blob([zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)]))) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }))
+  toast(t('Pacote salvo na pasta de downloads. Ele contém os dados: confira antes de publicar.', 'Package saved to the downloads folder. It contains the data: check before publishing.'), 'ok')
 }

@@ -251,6 +251,31 @@ const list = {
     full: 'BOLLEN, Kenneth A.; STINE, Robert A. Bootstrapping goodness-of-fit measures in structural equation models. **Sociological Methods & Research**, v. 21, n. 2, p. 205-229, 1992. DOI: 10.1177/0049124192021002004.',
     link: 'https://doi.org/10.1177/0049124192021002004',
   },
+  little1988: {
+    names: ['Little'], year: 1988,
+    full: 'LITTLE, Roderick J. A. A test of missing completely at random for multivariate data with missing values. **Journal of the American Statistical Association**, v. 83, n. 404, p. 1198-1202, 1988. DOI: 10.1080/01621459.1988.10478722.',
+    link: 'https://doi.org/10.1080/01621459.1988.10478722',
+  },
+  leys2018: {
+    names: ['Leys', 'Klein', 'Dominicy', 'Ley'], year: 2018,
+    full: 'LEYS, Christophe; KLEIN, Olivier; DOMINICY, Yves; LEY, Christophe. Detecting multivariate outliers: use a robust variant of the Mahalanobis distance. **Journal of Experimental Social Psychology**, v. 74, p. 150-156, 2018. DOI: 10.1016/j.jesp.2017.09.011.',
+    link: 'https://doi.org/10.1016/j.jesp.2017.09.011',
+  },
+  mardia1970: {
+    names: ['Mardia'], year: 1970,
+    full: 'MARDIA, K. V. Measures of multivariate skewness and kurtosis with applications. **Biometrika**, v. 57, n. 3, p. 519-530, 1970. DOI: 10.1093/biomet/57.3.519.',
+    link: 'https://doi.org/10.1093/biomet/57.3.519',
+  },
+  dempster1977: {
+    names: ['Dempster', 'Laird', 'Rubin'], year: 1977,
+    full: 'DEMPSTER, A. P.; LAIRD, N. M.; RUBIN, D. B. Maximum likelihood from incomplete data via the EM algorithm. **Journal of the Royal Statistical Society: Series B**, v. 39, n. 1, p. 1-22, 1977. DOI: 10.1111/j.2517-6161.1977.tb01600.x.',
+    link: 'https://doi.org/10.1111/j.2517-6161.1977.tb01600.x',
+  },
+  schafer2002: {
+    names: ['Schafer', 'Graham'], year: 2002,
+    full: 'SCHAFER, Joseph L.; GRAHAM, John W. Missing data: our view of the state of the art. **Psychological Methods**, v. 7, n. 2, p. 147-177, 2002. DOI: 10.1037/1082-989X.7.2.147.',
+    link: 'https://doi.org/10.1037/1082-989X.7.2.147',
+  },
   preacher2008: {
     names: ['Preacher', 'Hayes'], year: 2008,
     full: 'PREACHER, Kristopher J.; HAYES, Andrew F. Asymptotic and resampling strategies for assessing and comparing indirect effects in multiple mediator models. **Behavior Research Methods**, v. 40, n. 3, p. 879-891, 2008. DOI: 10.3758/BRM.40.3.879.',

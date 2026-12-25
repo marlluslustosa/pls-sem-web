@@ -12,6 +12,7 @@ import type { Model, Settings } from '../model/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapRow } from '../state/project.ts'
 import { engineFull, intervalName, settingValue } from '../audit/phrases.ts'
+import { checklist } from './checklist.ts'
 import { beyondMatrix, matrixNotice } from '../data/matrix.ts'
 import type { ReportFacts } from './facts.ts'
 import { MAIN, screenCite, type RefKey, type Via } from './references.ts'
@@ -20,7 +21,7 @@ import type { Nca } from '../analyses/nca.ts'
 import { detectable, requiredSample } from '../core/power.ts'
 import { conditionalParts } from './conditional.ts'
 import { ipmaSection } from './ipma.ts'
-import type { Cell, Criterion, Missing, Row, Section, SlopePlot, Status, Table } from './types.ts'
+import type { BarPlot, Cell, Criterion, Missing, Row, Section, SlopePlot, Status, Table } from './types.ts'
 
 const from = (ref: RefKey, text: string, page?: string, via?: Via): Criterion => ({ text, source: screenCite(ref, page, via), ref, page, via })
 const COHEN: Via = { names: ['Cohen'], year: 1988 }
@@ -149,6 +150,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         ],
       })),
     }],
+    bars: barsOf(t('Cargas dos constructos reflexivos', 'Loadings of the reflective constructs'), itemsOf.filter(({ c }) => c.mode === 'A' && !single.has(c.id)).map(({ x, k }) => ({ name: L(x), v: e.loadings[k], status: loadingStatus(e.loadings[k]) })), { limit: 0.708, limitName: f(0.708) }),
     advice: [
       ...poorItems.map((i) => t(`Retire ${L(i.x)} de ${L(i.c.id)}: a carga ${f(e.loadings[i.k])} está abaixo de 0,40.`, `Remove ${L(i.x)} from ${L(i.c.id)}: its loading ${f(e.loadings[i.k])} is below 0.40.`)),
       ...weakItems.map((i) => {
@@ -574,6 +576,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         book('94', t('Valores críticos de t no teste bicaudal: 1,645 (10%), 1,960 (5%) e 2,576 (1%).', 'Critical t values in the two-tailed test: 1.645 (10%), 1.960 (5%) and 2.576 (1%).')),
         ...subsamples, pNote,
       ],
+      bars: barsOf(t(`Coeficientes e intervalos de ${100 - (b.tails === 2 ? 1 : 2) * b.alpha * 100}%: quem cruza a linha do zero não é significativo`, `Coefficients and ${100 - (b.tails === 2 ? 1 : 2) * b.alpha * 100}% intervals: those crossing the zero line are not significant`), b.paths.map((r) => ({ name: arrow(r), v: r.stat.original, low: r.stat.low ?? undefined, high: r.stat.high ?? undefined, ...(significant(r.stat, b.alpha) ? {} : { status: 'warn' as const }) }))),
       distributions: b.paths.flatMap((r) => (r.histogram ? [{ name: arrow(r), histogram: r.histogram, original: r.stat.original, low: r.stat.low, high: r.stat.high }] : [])),
       tables: [
         statTable(b.paths, arrow, relation),
@@ -854,7 +857,14 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
       ],
     }],
   })
+  sections.push(checklist(sections, missing, { reflective: measured.some((c) => c.mode === 'A' && !single.has(c.id)), formative: measured.some((c) => c.mode === 'B' && !single.has(c.id)), mediation: routes.length > 0, moderation: interactions.size > 0 }, t))
   return { sections: [summary(sections, facts, e, input, t, L, r2Name, endogenous), ...order(sections).map((s) => (facts.matrix && beyondMatrix.has(s.id) ? { ...s, advice: [matrixNotice(t), ...s.advice] } : s))], missing }
+}
+
+/** Só os valores que existem; sem nenhum, não há gráfico. */
+function barsOf(title: string, rows: { name: string; v: number | null; low?: number; high?: number; status?: Status }[], limit: Partial<Pick<BarPlot, 'limit' | 'limitName'>> = {}): BarPlot[] {
+  const list = rows.flatMap((r) => (r.v === null ? [] : [{ ...r, v: r.v }]))
+  return list.length ? [{ title, rows: list, ...limit }] : []
 }
 
 /** FIT de Hwang e Takane (2004), sobre itens e constructos juntos. */
@@ -870,7 +880,7 @@ const order = (s: Section[]) => [...s].sort((a, b) => GROUPS.indexOf(a.group) - 
 
 /** Conta os sinais das outras seções: o usuário vê primeiro onde olhar. */
 function summary(sections: Section[], facts: ReportFacts, e: Estimate, input: EngineInput, t: (pt: string, en: string) => string, L: (id: string) => string, r2Name: (v: number | null) => string, endogenous: string[]): Section {
-  const checks: Row[] = sections.flatMap((s) => {
+  const checks: Row[] = sections.filter((s) => s.id !== 'checklist').flatMap((s) => {
     const cells = s.tables.flatMap((x) => x.rows.flatMap((r) => r.cells)).filter((c) => c.status)
     if (!cells.length) return []
     const [bad, warn] = [cells.filter((c) => c.status === 'bad').length, cells.filter((c) => c.status === 'warn').length]

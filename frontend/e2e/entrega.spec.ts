@@ -1,0 +1,70 @@
+import { readFile } from 'node:fs/promises'
+import { strFromU8, unzipSync } from 'fflate'
+import type { Page } from '@playwright/test'
+import { example, expect, test } from './helpers.ts'
+
+const menu = async (app: Page, where: string, item: RegExp) => {
+  await app.getByRole('menuitem', { name: where }).click()
+  await app.getByRole('menuitem', { name: item }).click()
+}
+const go = (app: Page, name: string) => app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name }).click()
+
+test('modelo em texto: mudar o texto muda o desenho, e a comparação mostra o que mudou e volta atrás', async ({ app }) => {
+  app.setDefaultTimeout(10_000)
+  await example(app, 'modelo simples')
+  await go(app, 'Relatório')
+  await expect(app.locator('.report h1')).toHaveText('Resumo')
+  await menu(app, 'Editar', /Modelo em texto/)
+  const box = app.getByRole('dialog')
+  const area = box.getByRole('textbox')
+  const text = await area.inputValue()
+  expect(text).toContain('COMP =~ comp_1 + comp_2 + comp_3')
+  await area.fill(text.replace('comp_3', 'comp_9'))
+  await expect(box.getByText('Não há a coluna comp_9 nos dados.')).toBeVisible()
+  await expect(box.getByRole('button', { name: 'Atualizar o desenho' })).toBeDisabled()
+  await area.fill(text.replace(' + comp_3', ''))
+  await box.getByRole('button', { name: 'Atualizar o desenho' }).click()
+  await expect(app.locator('.react-flow__node')).toHaveCount(4)
+  await go(app, 'Relatório')
+  await app.getByRole('button', { name: 'Comparar versões' }).click()
+  await expect(box.locator('ul')).toContainText('comp_3')
+  await expect(box.locator('tr', { hasText: 'comp_3' })).toContainText('saiu')
+  await box.getByRole('button', { name: 'Abrir esta versão' }).first().click()
+  await menu(app, 'Editar', /Modelo em texto/)
+  await expect(area).toHaveValue(text)
+})
+
+test('figura para revista, lista para revisores e pacote de replicação', async ({ app }) => {
+  app.setDefaultTimeout(10_000)
+  await example(app, 'modelo simples')
+  await go(app, 'Relatório')
+  await app.locator('nav.sections').getByRole('button', { name: 'Lista para revisores' }).click()
+  await expect(app.getByRole('row', { name: /^Significância dos caminhos/ })).toContainText('falta')
+  await expect(app.getByRole('row', { name: /^Colinearidade/ })).toContainText('feito')
+  await app.getByRole('button', { name: 'Exportar', exact: true }).click()
+  await app.getByRole('menuitem', { name: /Figura para revista/ }).click()
+  await app.getByLabel('Resolução').selectOption('600')
+  const [png] = await Promise.all([app.waitForEvent('download'), app.getByRole('button', { name: 'Salvar em PNG' }).click()])
+  const image = await readFile(await png.path())
+  expect(image.readUInt32BE(16)).toBeGreaterThan(4010)
+  expect(image.readUInt32BE(41)).toBe(23622)
+  await app.getByRole('button', { name: 'Exportar', exact: true }).click()
+  const [zip] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /Pacote de replicação/ }).click()])
+  if (process.env.GUARDA) await zip.saveAs(process.env.GUARDA)
+  const files = unzipSync(new Uint8Array(await readFile(await zip.path())))
+  expect(Object.keys(files).sort()).toEqual(['LEIA-ME.txt', 'dados.csv', 'modelo.R', 'projeto.plsweb', 'relatorio.html', 'resultados.json'])
+  expect(strFromU8(files['modelo.R'])).toContain('sessionInfo()')
+  expect(strFromU8(files['relatorio.html'])).toContain('Lista para revisores')
+  expect(JSON.parse(strFromU8(files['projeto.plsweb'])).dataset.columns.length).toBeGreaterThan(20)
+})
+
+test('depois da primeira visita, abre e calcula sem internet', async ({ app }) => {
+  await app.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await app.reload()
+  await app.waitForFunction(() => !!navigator.serviceWorker.controller)
+  await app.context().setOffline(true)
+  await app.reload()
+  await example(app, 'modelo simples')
+  await expect(app.locator('.canvas')).toContainText('R² 0,295')
+  await app.context().setOffline(false)
+})

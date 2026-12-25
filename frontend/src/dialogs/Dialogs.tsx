@@ -6,6 +6,10 @@ import { FromData } from './FromData.tsx'
 import { Import } from './Import.tsx'
 import { About, Examples, Help, Projects, Shortcuts, SmartPls, Videos } from './InfoDialogs.tsx'
 import { NewConstruct } from './NewConstruct.tsx'
+import { ModelText } from './ModelText.tsx'
+import { PublishFigure } from './PublishFigure.tsx'
+import { Versions } from './Versions.tsx'
+import { Prepare } from './Prepare.tsx'
 import { LocalR, RCode, RConsole, Verify } from './RDialogs.tsx'
 import { SampleSize } from './SampleSize.tsx'
 import { BootstrapDialog, PredictDialog, SettingsDialog } from './Runs.tsx'
@@ -18,6 +22,10 @@ export function Dialogs() {
   if (!d) return null
   switch (d.id) {
     case 'import': return <Import />
+    case 'prepare': return <Prepare task={d.task} />
+    case 'model-text': return <ModelText />
+    case 'figure': return <PublishFigure />
+    case 'versions': return <Versions />
     case 'projects': return <Projects />
     case 'examples': return <Examples />
     case 'settings': return <SettingsDialog />

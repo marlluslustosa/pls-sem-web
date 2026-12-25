@@ -14,6 +14,7 @@ import { runEstimate, useAnalysis } from '../state/analysis.ts'
 import { redo, undo, useModel, useProject } from '../state/project.ts'
 import { useUi, type View } from '../state/ui.ts'
 import { useIssues } from './CalculateButton.tsx'
+import { install, installed } from './install.ts'
 import { openProjectFile } from './files.ts'
 import { Transfer } from './Transfer.tsx'
 
@@ -64,6 +65,7 @@ export function MenuBar() {
             <Item onSelect={() => set({ dialog: { id: 'examples' } })}>{t('Abrir exemplo…', 'Open example…')}</Item>
             <Line />
             <Item onSelect={() => set({ dialog: { id: 'import' } })}>{project.dataset ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…')}</Item>
+            <Item onSelect={() => set({ dialog: { id: 'prepare' } })} disabled={!project.dataset}>{t('Preparar os dados…', 'Prepare the data…')}</Item>
             <Line />
             <Item onSelect={() => openProjectFile(t)}>{t('Abrir arquivo .plsweb…', 'Open .plsweb file…')}</Item>
             <Item onSelect={() => exportProject()} keys="Ctrl S">{t('Salvar arquivo .plsweb', 'Save .plsweb file')}</Item>
@@ -81,6 +83,8 @@ export function MenuBar() {
               <Item onSelect={removeSelection} disabled={!picked} keys="Del">{t('Excluir', 'Delete')}</Item>
               <Line />
               <Item onSelect={() => set({ dialog: { id: 'fromData' } })} disabled={!project.dataset}>{t('Montar a partir dos dados…', 'Build from the data…')}</Item>
+              <Item onSelect={() => set({ dialog: { id: 'model-text' } })}>{t('Modelo em texto…', 'Model as text…')}</Item>
+              <Item onSelect={() => set({ dialog: { id: 'versions' } })} disabled={!model?.constructs.length}>{t('Comparar versões…', 'Compare versions…')}</Item>
               <Item onSelect={() => void organize()} disabled={!model?.constructs.length}>{t('Organizar automaticamente', 'Arrange automatically')}</Item>
             </Menu>
             <Menu label={t('Calcular', 'Calculate')}>
@@ -114,6 +118,7 @@ export function MenuBar() {
           <Item onSelect={() => set({ dialog: { id: 'smartpls' } })}>{t('Vindo do SmartPLS?', 'Coming from SmartPLS?')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'shortcuts' } })}>{t('Atalhos do teclado', 'Keyboard shortcuts')}</Item>
           <Line />
+          {openedByR || installed() ? null : <Item onSelect={() => void install().then((ok) => { if (!ok) ui.toast(t('No menu do navegador, escolha “Instalar” ou “Adicionar à tela de início”. Mesmo sem instalar, a ferramenta já abre sem internet neste navegador.', 'In the browser menu, choose “Install” or “Add to Home Screen”. Even without installing, the tool already opens offline in this browser.'), 'info') })}>{t('Instalar como aplicativo…', 'Install as an app…')}</Item>}
           <Item onSelect={() => set({ dialog: { id: 'about' } })}>{t('Sobre', 'About')}</Item>
         </Menu>
       </Menubar.Root>

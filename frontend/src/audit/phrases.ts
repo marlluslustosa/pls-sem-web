@@ -1,3 +1,4 @@
+import { preparedText } from '../data/prepare.ts'
 import { definitionOf, type AnalysisId } from '../analyses/index.ts'
 import type { FileKind, Entry, How, JobName } from './log.ts'
 import { isDataAnalysis } from '../stats/compute.ts'
@@ -32,7 +33,7 @@ export const modeName = (m: 'A' | 'B', t: T): string => (m === 'A' ? t('reflexiv
 export const fileName = (k: FileKind, t: T): string =>
   ({
     xlsx: t('Relatório em Excel', 'Report in Excel'), html: t('Relatório em HTML', 'Report in HTML'), docx: t('Relatório em Word', 'Report in Word'),
-    tex: t('Relatório em LaTeX', 'Report in LaTeX'), csv: t('Tabelas em CSV', 'Tables in CSV'), json: t('Tabelas em JSON', 'Tables in JSON'), scores: t('Escores dos constructos em CSV', 'Construct scores in CSV'),
+    tex: t('Relatório em LaTeX', 'Report in LaTeX'), csv: t('Tabelas em CSV', 'Tables in CSV'), json: t('Tabelas em JSON', 'Tables in JSON'), replication: t('Pacote de replicação', 'Replication package'), scores: t('Escores dos constructos em CSV', 'Construct scores in CSV'),
     svg: t('Figura do modelo em SVG', 'Model figure in SVG'), png: t('Figura do modelo em PNG', 'Model figure in PNG'), project: t('Projeto completo', 'Whole project'),
     rscript: t('Código R', 'R code'), rdata: t('Dados para o código R', 'Data for the R code'),
     'steps-pdf': t('Passos da execução em PDF', 'Execution steps in PDF'), 'steps-odt': t('Passos da execução em ODT', 'Execution steps in ODT'),
@@ -81,6 +82,7 @@ const phrase: { [K in Entry['kind']]: (e: Of<K>, t: T, lang: Lang) => string } =
     : t(`Dados ${quote(e.name)} importados: ${e.rows} casos e ${e.columns} colunas`, `Data ${quote(e.name)} imported: ${e.rows} cases and ${e.columns} columns`),
   column: (e, t) => t(`Coluna ${quote(e.name)} acrescentada aos dados, a partir de ${jobName(e.from, t)}`, `Column ${quote(e.name)} added to the data, from ${jobName(e.from, t)}`),
   codes: (e, t, lang) => t(`Códigos de ausente alterados de ${listCodes(e.before, lang)} para ${listCodes(e.after, lang)}`, `Missing value codes changed from ${listCodes(e.before, lang)} to ${listCodes(e.after, lang)}`),
+  prepare: (e, t) => (e.undone ? `${t('Desfeito', 'Undone')}: ${preparedText(e.what, t)}` : preparedText(e.what, t)),
   cell: (e, t, lang) => t(`${e.column}, caso ${e.row}: ${shown(e.before, lang)} trocado por ${shown(e.after, lang)}`, `${e.column}, case ${e.row}: ${shown(e.before, lang)} changed to ${shown(e.after, lang)}`),
   explore: (e, t) => t(`Estatísticas descritivas de ${quote(e.name)} consultadas`, `Descriptive statistics of ${quote(e.name)} viewed`),
   model: (e, t) => ({

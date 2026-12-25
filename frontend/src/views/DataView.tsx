@@ -1,8 +1,9 @@
-import { ChartScatter, FileUp, Waypoints } from 'lucide-react'
+import { ChartScatter, FileUp, Waypoints, Wrench } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { shown } from '../audit/phrases.ts'
 import { record } from '../audit/record.ts'
 import { describe, parseCell, type Describe } from '../data/import.ts'
+import { prepareData, preparedText } from '../data/prepare.ts'
 import { matrixNotice } from '../data/matrix.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
@@ -55,7 +56,7 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
     requestAnimationFrame(() => body.current?.rows[row - from]?.cells[columns.indexOf(c) + 1]?.querySelector('button')?.focus())
   return (
     <table className="data">
-      <thead><tr><th className="num">#</th>{columns.map((c) => <th key={c.name} className={c.kind === 'number' ? 'num' : ''}>{c.name}</th>)}</tr></thead>
+      <thead><tr><th className="num">#</th>{columns.map((c) => <th key={c.name} className={c.kind === 'number' ? 'num' : ''} title={c.label}>{c.name}</th>)}</tr></thead>
       <tbody ref={body}>
         {Array.from({ length: to - from }, (_, i) => from + i).map((r) => (
           <tr key={r}>
@@ -131,6 +132,7 @@ export function DataView() {
     if (next.join() !== dataset.missingCodes.join()) setDataset({ ...dataset, missingCodes: next })
     setCodes(null)
   }
+  const labels = new Map(dataset.columns.map((c) => [c.name, c.label]))
   const missing = stats.reduce((s, c) => s + c.missing, 0)
   const cells = dataset.rows * dataset.columns.length
   const pages = Math.ceil(dataset.rows / PAGE)
@@ -154,10 +156,19 @@ export function DataView() {
           <input value={text} placeholder="-99" onChange={(e) => setCodes(e.target.value)} onBlur={saveCodes} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         </label>
         <button className="button" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Substituir dados', 'Replace data')}</button>
+        <button className="button" onClick={() => set({ dialog: { id: 'prepare' } })}><Wrench />{t('Preparar os dados', 'Prepare the data')}</button>
         <button className="button" onClick={() => set({ dialog: { id: 'data-more' } })}><ChartScatter />{t('Outras análises', 'Other analyses')}</button>
         <button className="button primary" onClick={() => set({ view: 'model' })}><Waypoints />{t('Ir para o modelo', 'Go to the model')}</button>
       </header>
       {dataset.matrix ? <p className="notice warning">{matrixNotice(t)}</p> : null}
+      {dataset.excluded ? (
+        <p className="notice">{t(`${dataset.excluded.cases.length} casos estão fora do cálculo.`, `${dataset.excluded.cases.length} cases are out of the calculation.`)}{' '}
+          <button className="link" onClick={() => { const r = prepareData(dataset, { kind: 'restore' }); if (typeof r === 'object') setDataset(r.dataset) }}>{t('Trazer de volta', 'Bring back')}</button>
+        </p>
+      ) : null}
+      {dataset.prepared?.length ? (
+        <details className="more"><summary>{t(`Preparo feito (${dataset.prepared.length})`, `Preparation done (${dataset.prepared.length})`)}</summary><ol>{dataset.prepared.map((x) => <li key={x.id}>{preparedText(x, t)}</li>)}</ol></details>
+      ) : null}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'stats'} onClick={() => setTab('stats')}>{t('Estatísticas', 'Statistics')}</button>
         <button role="tab" aria-selected={tab === 'rows'} onClick={() => setTab('rows')}>{t('Casos', 'Cases')}</button>
@@ -174,7 +185,7 @@ export function DataView() {
             <tbody>
               {stats.map((c) => (
                 <tr key={c.name}>
-                  <th scope="row">{c.name}</th>
+                  <th scope="row">{c.name}{labels.get(c.name) ? <small className="question">{labels.get(c.name)}</small> : null}</th>
                   <td>{scale(c)}</td>
                   <td className="num">{c.valid}</td>
                   <td className={`num ${c.missing > dataset.rows * 0.05 ? 'is-warn' : ''}`}>{c.missing}</td>

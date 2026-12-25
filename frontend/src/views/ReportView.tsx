@@ -1,4 +1,4 @@
-import { Copy, FileSpreadsheet, FileText, Play, Plus, RefreshCw, SlidersHorizontal, TableProperties, Trash2 } from 'lucide-react'
+import { Copy, FileSpreadsheet, FileText, GitCompareArrows, Play, Plus, RefreshCw, SlidersHorizontal, TableProperties, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { jobName } from '../audit/phrases.ts'
 import { record, snapshot } from '../audit/record.ts'
@@ -9,6 +9,7 @@ import { exportWord, exportWorkbook } from '../report/export.tsx'
 import { reportFacts } from '../report/facts.ts'
 import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../report/render.ts'
 import { references } from '../report/references.ts'
+import { BarChart } from '../report/BarChart.tsx'
 import { DistributionChart } from '../report/DistributionChart.tsx'
 import { ScatterChart } from '../report/ScatterChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
@@ -159,6 +160,7 @@ function SectionView({ s }: { s: Section }) {
         tb.detail ? (
           <details key={i} className="more"><summary>{tb.title}</summary><TableView tb={{ ...tb, title: undefined }} title={tb.title ?? s.title} /></details>
         ) : <TableView key={i} tb={tb} title={s.title} />)}
+      {s.bars?.map((p) => <BarChart key={p.title} plot={p} />)}
       {s.scatters?.map((p) => <ScatterChart key={p.title} plot={p} />)}
       {s.distributions?.length ? <DistributionChart list={s.distributions} /> : null}
       {s.segment ? <SaveSegments from={s.segment} /> : null}
@@ -286,6 +288,7 @@ export function ReportView() {
         <div className="export">
           <button className="button" onClick={() => void exportWorkbook()}><FileSpreadsheet />Excel</button>
           <button className="button" onClick={() => void exportWord()}><FileText />Word</button>
+          <button className="button" onClick={() => set({ dialog: { id: 'versions' } })}><GitCompareArrows />{t('Comparar versões', 'Compare versions')}</button>
         </div>
       </nav>
       <div className="report-body" ref={body}>{shown ? <SectionView key={shown.id} s={shown} /> : <MissingView m={gone!} />}</div>

@@ -9,6 +9,7 @@ export function replay(state: OpenState, e: Entry): OpenState {
     case 'open': return e.state
     case 'data': return { ...state, data: { name: e.name, rows: e.rows, columns: e.columns, codes: e.codes } }
     case 'column': return state.data ? { ...state, data: { ...state.data, columns: state.data.columns + 1 } } : state
+    case 'prepare': return state.data ? { ...state, data: { ...state.data, rows: e.rows, columns: e.columns } } : state
     case 'codes': return state.data ? { ...state, data: { ...state.data, codes: e.after } } : state
     case 'model':
       if (e.what === 'select') return { ...state, active: e.name }

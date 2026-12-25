@@ -73,7 +73,7 @@ export function retype(c: Column): Column {
   if (c.kind === 'number') return c
   const filled = c.values.filter((v): v is string => v !== null && !EMPTY.has(v.toLowerCase()))
   if (!filled.length || filled.some((v) => parseNumber(v) === null)) return c
-  return { name: c.name, kind: 'number', values: c.values.map((v) => (v === null ? null : parseNumber(v))) }
+  return { ...c, kind: 'number', values: c.values.map((v) => (v === null ? null : parseNumber(v))) }
 }
 
 /** O que foi digitado em uma célula: número, texto, vazio (ausente) ou `undefined` se não couber na coluna. */

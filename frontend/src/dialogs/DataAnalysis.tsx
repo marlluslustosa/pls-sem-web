@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useT } from '../i18n.ts'
 import type { Column, Dataset } from '../model/types.ts'
-import { useProject } from '../state/project.ts'
+import { useModel, useProject } from '../state/project.ts'
 import { runData } from '../state/dataRuns.ts'
 import { useUi } from '../state/ui.ts'
 import { levelsOf } from '../stats/columns.ts'
@@ -11,7 +11,7 @@ import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
 
 /** Escolha de várias colunas, com busca quando a lista é longa. */
-function Checks({ role, columns, chosen, onChange }: { role: Role; columns: string[]; chosen: string[]; onChange(v: string[]): void }) {
+export function Checks({ role, columns, chosen, onChange }: { role: Role; columns: string[]; chosen: string[]; onChange(v: string[]): void }) {
   const { t } = useT()
   const [find, setFind] = useState('')
   const shown = columns.filter((c) => c.toLowerCase().includes(find.trim().toLowerCase()))
@@ -44,9 +44,10 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const toast = useUi((s) => s.toast)
   const dataset = useProject((s) => s.project!.dataset!)
   const before = useProject((s) => s.project!.dataRuns?.find((r) => r.uid === run))
+  const items = useModel()?.constructs.flatMap((c) => c.items) ?? []
   const d = dataDefinition(id, t)
   const [o, setO] = useState<DataOptions>(() => {
-    const start = before?.options ?? d.defaults
+    const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles }
     // Uma coluna pode ter saído dos dados desde a última vez.
     const there = new Set(dataset.columns.map((c) => c.name))
     return { ...start, roles: Object.fromEntries(d.roles.map((r) => [r.key, (start.roles[r.key] ?? []).filter((n) => there.has(n))])) }
@@ -106,7 +107,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
         {d.roles.filter((r) => !r.more).map(field)}
         {d.choices?.filter((c) => c.when?.(o)).map(choice)}
         {plan ? <p className="notice" aria-live="polite">{plan.text}</p> : null}
-        <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+        {d.fields.length || d.choices?.length || codes.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
           {d.choices?.filter((c) => !c.when).map(choice)}
           {d.roles.filter((r) => r.more).map(field)}
           {codes.length ? (
@@ -121,7 +122,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
               <span className="hint">{f.hint}</span>
             </label>
           ))}
-        </details>
+        </details> : null}
       </div>
     </Modal>
   )

@@ -13,9 +13,11 @@ import { labelPage, translator, useLangStore } from './i18n.ts'
 import { resumeJob, startAnalysis } from './state/analysis.ts'
 import { startPlace } from './state/screen.ts'
 import { restoreLast, startAutosave } from './state/storage.ts'
+import { keepOffline } from './ui/install.ts'
 import { useUi } from './state/ui.ts'
 
 labelPage()
+keepOffline()
 
 async function start() {
   // Um navegador sem armazenamento (modo privado) ainda deve abrir a ferramenta.
