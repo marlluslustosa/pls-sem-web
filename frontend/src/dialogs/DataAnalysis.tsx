@@ -110,7 +110,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
         {d.roles.filter((r) => !r.more).map(field)}
         {d.choices?.filter((c) => c.when?.(o)).map(choice)}
         {plan ? <p className="notice" aria-live="polite">{plan.text}</p> : null}
-        {d.fields.length || d.choices?.length || codes.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+        {d.fields.length || d.choices?.some((c) => !c.when) || codes.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
           {d.choices?.filter((c) => !c.when).map(choice)}
           {d.roles.filter((r) => r.more).map(field)}
           {codes.length ? (

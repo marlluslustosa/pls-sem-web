@@ -242,6 +242,12 @@ ${extra.map((x) => `${x}\n`).join('')}${[...new Set(spec.paths.map(([, y]) => y)
 print(fitMeasures(cb, c("chisq.scaled", "df", "pvalue.scaled", "cfi.robust", "tli.robust", "rmsea.robust", "srmr_bentler_nomean")))
 print(standardizedSolution(cb))
 print(head(modindices(cb, sort. = TRUE), 10))
+# ${t('Para ir além, no R instalado. Estes dois trechos não foram conferidos pela ferramenta', 'To go further, in installed R. These two excerpts were not checked by the tool')}:
+# ${t('SEM bayesiano; requer', 'Bayesian SEM; requires')} install.packages("blavaan") ${t('e um compilador', 'and a compiler')}
+# ${t('modelo', 'model')} <- parTable(cb); ${t('modelo', 'model')}[c("est", "se", "start")] <- NULL
+# summary(blavaan::bsem(${t('modelo', 'model')}, data = ${r.data}))
+# ${t('Árvore de SEM: acha os grupos em que os parâmetros mudam; requer', 'SEM tree: finds the groups in which the parameters change; requires')} install.packages("semtree")
+# plot(semtree::semtree(cb, data = ${t('dados_com_as_colunas_dos_grupos', 'data_with_the_group_columns')}))
 ` : ''}${o.analyses?.invariance ? `# ${t('Invariância: junte a dados a coluna que separa os grupos e troque o nome abaixo', 'Invariance: add to mydata the column that splits the groups and change the name below')}
 # ${t('niveis', 'levels')} <- list(NULL, "loadings", c("loadings", "intercepts"), c("loadings", "intercepts", "residuals"))
 # print(lapply(${t('niveis', 'levels')}, function(e) fitMeasures(cfa(${drawing}, ${r.data}, estimator = "MLR", group = "${t('grupo', 'group')}", group.equal = e), c("cfi.robust", "rmsea.robust"))))` : ''}`)

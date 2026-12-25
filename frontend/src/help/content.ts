@@ -581,6 +581,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'No painel da esquerda, duplique o modelo e mude os caminhos na cópia.', en: 'In the left panel, duplicate the model and change the paths in the copy.' },
       { pt: 'Calcular, Mais análises, “Qual dos meus modelos é o melhor?”. A ferramenta acha sozinha os modelos comparáveis.', en: 'Calculate, More analyses, “Which of my models is the best?”. The tool finds the comparable models by itself.' },
       { pt: 'Prefira o menor BIC e veja, ao lado, a chance de ele ser mesmo o melhor.', en: 'Prefer the lowest BIC and see, beside it, the chance that it is really the best.' },
+      { pt: 'Veja também que seta a mais ou a menos melhoraria o modelo. Só adote o que a teoria apoia.', en: 'See also which arrow, added or removed, would improve the model. Only adopt what theory supports.' },
     ],
     tips: [
       { pt: 'Só se comparam modelos que explicam o mesmo constructo, medido pelos mesmos indicadores.', en: 'Only models that explain the same construct, measured by the same indicators, can be compared.' },

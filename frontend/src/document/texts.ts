@@ -857,12 +857,12 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
     cbsem: () => intro(lang, () => [
       'PLS-SEM e CB-SEM lado a lado',
       R`Este passo calcula o mesmo modelo pelo método baseado em covariância e compara os resultados.`,
-      R`O CB-SEM trata os constructos como fatores comuns e mede se o modelo reproduz as covariâncias dos dados. A estimação foi por máxima verossimilhança, com erros-padrão robustos e qui-quadrado corrigido para dados não normais ${c(['yuan2000'])}, como no pacote lavaan ${c(['rosseel2012'])}. O ajuste foi lido pelas referências usuais ${c(['hu1999'])}. Quando o modelo permite, os caminhos são conferidos por outras duas contas: em duas etapas ${c(['rosseel2024'])} e por instrumentos ${c(['bollen1996'])}. Quando há moderação, ela entra por produtos de itens ${c(['marsh2004'])}.`,
+      R`O CB-SEM trata os constructos como fatores comuns e mede se o modelo reproduz as covariâncias dos dados. A estimação foi por máxima verossimilhança, com erros-padrão robustos e qui-quadrado corrigido para dados não normais ${c(['yuan2000'])}, como no pacote lavaan ${c(['rosseel2012'])}. O ajuste foi lido pelas referências usuais ${c(['hu1999'])}. Quando o modelo permite, os caminhos são conferidos por outras duas contas: em duas etapas ${c(['rosseel2024'])} e por instrumentos ${c(['bollen1996'])}. Com três ou mais setas para o mesmo destino, uma penalidade adaptativa ${c(['zou2006', 'jacobucci2016'])} mostra quais se sustentam. Quando há moderação, ela entra por produtos de itens ${c(['marsh2004'])}.`,
       R`No trabalho, mostra se as conclusões dependem do método escolhido.`,
     ], () => [
       'PLS-SEM and CB-SEM side by side',
       R`This step calculates the same model with the covariance-based method and compares the results.`,
-      R`CB-SEM treats the constructs as common factors and measures whether the model reproduces the covariances of the data. The estimation was by maximum likelihood, with robust standard errors and a chi-square corrected for nonnormal data ${c(['yuan2000'])}, as in the lavaan package ${c(['rosseel2012'])}. The fit was read with the usual references ${c(['hu1999'])}. When the model allows it, the paths are checked with two other calculations: in two steps ${c(['rosseel2024'])} and by instruments ${c(['bollen1996'])}. When there is moderation, it enters through products of items ${c(['marsh2004'])}.`,
+      R`CB-SEM treats the constructs as common factors and measures whether the model reproduces the covariances of the data. The estimation was by maximum likelihood, with robust standard errors and a chi-square corrected for nonnormal data ${c(['yuan2000'])}, as in the lavaan package ${c(['rosseel2012'])}. The fit was read with the usual references ${c(['hu1999'])}. When the model allows it, the paths are checked with two other calculations: in two steps ${c(['rosseel2024'])} and by instruments ${c(['bollen1996'])}. With three or more arrows to the same target, an adaptive penalty ${c(['zou2006', 'jacobucci2016'])} shows which ones hold. When there is moderation, it enters through products of items ${c(['marsh2004'])}.`,
       R`In the paper, it shows whether the conclusions depend on the chosen method.`,
     ]),
     invariance: () => intro(lang, () => [
@@ -923,12 +923,12 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
     models: () => intro(lang, () => [
       'Comparação de modelos',
       R`Este passo confronta modelos rivais que explicam o mesmo resultado.`,
-      R`O R² quase sempre sobe quando se acrescenta um caminho; por isso, não serve para escolher. O BIC desconta a complexidade e recupera melhor o modelo verdadeiro ${c(['sharma2019'])}. Os pesos mostram o quanto a escolha é segura ${c(['danks2020'])}, e o CVPAT testa se um modelo prevê melhor que o outro ${c(['liengaard2021'])}.`,
+      R`O R² quase sempre sobe quando se acrescenta um caminho; por isso, não serve para escolher. O BIC desconta a complexidade e recupera melhor o modelo verdadeiro ${c(['sharma2019'])}. Os pesos mostram o quanto a escolha é segura ${c(['danks2020'])}, e o CVPAT testa se um modelo prevê melhor que o outro ${c(['liengaard2021'])}. A busca por setas a mais ou a menos é exploratória ${c(['maccallum1992'])}, e algumas setas poderiam ser invertidas sem mudar o ajuste ${c(['lee1990'])}.`,
       R`No trabalho, justifica o modelo adotado diante das explicações alternativas.`,
     ], () => [
       'Comparing models',
       R`This step confronts rival models that explain the same outcome.`,
-      R`The R² almost always rises when a path is added; that is why it is not suited for choosing. The BIC discounts complexity and is better at recovering the true model ${c(['sharma2019'])}. The weights show how safe the choice is ${c(['danks2020'])}, and CVPAT tests whether one model predicts better than the other ${c(['liengaard2021'])}.`,
+      R`The R² almost always rises when a path is added; that is why it is not suited for choosing. The BIC discounts complexity and is better at recovering the true model ${c(['sharma2019'])}. The weights show how safe the choice is ${c(['danks2020'])}, and CVPAT tests whether one model predicts better than the other ${c(['liengaard2021'])}. The search for arrows to add or remove is exploratory ${c(['maccallum1992'])}, and some arrows could be reversed without changing the fit ${c(['lee1990'])}.`,
       R`In the paper, it justifies the adopted model against the alternative explanations.`,
     ]),
     nca: () => intro(lang, () => [

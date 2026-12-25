@@ -23,7 +23,8 @@ function ticks([lo, hi]: [number, number]): number[] {
   for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-6 ? 0 : v)
   return out
 }
-const digits = (v: number[]) => (v.length < 2 ? 1 : Math.max(0, Math.min(3, Math.ceil(-Math.log10(v[1] - v[0]) + 0.001))))
+/** Casas que mostram o passo inteiro: 2,5 precisa de uma, 0,25 de duas. */
+const digits = (v: number[]) => (v.length < 2 ? 1 : [0, 1, 2].find((d) => { const s = (v[1] - v[0]) * 10 ** d; return s > 0.5 && Math.abs(s - Math.round(s)) < 1e-6 }) ?? 3)
 
 /** Pontos, linhas e a região destacada, sem depender da interface: as exportações usam o mesmo desenho. */
 export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {

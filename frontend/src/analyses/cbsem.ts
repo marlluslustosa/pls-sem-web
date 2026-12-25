@@ -6,6 +6,7 @@ import { ModelError } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
 import { drawSem, fitSem, moments, scaleOf, type Sem, type SemSpec } from '../core/sem.ts'
 import { drawingWithProducts, instruments, twoSteps, type Instrumental } from '../core/semChecks.ts'
+import { sparse, type Sparse } from '../core/sparse.ts'
 import { chiSquareUpper } from '../core/distributions.ts'
 
 export interface CbsemOptions {
@@ -24,6 +25,8 @@ export interface Cbsem {
   checks: { steps: (number | null)[]; miiv: (number | null)[]; equations: Instrumental[] }
   /** O mesmo desenho no PLS-SEM, na ordem de `full.coefficients`. */
   pls: (number | null)[]
+  /** Setas que ficam sob penalidade; só com três ou mais setas para o mesmo destino. */
+  sparse?: Sparse
   bootstrap?: { samples: number; failed: number; seed: number; bollenStine: number; limits: [number, number][] }
 }
 /** Só fatores comuns: nem formativo com vários itens, nem moderação junto com ordem superior. */
@@ -112,6 +115,7 @@ export const cbsem = {
       const scaling = (a.scaling * a.df - b.scaling * b.df) / df
       if (df > 0 && scaling > 0) { const chi2 = Math.max(0, a.chi2 - b.chi2) / scaling; out.difference = { chi2, df, p: chiSquareUpper(chi2, df) } }
     }
+    if (!spec.products && spec.paths.some(([, b]) => spec.paths.filter(([, y]) => y === b).length > 2)) { const s = sparse(spec, data); if (s) out.sparse = s }
     if (!o.samples) return out
     const kept = full.coefficients.flatMap((c, i) => (c.kind === 'load' || c.kind === 'path' ? [i] : []))
     const width = kept.length + 1

@@ -660,6 +660,31 @@ const list = {
     full: 'SHIPLEY, Bill. Confirmatory path analysis in a generalized multilevel context. **Ecology**, v. 90, n. 2, p. 363-368, 2009. DOI: 10.1890/08-1034.1.',
     link: 'https://doi.org/10.1890/08-1034.1',
   },
+  raftery1995: {
+    names: ['Raftery'], year: 1995,
+    full: 'RAFTERY, Adrian E. Bayesian model selection in social research. **Sociological Methodology**, v. 25, p. 111-163, 1995. DOI: 10.2307/271063.',
+    link: 'https://doi.org/10.2307/271063',
+  },
+  lee1990: {
+    names: ['Lee', 'Hershberger'], year: 1990,
+    full: 'LEE, Soonmook; HERSHBERGER, Scott. A simple rule for generating equivalent models in covariance structure modeling. **Multivariate Behavioral Research**, v. 25, n. 3, p. 313-334, 1990. DOI: 10.1207/s15327906mbr2503_4.',
+    link: 'https://doi.org/10.1207/s15327906mbr2503_4',
+  },
+  maccallum1992: {
+    names: ['MacCallum', 'Roznowski', 'Necowitz'], year: 1992,
+    full: 'MACCALLUM, Robert C.; ROZNOWSKI, Mary; NECOWITZ, Lawrence B. Model modifications in covariance structure analysis: the problem of capitalization on chance. **Psychological Bulletin**, v. 111, n. 3, p. 490-504, 1992. DOI: 10.1037/0033-2909.111.3.490.',
+    link: 'https://doi.org/10.1037/0033-2909.111.3.490',
+  },
+  jacobucci2016: {
+    names: ['Jacobucci', 'Grimm', 'McArdle'], year: 2016,
+    full: 'JACOBUCCI, Ross; GRIMM, Kevin J.; MCARDLE, John J. Regularized structural equation modeling. **Structural Equation Modeling: A Multidisciplinary Journal**, v. 23, n. 4, p. 555-566, 2016. DOI: 10.1080/10705511.2016.1154793.',
+    link: 'https://doi.org/10.1080/10705511.2016.1154793',
+  },
+  zou2006: {
+    names: ['Zou'], year: 2006,
+    full: 'ZOU, Hui. The adaptive lasso and its oracle properties. **Journal of the American Statistical Association**, v. 101, n. 476, p. 1418-1429, 2006. DOI: 10.1198/016214506000000735.',
+    link: 'https://doi.org/10.1198/016214506000000735',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

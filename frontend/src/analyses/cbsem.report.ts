@@ -4,6 +4,7 @@ import type { Coefficient, Sem } from '../core/sem.ts'
 import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Status, Table } from '../report/types.ts'
 import type { Cbsem } from './cbsem.ts'
+import { num } from '../stats/text.ts'
 import { holds, type Invariance, type Level } from './invariance.ts'
 
 const from = (ref: RefKey, text: string): Criterion => ({ text, source: screenCite(ref), ref })
@@ -47,6 +48,12 @@ export function cbsemSection(r: Cbsem, t: T, label: (id: string) => string): Sec
       ...(solved ? [t('MIIV resolve cada constructo de destino sozinho, sem espalhar um erro do desenho pelo resto; ele oscila mais quando os constructos são muito parecidos.', 'MIIV solves each target construct on its own, without spreading a drawing error to the rest; it varies more when the constructs are very similar.')] : []),
     ].join(' '),
   }
+  const gone = r.sparse?.paths.filter((x) => x.kept === 0) ?? []
+  const lean: Table[] = r.sparse ? [{
+    title: t('Que setas se sustentam em um modelo mais enxuto?', 'Which arrows hold in a leaner model?'), corner: t('Caminho', 'Path'), detail: true, columns: [t('Todas as setas', 'All arrows'), t('Modelo enxuto', 'Lean model'), t('Situação', 'Status')],
+    rows: r.sparse.paths.map((x) => ({ head: `${L(x.from)} → ${L(x.to)}`, cells: [{ v: x.full }, { v: x.kept || null }, { v: x.kept ? t('fica', 'stays') : t('sai', 'leaves') }] })),
+    note: t(`Uma penalidade tira as setas mais fracas, e vence o desenho de menor BIC: ${num(r.sparse.bic.best, t, 1)}, contra ${num(r.sparse.bic.full, t, 1)} com todas. É exploratório: seta que sai não prova ausência de efeito, e hipótese do trabalho não se apaga por isso.`, `A penalty removes the weakest arrows, and the drawing with the lowest BIC wins: ${num(r.sparse.bic.best, t, 1)}, against ${num(r.sparse.bic.full, t, 1)} with all. It is exploratory: an arrow that leaves does not prove absence of effect, and a hypothesis of the paper is not erased because of it.`),
+  }] : []
   return {
     id: 'cbsem', group: 'more', title: t('PLS-SEM e CB-SEM lado a lado', 'PLS-SEM and CB-SEM side by side'),
     lead: t('Calcula o mesmo desenho pelo método baseado em covariância, o do AMOS e do lavaan. Ele supõe que cada constructo é um fator comum e mede se o modelo reproduz os seus dados.', 'Calculates the same drawing by the covariance-based method, the one in AMOS and lavaan. It assumes that each construct is a common factor and measures whether the model reproduces your data.'),
@@ -57,6 +64,7 @@ export function cbsemSection(r: Cbsem, t: T, label: (id: string) => string): Sec
       ...(products ? [from('marsh2004', t('A moderação entra como um constructo medido por produtos de itens, em pares: o mais forte com o mais forte.', 'Moderation enters as a construct measured by products of items, in pairs: the strongest with the strongest.'))] : []),
       ...(stepped && paths.length ? [from('rosseel2024', t('Medir primeiro e calcular os caminhos depois protege contra erros do desenho.', 'Measuring first and calculating the paths afterwards protects against drawing errors.'))] : []),
       ...(equations.some((e) => e.sargan) ? [from('bollen1996', t('Valor-p de Sargan abaixo de 0,05: algo no desenho não combina com os dados naquele constructo.', 'Sargan p-value below 0.05: something in the drawing does not match the data at that construct.'))] : []),
+      ...(r.sparse ? [from('jacobucci2016', t('Penalidade (lasso adaptativo): empurra para zero as setas que pouco ajudam. Serve para explorar modelos com muitas setas.', 'Penalty (adaptive lasso): pushes to zero the arrows that help little. It is meant to explore models with many arrows.'))] : []),
       ...(r.bootstrap ? [from('bollen1992', t('Valor-p de Bollen-Stine acima de 0,05: a diferença entre o modelo e os dados cabe no acaso.', 'Bollen-Stine p-value above 0.05: the difference between the model and the data fits chance.'))] : []),
     ],
     tables: [
@@ -72,7 +80,7 @@ export function cbsemSection(r: Cbsem, t: T, label: (id: string) => string): Sec
         ],
         note: t(`${r.full.n} casos completos. Em amostras grandes, o valor-p quase sempre fica baixo; por isso, leia primeiro as quatro medidas de cima.`, `${r.full.n} complete cases. In large samples, the p-value is almost always low; so read the first four measures first.`),
       },
-      ...(paths.length ? [compare, ...(stepped || solved ? [others] : [])] : []),
+      ...(paths.length ? [compare, ...(stepped || solved ? [others] : []), ...lean] : []),
       {
         title: t('Cargas nos dois métodos', 'Loadings in both methods'), corner: t('Indicador', 'Indicator'), detail: true,
         columns: [t('Constructo', 'Construct'), 'PLS-SEM', 'CB-SEM', t('Erro-padrão', 'Standard error'), t('Valor-p', 'P-value'), ...limits],
@@ -108,6 +116,7 @@ export function cbsemSection(r: Cbsem, t: T, label: (id: string) => string): Sec
         : t(`${passed} das quatro medidas principais ${passed === 1 ? 'fica' : 'ficam'} na faixa de bom ajuste. Veja nas cargas e na lista de ligações onde está a diferença.`, `${passed} of the four main measures ${passed === 1 ? 'is' : 'are'} in the good-fit range. See in the loadings and in the list of links where the difference is.`),
       ...(worse ? [t('O modelo completo reproduz os dados pior que a mensuração sozinha: falta algum caminho entre os constructos. Veja na teoria qual ligação ficou de fora.', 'The full model reproduces the data worse than the measurement alone: some path between the constructs is missing. See in the theory which link was left out.')] : []),
       ...(strange.length ? [t(`Pelo teste de Sargan, algo no desenho não combina com os dados em: ${strange.map((e) => L(e.to)).join(', ')}.`, `By the Sargan test, something in the drawing does not match the data at: ${strange.map((e) => L(e.to)).join(', ')}.`)] : []),
+      ...(gone.length ? [t(`Exploração: em um modelo mais enxuto, sairiam ${gone.map((x) => `${L(x.from)} → ${L(x.to)}`).join(', ')}.`, `Exploration: in a leaner model, these would leave: ${gone.map((x) => `${L(x.from)} → ${L(x.to)}`).join(', ')}.`)] : []),
       ...(flips.length ? [t(`Os dois métodos discordam do sinal em: ${flips.map(({ c }) => `${L(c.from)} → ${L(c.to)}`).join(', ')}. Não conclua nada sobre esses caminhos sem olhar a colinearidade.`, `The two methods disagree on the sign of: ${flips.map(({ c }) => `${L(c.from)} → ${L(c.to)}`).join(', ')}. Do not conclude anything about these paths without looking at collinearity.`)] : []),
       ...(r.full.improper.length ? [t(`Solução imprópria: há variância negativa ou correlação acima de 1 em ${r.full.improper.map((x) => x.split('|').map(L).join(' e ')).join('; ')}. Não use estes números antes de rever esses constructos.`, `Improper solution: there is a negative variance or a correlation above 1 in ${r.full.improper.map((x) => x.split('|').map(L).join(' and ')).join('; ')}. Do not use these numbers before reviewing these constructs.`)] : []),
       t('Escolha o método pelo objetivo da pesquisa, antes de ver os resultados: PLS-SEM para prever e explorar; CB-SEM para testar uma teoria de fatores comuns.', 'Choose the method by the purpose of the research, before seeing the results: PLS-SEM to predict and explore; CB-SEM to test a theory of common factors.'),

@@ -5,6 +5,7 @@ import { difScript, difSection } from './dif.report.ts'
 import { itemsScript, itemsSection, typesScript, typesSection } from './latent.report.ts'
 import { causalScript, causalSection, didScript, didSection } from './causal.report.ts'
 import { rocScript, rocSection, survivalScript, survivalSection } from './clinic.report.ts'
+import { num } from './text.ts'
 import { levelsOf, valuesOf } from './columns.ts'
 import { compareScript, compareSections, repeatedScript, repeatedSection } from './compare.report.ts'
 import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
@@ -213,7 +214,8 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         const [ra, rb] = [a, b].map((c) => { const v = levels(d, c).map(Number); return [v[0], v.at(-1)!] })
         const n = whole(d, [z, a, b, ...(o.roles.covariates ?? [])])
         if (n < 50) return { text: t(`Só ${n} pessoas responderam a tudo. São precisas pelo menos 50.`, `Only ${n} people answered everything. At least 50 are needed.`), blocked: true }
-        const text = t(`${a} vai de ${ra[0]} a ${ra[1]}; ${b}, de ${rb[0]} a ${rb[1]}.`, `${a} goes from ${ra[0]} to ${ra[1]}; ${b}, from ${rb[0]} to ${rb[1]}.`)
+        const brief = (v: number) => num(v, t, Number.isInteger(v) ? 0 : 1)
+        const text = t(`${a} vai de ${brief(ra[0])} a ${brief(ra[1])}; ${b}, de ${brief(rb[0])} a ${brief(rb[1])}.`, `${a} goes from ${brief(ra[0])} to ${brief(ra[1])}; ${b}, from ${brief(rb[0])} to ${brief(rb[1])}.`)
         const [wa, wb] = [ra[1] - ra[0], rb[1] - rb[0]]
         if (Math.max(ra[0], rb[0]) > Math.min(ra[1], rb[1]) || Math.max(wa, wb) > 3 * Math.min(wa, wb)) return { text: `${text} ${t('As escalas não se parecem. Ponha as duas na mesma escala antes.', 'The scales are not alike. Put both on the same scale first.')}`, blocked: true }
         return { text: `${text} ${t('Confira se as duas usam a mesma escala.', 'Check that both use the same scale.')}` }

@@ -93,10 +93,10 @@ export const dif = {
   finish(_s, data, o: Asked<DifOptions>): Dif {
     const at = o.variables.findIndex((v) => v.role === 'group')
     const items = o.variables.flatMap((v, i) => (v.role === 'items' ? [i] : []))
-    const levels = o.variables[at]?.levels
-    if (!levels || items.length < 3) throw new ModelError('variables', '')
+    if (at < 0 || items.length < 3) throw new ModelError('variables', '')
     const rows = complete(data)
-    const present = levels.map((_, g) => g).filter((g) => rows.some((r) => data[at][r] === g))
+    // O grupo pode vir como texto, já trocado pela posição, ou como número.
+    const present = [...new Set(rows.map((r) => data[at][r]!))].sort((a, b) => a - b)
     const G = present.length
     const member = rows.map((r) => present.indexOf(data[at][r]!))
     const n = present.map((_, g) => member.filter((m) => m === g).length)
@@ -149,7 +149,7 @@ export const dif = {
       }
     }
     return {
-      group: o.variables[at].name, groups: present.map((g, i) => ({ name: levels[g], n: n[i] })), n: N, excluded: data[0].length - N, removed: [...out].map((j) => names[j]),
+      group: o.variables[at].name, groups: present.map((g, i) => ({ name: o.variables[at].levels?.[g] ?? String(g), n: n[i] })), n: N, excluded: data[0].length - N, removed: [...out].map((j) => names[j]),
       items: results.flatMap((r, j) => (r ? [{ name: names[j], ...r, holm: corrected[j], flagged: corrected[j] < 0.05 && r.effect >= DIF_CUT }] : [])),
       failed: names.filter((_, j) => !results[j]), ...(aligned ? { aligned } : {}),
     }

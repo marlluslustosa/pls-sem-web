@@ -164,7 +164,7 @@ function RivalList({ names }: { names: string[] }) {
   const model = useModel()
   return names.length
     ? <p>{t(`“${model?.name}” será comparado com: ${names.join(', ')}.`, `“${model?.name}” will be compared with: ${names.join(', ')}.`)}</p>
-    : <p className="notice">{t('Este projeto ainda não tem outro modelo que explique o mesmo resultado. No painel da esquerda, duplique este modelo, mude os caminhos na cópia e volte aqui.', 'This project has no other model that explains the same outcome yet. In the left panel, duplicate this model, change the paths in the copy and come back here.')}</p>
+    : <p className="notice">{t('Este projeto ainda não tem outro modelo que explique o mesmo resultado. Inicie assim mesmo: o relatório mostra que setas valeria a pena testar em uma cópia do modelo.', 'This project has no other model that explains the same outcome yet. Start anyway: the report shows which arrows would be worth testing in a copy of the model.')}</p>
 }
 
 /** Janela única para as análises do catálogo: já abre pronta para calcular. */
@@ -188,7 +188,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const model = useModel()
   const rivals = useMemo(() => (id === 'models' && project?.dataset && model ? rivalsOf(model, project.models, project.dataset, project.settings) : []), [id, project, model])
   const paired = id === 'groups' || id === 'invariance'
-  const ready = paired ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id === 'nested' ? !!options.column : id !== 'models' || !!rivals.length
+  const ready = paired ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id === 'nested' ? !!options.column : true
   const chosen = paired || id === 'cbsem' || id === 'models' || id === 'redundancy' || id === 'qca'
   const start = async () => {
     set({ dialog: null })

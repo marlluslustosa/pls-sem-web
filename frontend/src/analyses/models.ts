@@ -3,6 +3,7 @@ import { studentTwoTailed } from '../core/distributions.ts'
 import { estimate } from '../core/estimate.ts'
 import { ModelError } from '../core/model.ts'
 import { predict } from '../core/predict.ts'
+import { search, type Search } from './search.ts'
 
 /** Outro modelo do projeto, com pelo menos um resultado em comum com o atual. */
 export interface Rival {
@@ -27,6 +28,8 @@ export interface Models {
   seed: number
   n: number
   rivals: { id: string; name: string; design: string }[]
+  /** Mudanças de uma seta e setas invertíveis no modelo atual. */
+  search?: Search
   /** BIC e AIC com PLS consistente; a predição é sempre do PLS comum. */
   consistent?: boolean
   outcomes: {
@@ -62,12 +65,13 @@ const outcomesOf = (o: ModelsOptions, spec: EngineSpec) => spec.constructs.map((
 const nameIn = (o: ModelsOptions, m: number, id: string): string | undefined => (m ? o.rivals![m - 1].shared[id] : id)
 
 export const models = {
-  total: (o: ModelsOptions) => o.samples,
+  total: (o: ModelsOptions) => (o.rivals?.length ? o.samples : 1),
   /** Uma linha por repetição da validação cruzada: a perda de cada caso, resultado e modelo. */
   chunk(spec: EngineSpec, data: EngineData, o: ModelsOptions, from: number, to: number): Float64Array {
     const all = aligned(spec, data, o)
     const ids = outcomesOf(o, spec)
     const n = all[0].data[0].length
+    if (!ids.length) return new Float64Array(to - from + 1)
     const width = n * ids.length * all.length
     const out = new Float64Array((to - from + 1) * width).fill(NaN)
     all.forEach((m, k) => {
@@ -88,7 +92,7 @@ export const models = {
     const n = all[0].data[0].length
     if (n < 2 * FOLDS) throw new ModelError('tooFewRows', 'poucas linhas em comum')
     const width = n * ids.length * all.length
-    const reps = rows.length / width
+    const reps = ids.length ? rows.length / width : 0
     const loss = (k: number, q: number) => Float64Array.from({ length: n }, (_, r) => {
       let s = 0
       for (let i = 0; i < reps; i++) s += rows[i * width + (k * ids.length + q) * n + r] / reps
@@ -98,6 +102,7 @@ export const models = {
     return {
       samples: reps, seed: o.seed, n,
       ...(spec.consistent ? { consistent: true } : {}),
+      search: search(all[0].spec, all[0].data),
       rivals: o.rivals!.map(({ id, name, design }) => ({ id, name, design })),
       outcomes: ids.map((construct, q) => {
         const base = loss(0, q)

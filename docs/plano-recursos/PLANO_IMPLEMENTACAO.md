@@ -219,7 +219,7 @@ Corrigido também um erro que vinha da versão 1.0: ao importar dados com o camp
 
 ### Fase 7 (versão 3.0)
 
-**Situação em 25/12/2026: em andamento. Implementados: R085, R086, R087, R088, R089, R090, R091, R092 e R093.**
+**Situação em 25/12/2026: em andamento. Implementados: R085, R086, R087, R088, R089, R090, R091, R092, R093 e R094. R095 e R096 em parte.**
 
 - **Quais perguntas puxam as outras?** Rede de correlações parciais (EBICglasso) ou, quando todas as respostas têm dois valores, modelo de Ising. O relatório traz o desenho, a força e a influência esperada, a estabilidade (CS), as comunidades comparadas com os constructos do modelo, a previsibilidade e a precisão de cada ligação.
 - **A rede é diferente entre dois grupos?** As duas redes no mesmo desenho e o teste por permutação.
@@ -238,6 +238,9 @@ Corrigido também um erro que vinha da versão 1.0: ao importar dados com o camp
 - **Importa se duas medidas combinam?** Superfície de resposta por regressão polinomial, no lugar de subtrair uma medida da outra. Conferida com lm e com o pacote RSA. O gráfico mostra duas linhas (iguais e afastadas), e não a superfície em 3D.
 - **Em uma dupla, uma pessoa influencia a outra?** Modelo ator-parceiro, com papéis diferentes ou trocáveis, conferido com o lavaan.
 - **Hipótese ordenada:** opção em Comparar médias, com o teste F-barra conferido com o restriktor.
+- **Que mudança melhoraria o modelo:** dentro de Comparar modelos, a busca testa uma seta a mais ou a menos por vez, pelo BIC, e lista as setas que poderiam ser invertidas sem mudar o ajuste. Funciona mesmo sem modelo rival, sempre com o aviso de que é exploratória.
+- **Modelo mais enxuto (R095, em parte):** o CB-SEM mostra que setas se sustentam sob lasso adaptativo. Conferido por minimização direta da mesma função sobre a verossimilhança do lavaan; o pacote regsem não convergiu neste exemplo. A síntese de modelos de vários estudos ficou de fora: o metaSEM não pôde ser usado como referência.
+- **SEM bayesiano e árvores de SEM (R096, em parte):** só como trechos do script para o R instalado, comentados e com o aviso de que não foram conferidos. Modelos de gêmeos ficaram de fora.
 - **SEM por partes:** a análise de pessoas dentro de grupos agora testa se falta alguma seta (separação dirigida), sem botão novo.
 - **Participar fez diferença, comparando pessoas parecidas?** Pareamento 1 para 1 pelo escore de propensão, equilíbrio antes e depois, e sensibilidade a algo não medido. Conferido com MatchIt, sandwich e sensemakr a 1e-6, inclusive par a par. Quando há empates na chance de participar, os pares podem diferir dos do MatchIt, porque a escolha entre iguais é arbitrária.
 - **Quem participou mudou mais que os outros?** Diferenças em diferenças com vários momentos e teste de tendência anterior, conferido com fixest e sandwich a 1e-6. Adoção em datas diferentes ficou de fora: o pacote `did` não está disponível para conferência.
