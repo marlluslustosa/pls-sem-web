@@ -33,13 +33,11 @@ it('uma seta a menos dá o BIC do seminr e a busca não cria volta', () => {
   const text = JSON.stringify(modelsSection(alone, translator('pt'), (id) => id))
   expect(text).toContain('Alguma seta a mais'); expect(text).not.toMatch(/NaN|undefined|Infinity/)
 })
-it('setas invertíveis', () => {
-  // Cadeia: a primeira seta pode virar; a segunda, não, porque criaria outro desenho.
-  expect(reversible(['a', 'b', 'c'], [['a', 'b'], ['b', 'c']])).toEqual([['a', 'b']])
-  expect(reversible(['a', 'b', 'c'], [['a', 'b'], ['a', 'c'], ['b', 'c']])).toEqual([['a', 'b'], ['b', 'c']])
-  // Duas origens: só vira se o destino recebe todas elas.
-  expect(reversible(['a', 'b', 'c'], [['a', 'c'], ['b', 'c']])).toEqual([['a', 'c'], ['b', 'c']])
-  expect(reversible(['a', 'b', 'c', 'd'], [['a', 'c'], ['b', 'c'], ['a', 'd']])).toEqual([['a', 'c'], ['b', 'c']])
+it('setas invertíveis: as que o lavaan ajusta igual', () => {
+  for (const { setas, vira } of read('_setas').invertiveis as { setas: [string, string][]; vira: boolean[] }[]) {
+    const ids = [...new Set(setas.flat())].sort()
+    expect(reversible(ids, setas), JSON.stringify(setas)).toEqual(setas.filter((_, i) => vira[i]))
+  }
 })
 it('lasso adaptativo igual à minimização direta sobre o lavaan', () => {
   const [g, w] = [read('_cbsem'), read('_enxuto')]

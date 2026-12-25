@@ -12,14 +12,15 @@ type Path = [string, string]
 
 /**
  * Setas invertíveis (Lee e Hershberger, 1990): em X → Y, os outros antecedentes de Y são os mesmos de X.
- * As origens se correlacionam entre si, e por isso cada uma conta as demais como antecedentes.
+ * Uma origem que divide o lugar com outras não serve: ao virar destino, perderia a correlação livre com elas.
  */
 export function reversible(ids: string[], paths: Path[]): Path[] {
-  const origins = ids.filter((id) => !paths.some(([, b]) => b === id))
-  const parents = (id: string) => (origins.includes(id) ? origins.filter((x) => x !== id) : paths.filter(([, b]) => b === id).map(([a]) => a))
+  const parents = (id: string) => paths.filter(([, b]) => b === id).map(([a]) => a)
+  const origins = ids.filter((id) => !parents(id).length)
   return paths.filter(([a, b]) => {
-    const [own, other] = [new Set(parents(a)), parents(b).filter((x) => x !== a)]
-    return own.size === other.length && other.every((x) => own.has(x))
+    if (origins.includes(a) && origins.length > 1) return false
+    const [own, other] = [parents(a), parents(b).filter((x) => x !== a)]
+    return own.length === other.length && other.every((x) => own.includes(x))
   })
 }
 const reaches = (paths: Path[], from: string, to: string, seen = new Set<string>()): boolean =>

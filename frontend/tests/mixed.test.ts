@@ -44,3 +44,14 @@ it('regressão multinível e PLS em dois passos iguais ao R', () => {
   const e = [[g.pls.s, 1], [g.pls.l, 1], [g.pls.l, 2]] as const
   q.paths.forEach((p, i) => { const [m, k] = e[i]; near(p.b, m.b[k], 1e-4, `caminho ${i}`); near(p.se, m.ep[k], 1e-4, `ep ${i}`); near(p.p, m.p[k], 5e-3, `p ${i}`) })
 })
+
+it('setas ausentes iguais ao lmerTest e ao piecewiseSEM', () => {
+  const s = JSON.parse(readFileSync(new URL('./golden/_setas.json', import.meta.url), 'utf8'))
+  const x = (a: number, n: number) => Array.from({ length: n }, (_, i) => `x${a + i}`)
+  const c = (id: string, items: string[]) => ({ id, mode: 'A', items })
+  const spec = { indicators: x(1, 14), interactions: [], scheme: 'path', missing: 'casewise', maxIterations: 300, stopCriterion: 7, constructs: [c('c1', x(1, 5)), c('c2', x(6, 3)), c('c3', x(9, 3)), c('c4', x(12, 3))], paths: [['c1', 'c2'], ['c2', 'c3'], ['c3', 'c4']] }
+  const m = nested.finish(spec as never, Object.values(s.dados) as number[][], { column: 'escola', member: s.escola }).missing!
+  expect(m.claims.map((k) => `${k.from}${k.to}`)).toEqual(['c1c3', 'c1c4', 'c2c4'])
+  m.claims.forEach((k, i) => { near(k.b, s.b[i], 1e-3, `b${i}`); expect(Math.abs(Math.log(k.p / s.p[i])), `p${i}`).toBeLessThan(5e-3) })
+  near(m.stat!, s.C, 1e-4, 'C'); expect(m.df).toBe(6)
+})

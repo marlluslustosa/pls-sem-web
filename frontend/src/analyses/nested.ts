@@ -29,7 +29,7 @@ export interface Nested {
   constructs: { id: string; icc: number; design: number; p: number }[]
   paths: NestedPath[]
   /** Caminhos ausentes no desenho: o que sobra de ligação em cada um e o teste do conjunto. */
-  missing?: { claims: { from: string; to: string; b: number; p: number }[]; stat: number; df: number; p: number }
+  missing?: { claims: { from: string; to: string; b: number; p: number }[]; /** Pares que não puderam ser testados; com eles, não há teste do conjunto. */ skipped: number; stat: number | null; df: number; p: number | null }
 }
 
 /** Pares sem seta, do anterior para o posterior, com os antecedentes dos dois (Shipley, 2009). Vazio se houver volta. */
@@ -75,14 +75,16 @@ export const nested = {
       })
     })
     const [first] = clusters.values()
-    const missing = absent(spec.constructs.map((c) => c.id), spec.paths).map(({ from, to, given }) => {
+    const claims = absent(spec.constructs.map((c) => c.id), spec.paths).map(({ from, to, given }) => {
       const X = [one, ...given.map((id) => score.get(id)!), score.get(from)!]
       const m = mixed(X, score.get(to)!, [one], at, count)
       return m && { from, to, b: m.b[X.length - 1], p: m.p[X.length - 1] }
-    }).filter((c) => c !== null)
+    })
+    const missing = claims.filter((c) => c !== null)
+    const skipped = claims.length - missing.length
     const stat = missing.reduce((s, c) => s - 2 * Math.log(Math.max(c.p, 1e-300)), 0)
     return {
-      column: o.column, consistent: !!spec.consistent, n, excluded: member.length - n, groups: count, sizes: first.sizes, paths, ...(missing.length ? { missing: { claims: missing, stat, df: 2 * missing.length, p: chiSquareUpper(stat, 2 * missing.length) } } : {}),
+      column: o.column, consistent: !!spec.consistent, n, excluded: member.length - n, groups: count, sizes: first.sizes, paths, ...(missing.length ? { missing: { claims: missing, skipped, df: 2 * missing.length, ...(skipped ? { stat: null, p: null } : { stat, p: chiSquareUpper(stat, 2 * missing.length) }) } } : {}),
       constructs: spec.constructs.filter((c) => clusters.has(c.id)).map((c) => { const k = clusters.get(c.id)!; return { id: c.id, icc: k.icc, design: k.design, p: k.p } }),
     }
   },

@@ -30,9 +30,9 @@ export function nestedSection(r: Nested, t: T, L: (id: string) => string): Secti
         rows: r.paths.map((p) => ({ head: name(p), cells: [{ v: Number.isFinite(p.sd) ? p.sd : null }, { v: Number.isFinite(p.varies) ? p.varies : null, p: true, strong: p.varies < 0.05 }] })),
       },
       ...(r.missing ? [{
-        title: t('Falta alguma seta no modelo?', 'Is any arrow missing from the model?'), corner: t('Seta que não foi desenhada', 'Arrow that was not drawn'), detail: r.missing.p >= 0.05, columns: [t('Ligação que sobra', 'Link left over'), pvalue(t)],
-        rows: [...r.missing.claims.map((c) => ({ head: `${L(c.from)} → ${L(c.to)}`, cells: [{ v: c.b, strong: c.p < 0.05 }, { v: c.p, p: true }] })), { head: t(`Todas juntas (C de Fisher = ${num(r.missing.stat, t)}; ${r.missing.df} graus de liberdade)`, `All together (Fisher's C = ${num(r.missing.stat, t)}; ${r.missing.df} degrees of freedom)`), cells: [{ v: null }, { v: r.missing.p, p: true }] }],
-        note: t('O que ainda liga dois constructos depois de descontar os antecedentes de cada um. O esperado, em um modelo completo, é não sobrar nada: valor-p de 0,05 ou mais.', 'What still links two constructs after discounting the antecedents of each. In a complete model, nothing is expected to be left: p-value of 0.05 or more.'),
+        title: t('Falta alguma seta no modelo?', 'Is any arrow missing from the model?'), corner: t('Seta que não foi desenhada', 'Arrow that was not drawn'), detail: r.missing.p !== null && r.missing.p >= 0.05, columns: [t('Ligação que sobra', 'Link left over'), pvalue(t)],
+        rows: [...r.missing.claims.map((c) => ({ head: `${L(c.from)} → ${L(c.to)}`, cells: [{ v: c.b, strong: c.p < 0.05 }, { v: c.p, p: true }] })), ...(r.missing.stat === null ? [] : [{ head: t(`Todas juntas (C de Fisher = ${num(r.missing.stat, t)}; ${r.missing.df} graus de liberdade)`, `All together (Fisher's C = ${num(r.missing.stat, t)}; ${r.missing.df} degrees of freedom)`), cells: [{ v: null }, { v: r.missing.p, p: true }] }])],
+        note: t('O que ainda liga dois constructos depois de descontar os antecedentes de cada um. O esperado, em um modelo completo, é não sobrar nada: valor-p de 0,05 ou mais.', 'What still links two constructs after discounting the antecedents of each. In a complete model, nothing is expected to be left: p-value of 0.05 or more.') + (r.missing.skipped ? t(` ${r.missing.skipped} sem solução; por isso, não há teste do conjunto.`, ` ${r.missing.skipped} with no solution; so there is no joint test.`) : ''),
       }] : []),
     ],
     advice: [
@@ -40,7 +40,7 @@ export function nestedSection(r: Nested, t: T, L: (id: string) => string): Secti
       turned.length ? t(`A conclusão muda em: ${turned.map((p) => `${name(p)} (${p.p < 0.05 ? 'passa a ser significativo' : 'deixa de ser significativo'})`).join('; ')}.`, `The conclusion changes for: ${turned.map((p) => `${name(p)} (${p.p < 0.05 ? 'becomes significant' : 'is no longer significant'})`).join('; ')}.`) : t('Nenhuma conclusão sobre os caminhos muda.', 'No conclusion about the paths changes.'),
       varies.length ? t(`A força muda de um grupo para outro em: ${varies.map(name).join('; ')}. Procure o que os grupos têm de diferente.`, `The strength changes from one group to another for: ${varies.map(name).join('; ')}. Look for what is different about the groups.`) : '',
       varies.some((p) => p.fragile) ? t('O ajuste dessa variação chegou ao limite do que os dados sustentam. Trate-a como hipótese.', 'The fit of that variation reached the limit of what the data can support. Treat it as a hypothesis.') : '',
-      r.missing && r.missing.p < 0.05 ? t('O modelo deixa ligações sem explicar. Veja que seta falta e só a acrescente se a teoria apoiar.', 'The model leaves links unexplained. See which arrow is missing and only add it if theory supports it.') : '',
+      r.missing && r.missing.p !== null && r.missing.p < 0.05 ? t('O modelo deixa ligações sem explicar. Veja que seta falta e só a acrescente se a teoria apoiar.', 'The model leaves links unexplained. See which arrow is missing and only add it if theory supports it.') : '',
       r.groups < 20 ? t(`São só ${r.groups} grupos: trate a variação entre eles como indicação.`, `There are only ${r.groups} groups: treat the variation between them as an indication.`) : '',
     ].filter(Boolean),
   }

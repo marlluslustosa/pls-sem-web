@@ -22,7 +22,7 @@ export function modelsSection(r: Models, t: T, L: (id: string) => string): Secti
     ...(s.reversible.length ? [{
       title: t('Que setas os dados não conseguem orientar?', 'Which arrows can the data not orient?'), corner: t('Seta', 'Arrow'), detail: rivals, columns: [t('Também caberia', 'Would also fit')],
       rows: s.reversible.map(([a, b]) => ({ head: `${L(a)} → ${L(b)}`, cells: [{ v: `${L(b)} → ${L(a)}` }] })),
-      note: t('Inverter uma destas setas deixa o modelo equivalente: ele prevê as mesmas correlações entre os constructos. O sentido vem da teoria ou da ordem no tempo, não do ajuste.', 'Reversing one of these arrows leaves the model equivalent: it predicts the same correlations between the constructs. The direction comes from theory or from the order in time, not from the fit.'),
+      note: t('Com os constructos medidos do mesmo jeito, inverter uma destas setas deixa o modelo equivalente: ele se ajusta igual às correlações entre os constructos. O sentido vem da teoria ou da ordem no tempo, não do ajuste.', 'With the constructs measured the same way, reversing one of these arrows leaves the model equivalent: it fits the correlations between the constructs equally well. The direction comes from theory or from the order in time, not from the fit.'),
     }] : []),
   ] : []
   const best = r.outcomes.map((o) => o.models.reduce((a, b) => ((b.bic ?? Infinity) < (a.bic ?? Infinity) ? b : a)))

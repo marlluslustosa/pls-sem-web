@@ -456,6 +456,34 @@ test('mais análises: comparar modelos, tamanho da amostra e relações em curva
   await expect(app.getByRole('row', { name: /LIKE → CUSL .*o efeito perde força/ })).toBeVisible({ timeout: 60_000 })
 })
 
+test('comparar modelos sem outro modelo: mostra que setas testar, exporta e reabre', async ({ app }) => {
+  await example(app, 'modelo simples')
+  for (const name of ['Estendido', 'Ordem superior']) {
+    await app.getByRole('button', { name, exact: true }).click()
+    await app.getByRole('button', { name: 'Excluir modelo' }).click()
+  }
+  await app.getByRole('button', { name: 'Simples', exact: true }).click()
+  await app.getByRole('button', { name: 'Escolher cálculo' }).click()
+  await app.getByRole('menuitem', { name: /Mais análises/ }).click()
+  await app.getByRole('button', { name: 'Qual dos meus modelos é o melhor?' }).click()
+  await expect(app.getByRole('dialog')).toContainText('ainda não tem outro modelo')
+  await app.getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.getByRole('row', { name: /Retirar COMP → CUSL 5,8/ })).toBeVisible({ timeout: 60_000 })
+  await expect(app.getByRole('row', { name: 'CUSA → CUSL CUSL → CUSA' })).toBeVisible()
+  await expect(app.getByRole('row', { name: /COMP → CUSA CUSA → COMP/ })).toHaveCount(0)
+  for (const item of ['Excel', 'Word']) {
+    const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('button', { name: item, exact: true }).click()])
+    expect((await readFile(await d.path())).length).toBeGreaterThan(5000)
+  }
+  await app.getByRole('button', { name: 'Texto dos resultados' }).click()
+  await expect(app.getByRole('heading', { name: 'Texto dos resultados' })).toBeVisible()
+  await app.waitForTimeout(1500)
+  await app.reload()
+  await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Relatório' }).click()
+  await app.getByRole('button', { name: 'Comparar modelos' }).click()
+  await expect(app.getByRole('row', { name: /Retirar COMP → CUSL 5,8/ })).toBeVisible()
+})
+
 test('mais análises da 1.3: receitas, tipo de estimação e segmentos guardados como coluna', async ({ app }) => {
   await example(app, 'modelo simples')
   const calculate = async (item: string | RegExp) => {
