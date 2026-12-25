@@ -80,16 +80,16 @@ function NextStep({ analysis, question }: NonNullable<Section['next']>) {
 }
 
 /** Leva os segmentos para os dados, de onde servem a qualquer outra análise. */
-function SaveSegments({ from }: { from: 'fimix' | 'pos' | 'tree' }) {
+function SaveSegments({ from, run }: { from: NonNullable<Section['segment']>; run?: string }) {
   const { t } = useT()
   const toast = useUi((s) => s.toast)
   const save = () => {
-    const name = saveSegments(from)
+    const name = saveSegments(from, run)
     if (name) toast(t(`Coluna “${name}” criada. Ela já aparece em Dados e em Comparar grupos.`, `Column “${name}” created. It now appears in Data and in Compare groups.`), 'ok')
   }
   return (
     <p className="next-step">
-      <span>{t('Quer saber em que segmento está cada caso?', 'Want to know which segment each case is in?')}</span>
+      <span>{from === 'types' ? t('Quer saber de que tipo é cada pessoa?', 'Want to know which type each person is?') : t('Quer saber em que segmento está cada caso?', 'Want to know which segment each case is in?')}</span>
       <button className="button" onClick={save}><TableProperties />{t('Guardar como coluna dos dados', 'Save as a data column')}</button>
     </p>
   )
@@ -166,7 +166,7 @@ function SectionView({ s }: { s: Section }) {
       {s.bars?.map((p) => <BarChart key={p.title} plot={p} />)}
       {s.scatters?.map((p) => <ScatterChart key={p.title} plot={p} />)}
       {s.distributions?.length ? <DistributionChart list={s.distributions} /> : null}
-      {s.segment ? <SaveSegments from={s.segment} /> : null}
+      {s.segment ? <SaveSegments from={s.segment} run={s.run} /> : null}
       {s.next ? <NextStep {...s.next} /> : null}
       {s.run ? <RunTools run={s.run} /> : null}
       {main.length ? <section className="criteria"><h2>{t('Critério', 'Criterion')}</h2>{criteria(main)}</section> : null}

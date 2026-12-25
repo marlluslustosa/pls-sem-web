@@ -219,7 +219,7 @@ Corrigido também um erro que vinha da versão 1.0: ao importar dados com o camp
 
 ### Fase 7 (versão 3.0)
 
-**Situação em 25/12/2026: em andamento. Implementados: R085, R086, R087, R089, R090 e R091.**
+**Situação em 25/12/2026: em andamento. Implementados: R085, R086, R087, R088, R089, R090 e R091.**
 
 - **Quais perguntas puxam as outras?** Rede de correlações parciais (EBICglasso) ou, quando todas as respostas têm dois valores, modelo de Ising. O relatório traz o desenho, a força e a influência esperada, a estabilidade (CS), as comunidades comparadas com os constructos do modelo, a previsibilidade e a precisão de cada ligação.
 - **A rede é diferente entre dois grupos?** As duas redes no mesmo desenho e o teste por permutação.
@@ -232,7 +232,9 @@ Corrigido também um erro que vinha da versão 1.0: ao importar dados com o camp
 - **O que vem antes?** Painel cruzado. Com três momentos ou mais, separa o nível estável de cada pessoa (intercepto aleatório) e mostra o painel clássico ao lado.
 - **As perguntas querem dizer o mesmo em todos os momentos?** Invariância no tempo em quatro passos, para até quatro momentos, e a mudança da média do conceito.
 - As três análises foram conferidas com o lavaan (estimador MLR): coeficientes e erros-padrão a 1e-5. Só entram pessoas com todos os momentos; não há máxima verossimilhança com dados ausentes.
-- **Participar fez diferença, comparando pessoas parecidas?** Pareamento 1 para 1 pelo escore de propensão, equilíbrio antes e depois, e sensibilidade a algo não medido. Conferido com MatchIt, sandwich e sensemakr a 1e-6, inclusive par a par.
+- **Existem tipos diferentes de pessoas?** Uma entrada só: com números, perfis latentes; com categorias, classes latentes. Escolhe de um a seis tipos pelo BIC, com várias partidas, e o tipo de cada pessoa vira coluna com um clique. Conferido com mclust e poLCA.
+- **Cada pergunta separa bem as pessoas?** Teoria de resposta ao item: modelo logístico (duas respostas) e de resposta graduada (várias), com um teste que decide se a discriminação é uma só. Conferido com o ltm. Ficaram de fora o parâmetro de acerto ao acaso (3PL), o crédito parcial e a TRI com mais de um traço.
+- **Participar fez diferença, comparando pessoas parecidas?** Pareamento 1 para 1 pelo escore de propensão, equilíbrio antes e depois, e sensibilidade a algo não medido. Conferido com MatchIt, sandwich e sensemakr a 1e-6, inclusive par a par. Quando há empates na chance de participar, os pares podem diferir dos do MatchIt, porque a escolha entre iguais é arbitrária.
 - **Quem participou mudou mais que os outros?** Diferenças em diferenças com vários momentos e teste de tendência anterior, conferido com fixest e sandwich a 1e-6. Adoção em datas diferentes ficou de fora: o pacote `did` não está disponível para conferência.
 - A janela **Outras análises** agora mostra primeiro os temas, com busca, em vez de todos os cartões de uma vez.
 - Das redes, ficaram de fora: redes mistas, com categorias e números juntos (`mgm`), e a rede dos escores dos constructos.

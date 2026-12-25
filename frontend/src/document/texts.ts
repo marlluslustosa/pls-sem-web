@@ -271,6 +271,28 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`The effect is the difference between the changes of the two groups, with a robust standard error. It assumes that, without the participation, the groups would move in parallel ${c(['angrist2009'])}. When the participation is decided by class or city, the standard error by person underestimates the uncertainty ${c(['bertrand2004'])}.`,
       R`In the paper, it separates the effect of the participation from what changed for everyone over the period.`,
     ]),
+    types: () => intro(lang, () => [
+      'Tipos de pessoas',
+      R`Este passo procura grupos que não estão marcados nos dados.`,
+      R`Com números, usa perfis latentes ${c(['scrucca2016'])}; com categorias, classes latentes ${c(['linzer2011'])}. O número de tipos é o de menor BIC, critério que se saiu melhor entre os de informação em simulações ${c(['nylund2007'])}. Cada solução é a melhor entre várias partidas ao acaso.`,
+      R`No trabalho, permite descrever os tipos e compará-los em perguntas que não ajudaram a formá-los.`,
+    ], () => [
+      'Types of people',
+      R`This step looks for groups that are not marked in the data.`,
+      R`With numbers, it uses latent profiles ${c(['scrucca2016'])}; with categories, latent classes ${c(['linzer2011'])}. The number of types is that with the lowest BIC, which did best among the information criteria in simulations ${c(['nylund2007'])}. Each solution is the best among several random starts.`,
+      R`In the paper, it allows describing the types and comparing them on questions that did not help to form them.`,
+    ]),
+    items: () => intro(lang, () => [
+      'Teoria de resposta ao item',
+      R`Este passo avalia cada pergunta em separado, e não só o conjunto.`,
+      R`Com duas respostas, usa o modelo logístico ${c(['rizopoulos2006'])}; com mais, o de resposta graduada ${c(['samejima1969'])}. A discriminação recebe os rótulos de Baker ${c(['baker2001'])}. Um teste decide se cada pergunta precisa da própria discriminação.`,
+      R`No trabalho, justifica manter, reescrever ou retirar perguntas e mostra para quem o instrumento é preciso.`,
+    ], () => [
+      'Item response theory',
+      R`This step assesses each question separately, not only the set.`,
+      R`With two answers, it uses the logistic model ${c(['rizopoulos2006'])}; with more, the graded response model ${c(['samejima1969'])}. Discrimination receives the labels of Baker ${c(['baker2001'])}. A test decides whether each question needs its own discrimination.`,
+      R`In the paper, it justifies keeping, rewording or removing questions and shows for whom the instrument is precise.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,

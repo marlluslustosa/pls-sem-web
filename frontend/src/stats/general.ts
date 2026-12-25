@@ -1,5 +1,6 @@
 import type { T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
+import { itemsScript, itemsSection, typesScript, typesSection } from './latent.report.ts'
 import { causalScript, causalSection, didScript, didSection } from './causal.report.ts'
 import { rocScript, rocSection, survivalScript, survivalSection } from './clinic.report.ts'
 import { levelsOf, valuesOf } from './columns.ts'
@@ -118,6 +119,52 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       plan: (o) => ((o.roles.measures ?? []).length > 1 ? { text: `${o.roles.measures.join(' → ')}.` } : null),
       title: (o) => t(`Antes e depois: ${(o.roles.measures ?? []).join(', ')}`, `Before and after: ${(o.roles.measures ?? []).join(', ')}`),
       sections: (r) => [repeatedSection(r, t)], script: (r, _o, all) => repeatedScript(r, t, all),
+    },
+    types: {
+      theme: 'groups', name: t('Tipos de pessoas (classes e perfis latentes)', 'Types of people (latent classes and profiles)'),
+      question: t('Existem tipos diferentes de pessoas?', 'Are there different types of people?'),
+      lead: t('Procura grupos que ninguém marcou no questionário: pessoas que respondem de um jeito parecido entre si e diferente das outras.', 'Looks for groups that nobody marked in the questionnaire: people who answer in a way similar to each other and different from the others.'),
+      roles: [{ key: 'items', label: t('Perguntas que podem separar os tipos', 'Questions that may separate the types'), hint: t('Todas em números, ou todas em categorias.', 'All in numbers, or all in categories.'), kind: 'any', min: 2, max: 30 }],
+      defaults: { roles: {}, classes: 'auto', spread: 'same', samples: 50, seed: 123 }, categories: ['items'],
+      fields: [{ key: 'samples', label: t('Partidas para cada número de tipos', 'Starts for each number of types'), min: 10, max: 1000, step: 10, hint: t('Cada partida começa de pessoas diferentes; fica a melhor.', 'Each start begins from different people; the best one is kept.') }, seed],
+      choices: [
+        { key: 'classes', label: t('Quantos tipos', 'How many types'), options: [{ value: 'auto', label: t('Deixar os dados dizerem (menor BIC)', 'Let the data say (lowest BIC)') }, ...['2', '3', '4', '5', '6'].map((value) => ({ value, label: value }))] },
+        { key: 'spread', label: t('Variação dentro de cada tipo (só em números)', 'Variation within each type (numbers only)'), options: [{ value: 'same', label: t('A mesma em todos: mais estável', 'The same in all: more stable') }, { value: 'own', label: t('Uma para cada tipo: precisa de mais gente', 'One per type: needs more people') }] },
+      ],
+      plan(o, d) {
+        const names = o.roles.items ?? []
+        if (names.length < 2) return null
+        const word = names.filter((n) => isText(d, n) || o.categorical?.includes(n))
+        if (word.length && word.length < names.length) return { text: t(`Há números e categorias misturados. Categorias: ${word.join(', ')}. Deixe só um tipo, ou marque os números como categorias.`, `Numbers and categories are mixed. Categories: ${word.join(', ')}. Keep only one kind, or mark the numbers as categories.`), blocked: true }
+        const many = word.filter((n) => levels(d, n).length > 12)
+        if (many.length) return { text: t(`${many.join(', ')} tem categorias demais. São aceitas até 12.`, `${many.join(', ')} has too many categories. Up to 12 are accepted.`), blocked: true }
+        if (word.length && names.length < 3) return { text: t('Com categorias, escolha pelo menos três perguntas.', 'With categories, choose at least three questions.'), blocked: true }
+        const n = whole(d, names)
+        if (n < 30) return { text: t(`Só ${n} pessoas responderam a tudo. São precisas pelo menos 30.`, `Only ${n} people answered everything. At least 30 are needed.`), blocked: true }
+        return { text: word.length ? t(`Categorias: serão usadas classes latentes, com ${n} pessoas.`, `Categories: latent classes will be used, with ${n} people.`) : t(`Números: serão usados perfis latentes, com ${n} pessoas.`, `Numbers: latent profiles will be used, with ${n} people.`) }
+      },
+      title: (o) => t(`Tipos de pessoas: ${count(o.roles.items, columns, columns)}`, `Types of people: ${count(o.roles.items, columns, columns)}`),
+      sections: (r) => [typesSection(r, t)], script: (r, _o, all) => typesScript(r, t, all),
+    },
+    items: {
+      theme: 'measure', name: t('Teoria de resposta ao item (TRI)', 'Item response theory (IRT)'),
+      question: t('Cada pergunta separa bem as pessoas?', 'Does each question separate people well?'),
+      lead: t('Mostra quais perguntas distinguem melhor quem tem muito de quem tem pouco, e para quem o conjunto mede melhor.', 'Shows which questions best tell apart those who have a lot from those who have little, and for whom the set measures best.'),
+      roles: [{ key: 'items', label: t('Perguntas do mesmo assunto', 'Questions on the same subject'), hint: t('Só as que medem uma coisa só, com até 10 respostas possíveis cada.', 'Only those that measure a single thing, with up to 10 possible answers each.'), kind: 'number', min: 3, max: 40 }],
+      defaults: { roles: {}, model: 'auto' }, fields: [],
+      choices: [{ key: 'model', label: t('Discriminação', 'Discrimination'), options: [{ value: 'auto', label: t('Deixar os dados dizerem', 'Let the data say') }, { value: 'own', label: t('Uma para cada pergunta', 'One per question') }, { value: 'same', label: t('A mesma em todas (Rasch, com duas respostas)', 'The same in all (Rasch, with two answers)') }] }],
+      plan(o, d) {
+        const names = o.roles.items ?? []
+        if (names.length < 3) return null
+        const many = names.filter((n) => levels(d, n).length > 10)
+        if (many.length) return { text: t(`${many.join(', ')}: há mais de 10 respostas diferentes. Junte respostas em Preparar os dados ou tire a coluna.`, `${many.join(', ')}: there are more than 10 different answers. Merge answers in Prepare the data or remove the column.`), blocked: true }
+        const n = whole(d, names)
+        const least = Math.max(50, 5 * names.length)
+        if (n < least) return { text: t(`Só ${n} pessoas responderam a tudo. São precisas pelo menos ${least}.`, `Only ${n} people answered everything. At least ${least} are needed.`), blocked: true }
+        return { text: names.every((x) => levels(d, x).length === 2) ? t(`Duas respostas por pergunta: modelo logístico, com ${n} pessoas.`, `Two answers per question: logistic model, with ${n} people.`) : t(`Várias respostas em ordem: modelo de resposta graduada, com ${n} pessoas.`, `Several ordered answers: graded response model, with ${n} people.`) }
+      },
+      title: (o) => t(`Resposta ao item: ${count(o.roles.items, columns, columns)}`, `Item response: ${count(o.roles.items, columns, columns)}`),
+      sections: (r) => [itemsSection(r, t)], script: (r, _o, all) => itemsScript(r, t, all),
     },
     causal: {
       theme: 'groups', name: t('Pessoas parecidas (escore de propensão)', 'Similar people (propensity score)'),

@@ -31,8 +31,9 @@ export function gather(d: Dataset, o: DataOptions): { variables: Variable[]; dat
   }
   return { variables, data }
 }
-/** Revisão dos dados, códigos e opções: é o que pode mudar o resultado. */
-export const dataKey = (d: Dataset, id: string, o: DataOptions): string => JSON.stringify([d.revision, d.missingCodes, id, o])
+/** Revisão dos dados, códigos e opções: é o que pode mudar o resultado. A ordem das opções não conta: abrir um projeto pode trocá-la. */
+export const dataKey = (d: Dataset, id: string, o: DataOptions): string =>
+  JSON.stringify([d.revision, d.missingCodes, id, Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)))])
 
 // ------------------------------------------------------------------ código R
 /** Nome de coluna em uma fórmula do R. */

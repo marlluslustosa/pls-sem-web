@@ -35,7 +35,7 @@ export type Action =
   | { kind: 'data'; name: string; rows: number; columns: number; numeric: number; codes: number[]; replaced: string | null; matrix?: true }
   | { kind: 'codes'; before: number[]; after: number[] }
   /** Coluna criada a partir de uma análise. */
-  | { kind: 'column'; name: string; from: AnalysisId }
+  | { kind: 'column'; name: string; from: AnalysisId | 'types' }
   /** Preparo das colunas ou dos casos; `undone`: foi desfeito. */
   | { kind: 'prepare'; what: Prepared; rows: number; columns: number; undone?: true }
   | { kind: 'cell'; column: string; row: number; before: number | string | null; after: number | string | null }

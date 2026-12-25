@@ -355,12 +355,13 @@ const unweighted = (id: AnalysisId, { spec, data }: EngineInput): [EngineInput['
   [{ ...spec, correlations: undefined, ...(spec.weighted && !WEIGHTED.has(id) ? { weighted: undefined } : {}) }, spec.weighted && !WEIGHTED.has(id) ? data.slice(0, spec.indicators.length) : data]
 
 /** Guarda o segmento de cada caso como uma coluna dos dados. Devolve o nome dela. */
-export function saveSegments(from: 'fimix' | 'pos' | 'tree'): string | null {
+export function saveSegments(from: 'fimix' | 'pos' | 'tree' | 'types', run?: string): string | null {
   const { project, setDataset } = useProject.getState()
-  const r = currentResults().analyses?.[from] as { runs: [number, number][] } | undefined
+  const r = (from === 'types' ? project?.dataRuns?.find((x) => x.uid === run)?.value : currentResults().analyses?.[from]) as { runs: [number, number][] } | undefined
   const d = project?.dataset
   if (!r || !d) return null
-  const base = `${translator(useLangStore.getState().lang)('Segmento', 'Segment')} ${from === 'tree' ? 'PATHMOX' : from.toUpperCase()}`
+  const t = translator(useLangStore.getState().lang)
+  const base = from === 'types' ? t('Tipo de pessoa', 'Type of person') : `${t('Segmento', 'Segment')} ${from === 'tree' ? 'PATHMOX' : from.toUpperCase()}`
   const used = new Set(d.columns.map((c) => c.name))
   let name = base
   for (let i = 2; used.has(name); i++) name = `${base} ${i}`

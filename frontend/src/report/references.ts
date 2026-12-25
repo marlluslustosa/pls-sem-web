@@ -581,6 +581,35 @@ const list = {
     full: 'BERTRAND, Marianne; DUFLO, Esther; MULLAINATHAN, Sendhil. How much should we trust differences-in-differences estimates? **The Quarterly Journal of Economics**, v. 119, n. 1, p. 249-275, 2004. DOI: 10.1162/003355304772839588.',
     link: 'https://doi.org/10.1162/003355304772839588',
   },
+  nylund2007: {
+    names: ['Nylund', 'Asparouhov', 'Muthén'], year: 2007,
+    full: 'NYLUND, Karen L.; ASPAROUHOV, Tihomir; MUTHÉN, Bengt O. Deciding on the number of classes in latent class analysis and growth mixture modeling: a Monte Carlo simulation study. **Structural Equation Modeling: A Multidisciplinary Journal**, v. 14, n. 4, p. 535-569, 2007. DOI: 10.1080/10705510701575396.',
+    link: 'https://doi.org/10.1080/10705510701575396',
+  },
+  linzer2011: {
+    names: ['Linzer', 'Lewis'], year: 2011,
+    full: 'LINZER, Drew A.; LEWIS, Jeffrey B. poLCA: an R package for polytomous variable latent class analysis. **Journal of Statistical Software**, v. 42, n. 10, 2011. DOI: 10.18637/jss.v042.i10.',
+    link: 'https://doi.org/10.18637/jss.v042.i10',
+  },
+  scrucca2016: {
+    names: ['Scrucca', 'Fop', 'Murphy', 'Raftery'], year: 2016,
+    full: 'SCRUCCA, Luca; FOP, Michael; MURPHY, T. Brendan; RAFTERY, Adrian E. mclust 5: clustering, classification and density estimation using Gaussian finite mixture models. **The R Journal**, v. 8, n. 1, p. 289, 2016. DOI: 10.32614/RJ-2016-021.',
+    link: 'https://doi.org/10.32614/RJ-2016-021',
+  },
+  samejima1969: {
+    names: ['Samejima'], year: 1969,
+    full: 'SAMEJIMA, Fumiko. Estimation of latent ability using a response pattern of graded scores. **Psychometrika**, v. 34, supl. 1, p. 1-97, 1969. DOI: 10.1007/BF03372160.',
+    link: 'https://doi.org/10.1007/BF03372160',
+  },
+  rizopoulos2006: {
+    names: ['Rizopoulos'], year: 2006,
+    full: 'RIZOPOULOS, Dimitris. ltm: an R package for latent variable modeling and item response theory analyses. **Journal of Statistical Software**, v. 17, n. 5, 2006. DOI: 10.18637/jss.v017.i05.',
+    link: 'https://doi.org/10.18637/jss.v017.i05',
+  },
+  baker2001: {
+    names: ['Baker'], year: 2001,
+    full: 'BAKER, Frank B. **The basics of item response theory**. 2. ed. [S. l.]: ERIC Clearinghouse on Assessment and Evaluation, 2001.',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

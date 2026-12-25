@@ -29,7 +29,7 @@ export function causalSection(r: Causal, t: T): Section {
       {
         title: t('A diferença se mantém entre pessoas parecidas?', 'Does the difference hold between similar people?'), corner: t('Comparação', 'Comparison'), columns: lineColumns(t),
         rows: [{ head: t('Entre pessoas parecidas (pares)', 'Between similar people (pairs)'), cells: line(m, true) }, { head: t('Todos, descontando as características', 'Everyone, discounting the characteristics'), cells: line(r.adjusted) }, { head: t('Todos, sem descontar nada', 'Everyone, discounting nothing'), cells: line(r.raw) }],
-        note: t(`Diferença: ${r.outcome} em “${r.treated}” menos “${r.control}”. A primeira linha é a que se relata. Erros-padrão robustos.`, `Difference: ${r.outcome} in “${r.treated}” minus “${r.control}”. The first row is the one to report. Robust standard errors.`),
+        note: t(`Diferença: ${r.outcome} em “${r.treated}” menos “${r.control}”. A primeira linha é a que se relata. Erros-padrão robustos. Quando várias pessoas têm a mesma chance de participar, outro programa pode formar outros pares.`, `Difference: ${r.outcome} in “${r.treated}” minus “${r.control}”. The first row is the one to report. Robust standard errors. When several people have the same chance of participating, another program may form other pairs.`),
       },
       {
         title: t('Os dois lados ficaram parecidos?', 'Did the two sides become alike?'), corner: t('Característica', 'Characteristic'), columns: [t('Diferença antes', 'Difference before'), t('Diferença depois', 'Difference after'), t(`Média em “${r.treated}”`, `Mean in “${r.treated}”`), t(`Média em “${r.control}”, antes`, `Mean in “${r.control}”, before`), t(`Média em “${r.control}”, depois`, `Mean in “${r.control}”, after`)],
@@ -38,7 +38,7 @@ export function causalSection(r: Causal, t: T): Section {
       },
       {
         title: t('E se faltou medir alguma coisa?', 'What if something was not measured?'), corner: t('Medida', 'Measure'), columns: [t('Valor', 'Value')],
-        rows: [{ head: t('Valor de robustez: para zerar o efeito', 'Robustness value: to bring the effect to zero'), cells: [{ v: percent(h.value, t, 1) }] }, { head: t('Para o efeito deixar de ser significativo', 'For the effect to stop being significant'), cells: [{ v: h.significant ? percent(h.significant, t, 1) : t('já não é', 'already is not') }] }],
+        rows: [{ head: t('Valor de robustez: para zerar o efeito', 'Robustness value: to bring the effect to zero'), cells: [{ v: percent(h.value, t, 1) }] }, { head: t('Para o efeito deixar de ser significativo', 'For the effect to stop being significant'), cells: [{ v: h.significant ? percent(h.significant, t, 1) : t('já não é', 'already not') }] }],
         note: t('Calculado na comparação com todos, descontando as características.', 'Computed in the comparison with everyone, discounting the characteristics.'),
       },
       ...(h.benchmarks.length ? [{
@@ -68,6 +68,7 @@ ${texts.map((v) => `d[[${text2r(v)}]] <- factor(d[[${text2r(v)}]])\n`).join('')}
 if (requireNamespace("MatchIt", quietly = TRUE)) {
   m <- MatchIt::matchit(.p ~ ${right}, d, distance = "glm", link = "linear.logit", caliper = 0.2)
   print(summary(m))
+  # ${t('Quando há pessoas com a mesma chance de participar, o MatchIt pode formar outros pares, igualmente bons.', 'When there are people with the same chance of participating, MatchIt may form other pairs, equally good.')}
   e <- MatchIt::match.data(m)
   f <- lm(${tick(r.outcome)} ~ .p + ${right}, e)
   print(coef(f)[[".p"]])
@@ -86,7 +87,9 @@ export function didSection(r: Did, t: T): Section {
   const last = r.before.at(-1)!
   const all = r.means.flatMap((m) => [m.treated, m.control])
   const [low, high] = [Math.min(...all), Math.max(...all)]
-  const pad = (high - low || 1) * 0.15
+  // O gráfico cobre pelo menos um desvio-padrão, para não exagerar diferenças pequenas.
+  const unit = r.size ? Math.abs(e.b / r.size) : 0
+  const pad = Math.max((high - low || 1) * 0.15, (unit - (high - low)) / 2)
   const x = (i: number) => i + 1
   const start = r.before.length - 1
   // O caminho de quem participou se tivesse mudado como os outros.

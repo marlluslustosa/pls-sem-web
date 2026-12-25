@@ -49,6 +49,8 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['growth', { waves: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], covariates: ['cusa'] }, { spacing: 'names' }], ['growth', { waves: ['onda 1', 'onda 2', 'onda 4'], covariates: [] }], ['growth', { waves: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], covariates: [] }, { shape: 'curve' }],
   ['panel', { x: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], y: ['par 1', 'par 2', 'par 4', 'par 7'] }], ['panel', { x: ['onda 1', 'onda 2'], y: ['par 1', 'par 2'] }],
   ['stability', { first: ['qual_1', 'qual_2', 'qual_3'], second: ['csor_1', 'csor_2', 'csor_3'], third: [], fourth: [] }],
+  ['types', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2'] }, { samples: 20 }], ['types', { items: ['qual_1', 'qual_2', 'qual_3'] }, { samples: 20, classes: '3', spread: 'own' }], ['types', { items: ['cidade "A"', 'sexo', 'nota A', 'nota B'] }, { samples: 20 }], ['types', { items: ['sim 1', 'sim 2', 'sim 3', 'sim 4'] }, { samples: 20, categorical: ['sim 1', 'sim 2', 'sim 3', 'sim 4'], classes: '2' }],
+  ['items', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2'] }], ['items', { items: ['sim 1', 'sim 2', 'sim 3', 'sim 4'] }],
   ['causal', { outcome: ['cusa'], treatment: ['sexo'], covariates: ['comp_1', 'cidade "A"', 'like_1'] }], ['causal', { outcome: ['like_1'], treatment: ['genero'], covariates: ['idade'] }, { target: 'first' }],
   ['did', { treatment: ['sexo'], before: ['onda 1', 'onda 2'], after: ['onda 4', 'onda 7'], covariates: ['cidade "A"'] }], ['did', { treatment: ['sexo'], before: ['onda 1'], after: ['onda 2'], covariates: [] }],
   ['canonical', { first: ['csor_1', 'csor_2'], second: ['qual_1', 'qual_2', 'qual_3'] }],
@@ -102,6 +104,7 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
   it('todo resultado resiste a salvar e abrir', () => {
     const back = projectSchema.shape.dataRuns.parse(JSON.parse(JSON.stringify(runs))) as DataRun[]
     expect(JSON.stringify(dataReport(back, dataset, (pt) => pt).sections)).toBe(JSON.stringify(dataReport(runs, dataset, (pt) => pt).sections))
+    expect(back.map((r) => dataKey(dataset, r.id, r.options))).toEqual(runs.map((r) => dataKey(dataset, r.id, r.options)))
     expect(back.map((r) => r.value)).toEqual(runs.map((r) => JSON.parse(JSON.stringify(r.value))))
   })
   it('entradas ruins viram aviso antes do cálculo', () => {

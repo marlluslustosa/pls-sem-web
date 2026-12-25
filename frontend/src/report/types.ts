@@ -113,7 +113,7 @@ export interface Section {
   /** Análise só com os dados que gerou esta parte. */
   run?: string
   /** Análise cujos segmentos podem virar uma coluna dos dados. */
-  segment?: 'fimix' | 'pos' | 'tree'
+  segment?: 'fimix' | 'pos' | 'tree' | 'types'
   id: string
   group: GroupId
   title: string

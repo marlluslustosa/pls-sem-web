@@ -440,6 +440,26 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Leia a diferença entre as mudanças. No gráfico, a terceira linha mostra o esperado sem a participação.', en: 'Read the difference between the changes. In the chart, the third line shows what would be expected without the participation.' },
     ],
   },
+  types: {
+    title: { pt: 'Descobrir tipos de pessoas', en: 'Finding types of people' },
+    intro: { pt: 'Serve quando você desconfia que há grupos diferentes de pessoas, mas nenhuma pergunta diz quem é de qual.', en: 'Use it when you suspect there are different groups of people, but no question says who belongs to which.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Existem tipos diferentes de pessoas?”.', en: 'In Data, click Other analyses and choose “Are there different types of people?”.' },
+      { pt: 'Escolha as perguntas que podem separar os tipos: todas em números ou todas em categorias.', en: 'Choose the questions that may separate the types: all in numbers or all in categories.' },
+      { pt: 'Leia o que marca cada tipo e dê um nome a ele.', en: 'Read what marks each type and give it a name.' },
+      { pt: 'O botão no fim guarda o tipo de cada pessoa como uma coluna, que serve em Comparar grupos.', en: 'The button at the end stores the type of each person as a column, which can be used in Compare groups.' },
+    ],
+  },
+  items: {
+    title: { pt: 'Ver se cada pergunta separa as pessoas', en: 'Seeing whether each question separates people' },
+    intro: { pt: 'Serve para revisar um questionário ou uma prova, pergunta por pergunta.', en: 'Use it to review a questionnaire or a test, question by question.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Cada pergunta separa bem as pessoas?”.', en: 'In Data, click Other analyses and choose “Does each question separate people well?”.' },
+      { pt: 'Escolha só perguntas do mesmo assunto.', en: 'Choose only questions on the same subject.' },
+      { pt: 'Veja a discriminação: quanto maior, mais a pergunta distingue as pessoas.', en: 'Look at the discrimination: the larger it is, the more the question tells people apart.' },
+      { pt: 'No gráfico, veja para quem o conjunto mede melhor.', en: 'In the chart, see for whom the set measures best.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },
