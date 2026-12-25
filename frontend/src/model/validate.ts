@@ -105,7 +105,18 @@ export function validate(model: Model, dataset: Dataset | null, t: T, settings?:
       add('error', t('A mesma interação foi desenhada duas vezes para o mesmo destino.', 'The same interaction is drawn twice for one target.'), m.id)
     pairs.add(key)
   }
-  if (owner.size && settings?.estimation === 'plsc')
+  if (owner.size && settings?.estimation === 'robust')
+    add('error', t('O PLS robusto não calcula constructos de ordem superior. Nas opções do algoritmo, escolha o PLS padrão.', 'Robust PLS does not estimate higher-order constructs. In the algorithm options, choose standard PLS.'))
+  if (settings?.estimation === 'gsca' && (owner.size || model.moderations.length))
+    add('error', t('O GSCA daqui não calcula moderação nem constructos de ordem superior. Nas opções do algoritmo, escolha o PLS padrão.', 'The GSCA here does not calculate moderation or higher-order constructs. In the algorithm options, choose standard PLS.'))
+  if (settings?.estimation === 'ordinal') {
+    if (model.moderations.length)
+      add('error', t('A estimação para itens ordinais não calcula moderação. Nas opções do algoritmo, escolha o PLS padrão.', 'The estimation for ordinal items does not calculate moderation. In the algorithm options, choose standard PLS.'))
+    const many = model.constructs.flatMap((c) => c.items).filter((n) => new Set<unknown>(dataset.columns.find((c) => c.name === n)?.values).size > 12)
+    if (many.length)
+      add('error', t(`A estimação para itens ordinais espera poucas categorias, como numa escala de 1 a 7. Têm valores demais: ${many.join(', ')}.`, `The estimation for ordinal items expects few categories, as in a 1-to-7 scale. Too many values: ${many.join(', ')}.`))
+  }
+  if (owner.size && (settings?.estimation === 'plsc' || settings?.estimation === 'ordinal'))
     add('error', t('O PLS consistente não calcula constructos de ordem superior. Em Calcular, escolha o PLS padrão.', 'Consistent PLS does not estimate higher-order constructs. Under Calculate, choose standard PLS.'))
   // Regra das dez vezes não entra: o livro recomenda análise de poder. Avisa só o que inviabiliza.
   const used = model.constructs.flatMap((c) => c.items).length

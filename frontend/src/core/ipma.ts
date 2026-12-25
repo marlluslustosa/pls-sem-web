@@ -20,7 +20,7 @@ export interface Ipma {
  * dimensões, que são os indicadores de um constructo de ordem superior.
  */
 export function ipma(m: Prepared, est: Estimator, total: Float64Array, lower?: { m: Prepared; value: Ipma }): Ipma {
-  const { p, n, X } = m
+  const { p, n, X, w } = m
   const c = m.full.c
   const mean = new Float64Array(p)
   const sd = new Float64Array(p)
@@ -38,15 +38,15 @@ export function ipma(m: Prepared, est: Estimator, total: Float64Array, lower?: {
       if (Number.isNaN(v)) continue
       lo = Math.min(lo, v)
       hi = Math.max(hi, v)
-      sum += v
-      count++
+      sum += w ? w[i] * v : v
+      count += w ? w[i] : 1
     }
     const avg = sum / count
     let ss = 0
     for (let i = 0; i < n; i++) {
       const v = X[i * p + j]
       // Ausentes entram pela média, como na estimação.
-      if (!Number.isNaN(v)) ss += (v - avg) ** 2
+      if (!Number.isNaN(v)) ss += (w ? w[i] : 1) * (v - avg) ** 2
     }
     mean[j] = (100 * (avg - lo)) / (hi - lo)
     sd[j] = (100 * Math.sqrt(ss / (n - 1))) / (hi - lo)

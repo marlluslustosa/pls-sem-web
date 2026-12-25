@@ -1,11 +1,18 @@
 import type { T } from '../i18n.ts'
 import type { Section } from '../report/types.ts'
 import type { AnalysisId, OptionsOf, ResultOf } from './compute.ts'
+import { copulaSection } from './copula.report.ts'
+import { ctaSection } from './cta.report.ts'
 import { curvesSection } from './curves.report.ts'
 import { exactFitSection } from './exactFit.report.ts'
 import { groupsSection } from './groups.report.ts'
 import { modelsSection } from './models.report.ts'
 import { ncaSection } from './nca.report.ts'
+import { pcmSection } from './pcm.report.ts'
+import { qcaSection } from './qca.report.ts'
+import { redundancySection } from './redundancy.report.ts'
+import { treeSection } from './tree.report.ts'
+import { fimixSection, posSection } from './segments.report.ts'
 
 export interface NumberField {
   key: string
@@ -43,6 +50,96 @@ export function describeAnalyses(t: T): { [K in AnalysisId]: Definition<OptionsO
         seedField(t),
       ],
       sections: (r) => [exactFitSection(r, t)],
+    },
+    cta: {
+      name: t('Reflexivo ou formativo (CTA-PLS)', 'Reflective or formative (CTA-PLS)'),
+      question: t('Meus constructos são mesmo reflexivos?', 'Are my constructs really reflective?'),
+      lead: t('Verifica se os itens de cada constructo se comportam como reflexo de uma mesma causa.', 'Checks whether the items of each construct behave as reflections of the same cause.'),
+      defaults: { samples: 1000, seed: 123 },
+      fields: [
+        { key: 'samples', label: t('Subamostras', 'Subsamples'), min: 100, max: 10000, step: 100, hint: t('Com 1.000 já se tem uma boa resposta. Use mais no resultado final.', '1,000 already give a good answer. Use more for the final result.') },
+        seedField(t),
+      ],
+      sections: (r, label) => [ctaSection(r, t, label)],
+    },
+    redundancy: {
+      name: t('Análise de redundância', 'Redundancy analysis'),
+      question: t('Os itens formativos cobrem o conceito inteiro?', 'Do the formative items cover the whole concept?'),
+      lead: t('Compara o constructo formativo com uma pergunta geral sobre o mesmo assunto.', 'Compares the formative construct with an overall question on the same subject.'),
+      defaults: { samples: 1000, seed: 123, construct: '', column: '' },
+      fields: [
+        { key: 'samples', label: t('Subamostras', 'Subsamples'), min: 100, max: 10000, step: 100, hint: t('Com 1.000 já se tem uma boa resposta. Use mais no resultado final.', '1,000 already give a good answer. Use more for the final result.') },
+        seedField(t),
+      ],
+      sections: (r, label) => [redundancySection(r, t, label)],
+    },
+    copula: {
+      name: t('Endogeneidade', 'Endogeneity'),
+      question: t('Algo que não medi pode estar distorcendo os efeitos?', 'Could something I did not measure be distorting the effects?'),
+      lead: t('Procura sinais de uma causa que ficou fora do modelo e avisa quando os dados não permitem saber.', 'Looks for signs of a cause left out of the model and warns when the data cannot tell.'),
+      defaults: { samples: 1000, seed: 123 },
+      fields: [
+        { key: 'samples', label: t('Subamostras', 'Subsamples'), min: 100, max: 10000, step: 100, hint: t('Com 1.000 já se tem uma boa resposta. Use mais no resultado final.', '1,000 already give a good answer. Use more for the final result.') },
+        seedField(t),
+      ],
+      sections: (r, label) => [copulaSection(r, t, label)],
+    },
+    qca: {
+      name: t('Combinações que bastam (fsQCA)', 'Combinations that are enough (fsQCA)'),
+      question: t('Que combinações levam ao resultado?', 'Which combinations lead to the outcome?'),
+      lead: t('Procura receitas: conjuntos de condições altas ou baixas que, juntas, bastam para o resultado.', 'Looks for recipes: sets of high or low conditions that, together, are enough for the outcome.'),
+      defaults: { outcome: '', consistency: 80, pri: 50, cases: 3 },
+      fields: [
+        { key: 'consistency', label: t('Consistência mínima (%)', 'Minimum consistency (%)'), min: 75, max: 100, hint: t('De cada receita, quanto precisa dar certo. O mínimo aceito é 75.', 'How often each recipe must work. The accepted minimum is 75.') },
+        { key: 'pri', label: t('PRI mínima (%)', 'Minimum PRI (%)'), min: 50, max: 100, hint: t('Evita receitas que servem para o resultado alto e o baixo ao mesmo tempo.', 'Avoids recipes that serve the high and the low outcome at the same time.') },
+        { key: 'cases', label: t('Casos por combinação', 'Cases per combination'), min: 1, max: 50, hint: t('2 com menos de 150 respondentes; 3 com mais.', '2 with fewer than 150 respondents; 3 with more.') },
+      ],
+      sections: (r, label) => [qcaSection(r, t, label)],
+    },
+    pcm: {
+      name: t('Contribuição do mediador (PCM)', 'Contribution of the mediator (PCM)'),
+      question: t('O mediador ajuda mesmo a prever?', 'Does the mediator really help predict?'),
+      lead: t('Compara a predição com e sem o mediador, em pessoas que o modelo não viu.', 'Compares the prediction with and without the mediator, for people the model has not seen.'),
+      defaults: { samples: 10, seed: 123 },
+      fields: [
+        { key: 'samples', label: t('Repetições', 'Repetitions'), min: 1, max: 100, hint: t('Cada repetição divide os casos de outro jeito.', 'Each repetition splits the cases in another way.') },
+        seedField(t),
+      ],
+      sections: (r, label) => [pcmSection(r, t, label)],
+    },
+    pos: {
+      name: t('Segmentos pela predição (PLS-POS)', 'Prediction-oriented segments (PLS-POS)'),
+      question: t('Que divisão dos casos faz o modelo explicar mais?', 'Which split of the cases makes the model explain more?'),
+      lead: t('Forma os segmentos que mais elevam o R². Use depois de verificar se há grupos escondidos.', 'Forms the segments that raise the R² the most. Use it after checking for hidden groups.'),
+      defaults: { samples: 30, seed: 123, segments: 2 },
+      fields: [
+        { key: 'segments', label: t('Segmentos', 'Segments'), min: 2, max: 5, hint: t('Use o número sugerido pela análise de grupos escondidos.', 'Use the number suggested by the hidden groups analysis.') },
+        { key: 'samples', label: t('Partidas', 'Starts'), min: 1, max: 100, hint: t('Cada partida começa de outra divisão ao acaso; fica a melhor.', 'Each start begins from another random split; the best is kept.') },
+        seedField(t),
+      ],
+      sections: (r, label) => [posSection(r, t, label)],
+    },
+    tree: {
+      name: t('Árvore de grupos (PATHMOX)', 'Group tree (PATHMOX)'),
+      question: t('Que característica das pessoas mais muda o modelo?', 'Which characteristic of the people changes the model the most?'),
+      lead: t('Testa todas as colunas que descrevem as pessoas e mostra as que separam caminhos diferentes.', 'Tests all columns that describe the people and shows those that separate different paths.'),
+      defaults: { depth: 2, least: 50 },
+      fields: [
+        { key: 'depth', label: t('Níveis de divisão', 'Levels of splitting'), min: 1, max: 4, hint: t('Com 2 níveis, até 4 grupos.', 'With 2 levels, up to 4 groups.') },
+        { key: 'least', label: t('Menor grupo aceito', 'Smallest group accepted'), min: 10, max: 10000, hint: t('Grupos pequenos dão caminhos pouco confiáveis.', 'Small groups give unreliable paths.') },
+      ],
+      sections: (r, label) => [treeSection(r, t, label)],
+    },
+    fimix: {
+      name: t('Grupos escondidos (FIMIX-PLS)', 'Hidden groups (FIMIX-PLS)'),
+      question: t('Há grupos escondidos nos meus dados?', 'Are there hidden groups in my data?'),
+      lead: t('Procura tipos de pessoas para quem os caminhos são diferentes, sem você dizer quais são.', 'Looks for types of people for whom the paths differ, without you saying which ones.'),
+      defaults: { samples: 10, seed: 123 },
+      fields: [
+        { key: 'samples', label: t('Partidas', 'Starts'), min: 1, max: 100, hint: t('Cada partida começa de outra divisão ao acaso; fica a melhor.', 'Each start begins from another random split; the best is kept.') },
+        seedField(t),
+      ],
+      sections: (r, label) => [fimixSection(r, t, label)],
     },
     curves: {
       name: t('Relações em curva', 'Curved relationships'),

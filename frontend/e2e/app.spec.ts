@@ -455,3 +455,36 @@ test('mais análises: comparar modelos, tamanho da amostra e relações em curva
   await app.getByRole('button', { name: 'Iniciar' }).click()
   await expect(app.getByRole('row', { name: /LIKE → CUSL .*o efeito perde força/ })).toBeVisible({ timeout: 60_000 })
 })
+
+test('mais análises da 1.3: receitas, tipo de estimação e segmentos guardados como coluna', async ({ app }) => {
+  await example(app, 'modelo simples')
+  const calculate = async (item: string | RegExp) => {
+    await app.getByRole('menubar').getByRole('menuitem', { name: 'Calcular', exact: true }).click()
+    await app.getByRole('menuitem', { name: item }).click()
+  }
+  await calculate(/Mais análises/)
+  // O modelo simples não tem constructo formativo: a redundância não é oferecida.
+  await expect(app.getByRole('button', { name: /Os itens formativos/ })).toHaveCount(0)
+  await app.getByRole('button', { name: /Que combinações levam ao resultado/ }).click()
+  await app.getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.getByRole('heading', { name: 'Combinações que bastam (fsQCA)' })).toBeVisible({ timeout: 60_000 })
+  await expect(app.getByText('2 receitas bastam para CUSL alto: LIKE alto; ou CUSA alto.')).toBeVisible()
+
+  await calculate(/Mais análises/)
+  await app.getByRole('button', { name: /Que divisão dos casos/ }).click()
+  await app.getByRole('button', { name: 'Iniciar' }).click()
+  await app.getByRole('button', { name: /Guardar como coluna/ }).click({ timeout: 60_000 })
+  await calculate(/Mais análises/)
+  await app.getByRole('button', { name: /O modelo muda de um grupo para outro/ }).click()
+  await expect(app.getByLabel('Coluna que separa os grupos').locator('option', { hasText: /POS/i })).toHaveCount(1)
+  await app.keyboard.press('Escape')
+
+  await calculate(/Opções do algoritmo/)
+  await app.getByLabel('Tipo de estimação').selectOption('gsca')
+  await expect(app.getByLabel('Esquema de ponderação')).toHaveCount(0)
+  await app.getByRole('button', { name: 'Concluir' }).click()
+  await calculate(/Algoritmo PLS/)
+  await app.getByRole('button', { name: /^Ajuste do modelo/ }).click()
+  await app.locator('summary', { hasText: 'Outras medidas de ajuste' }).click()
+  await expect(app.getByRole('row', { name: /^FIT / })).toBeVisible()
+})

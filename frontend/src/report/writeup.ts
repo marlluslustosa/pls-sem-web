@@ -3,7 +3,7 @@ import type { BootstrapStat } from '../core/bootstrap.ts'
 import { itemAndOwner } from '../core/summary.ts'
 import { listing, plain, type Rich } from '../document/blocks.ts'
 import { TOOL, toolName } from '../document/tool.ts'
-import { intervalName } from '../audit/phrases.ts'
+import { estimationName, intervalName } from '../audit/phrases.ts'
 import { formatNumber, formatP, translator, type Lang } from '../i18n.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import type { Settings } from '../model/types.ts'
@@ -58,14 +58,14 @@ export function writeUp(e: Estimate, input: EngineInput, results: Results, setti
   const add = (title: string, parts: string[]) => out.push({ title, text: parts.filter(Boolean).map(plain), refs: [] })
 
   // ------------------------------------------------------------------- método
-  const estimation = settings.estimation === 'plsc' ? t('mínimos quadrados parciais consistentes (PLSc)', 'consistent partial least squares (PLSc)') : t('mínimos quadrados parciais (PLS-SEM)', 'partial least squares (PLS-SEM)')
+  const estimation = settings.estimation !== 'pls' && settings.estimation !== 'plsc' ? estimationName(settings.estimation, t) : settings.estimation === 'plsc' ? t('mínimos quadrados parciais consistentes (PLSc)', 'consistent partial least squares (PLSc)') : t('mínimos quadrados parciais (PLS-SEM)', 'partial least squares (PLS-SEM)')
   const scheme = { path: t('de caminhos', 'path'), factorial: t('fatorial', 'factor'), centroid: t('centroide', 'centroid') }[settings.scheme]
   const higher = spec.constructs.filter((c) => spec.dimensions?.some((d) => d.id === c.items[0]))
   const parts = higher.map((c) => `${L(c.id)} (${listing(c.items.map(L), and)})`)
   add(t('Método', 'Method'), [
     t(
-      `O modelo foi estimado por modelagem de equações estruturais com ${estimation}, com ${count(e.n)} casos, no ${toolName(t)} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). Usou-se o esquema de ponderação ${scheme}, e os valores ausentes foram tratados por ${settings.missing === 'mean' ? 'substituição pela média' : 'exclusão do caso'}.`,
-      `The model was estimated with ${estimation} structural equation modeling, with ${count(e.n)} cases, in ${toolName(t)} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). The ${scheme} weighting scheme was used, and missing values were handled by ${settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion'}.`)
+      `O modelo foi estimado por modelagem de equações estruturais com ${estimation}, com ${count(e.n)} casos, no ${toolName(t)} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). ${spec.method ? 'Os' : `Usou-se o esquema de ponderação ${scheme}, e os`} valores ausentes foram tratados por ${spec.missing === 'mean' ? 'substituição pela média' : 'exclusão do caso'}.`,
+      `The model was estimated with ${estimation} structural equation modeling, with ${count(e.n)} cases, in ${toolName(t)} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). ${spec.method ? 'Missing' : `The ${scheme} weighting scheme was used, and missing`} values were handled by ${spec.missing === 'mean' ? 'mean replacement' : 'casewise deletion'}.`)
     + (b ? t(
       ` A significância foi avaliada por bootstrapping com ${count(b.samples)} subamostras, em teste ${b.tails === 2 ? 'bicaudal' : 'unicaudal'} a ${formatNumber(b.alpha * 100, lang, 0)}%, com ${intervalName(b.interval, t)}.`,
       ` Significance was assessed by bootstrapping with ${count(b.samples)} subsamples, in a ${b.tails === 2 ? 'two' : 'one'}-tailed test at the ${formatNumber(b.alpha * 100, lang, 0)}% level, with the ${intervalName(b.interval, t)}.`) : '')

@@ -106,6 +106,131 @@ const list = {
     full: 'SARSTEDT, Marko; RINGLE, Christian M.; CHEAH, Jun-Hwa; TING, Hiram; MOISESCU, Ovidiu I.; RADOMIR, Lacramioara. Structural model robustness checks in PLS-SEM. **Tourism Economics**, v. 26, n. 4, p. 531-554, 2020. DOI: 10.1177/1354816618823921.',
     link: 'https://doi.org/10.1177/1354816618823921',
   },
+  gudergan2008: {
+    names: ['Gudergan', 'Ringle', 'Wende', 'Will'], year: 2008,
+    full: 'GUDERGAN, Siegfried P.; RINGLE, Christian M.; WENDE, Sven; WILL, Alexander. Confirmatory tetrad analysis in PLS path modeling. **Journal of Business Research**, v. 61, n. 12, p. 1238-1249, 2008. DOI: 10.1016/j.jbusres.2008.01.012.',
+    link: 'https://doi.org/10.1016/j.jbusres.2008.01.012',
+  },
+  bollen2000: {
+    names: ['Bollen', 'Ting'], year: 2000,
+    full: 'BOLLEN, Kenneth A.; TING, Kwok-fai. A tetrad test for causal indicators. **Psychological Methods**, v. 5, n. 1, p. 3-22, 2000. DOI: 10.1037/1082-989X.5.1.3.',
+    link: 'https://doi.org/10.1037/1082-989X.5.1.3',
+  },
+  schuberth2018: {
+    names: ['Schuberth', 'Henseler', 'Dijkstra'], year: 2018,
+    full: 'SCHUBERTH, Florian; HENSELER, Jörg; DIJKSTRA, Theo K. Confirmatory composite analysis. **Frontiers in Psychology**, v. 9, 2541, 2018. DOI: 10.3389/fpsyg.2018.02541.',
+    link: 'https://doi.org/10.3389/fpsyg.2018.02541',
+  },
+  kock2015: {
+    names: ['Kock'], year: 2015,
+    full: 'KOCK, Ned. Common method bias in PLS-SEM: a full collinearity assessment approach. **International Journal of e-Collaboration**, v. 11, n. 4, p. 1-10, 2015. DOI: 10.4018/ijec.2015100101.',
+    link: 'https://doi.org/10.4018/ijec.2015100101',
+  },
+  podsakoff2003: {
+    names: ['Podsakoff', 'MacKenzie', 'Lee', 'Podsakoff'], year: 2003,
+    full: 'PODSAKOFF, Philip M.; MACKENZIE, Scott B.; LEE, Jeong-Yeon; PODSAKOFF, Nathan P. Common method biases in behavioral research: a critical review of the literature and recommended remedies. **Journal of Applied Psychology**, v. 88, n. 5, p. 879-903, 2003. DOI: 10.1037/0021-9010.88.5.879.',
+    link: 'https://doi.org/10.1037/0021-9010.88.5.879',
+  },
+  kock2016: {
+    names: ['Kock', 'Gaskins'], year: 2016,
+    full: 'KOCK, Ned; GASKINS, Leebrian. Simpson’s paradox, moderation and the emergence of quadratic relationships in path models: an information systems illustration. **International Journal of Applied Nonlinear Science**, v. 2, n. 3, p. 200, 2016. DOI: 10.1504/IJANS.2016.077025.',
+    link: 'https://doi.org/10.1504/IJANS.2016.077025',
+  },
+  hult2018: {
+    names: ['Hult', 'Hair', 'Proksch', 'Sarstedt', 'Pinkwart', 'Ringle'], year: 2018,
+    full: 'HULT, G. Tomas M.; HAIR, Joseph F.; PROKSCH, Dorian; SARSTEDT, Marko; PINKWART, Andreas; RINGLE, Christian M. Addressing endogeneity in international marketing applications of partial least squares structural equation modeling. **Journal of International Marketing**, v. 26, n. 3, p. 1-21, 2018. DOI: 10.1509/jim.17.0151.',
+    link: 'https://doi.org/10.1509/jim.17.0151',
+  },
+  becker2022: {
+    names: ['Becker', 'Proksch', 'Ringle'], year: 2022,
+    full: 'BECKER, Jan-Michael; PROKSCH, Dorian; RINGLE, Christian M. Revisiting Gaussian copulas to handle endogenous regressors. **Journal of the Academy of Marketing Science**, v. 50, n. 1, p. 46-66, 2022. DOI: 10.1007/s11747-021-00805-y.',
+    link: 'https://doi.org/10.1007/s11747-021-00805-y',
+  },
+  liengaard2025: {
+    names: ['Liengaard', 'Becker', 'Bennedsen', 'Heiler', 'Taylor', 'Ringle'], year: 2025,
+    full: 'LIENGAARD, Benjamin D.; BECKER, Jan-Michael; BENNEDSEN, Mikkel; HEILER, Phillip; TAYLOR, Luke N.; RINGLE, Christian M. Dealing with regression models’ endogeneity by means of an adjusted estimator for the Gaussian copula approach. **Journal of the Academy of Marketing Science**, v. 53, n. 1, p. 279-299, 2025. DOI: 10.1007/s11747-024-01055-4.',
+    link: 'https://doi.org/10.1007/s11747-024-01055-4',
+  },
+  sarstedt2011: {
+    names: ['Sarstedt', 'Becker', 'Ringle', 'Schwaiger'], year: 2011,
+    full: 'SARSTEDT, Marko; BECKER, Jan-Michael; RINGLE, Christian M.; SCHWAIGER, Manfred. Uncovering and treating unobserved heterogeneity with FIMIX-PLS: which model selection criterion provides an appropriate number of segments? **Schmalenbach Business Review**, v. 63, n. 1, p. 34-62, 2011. DOI: 10.1007/BF03396886.',
+    link: 'https://doi.org/10.1007/BF03396886',
+  },
+  hair2016fimix: {
+    names: ['Hair', 'Sarstedt', 'Matthews', 'Ringle'], year: 2016,
+    full: 'HAIR, Joseph F.; SARSTEDT, Marko; MATTHEWS, Lucy M.; RINGLE, Christian M. Identifying and treating unobserved heterogeneity with FIMIX-PLS: part I: method. **European Business Review**, v. 28, n. 1, p. 63-76, 2016. DOI: 10.1108/EBR-09-2015-0094.',
+    link: 'https://doi.org/10.1108/EBR-09-2015-0094',
+  },
+  becker2013: {
+    names: ['Becker', 'Rai', 'Ringle', 'Völckner'], year: 2013,
+    full: 'BECKER, Jan-Michael; RAI, Arun; RINGLE, Christian M.; VÖLCKNER, Franziska. Discovering unobserved heterogeneity in structural equation models to avert validity threats. **MIS Quarterly**, v. 37, n. 3, p. 665-694, 2013. DOI: 10.25300/MISQ/2013/37.3.01.',
+    link: 'https://doi.org/10.25300/MISQ/2013/37.3.01',
+  },
+  cheah2018: {
+    names: ['Cheah', 'Sarstedt', 'Ringle', 'Ramayah', 'Ting'], year: 2018,
+    full: 'CHEAH, Jun-Hwa; SARSTEDT, Marko; RINGLE, Christian M.; RAMAYAH, T.; TING, Hiram. Convergent validity assessment of formatively measured constructs in PLS-SEM: on using single-item versus multi-item measures in redundancy analyses. **International Journal of Contemporary Hospitality Management**, v. 30, n. 11, p. 3192-3210, 2018. DOI: 10.1108/IJCHM-10-2017-0649.',
+    link: 'https://doi.org/10.1108/IJCHM-10-2017-0649',
+  },
+  becker2016: {
+    names: ['Becker', 'Ismail'], year: 2016,
+    full: 'BECKER, Jan-Michael; ISMAIL, Ida Rosnita. Accounting for sampling weights in PLS path modeling: simulations and empirical examples. **European Management Journal**, v. 34, n. 6, p. 606-617, 2016. DOI: 10.1016/j.emj.2016.06.009.',
+    link: 'https://doi.org/10.1016/j.emj.2016.06.009',
+  },
+  danks2021: {
+    names: ['Danks'], year: 2021,
+    full: 'DANKS, Nicholas P. The piggy in the middle: the role of mediators in PLS-SEM-based prediction. **ACM SIGMIS Database**, v. 52, n. SI, p. 24-42, 2021. DOI: 10.1145/3505639.3505644.',
+    link: 'https://doi.org/10.1145/3505639.3505644',
+  },
+  franke2021: {
+    names: ['Franke', 'Sarstedt', 'Danks'], year: 2021,
+    full: 'FRANKE, George R.; SARSTEDT, Marko; DANKS, Nicholas P. Assessing measure congruence in nomological networks. **Journal of Business Research**, v. 130, p. 318-334, 2021. DOI: 10.1016/j.jbusres.2021.03.003.',
+    link: 'https://doi.org/10.1016/j.jbusres.2021.03.003',
+  },
+  hausman1978: {
+    names: ['Hausman'], year: 1978,
+    full: 'HAUSMAN, Jerry A. Specification tests in econometrics. **Econometrica**, v. 46, n. 6, p. 1251-1271, 1978. DOI: 10.2307/1913827.',
+    link: 'https://doi.org/10.2307/1913827',
+  },
+  staiger1997: {
+    names: ['Staiger', 'Stock'], year: 1997,
+    full: 'STAIGER, Douglas; STOCK, James H. Instrumental variables regression with weak instruments. **Econometrica**, v. 65, n. 3, p. 557-586, 1997. DOI: 10.2307/2171753.',
+    link: 'https://doi.org/10.2307/2171753',
+  },
+  cangialosi2023: {
+    names: ['Cangialosi'], year: 2023,
+    full: 'CANGIALOSI, Nicola. Fuzzy-set qualitative comparative analysis (fsQCA) in organizational psychology: theoretical overview, research guidelines, and a step-by-step tutorial using R software. **The Spanish Journal of Psychology**, v. 26, e21, 2023. DOI: 10.1017/SJP.2023.21.',
+    link: 'https://doi.org/10.1017/SJP.2023.21',
+  },
+  rasoolimanesh2021: {
+    names: ['Rasoolimanesh', 'Ringle', 'Sarstedt', 'Olya'], year: 2021,
+    full: 'RASOOLIMANESH, S. Mostafa; RINGLE, Christian M.; SARSTEDT, Marko; OLYA, Hossein. The combined use of symmetric and asymmetric approaches: partial least squares-structural equation modeling and fuzzy-set qualitative comparative analysis. **International Journal of Contemporary Hospitality Management**, v. 33, n. 5, p. 1571-1592, 2021. DOI: 10.1108/IJCHM-10-2020-1164.',
+    link: 'https://doi.org/10.1108/IJCHM-10-2020-1164',
+  },
+  lamberti2016: {
+    names: ['Lamberti', 'Aluja', 'Sanchez'], year: 2016,
+    full: 'LAMBERTI, Giuseppe; ALUJA, Tomàs Banet; SANCHEZ, Gaston. The Pathmox approach for PLS path modeling segmentation. **Applied Stochastic Models in Business and Industry**, v. 32, n. 4, p. 453-468, 2016. DOI: 10.1002/asmb.2168.',
+    link: 'https://doi.org/10.1002/asmb.2168',
+  },
+  espositovinzi2008: {
+    names: ['Esposito Vinzi', 'Trinchera', 'Squillacciotti', 'Tenenhaus'], year: 2008,
+    full: 'ESPOSITO VINZI, Vincenzo; TRINCHERA, Laura; SQUILLACCIOTTI, Silvia; TENENHAUS, Michel. REBUS-PLS: a response-based procedure for detecting unit segments in PLS path modelling. **Applied Stochastic Models in Business and Industry**, v. 24, n. 5, p. 439-458, 2008. DOI: 10.1002/asmb.728.',
+    link: 'https://doi.org/10.1002/asmb.728',
+  },
+  schuberth2018ord: {
+    names: ['Schuberth', 'Henseler', 'Dijkstra'], year: 2018,
+    full: 'SCHUBERTH, Florian; HENSELER, Jörg; DIJKSTRA, Theo K. Partial least squares path modeling using ordinal categorical indicators. **Quality & Quantity**, v. 52, n. 1, p. 9-35, 2018. DOI: 10.1007/s11135-016-0401-7.',
+    link: 'https://doi.org/10.1007/s11135-016-0401-7',
+  },
+  schamberger2020: {
+    names: ['Schamberger', 'Schuberth', 'Henseler', 'Dijkstra'], year: 2020,
+    full: 'SCHAMBERGER, Tamara; SCHUBERTH, Florian; HENSELER, Jörg; DIJKSTRA, Theo K. Robust partial least squares path modeling. **Behaviormetrika**, v. 47, n. 1, p. 307-334, 2020. DOI: 10.1007/s41237-019-00088-2.',
+    link: 'https://doi.org/10.1007/s41237-019-00088-2',
+  },
+  hwang2004: {
+    names: ['Hwang', 'Takane'], year: 2004,
+    full: 'HWANG, Heungsun; TAKANE, Yoshio. Generalized structured component analysis. **Psychometrika**, v. 69, n. 1, p. 81-99, 2004. DOI: 10.1007/BF02295841.',
+    link: 'https://doi.org/10.1007/BF02295841',
+  },
   hayes2015: {
     names: ['Hayes'], year: 2015,
     full: 'HAYES, Andrew F. An index and test of linear moderated mediation. **Multivariate Behavioral Research**, v. 50, n. 1, p. 1-22, 2015. DOI: 10.1080/00273171.2014.962683.',

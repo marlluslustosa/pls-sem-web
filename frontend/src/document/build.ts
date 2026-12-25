@@ -1,5 +1,5 @@
 import { definitionOf } from '../analyses/index.ts'
-import { describeEntry, engineFull, engineName, fileName, howText, jobName, listCodes, modeName, quote, settingName, intervalName, settingValue, shown } from '../audit/phrases.ts'
+import { describeEntry, engineFull, engineName, fileName, howText, jobName, listCodes, modeName, quote, settingName, intervalName, estimationName, settingValue, shown } from '../audit/phrases.ts'
 import type { Cover, Entry, ModelState } from '../audit/log.ts'
 import type { Snapshot } from '../audit/record.ts'
 import { activeModel, toSteps, type Step } from '../audit/steps.ts'
@@ -216,8 +216,8 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
 
   const settingsText = (s: Project['settings']) =>
     t(
-      `${s.estimation === 'plsc' ? 'PLS consistente (PLSc), ' : ''}esquema de ponderação por ${settingValue('scheme', s.scheme, t)}, ${settingValue('missing', s.missing, t)} nos ausentes, até ${s.maxIterations} iterações e critério de parada ${settingValue('stopCriterion', s.stopCriterion, t)}`,
-      `${s.estimation === 'plsc' ? 'consistent PLS (PLSc), ' : ''}${settingValue('scheme', s.scheme, t)} weighting scheme, ${settingValue('missing', s.missing, t)} for missing values, up to ${s.maxIterations} iterations and stop criterion ${settingValue('stopCriterion', s.stopCriterion, t)}`,
+      `${s.estimation === 'pls' ? '' : `${estimationName(s.estimation, t)}, `}esquema de ponderação por ${settingValue('scheme', s.scheme, t)}, ${settingValue('missing', s.missing, t)} nos ausentes, até ${s.maxIterations} iterações e critério de parada ${settingValue('stopCriterion', s.stopCriterion, t)}`,
+      `${s.estimation === 'pls' ? '' : `${estimationName(s.estimation, t)}, `}${settingValue('scheme', s.scheme, t)} weighting scheme, ${settingValue('missing', s.missing, t)} for missing values, up to ${s.maxIterations} iterations and stop criterion ${settingValue('stopCriterion', s.stopCriterion, t)}`,
     )
   const bootText = (b: BootstrapSummary) =>
     t(
@@ -246,6 +246,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
     switch (s.topic) {
       case 'open': return e.kind === 'open' ? howText(e.how, e.name, t) : ''
       case 'data': return s.entries.map((d) => (d.kind === 'data' ? t(`${quote(d.name)}, ${n(d.rows)} casos e ${d.columns} colunas`, `${quote(d.name)}, ${n(d.rows)} cases and ${d.columns} columns`) : '')).join('; ')
+      case 'column': return s.entries.map((k) => (k.kind === 'column' ? quote(k.name) : '')).join('; ')
       case 'codes': return t(`Códigos: ${listCodes(s.state.data?.codes ?? [], lang)}`, `Codes: ${listCodes(s.state.data?.codes ?? [], lang)}`)
       case 'cells': return s.entries.length === 1 ? describeEntry(e, lang) : t(`${s.entries.length} alterações de células`, `${s.entries.length} cell changes`)
       case 'explore': return e.kind === 'explore' ? t(`${e.stats.length} colunas examinadas`, `${e.stats.length} columns examined`) : ''
@@ -301,6 +302,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
         return s.entries.flatMap((d) => d.kind !== 'data' ? [] : [p(plain(t(
           `Em ${date(d.at)}, às ${time(d.at)}, foi importada a base ${quote(d.name)}${d.replaced ? `, no lugar de ${quote(d.replaced)}` : ''}, com ${n(d.rows)} casos e ${d.columns} colunas, das quais ${d.numeric} numéricas. Códigos de ausente informados: ${listCodes(d.codes, lang)}.`,
           `On ${date(d.at)}, at ${time(d.at)}, the data ${quote(d.name)} were imported${d.replaced ? `, replacing ${quote(d.replaced)}` : ''}, with ${n(d.rows)} cases and ${d.columns} columns, ${d.numeric} of them numeric. Missing value codes: ${listCodes(d.codes, lang)}.`)))])
+      case 'column': return [p(plain(`${when}: ${s.entries.map((k) => describeEntry(k, lang)).join('; ')}.`))]
       case 'codes':
         return s.entries.flatMap((d) => d.kind !== 'codes' ? [] : [p(plain(t(
           `Em ${date(d.at)}, às ${time(d.at)}, os códigos de ausente passaram de ${listCodes(d.before, lang)} para ${listCodes(d.after, lang)}.`,

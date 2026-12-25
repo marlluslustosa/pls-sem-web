@@ -22,6 +22,7 @@ export function exactFitSection(r: ExactFit, t: T): Section {
     lead: t('Compara o desajuste do seu modelo com o que apareceria por acaso se o modelo estivesse certo.', 'Compares the misfit of your model with what chance alone would produce if the model were right.'),
     criteria: [
       { text: t('O modelo passa no teste quando a medida fica abaixo do limite de 95%.', 'The model passes the test when the measure stays below the 95% bound.'), source: screenCite('dijkstra2015'), ref: 'dijkstra2015' },
+      { text: t('No modelo saturado, este é o teste da análise confirmatória de compósitos (CCA): diz se a mensuração, sozinha, combina com os dados.', 'In the saturated model, this is the test of confirmatory composite analysis (CCA): it tells whether the measurement alone matches the data.'), source: screenCite('schuberth2018'), ref: 'schuberth2018' },
       { text: t('Com amostras grandes, até desajustes pequenos são detectados. Leia junto com o valor do SRMR.', 'With large samples, even small misfits are detected. Read it together with the SRMR value.'), source: t('Observação', 'Remark') },
     ],
     tables: [

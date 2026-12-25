@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import type { AnalysisId } from '../analyses/compute.ts'
 import type { Models } from '../analyses/models.ts'
 import { rivalsOf, stillCompared } from '../analyses/rivals.ts'
-import { membership } from '../analyses/groupings.ts'
+import { descriptors, membership } from '../analyses/groupings.ts'
 import type { GroupsOptions } from '../analyses/groups.ts'
 import type { JobName } from '../audit/log.ts'
 import { keepResult, record, snapshot, type StoredResult } from '../audit/record.ts'
@@ -15,7 +15,7 @@ import { localEngine, localInfo, openedByR, setLocalCores } from '../engines/loc
 import { EngineError, type Engine, type EngineId } from '../engines/types.ts'
 import { webrEngine } from '../engines/webr.ts'
 import { translator, useLangStore, type T } from '../i18n.ts'
-import { toEngine, type EngineInput } from '../model/toEngine.ts'
+import { numericColumn, toEngine, type EngineInput } from '../model/toEngine.ts'
 import type { Model } from '../model/types.ts'
 import { validate } from '../model/validate.ts'
 import { currentModel, useProject, type BootstrapSummary, type Project, type SavedResult } from './project.ts'
@@ -56,6 +56,15 @@ export const useAnalysis = create<AnalysisState>((set) => ({
 }))
 
 export const engines: Record<EngineId, Engine> = { core: coreEngine, webr: webrEngine, local: localEngine }
+
+/** O seminr não conhece pesos amostrais nem estes tipos de estimação: com eles, o cálculo é sempre do núcleo próprio. */
+const engineFor = (input: EngineInput): EngineId => (input.spec.weighted || input.spec.method || input.spec.correlations ? 'core' : useAnalysis.getState().engine)
+
+/** O mesmo desenho em PLS-SEM padrão, para conferir com o seminr quando ele não faz o tipo escolhido. */
+export const comparable = ({ spec, data }: EngineInput): { spec: EngineInput['spec']; data: EngineInput['data']; same: boolean } =>
+  spec.weighted || spec.method || spec.correlations
+    ? { spec: { ...spec, weighted: undefined, method: undefined, correlations: undefined, consistent: undefined }, data: data.slice(0, spec.indicators.length), same: false }
+    : { spec, data, same: true }
 
 const live = new LiveEstimator()
 let abort: AbortController | null = null
@@ -214,8 +223,9 @@ export async function resumeJob(): Promise<void> {
 }
 
 async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>): Promise<R | null> {
-  const { input, engine, job } = useAnalysis.getState()
+  const { input, job } = useAnalysis.getState()
   if (!input || job) return null
+  const engine = engineFor(input)
   abort = new AbortController()
   const startedAt = Date.now()
   const { kind } = task
@@ -252,8 +262,9 @@ function recordEstimate() {
 
 /** Algoritmo PLS com o motor escolhido. O núcleo já manteve o resultado em dia. */
 export async function runEstimate(): Promise<boolean> {
-  const { engine, estimate, input } = useAnalysis.getState()
+  const { estimate, input } = useAnalysis.getState()
   if (!input) return false
+  const engine = engineFor(input)
   if (engine === 'core' && estimate?.key === input.key) {
     recordEstimate()
     return true
@@ -262,7 +273,7 @@ export async function runEstimate(): Promise<boolean> {
   if (!value) return false
   // O ajuste e o HTMT2 são sempre do núcleo próprio: o seminr não os calcula.
   const own = await coreEngine.estimate(input.spec, input.data, new AbortController().signal).catch(() => null)
-  Object.assign(value, own && { fit: own.fit, htmt2: own.htmt2, ipma: own.ipma, q2: own.q2 })
+  Object.assign(value, own && { fit: own.fit, htmt2: own.htmt2, ipma: own.ipma, q2: own.q2, bias: own.bias })
   useAnalysis.setState({ estimate: { key: input.key, value }, failure: null })
   recordEstimate()
   return true
@@ -318,6 +329,27 @@ export async function runPredict(o: PredictOptions): Promise<boolean> {
   return from.finish('predict', value)
 }
 
+/** Análises que respeitam os pesos amostrais; as outras contam cada caso uma vez. */
+export const WEIGHTED: ReadonlySet<AnalysisId> = new Set(['curves', 'redundancy'])
+const unweighted = (id: AnalysisId, { spec, data }: EngineInput): [EngineInput['spec'], EngineInput['data']] =>
+  [{ ...spec, correlations: undefined, ...(spec.weighted && !WEIGHTED.has(id) ? { weighted: undefined } : {}) }, spec.weighted && !WEIGHTED.has(id) ? data.slice(0, spec.indicators.length) : data]
+
+/** Guarda o segmento de cada caso como uma coluna dos dados. Devolve o nome dela. */
+export function saveSegments(from: 'fimix' | 'pos' | 'tree'): string | null {
+  const { project, setDataset } = useProject.getState()
+  const r = currentResults().analyses?.[from] as { runs: [number, number][] } | undefined
+  const d = project?.dataset
+  if (!r || !d) return null
+  const base = `${translator(useLangStore.getState().lang)('Segmento', 'Segment')} ${from === 'tree' ? 'PATHMOX' : from.toUpperCase()}`
+  const used = new Set(d.columns.map((c) => c.name))
+  let name = base
+  for (let i = 2; used.has(name); i++) name = `${base} ${i}`
+  // A revisão continua a mesma: as colunas do modelo não mudaram e os resultados valem.
+  setDataset({ ...d, columns: [...d.columns, { name, kind: 'number', values: r.runs.flatMap(([g, n]) => Array<number | null>(n).fill(g < 0 ? null : g + 1)) }] })
+  record({ kind: 'column', name, from })
+  return name
+}
+
 /** Roda uma análise do catálogo. Os cálculos são sempre do núcleo próprio. */
 export async function runAnalysis(id: AnalysisId, o: Record<string, unknown>): Promise<boolean> {
   const from = origin()
@@ -325,8 +357,10 @@ export async function runAnalysis(id: AnalysisId, o: Record<string, unknown>): P
   const model = currentModel()
   // O grupo de cada linha só viaja para o cálculo: as opções guardadas trazem a coluna.
   const full = id === 'groups' && dataset ? { ...o, member: membership(dataset, o as unknown as GroupsOptions) }
+    : (id === 'fimix' || id === 'pos' || id === 'tree') && dataset && model ? { ...o, columns: descriptors(dataset, new Set(model.constructs.flatMap((c) => c.items))) }
+    : id === 'redundancy' && dataset ? { ...o, values: numericColumn(dataset, String(o.column)) }
     : id === 'models' && dataset && model ? { ...o, name: model.name, rivals: rivalsOf(model, models!, dataset, settings!) }
     : o
-  const value = await run({ kind: id, options: o }, (_e, i, signal, step) => analyze(id, i.spec, i.data, full, step, signal))
+  const value = await run({ kind: id, options: o }, (_e, i, signal, step) => analyze(id, ...unweighted(id, i), full, step, signal))
   return from.finish(id, value as object | null)
 }

@@ -45,6 +45,11 @@ export function studentTwoTailed(t: number, df: number): number {
   return betaInc(df / (df + t * t), df / 2, 0.5)
 }
 
+/** P(F > f) para a F com `a` e `b` graus de liberdade. */
+export function fUpperTail(f: number, a: number, b: number): number {
+  return f <= 0 ? 1 : betaInc(b / (b + a * f), b / 2, a / 2)
+}
+
 /** Função de distribuição da normal padrão, pela gama incompleta. */
 export function normalCdf(z: number): number {
   const x = (z * z) / 2

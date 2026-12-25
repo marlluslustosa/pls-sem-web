@@ -1,3 +1,11 @@
+const SERIES = (() => {
+  // Somas de ln(2)^k / k!.
+  const q: number[] = []
+  let term = 1
+  for (let k = 1; k <= 16; k++) q.push((q.at(-1) ?? 0) + (term *= Math.LN2 / k))
+  return q
+})()
+
 /**
  * Gerador de números aleatórios do R: Mersenne-Twister com sorteio por rejeição
  * (padrão desde o R 3.6). A mesma semente produz as mesmas subamostras que o R.
@@ -49,9 +57,30 @@ export class RRandom {
     }
   }
 
-  /** `sample.int(n, replace = TRUE)`, com base zero. */
-  withReplacement(n: number, out: Int32Array): Int32Array {
-    for (let i = 0; i < n; i++) out[i] = this.index(n)
+  /** `rexp(1)`, pelo algoritmo SA de Ahrens e Dieter (1972), como no R. */
+  exponential(): number {
+    let a = 0
+    let u = this.uniform()
+    while (u <= 0 || u >= 1) u = this.uniform()
+    for (;;) {
+      u += u
+      if (u > 1) break
+      a += SERIES[0]
+    }
+    u -= 1
+    if (u <= SERIES[0]) return a + u
+    let i = 0
+    let least = this.uniform()
+    do {
+      least = Math.min(least, this.uniform())
+      i++
+    } while (u > SERIES[i])
+    return a + least * SERIES[0]
+  }
+
+  /** `sample.int(n, size, replace = TRUE)`, com base zero; sem `size`, preenche `n` posições. */
+  withReplacement(n: number, out: Int32Array, size = n): Int32Array {
+    for (let i = 0; i < size; i++) out[i] = this.index(n)
     return out
   }
 

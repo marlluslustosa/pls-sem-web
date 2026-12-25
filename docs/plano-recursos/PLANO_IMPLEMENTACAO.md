@@ -145,13 +145,13 @@ Pode ser a última da fase 0, porque a versão 1.1 usa o núcleo próprio. Esten
 | 13 | R019 Texto APA e ABNT | Frases montadas só com números do relatório | Teste compara frase e tabela |
 | 14 | R017 SPSS, Stata, XLS, ODS | Leitores carregados sob demanda, com rótulos e ausentes do usuário | haven e readxl |
 
-**Situação em 24/12/2026: implementada, sem commit.** Ficaram de fora, por decisão de simplicidade ou por falta de uso: abordagem incorporada e indicadores repetidos (R011), intervalo studentizado (R012), mudança de sinal (R013) e esquema PCA (R015, junto com o PCA do R047). R002 espera a primeira análise que precise de outro pacote R no navegador. O teste de ajuste exato não tem item no menu: aparece como pergunta na seção Ajuste do modelo.
+**Situação em 24/12/2026: implementada.** Ficaram de fora, por decisão de simplicidade ou por falta de uso: abordagem incorporada e indicadores repetidos (R011), intervalo studentizado (R012), mudança de sinal (R013) e esquema PCA (R015, junto com o PCA do R047). R002 espera a primeira análise que precise de outro pacote R no navegador. O teste de ajuste exato não tem item no menu: aparece como pergunta na seção Ajuste do modelo.
 
 Antes de fechar a 1.1: todos os testes, medida da primeira visita (hoje 0,57 MB) e conferência visual em português, inglês e tela de celular.
 
 ### Fase 2 (versão 1.2)
 
-**Situação em 24/12/2026: implementada, sem commit.** R020 a R032 e R034 prontos. Nada mudou no fluxo de quem já usa a ferramenta:
+**Situação em 24/12/2026: implementada.** R020 a R032 e R034 prontos. Nada mudou no fluxo de quem já usa a ferramenta:
 
 - sem botão: importância e desempenho, Q² e tamanho da amostra no relatório; CVPAT dentro do PLSpredict; efeito por nível, faixa de Johnson-Neyman e mediação moderada dentro do Bootstrapping, quando há moderação;
 - na janela Mais análises: comparar grupos, NCA, comparar modelos e relações em curva, cada uma apresentada pela pergunta que responde;
@@ -160,6 +160,20 @@ Antes de fechar a 1.1: todos os testes, medida da primeira visita (hoje 0,57 MB)
 Os scripts R trazem NCA, CVPAT, curvas, importância e desempenho e Johnson-Neyman. O Q² foi conferido com uma segunda implementação própria em R, porque nenhum pacote instalado o calcula.
 
 R033 (indicador de produto, ortogonal e três vias) foi adiado por decisão de Marllus em 25/12/2026: os dois estágios já cobrem o caso comum, e as outras formas acrescentariam opções à tela sem mudar a conclusão da maioria dos usuários.
+
+### Fase 3 (versão 1.3)
+
+**Situação em 25/12/2026: implementada, menos R050.** O menu Calcular não ganhou itens: quase tudo entrou na janela Mais análises, agrupada em pessoas, efeitos, constructos e modelo inteiro, e só aparece o que serve ao modelo atual.
+
+- Sem botão: viés do método comum, confirmação dos compostos, congruência e teste de Hausman (dentro da endogeneidade).
+- Na lista “Tipo de estimação”, em “Casos especiais”: OrdPLSc, correlações robustas (postos), GSCA, componentes principais e soma dos itens.
+- FIMIX, POS e árvore podem guardar os segmentos como coluna dos dados, para usar em Comparar grupos.
+
+Ficaram de fora, por simplicidade: marcadora do viés do método (R038), MAXVAR, SUMCORR, regressão, Bartlett e MCD (R047 e R048) e o algoritmo fechado (R050).
+
+GSCA e a estimação ordinal não aceitam moderação nem ordem superior, e a robusta não aceita ordem superior: não há referência para conferir. A soma dos itens foi conferida com o seminr nos dois casos. O fsQCA mostra a solução complexa, com as condições centrais tiradas da parcimoniosa; a intermediária não é calculada. O script R da árvore sai comentado, porque as colunas das pessoas não vão para o CSV.
+
+Diferenças de propósito em relação aos pacotes R: o MDL5 do FIMIX usa o fator 5; partidas degeneradas são descartadas; o valor-p da árvore tem correção de Bonferroni. Defeitos encontrados no cSEM 0.6: com constructo formativo antes de um reflexivo, a GSCA troca cargas; as correlações policóricas erram em pares com casas vazias. As referências daqui contornam os dois: a GSCA vem de uma implementação direta em R, igual ao cSEM onde ele acerta, e a policórica vem do lavaan. No seminr 2.5, `summary()` falha com ordem superior somada; o script gerado evita essa função.
 
 ## 6. NCA (R026, fase 2)
 

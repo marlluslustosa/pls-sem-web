@@ -35,6 +35,10 @@
     "pt": { "title": "Testar se há curva nos caminhos", "url": "", "duration": "" },
     "en": { "title": "Test whether the paths bend", "url": "", "duration": "" }
   },
+  "cta": {
+    "pt": { "title": "Conferir se um constructo é reflexivo", "url": "", "duration": "" },
+    "en": { "title": "Check whether a construct is reflective", "url": "", "duration": "" }
+  },
   "sample": {
     "pt": { "title": "Saber quantos respondentes são necessários", "url": "", "duration": "" },
     "en": { "title": "Find out how many respondents are needed", "url": "", "duration": "" }
@@ -54,5 +58,37 @@
   "r": {
     "pt": { "title": "Usar o R junto com a ferramenta", "url": "https://videos-pls-sem.marllus.com/pt/r.mp4", "duration": "5:32" },
     "en": { "title": "Use R together with the tool", "url": "https://videos-pls-sem.marllus.com/en/r.mp4", "duration": "4:51" }
+  },
+  "redundancy": {
+    "pt": { "title": "Validar um constructo formativo", "url": "", "duration": "" },
+    "en": { "title": "Validate a formative construct", "url": "", "duration": "" }
+  },
+  "copula": {
+    "pt": { "title": "Procurar causas que ficaram de fora", "url": "", "duration": "" },
+    "en": { "title": "Look for causes that were left out", "url": "", "duration": "" }
+  },
+  "fimix": {
+    "pt": { "title": "Descobrir grupos escondidos", "url": "", "duration": "" },
+    "en": { "title": "Find hidden groups", "url": "", "duration": "" }
+  },
+  "pos": {
+    "pt": { "title": "Formar segmentos que explicam mais", "url": "", "duration": "" },
+    "en": { "title": "Form segments that explain more", "url": "", "duration": "" }
+  },
+  "estimation": {
+    "pt": { "title": "Escolher o tipo de estimação", "url": "", "duration": "" },
+    "en": { "title": "Choose the estimation type", "url": "", "duration": "" }
+  },
+  "qca": {
+    "pt": { "title": "Que combinações levam ao resultado?", "url": "", "duration": "" },
+    "en": { "title": "Which combinations lead to the outcome?", "url": "", "duration": "" }
+  },
+  "pcm": {
+    "pt": { "title": "O mediador ajuda a prever?", "url": "", "duration": "" },
+    "en": { "title": "Does the mediator help predict?", "url": "", "duration": "" }
+  },
+  "tree": {
+    "pt": { "title": "Que característica muda o modelo?", "url": "", "duration": "" },
+    "en": { "title": "Which characteristic changes the model?", "url": "", "duration": "" }
   }
 }

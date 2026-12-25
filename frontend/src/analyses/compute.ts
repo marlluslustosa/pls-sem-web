@@ -1,9 +1,17 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
+import { copula } from './copula.ts'
+import { cta } from './cta.ts'
 import { curves } from './curves.ts'
 import { exactFit } from './exactFit.ts'
+import { fimix } from './fimix.ts'
 import { groups } from './groups.ts'
 import { models } from './models.ts'
 import { nca } from './nca.ts'
+import { pcm } from './pcm.ts'
+import { pos } from './pos.ts'
+import { qca } from './qca.ts'
+import { redundancy } from './redundancy.ts'
+import { tree } from './tree.ts'
 
 /**
  * Parte de cálculo de uma análise. O trabalho se divide em linhas independentes
@@ -17,12 +25,12 @@ export interface Compute<O, R> {
   finish(spec: EngineSpec, data: EngineData, o: O, rows: Float64Array): R
 }
 
-export const computes = { exactFit, curves, models, nca, groups } satisfies Record<string, Compute<never, unknown>>
+export const computes = { exactFit, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, groups } satisfies Record<string, Compute<never, unknown>>
 export type AnalysisId = keyof typeof computes
 export type OptionsOf<K extends AnalysisId> = Parameters<(typeof computes)[K]['total']>[0]
 export type ResultOf<K extends AnalysisId> = ReturnType<(typeof computes)[K]['finish']>
 /** Parte do relatório que mostra cada análise. */
-export const sectionOf: Record<AnalysisId, string> = { exactFit: 'exact-fit', curves: 'curves', models: 'models', nca: 'nca', groups: 'groups' }
+export const sectionOf: Record<AnalysisId, string> = { exactFit: 'exact-fit', redundancy: 'redundancy', cta: 'cta', copula: 'copula', pcm: 'pcm', pos: 'pos', tree: 'tree', fimix: 'fimix', curves: 'curves', models: 'models', nca: 'nca', qca: 'qca', groups: 'groups' }
 export const analysisIds = Object.keys(computes) as AnalysisId[]
 
 /** Visão sem tipos específicos, para quem trata todas do mesmo jeito. */

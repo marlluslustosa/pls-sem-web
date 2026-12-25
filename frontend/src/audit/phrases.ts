@@ -39,12 +39,23 @@ export function settingName(key: string, t: T): string {
   return (
     ({
       estimation: t('Tipo de estimação', 'Estimation type'), scheme: t('Esquema de ponderação', 'Weighting scheme'), missing: t('Valores ausentes', 'Missing values'),
+      weights: t('Pesos amostrais', 'Sampling weights'),
       maxIterations: t('Máximo de iterações', 'Maximum iterations'), stopCriterion: t('Critério de parada', 'Stop criterion'),
     }) as Record<string, string>
   )[key] ?? key
 }
-export function settingValue(key: string, v: string | number, t: T): string {
-  if (key === 'estimation') return v === 'plsc' ? t('PLS consistente (PLSc)', 'consistent PLS (PLSc)') : t('PLS-SEM padrão', 'standard PLS-SEM')
+export const estimationName = (v: string, t: T): string => ({
+  plsc: t('PLS consistente (PLSc)', 'consistent PLS (PLSc)'),
+  ordinal: t('PLS consistente para itens ordinais (ordPLSc)', 'consistent PLS for ordinal items (ordPLSc)'),
+  robust: t('PLS robusto, com correlações de Spearman', 'robust PLS, with Spearman correlations'),
+  gsca: t('análise de componentes estruturada generalizada (GSCA)', 'generalized structured component analysis (GSCA)'),
+  pca: t('componentes principais', 'principal components'),
+  sum: t('soma dos itens', 'sum of the items'),
+}[v] ?? t('PLS-SEM padrão', 'standard PLS-SEM'))
+
+export function settingValue(key: string, v: string | number | undefined, t: T): string {
+  if (key === 'weights') return v ? quote(String(v)) : t('nenhum', 'none')
+  if (key === 'estimation') return estimationName(String(v), t)
   if (key === 'scheme') return v === 'path' ? t('caminhos', 'path') : v === 'centroid' ? t('centroide', 'centroid') : t('fatorial', 'factor')
   if (key === 'missing') return v === 'mean' ? t('substituição pela média', 'mean replacement') : t('exclusão do caso inteiro', 'casewise deletion')
   if (key === 'stopCriterion') return `10⁻${[...String(v)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)] ?? d).join('')}`
@@ -66,6 +77,7 @@ const phrase: { [K in Entry['kind']]: (e: Of<K>, t: T, lang: Lang) => string } =
   data: (e, t) => e.replaced
     ? t(`Dados ${quote(e.replaced)} substituídos por ${quote(e.name)}: ${e.rows} casos e ${e.columns} colunas`, `Data ${quote(e.replaced)} replaced by ${quote(e.name)}: ${e.rows} cases and ${e.columns} columns`)
     : t(`Dados ${quote(e.name)} importados: ${e.rows} casos e ${e.columns} colunas`, `Data ${quote(e.name)} imported: ${e.rows} cases and ${e.columns} columns`),
+  column: (e, t) => t(`Coluna ${quote(e.name)} acrescentada aos dados, a partir de ${jobName(e.from, t)}`, `Column ${quote(e.name)} added to the data, from ${jobName(e.from, t)}`),
   codes: (e, t, lang) => t(`Códigos de ausente alterados de ${listCodes(e.before, lang)} para ${listCodes(e.after, lang)}`, `Missing value codes changed from ${listCodes(e.before, lang)} to ${listCodes(e.after, lang)}`),
   cell: (e, t, lang) => t(`${e.column}, caso ${e.row}: ${shown(e.before, lang)} trocado por ${shown(e.after, lang)}`, `${e.column}, case ${e.row}: ${shown(e.before, lang)} changed to ${shown(e.after, lang)}`),
   explore: (e, t) => t(`Estatísticas descritivas de ${quote(e.name)} consultadas`, `Descriptive statistics of ${quote(e.name)} viewed`),

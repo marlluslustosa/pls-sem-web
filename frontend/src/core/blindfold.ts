@@ -12,8 +12,8 @@ export function blindfold(spec: EngineSpec, m: Prepared): { distance: number; q2
   // Uma distância que divide n tiraria sempre as mesmas linhas inteiras.
   const distance = [7, 8, 9, 10, 11, 5].find((d) => n % d)!
   const { items, antecedents, modeB } = m.full
-  const own = standardize(m.X, p, Int32Array.from({ length: n }, (_, i) => i))
-  const est = new Estimator({ ...m, full: { ...m.full, consistent: false }, first: { ...m.first, consistent: false } })
+  const own = standardize(m.X, p, Int32Array.from({ length: n }, (_, i) => i), 0, m.w)
+  const est = new Estimator({ ...m, correlations: undefined, full: { ...m.full, consistent: false }, first: { ...m.first, consistent: false } })
   const rows = Int32Array.from({ length: n }, (_, i) => i)
   const dims = new Set(m.lower?.scores.map((s) => s.column))
   const q2 = m.ids.map((_, k) => {
@@ -30,8 +30,9 @@ export function blindfold(spec: EngineSpec, m: Prepared): { distance: number; q2
         let s = 0
         for (const a of antecedents[k]) s += paths[a * m.full.c + k] * scoreOf(est.data.Z, r * est.data.width, items[a], est.full.weights)
         const z = own.Z[r * p + i]
-        sse += (z - s * est.full.loading(i)) ** 2
-        sso += z * z
+        const c = m.w?.[r] ?? 1
+        sse += c * (z - s * est.full.loading(i)) ** 2
+        sso += c * z * z
       }
     }
     return sso > 0 ? 1 - sse / sso : null

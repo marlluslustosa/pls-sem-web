@@ -35,6 +35,12 @@ export const engineSpecSchema = z
     scheme: schemeSchema,
     /** PLS consistente. Ausente no PLS-SEM comum, para não mudar a chave dos resultados já salvos. */
     consistent: z.literal(true).optional(),
+    /** Pesos que não vêm do algoritmo PLS: soma dos itens, primeira componente ou GSCA. */
+    method: z.enum(['sum', 'pca', 'gsca']).optional(),
+    /** Correlações entre indicadores no lugar das de Pearson. */
+    correlations: z.enum(['polychoric', 'spearman']).optional(),
+    /** PLS ponderado: os dados trazem, depois dos indicadores, uma coluna com o peso de cada caso. */
+    weighted: z.literal(true).optional(),
     missing: missingSchema,
     maxIterations: z.number().int().min(1).max(5000),
     /** Critério de parada em casas decimais: 7 equivale a 10^-7, como no seminr. */
@@ -92,6 +98,8 @@ const singleSchema = z.object({
   fit: fitSchema.optional(),
   /** Importância e desempenho; ausente em cálculos anteriores à versão 1.2. */
   ipma: z.object({ items: z.array(num), itemWeights: z.array(num), performance: z.array(num), sd: z.array(num), importance: matrix }).optional(),
+  /** Variância do primeiro fator dos itens e VIF de cada constructo contra todos os outros. */
+  bias: z.object({ harman: num, vif: z.array(num) }).optional(),
   /** Q² por blindfolding, com a distância de omissão; ausente antes da versão 1.2. */
   q2: z.object({ distance: z.number(), q2: z.array(num) }).optional(),
 })

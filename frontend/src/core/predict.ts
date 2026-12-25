@@ -61,7 +61,7 @@ export function predict(
   onLosses?: (constructs: string[], losses: Float64Array) => void,
 ): Prediction {
   // O PLS consistente corrige parâmetros, não escores: a predição usa o PLS comum.
-  const m = prepare({ ...spec, consistent: undefined }, data)
+  const m = prepare({ ...spec, consistent: undefined, correlations: undefined }, data)
   const { n, p, measured, interactions } = m
   const { c, items, antecedents } = m.full
   if (n < folds * 2) throw new ModelError('tooFewRows', 'poucas linhas para o número de grupos')

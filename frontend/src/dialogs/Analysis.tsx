@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react'
 import { groupings } from '../analyses/groupings.ts'
-import { analysisIds, definitionOf, sectionOf, type AnalysisId } from '../analyses/index.ts'
+import { definitionOf, sectionOf, type AnalysisId } from '../analyses/index.ts'
+import { triples } from '../analyses/pcm.ts'
+import { outcomesOf } from '../analyses/qca.ts'
+import { REBUS_LIMIT } from '../analyses/rebus.ts'
 import { rivalsOf } from '../analyses/rivals.ts'
 import { useT } from '../i18n.ts'
-import { runAnalysis } from '../state/analysis.ts'
+import type { Fimix } from '../analyses/fimix.ts'
+import { currentResults, runAnalysis, useAnalysis, WEIGHTED } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
@@ -62,6 +66,77 @@ function useGroupings() {
   return useMemo(() => (dataset ? groupings(dataset, new Set(model?.constructs.flatMap((c) => c.items))) : []), [dataset, model])
 }
 
+/** Constructos formativos com indicadores e colunas numéricas que estão fora do modelo. */
+function useRedundancy() {
+  const dataset = useProject((s) => s.project?.dataset ?? null)
+  const model = useModel()
+  const input = useAnalysis((s) => s.input)
+  return useMemo(() => {
+    const used = new Set(model?.constructs.flatMap((c) => c.items))
+    return {
+      constructs: (input?.spec.constructs ?? []).filter((c) => c.mode === 'B' && c.items.length > 1 && c.items[0].startsWith('x')).map((c) => ({ id: c.id, name: input!.label[c.id] })),
+      columns: dataset?.columns.filter((c) => c.kind === 'number' && !used.has(c.name)).map((c) => c.name) ?? [],
+    }
+  }, [dataset, model, input])
+}
+function RedundancyFields({ options, change }: FormProps) {
+  const { t } = useT()
+  const { constructs, columns } = useRedundancy()
+  if (!columns.length)
+    return <p className="notice">{t('Os dados não têm outra pergunta além das que já estão no modelo. Esta análise precisa de uma pergunta geral sobre o mesmo conceito.', 'The data have no question other than those already in the model. This analysis needs an overall question on the same concept.')}</p>
+  return (
+    <>
+      <label className="field">{t('Constructo formativo', 'Formative construct')}
+        <select value={String(options.construct)} onChange={(e) => change({ ...options, construct: e.target.value })}>
+          {constructs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </label>
+      <label className="field">{t('Pergunta geral sobre o mesmo conceito', 'Overall question on the same concept')}
+        <select value={String(options.column)} onChange={(e) => change({ ...options, column: e.target.value })}>
+          <option value="">{t('Escolha a coluna', 'Choose the column')}</option>
+          {columns.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <span className="hint">{t('Uma pergunta que resuma o conceito, respondida pelas mesmas pessoas.', 'A question that summarizes the concept, answered by the same people.')}</span>
+      </label>
+    </>
+  )
+}
+
+/** O REBUS só existe para constructos reflexivos; nos outros casos não há o que escolher. */
+function MethodField({ options, change }: FormProps) {
+  const { t } = useT()
+  const spec = useAnalysis((s) => s.input?.spec)
+  const rows = useProject((s) => s.project?.dataset?.rows ?? 0)
+  if (!spec || spec.dimensions || rows > REBUS_LIMIT || spec.constructs.some((c) => c.mode === 'B' && c.items.length > 1)) return null
+  return (
+    <label className="field">{t('Como formar os segmentos', 'How to form the segments')}
+      <select value={String(options.method ?? '')} onChange={(e) => change(Object.fromEntries([...Object.entries(options).filter(([k]) => k !== 'method'), ...(e.target.value ? [['method', e.target.value]] : [])]))}>
+        <option value="">{t('Pela predição: PLS-POS (recomendado)', 'By prediction: PLS-POS (recommended)')}</option>
+        <option value="rebus">{t('Pelos resíduos: REBUS-PLS', 'By residuals: REBUS-PLS')}</option>
+      </select>
+    </label>
+  )
+}
+
+function useOutcomes() {
+  const input = useAnalysis((s) => s.input)
+  return useMemo(() => (input ? outcomesOf(input.spec).map((id) => ({ id, name: input.label[id] })) : []), [input])
+}
+function OutcomeField({ options, change }: FormProps) {
+  const { t } = useT()
+  const list = useOutcomes()
+  if (!list.length)
+    return <p className="notice">{t('Esta análise precisa de um constructo que receba de duas a oito setas.', 'This analysis needs a construct that receives two to eight arrows.')}</p>
+  return (
+    <label className="field">{t('Resultado que você quer explicar', 'Outcome you want to explain')}
+      <select value={String(options.outcome)} onChange={(e) => change({ ...options, outcome: e.target.value })}>
+        {list.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+      </select>
+      <span className="hint">{t('As condições são os constructos ligados a ele por uma seta.', 'The conditions are the constructs linked to it by an arrow.')}</span>
+    </label>
+  )
+}
+
 /** Quais modelos entram na comparação; não há nada a escolher. */
 function RivalList({ names }: { names: string[] }) {
   const { t } = useT()
@@ -77,12 +152,22 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const set = useUi((s) => s.set)
   const d = definitionOf(id, t)
   const list = useGroupings()
-  const [options, setOptions] = useState<Options>(() => ({ ...d.defaults, ...(id === 'groups' && list[0] ? firstGroups(list[0]) : {}) }))
+  const formative = useRedundancy()
+  const outcomes = useOutcomes()
+  const people = useProject((s) => s.project?.dataset?.rows ?? 0)
+  const [options, setOptions] = useState<Options>(() => ({
+    ...d.defaults,
+    ...(id === 'groups' && list[0] ? firstGroups(list[0]) : {}),
+    ...(id === 'redundancy' ? { construct: formative.constructs[0]?.id ?? '' } : {}),
+    // O último constructo da cadeia é, em geral, o que a pesquisa quer explicar.
+    ...(id === 'qca' ? { outcome: outcomes.at(-1)?.id ?? '', cases: people < 150 ? 2 : 3 } : {}),
+    ...(id === 'pos' ? { segments: Math.max(2, (currentResults().analyses?.fimix as Fimix | undefined)?.chosen ?? 2) } : {}),
+  }))
   const project = useProject((s) => s.project)
   const model = useModel()
   const rivals = useMemo(() => (id === 'models' && project?.dataset && model ? rivalsOf(model, project.models, project.dataset, project.settings) : []), [id, project, model])
-  const ready = id === 'groups' ? !!list.length : id !== 'models' || !!rivals.length
-  const chosen = id === 'groups' || id === 'models'
+  const ready = id === 'groups' ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id !== 'models' || !!rivals.length
+  const chosen = id === 'groups' || id === 'models' || id === 'redundancy' || id === 'qca'
   const start = async () => {
     set({ dialog: null })
     const o = Object.fromEntries(Object.entries(options).map(([k, v]) => {
@@ -94,6 +179,8 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
       useUi.getState().toast(t(`${d.name}: concluído.`, `${d.name}: finished.`), 'ok')
     }
   }
+  const ranked = project?.settings.estimation === 'ordinal' || project?.settings.estimation === 'robust'
+  const weighted = !!project?.settings.weights && !WEIGHTED.has(id)
   const numbers = d.fields.map((f) => (
     <label key={f.key} className="field">{f.label}
       <input type="number" value={Number(options[f.key])} min={f.min} max={f.max} step={f.step} onChange={(e) => setOptions({ ...options, [f.key]: Number(e.target.value) })} />
@@ -111,7 +198,12 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
       }
     >
       <div className="fields">
+        {weighted ? <p className="notice">{t('Esta análise não usa os pesos amostrais: cada caso conta uma vez.', 'This analysis does not use the sampling weights: each case counts once.')}</p> : null}
+        {ranked ? <p className="notice">{t('Esta análise usa as correlações comuns entre os itens, não as do tipo de estimação escolhido.', 'This analysis uses the ordinary correlations between items, not those of the chosen estimation type.')}</p> : null}
         {id === 'groups' ? <GroupFields options={options} change={setOptions} /> : null}
+        {id === 'pos' ? <MethodField options={options} change={setOptions} /> : null}
+        {id === 'qca' ? <OutcomeField options={options} change={setOptions} /> : null}
+        {id === 'redundancy' ? <RedundancyFields options={options} change={setOptions} /> : null}
         {id === 'models' ? <RivalList names={rivals.map((r) => r.name)} /> : null}
         {chosen && ready ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>{numbers}</details> : null}
         {chosen ? null : numbers}
@@ -124,29 +216,42 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
 export function MoreAnalyses() {
   const { t } = useT()
   const set = useUi((s) => s.set)
+  // Só aparece o que serve ao modelo atual.
+  const formative = useRedundancy().constructs.length > 0
+  const combined = useOutcomes().length > 0
+  const mediated = useAnalysis((s) => !!s.input && triples(s.input.spec).length > 0)
+  const sample = {
+    question: t('Quantos respondentes eu preciso?', 'How many respondents do I need?'),
+    lead: t('Diz o tamanho da amostra para perceber o menor efeito que importa.', 'Tells the sample size needed to detect the smallest effect that matters.'),
+    name: t('Tamanho da amostra', 'Sample size'),
+  }
+  const topics: { title: string; ids: (AnalysisId | 'sample')[] }[] = [
+    { title: t('Sobre as pessoas', 'About the people'), ids: ['groups', 'tree', 'fimix', 'pos', 'sample'] },
+    { title: t('Sobre os efeitos', 'About the effects'), ids: ['nca', 'curves', 'qca', 'copula', 'pcm'] },
+    { title: t('Sobre os constructos', 'About the constructs'), ids: ['cta', 'redundancy'] },
+    { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['models', 'exactFit'] },
+  ]
   return (
     <Modal wide title={t('Mais análises', 'More analyses')} lead={t('O que você quer saber sobre o seu modelo?', 'What do you want to know about your model?')}>
-      <ul className="cards">
-        {[...analysisIds].reverse().map((id) => {
-          const d = definitionOf(id, t)
-          return (
-            <li key={id}>
-              <button onClick={() => set({ dialog: { id: 'analysis', analysis: id } })}>
-                <b>{d.question}</b>
-                <span>{d.lead}</span>
-                <span className="card-action">{d.name}</span>
-              </button>
-            </li>
-          )
-        })}
-        <li>
-          <button onClick={() => set({ dialog: { id: 'sample' } })}>
-            <b>{t('Quantos respondentes eu preciso?', 'How many respondents do I need?')}</b>
-            <span>{t('Diz o tamanho da amostra para perceber o menor efeito que importa.', 'Tells the sample size needed to detect the smallest effect that matters.')}</span>
-            <span className="card-action">{t('Tamanho da amostra', 'Sample size')}</span>
-          </button>
-        </li>
-      </ul>
+      {topics.map(({ title, ids }) => (
+        <section key={title} className="topic">
+          <h3>{title}</h3>
+          <ul className="cards">
+            {ids.filter((id) => (id !== 'redundancy' || formative) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined)).map((id) => {
+              const d = id === 'sample' ? sample : definitionOf(id, t)
+              return (
+                <li key={id}>
+                  <button onClick={() => set({ dialog: id === 'sample' ? { id } : { id: 'analysis', analysis: id } })}>
+                    <b>{d.question}</b>
+                    <span>{d.lead}</span>
+                    <span className="card-action">{d.name}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
     </Modal>
   )
 }

@@ -14,7 +14,7 @@ export interface Intro {
 export type Cite = (...refs: Call[]) => Rich
 
 export type SectionId =
-  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'models' | 'curves' | 'sample'
+  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'qca' | 'models' | 'curves' | 'copula' | 'pcm' | 'tree' | 'fimix' | 'pos' | 'redundancy' | 'cta' | 'bias' | 'sample'
   | 'boot-paths' | 'boot-indirect' | 'boot-totals' | 'boot-measurement' | 'boot-htmt' | 'boot-r2' | 'mediation' | 'predict-items' | 'config'
 
 type Pair = [title: string, solves: Rich, why: Rich, use: Rich]
@@ -48,6 +48,17 @@ export function topicIntro(topic: Exclude<Topic, 'section'>, lang: Lang, c: Cite
       R`This step brings the research data into the tool, with one case per row and one indicator per column.`,
       R`Partial least squares structural equation modeling (PLS-SEM) starts from the data matrix: each column holds the answers to one indicator. Checking the number of cases and columns prevents headers, totals or swapped columns from entering the calculation.`,
       R`In the paper, it provides the sample size and the origin of the data, both expected in the method section.`,
+    ]),
+    column: () => intro(lang, () => [
+      'Coluna nova nos dados',
+      R`Este passo guardou nos dados o segmento de cada caso.`,
+      R`Com a coluna, os segmentos podem ser comparados ou descritos como qualquer outro grupo.`,
+      R`No trabalho, permite dizer quem está em cada segmento.`,
+    ], () => [
+      'New column in the data',
+      R`This step stored the segment of each case in the data.`,
+      R`With the column, the segments can be compared or described like any other group.`,
+      R`In the paper, it allows saying who is in each segment.`,
     ]),
     codes: () => intro(lang, () => [
       'Definição dos códigos de valor ausente',
@@ -406,6 +417,105 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
       R`This step crosses the influence of each construct on the outcome with its current average performance.`,
       R`A strong path tells what matters, but not where there is room for improvement. By putting the scores on a 0 to 100 scale, the map shows the constructs with great influence and low performance, which are the first candidates for action ${c(['ringle2016'])}.`,
       R`In the paper, it supports the practical implications, in the discussion of the results.`,
+    ]),
+    cta: () => intro(lang, () => [
+      'Teste do tipo de mensuração (CTA-PLS)',
+      R`Este passo verifica se os dados contrariam a mensuração reflexiva dos constructos.`,
+      R`Quando os itens refletem uma só causa, certas diferenças entre produtos de covariâncias, as tétrades, são zero. O bootstrapping mostra se alguma delas se afasta de zero ${c(['gudergan2008'])}. O teste não substitui a teoria, que decide entre reflexivo e formativo ${c(['bollen2000'])}.`,
+      R`No trabalho, sustenta a escolha do modelo de mensuração.`,
+    ], () => [
+      'Test of the measurement type (CTA-PLS)',
+      R`This step checks whether the data contradict the reflective measurement of the constructs.`,
+      R`When items reflect a single cause, certain differences between products of covariances, the tetrads, are zero. Bootstrapping shows whether any of them departs from zero ${c(['gudergan2008'])}. The test does not replace theory, which decides between reflective and formative ${c(['bollen2000'])}.`,
+      R`In the paper, it supports the choice of the measurement model.`,
+    ]),
+    bias: () => intro(lang, () => [
+      'Viés do método comum',
+      R`Este passo procura sinais de que a forma de coleta, e não os constructos, criou parte das relações.`,
+      R`Quando preditores e resultados vêm da mesma pessoa e do mesmo instrumento, as correlações podem ficar infladas ${c(['podsakoff2003'])}. O VIF de cada constructo contra todos os outros, com limite de 3,3, serve de alerta ${c(['kock2015'])}.`,
+      R`No trabalho, entra na seção de método, junto com os cuidados tomados na coleta.`,
+    ], () => [
+      'Common method bias',
+      R`This step looks for signs that the way of collecting the data, rather than the constructs, created part of the relationships.`,
+      R`When predictors and outcomes come from the same person and the same instrument, correlations may be inflated ${c(['podsakoff2003'])}. The VIF of each construct against all others, with a cutoff of 3.3, serves as a warning ${c(['kock2015'])}.`,
+      R`In the paper, it belongs in the method section, together with the care taken in data collection.`,
+    ]),
+    copula: () => intro(lang, () => [
+      'Endogeneidade',
+      R`Este passo procura sinais de que uma causa não medida distorce algum caminho.`,
+      R`Se algo fora do modelo influencia a origem e o destino, o coeficiente mistura os dois efeitos. A cópula gaussiana acrescenta à regressão um termo que representa essa ligação ${c(['hult2018'])}. O teste depende de amostra grande e de origem sem distribuição normal ${c(['becker2022'])}; por isso o relatório diz antes se ele tem força.`,
+      R`No trabalho, entra entre as verificações de robustez.`,
+    ], () => [
+      'Endogeneity',
+      R`This step looks for signs that an unmeasured cause distorts some path.`,
+      R`If something outside the model influences the source and the target, the coefficient mixes both effects. The Gaussian copula adds to the regression a term that represents that link ${c(['hult2018'])}. The test depends on a large sample and on a non-normal source ${c(['becker2022'])}; so the report first tells whether it has strength.`,
+      R`In the paper, it belongs among the robustness checks.`,
+    ]),
+    fimix: () => intro(lang, () => [
+      'Grupos escondidos (FIMIX-PLS)',
+      R`Este passo verifica se os casos vêm de grupos com caminhos diferentes, que ninguém apontou de antemão.`,
+      R`Um só modelo para pessoas muito diferentes pode esconder efeitos opostos. O método estima de um a cinco segmentos e compara as soluções por critérios de informação; o AIC3 e o CAIC são lidos juntos ${c(['sarstedt2011'])}.`,
+      R`No trabalho, mostra que a heterogeneidade não observada foi verificada.`,
+    ], () => [
+      'Hidden groups (FIMIX-PLS)',
+      R`This step checks whether the cases come from groups with different paths, which nobody pointed out beforehand.`,
+      R`A single model for very different people may hide opposite effects. The method estimates from one to five segments and compares the solutions with information criteria; AIC3 and CAIC are read together ${c(['sarstedt2011'])}.`,
+      R`In the paper, it shows that unobserved heterogeneity was checked.`,
+    ]),
+    pos: () => intro(lang, () => [
+      'Segmentos pela predição (PLS-POS)',
+      R`Este passo divide os casos nos segmentos em que o modelo mais explica.`,
+      R`A busca troca um caso de segmento por vez enquanto a soma dos R² subir, e reestima o modelo a cada troca, inclusive a mensuração ${c(['becker2013'])}.`,
+      R`No trabalho, ajuda a descrever tipos de pessoas, sempre como achado exploratório.`,
+    ], () => [
+      'Prediction-oriented segments (PLS-POS)',
+      R`This step splits the cases into the segments in which the model explains the most.`,
+      R`The search moves one case at a time as long as the sum of the R² values rises, and re-estimates the model at each move, measurement included ${c(['becker2013'])}.`,
+      R`In the paper, it helps describe types of people, always as an exploratory finding.`,
+    ]),
+    redundancy: () => intro(lang, () => [
+      'Análise de redundância',
+      R`Este passo verifica se os itens de um constructo formativo cobrem o conceito inteiro.`,
+      R`O constructo formativo precisa explicar bem uma medida global do mesmo conceito, que pode ser uma só pergunta ${c(['cheah2018'])}. Um caminho de 0,70 ou mais indica validade convergente.`,
+      R`No trabalho, é o primeiro critério da avaliação de constructos formativos.`,
+    ], () => [
+      'Redundancy analysis',
+      R`This step checks whether the items of a formative construct cover the whole concept.`,
+      R`The formative construct must explain well a global measure of the same concept, which may be a single question ${c(['cheah2018'])}. A path of 0.70 or more indicates convergent validity.`,
+      R`In the paper, it is the first criterion in the assessment of formative constructs.`,
+    ]),
+    tree: () => intro(lang, () => [
+      'Árvore de grupos (PATHMOX)',
+      R`Este passo procura, entre as colunas que descrevem as pessoas, as que separam grupos com caminhos diferentes.`,
+      R`A cada divisão, um teste F compara o modelo único com um modelo para cada lado, e fica a divisão em que os caminhos mais diferem ${c(['lamberti2016'])}. O valor-p foi corrigido pelo número de divisões testadas.`,
+      R`No trabalho, indica com que coluna vale comparar grupos.`,
+    ], () => [
+      'Group tree (PATHMOX)',
+      R`This step looks, among the columns that describe the people, for those that separate groups with different paths.`,
+      R`At each split, an F test compares the single model with one model for each side, and the split in which the paths differ the most is kept ${c(['lamberti2016'])}. The p-value was corrected for the number of splits tested.`,
+      R`In the paper, it shows which column is worth using to compare groups.`,
+    ]),
+    qca: () => intro(lang, () => [
+      'Combinações que bastam (fsQCA)',
+      R`Este passo procura combinações de condições que, juntas, bastam para o resultado.`,
+      R`Os escores do PLS-SEM foram transformados em graus de pertinência, de 0 a 1, com os percentis 95, 50 e 5 como referência ${c(['cangialosi2023'])}. As receitas são da solução complexa, que usa só combinações com casos nos dados; as condições centrais são as que aparecem também na solução parcimoniosa ${c(['cangialosi2023'])}.`,
+      R`No trabalho, complementa os coeficientes de caminho: eles medem o efeito de cada constructo; as receitas mostram o que funciona em conjunto ${c(['rasoolimanesh2021'])}.`,
+    ], () => [
+      'Combinations that are enough (fsQCA)',
+      R`This step looks for combinations of conditions that, together, are enough for the outcome.`,
+      R`The PLS-SEM scores were turned into degrees of membership, from 0 to 1, with percentiles 95, 50 and 5 as anchors ${c(['cangialosi2023'])}. The recipes come from the complex solution, which uses only combinations with cases in the data; the core conditions are those that also appear in the parsimonious solution ${c(['cangialosi2023'])}.`,
+      R`In the paper, it complements the path coefficients: they measure the effect of each construct; the recipes show what works together ${c(['rasoolimanesh2021'])}.`,
+    ]),
+    pcm: () => intro(lang, () => [
+      'Contribuição do mediador (PCM)',
+      R`Este passo verifica se o mediador ajuda a prever o resultado de casos novos.`,
+      R`Um efeito indireto significativo descreve a amostra, mas não garante predição. O PCM compara, por validação cruzada, o erro de prever sem e com os valores do mediador ${c(['danks2021'])}.`,
+      R`No trabalho, complementa a análise de mediação.`,
+    ], () => [
+      'Contribution of the mediator (PCM)',
+      R`This step checks whether the mediator helps predict the outcome for new cases.`,
+      R`A significant indirect effect describes the sample but does not guarantee prediction. The PCM compares, by cross-validation, the error of predicting without and with the mediator values ${c(['danks2021'])}.`,
+      R`In the paper, it complements the mediation analysis.`,
     ]),
     curves: () => intro(lang, () => [
       'Relações em curva',

@@ -16,6 +16,13 @@ export interface EngineInput {
   moderationPair: Record<string, [string, string]>
 }
 
+/** Valores de uma coluna numérica, com os códigos de ausente já trocados. */
+export function numericColumn(dataset: Dataset, name: string): (number | null)[] {
+  const col = dataset.columns.find((c) => c.name === name)
+  if (col?.kind !== 'number') return Array<null>(dataset.rows).fill(null)
+  return col.values.map((v) => (isMissing(v, dataset.missingCodes) ? null : v))
+}
+
 /** Converte o desenho no pedido do motor. Supõe um modelo já validado. */
 export function toEngine(model: Model, dataset: Dataset, settings: Settings): EngineInput {
   const linked = new Set(model.paths.flatMap((p) => [p.source, p.target]))
@@ -54,7 +61,8 @@ export function toEngine(model: Model, dataset: Dataset, settings: Settings): En
     moderationPair[m.id] = [terms.get(k)!.id, constructId[p.target]]
     paths.push(moderationPair[m.id])
   }
-  const { estimation, ...options } = settings
+  const { estimation, weights, ...options } = settings
+  const weighted = !!weights && dataset.columns.some((c) => c.name === weights && c.kind === 'number')
   const spec: EngineSpec = {
     indicators: names.map((n) => itemId[n]),
     constructs: constructs.map((c) => ({ id: constructId[c.id], mode: c.mode, items: c.dimensions ? c.dimensions.map((d) => constructId[d]) : c.items.map((n) => itemId[n]) })),
@@ -63,14 +71,13 @@ export function toEngine(model: Model, dataset: Dataset, settings: Settings): En
     paths,
     ...options,
     // Só entra quando ligado: a chave dos resultados já salvos não muda.
-    ...(estimation === 'plsc' ? { consistent: true as const } : {}),
+    ...(estimation === 'plsc' || estimation === 'ordinal' ? { consistent: true as const } : {}),
+    ...(estimation === 'gsca' || estimation === 'pca' || estimation === 'sum' ? { method: estimation } : {}),
+    ...(estimation === 'ordinal' ? { correlations: 'polychoric' as const, missing: 'casewise' as const } : estimation === 'robust' ? { correlations: 'spearman' as const } : {}),
+    ...(weighted ? { weighted: true as const } : {}),
   }
-  const columns = new Map(dataset.columns.map((c) => [c.name, c]))
-  const data = names.map((n) => {
-    const col = columns.get(n)
-    if (col?.kind !== 'number') return Array<null>(dataset.rows).fill(null)
-    return col.values.map((v) => (isMissing(v, dataset.missingCodes) ? null : v))
-  })
-  const key = JSON.stringify([dataset.revision, dataset.missingCodes, names, spec])
+  const data = names.map((n) => numericColumn(dataset, n))
+  if (weighted) data.push(numericColumn(dataset, weights))
+  const key = JSON.stringify([dataset.revision, dataset.missingCodes, names, spec, ...(weighted ? [weights] : [])])
   return { key, spec, data, label, constructId, itemId, pathPair, moderationPair }
 }

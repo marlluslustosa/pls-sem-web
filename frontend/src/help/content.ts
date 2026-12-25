@@ -121,6 +121,96 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'A tabela diz, caminho por caminho, se a reta basta. O gráfico mostra a curva e a reta sobre os casos.', en: 'The table tells, path by path, whether the straight line is enough. The plot shows the curve and the line over the cases.' },
     ],
   },
+  redundancy: {
+    title: { pt: 'Validar um constructo formativo', en: 'Validate a formative construct' },
+    intro: { pt: 'Num constructo formativo, os itens precisam cobrir o conceito inteiro. Uma pergunta geral serve de prova.', en: 'In a formative construct, the items must cover the whole concept. An overall question serves as proof.' },
+    steps: [
+      { pt: 'Ponha no questionário uma pergunta que resuma o conceito, como “No geral, a empresa age com responsabilidade?”, e deixe-a fora do modelo.', en: 'Add to the questionnaire a question that summarizes the concept, such as “Overall, does the company act responsibly?”, and keep it out of the model.' },
+      { pt: 'Calcular, Mais análises, “Os itens formativos cobrem o conceito inteiro?”. Escolha o constructo e a coluna dessa pergunta.', en: 'Calculate, More analyses, “Do the formative items cover the whole concept?”. Choose the construct and the column of that question.' },
+      { pt: 'O caminho deve ser de 0,70 ou mais.', en: 'The path should be 0.70 or more.' },
+    ],
+  },
+  copula: {
+    title: { pt: 'Procurar causas que ficaram de fora', en: 'Look for causes that were left out' },
+    intro: { pt: 'Se algo que você não mediu influencia a origem e o destino, o caminho engana. Isso se chama endogeneidade.', en: 'If something you did not measure influences the source and the target, the path is misleading. This is called endogeneity.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “Algo que não medi pode estar distorcendo os efeitos?”.', en: 'Calculate, More analyses, “Could something I did not measure be distorting the effects?”.' },
+      { pt: 'Leia primeiro a tabela 1: ela diz se o teste tem força com os seus dados. Só então leia a tabela 2.', en: 'Read table 1 first: it tells whether the test has strength with your data. Only then read table 2.' },
+    ],
+    tips: [
+      { pt: 'O melhor remédio vem antes: medir e incluir no modelo as variáveis que a teoria aponta.', en: 'The best remedy comes before: measure and include in the model the variables theory points to.' },
+    ],
+  },
+  fimix: {
+    title: { pt: 'Descobrir grupos escondidos', en: 'Find hidden groups' },
+    intro: { pt: 'Às vezes o modelo vale de um jeito para uns e de outro jeito para outros, e nenhuma coluna diz quem é quem.', en: 'Sometimes the model works one way for some people and another way for others, and no column tells who is who.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “Há grupos escondidos nos meus dados?”. Não é preciso escolher nada.', en: 'Calculate, More analyses, “Are there hidden groups in my data?”. There is nothing to choose.' },
+      { pt: 'A primeira frase já diz quantos grupos aparecem. A tabela seguinte mostra o que muda entre eles.', en: 'The first sentence already tells how many groups appear. The next table shows what changes between them.' },
+      { pt: 'Veja se alguma coluna dos dados se parece com os grupos: é ela que dá nome a eles.', en: 'See whether any column of the data resembles the groups: that is what gives them a name.' },
+    ],
+    tips: [
+      { pt: 'O botão no fim da parte guarda o segmento de cada caso como uma coluna dos dados.', en: 'The button at the end of the part stores the segment of each case as a column of the data.' },
+    ],
+  },
+  pos: {
+    title: { pt: 'Formar segmentos que explicam mais', en: 'Form segments that explain more' },
+    intro: { pt: 'Depois de achar sinais de grupos, esta análise monta a divisão em que o modelo mais explica.', en: 'After finding signs of groups, this analysis builds the split in which the model explains the most.' },
+    steps: [
+      { pt: 'No fim de Grupos escondidos, escolha Segmentos pela predição. O número de segmentos já vem preenchido.', en: 'At the end of Hidden groups, choose Prediction-oriented segments. The number of segments is already filled in.' },
+      { pt: 'Compare os caminhos de cada segmento com os do modelo inteiro.', en: 'Compare the paths of each segment with those of the whole model.' },
+    ],
+    tips: [
+      { pt: 'Dividir sempre aumenta o R². Só confie se os segmentos fizerem sentido na teoria.', en: 'Splitting always raises the R². Trust it only if the segments make sense in theory.' },
+    ],
+  },
+  tree: {
+    title: { pt: 'Que característica muda o modelo?', en: 'Which characteristic changes the model?' },
+    intro: { pt: 'Você tem gênero, idade, curso e outras colunas, e não sabe por qual comparar. A árvore testa todas e mostra a que mais importa.', en: 'You have gender, age, course and other columns, and do not know which one to compare by. The tree tests them all and shows the one that matters most.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “Que característica das pessoas mais muda o modelo?”.', en: 'Calculate, More analyses, “Which characteristic of the people changes the model the most?”.' },
+      { pt: 'Leia de cima para baixo: a primeira linha é a divisão mais forte; as seguintes dividem cada lado.', en: 'Read from top to bottom: the first row is the strongest split; the next ones split each side.' },
+      { pt: 'Depois confirme com Comparar grupos, usando a coluna que apareceu.', en: 'Then confirm with Compare groups, using the column that appeared.' },
+    ],
+  },
+  qca: {
+    title: { pt: 'Encontrar combinações que bastam', en: 'Find combinations that are enough' },
+    intro: { pt: 'Um coeficiente mede o efeito de um constructo sozinho. O fsQCA procura receitas: conjuntos de condições que, juntas, levam ao resultado.', en: 'A coefficient measures the effect of a construct on its own. fsQCA looks for recipes: sets of conditions that, together, lead to the outcome.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “Que combinações levam ao resultado?”. Escolha o resultado e inicie.', en: 'Calculate, More analyses, “Which combinations lead to the outcome?”. Choose the outcome and start.' },
+      { pt: 'Leia uma linha por vez: “alto” e “baixo” são o que a receita pede; travessão quer dizer tanto faz.', en: 'Read one row at a time: “high” and “low” are what the recipe asks for; a dash means it does not matter.' },
+      { pt: 'Dê mais peso às condições com ●, que são as centrais. Veja também se alguma condição é indispensável.', en: 'Give more weight to the conditions with ●, which are the core ones. Also see whether any condition is indispensable.' },
+    ],
+  },
+  pcm: {
+    title: { pt: 'O mediador ajuda a prever?', en: 'Does the mediator help predict?' },
+    intro: { pt: 'A mediação pode existir na sua amostra e mesmo assim não ajudar a prever pessoas novas. Esta análise mostra a diferença.', en: 'The mediation may exist in your sample and still not help predict new people. This analysis shows the difference.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “O mediador ajuda mesmo a prever?”. Também há um botão no fim da parte Mediação.', en: 'Calculate, More analyses, “Does the mediator really help predict?”. There is also a button at the end of the Mediation part.' },
+      { pt: 'Leia o PCM: é a parte do erro que o mediador elimina. Acima de 10%, a contribuição é forte.', en: 'Read the PCM: it is the share of the error that the mediator removes. Above 10%, the contribution is strong.' },
+    ],
+  },
+  estimation: {
+    title: { pt: 'Escolher o tipo de estimação', en: 'Choose the estimation type' },
+    intro: { pt: 'Na dúvida, fique com o PLS-SEM padrão. Os outros tipos atendem a casos especiais e servem para conferir se o resultado se mantém.', en: 'When in doubt, keep standard PLS-SEM. The other types serve special cases and help check whether the result holds.' },
+    steps: [
+      { pt: 'Calcular, Opções do algoritmo, “Tipo de estimação”. A linha abaixo da lista diz quando usar cada um.', en: 'Calculate, Algorithm options, “Estimation type”. The line below the list tells when to use each one.' },
+      { pt: 'PLSc: a teoria trata os constructos como fatores comuns. Ordinal: escalas de 2 a 5 pontos com respostas concentradas. Robusto: há respostas muito fora do comum.', en: 'PLSc: theory treats the constructs as common factors. Ordinal: 2 to 5 point scales with concentrated answers. Robust: there are very unusual answers.' },
+      { pt: 'Pesos amostrais: escolha a coluna só se a sua pesquisa trouxe esses pesos prontos.', en: 'Sampling weights: choose the column only if your survey came with these weights.' },
+      { pt: 'Decida pelo motivo teórico, não pelo resultado mais bonito, e diga no trabalho qual usou.', en: 'Decide by the theoretical reason, not by the nicest result, and say in the paper which one you used.' },
+    ],
+  },
+  cta: {
+    title: { pt: 'Conferir se um constructo é reflexivo', en: 'Check whether a construct is reflective' },
+    intro: { pt: 'Reflexivo: os itens são sintomas da mesma causa. Formativo: cada item é uma peça do conceito.', en: 'Reflective: the items are symptoms of the same cause. Formative: each item is a piece of the concept.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “Meus constructos são mesmo reflexivos?”. A pergunta também aparece no fim de Confiabilidade, no relatório.', en: 'Calculate, More analyses, “Are my constructs really reflective?”. The question also appears at the end of Reliability, in the report.' },
+      { pt: 'Leia a última coluna. Se os dados contrariam o reflexivo, volte aos itens e à teoria antes de mudar o modelo.', en: 'Read the last column. If the data contradict reflective, go back to the items and to theory before changing the model.' },
+    ],
+    tips: [
+      { pt: 'Com menos de quatro itens, o teste pega itens emprestados de um constructo vizinho, e a rejeição pode vir deles.', en: 'With fewer than four items, the test borrows items from a neighboring construct, and the rejection may come from them.' },
+    ],
+  },
   sample: {
     title: { pt: 'Saber quantos respondentes são necessários', en: 'Find out how many respondents are needed' },
     intro: { pt: 'Faça esta conta antes de coletar os dados. Depois, o relatório mostra o que a sua amostra consegue perceber.', en: 'Do this before collecting the data. Afterwards, the report shows what your sample can detect.' },

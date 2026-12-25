@@ -85,6 +85,8 @@ export interface Distribution {
 export interface Section {
   /** Análise que aprofunda esta parte, oferecida no fim dela. */
   next?: { analysis: AnalysisId; question: string }
+  /** Análise cujos segmentos podem virar uma coluna dos dados. */
+  segment?: 'fimix' | 'pos' | 'tree'
   id: string
   group: GroupId
   title: string

@@ -4,6 +4,8 @@ import { itemAndOwner, mediatedRoutes } from '../core/summary.ts'
 import { listing } from '../document/blocks.ts'
 import { formatNumber, translator, type Lang } from '../i18n.ts'
 import { analysisIds, definitionOf, sectionOf } from '../analyses/index.ts'
+import { triples } from '../analyses/pcm.ts'
+import { congruence } from '../analyses/scores.ts'
 import { engineLabel } from './names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import type { Model, Settings } from '../model/types.ts'
@@ -157,6 +159,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     ],
   })
   add({
+    next: results.analyses?.redundancy || !measured.some((c) => c.mode === 'B' && c.items.length > 1 && !c.items[0].startsWith('c')) ? undefined : { analysis: 'redundancy', question: t('Os itens formativos cobrem o conceito inteiro?', 'Do the formative items cover the whole concept?') },
     id: 'weights', group: 'final', title: t('Pesos externos', 'Outer weights'),
     lead: t('Contribuição de cada indicador para o escore do constructo. É o critério principal dos constructos formativos.', 'Contribution of each indicator to the construct score. It is the main criterion for formative constructs.'),
     criteria: [book('95-96', t('Em constructos formativos, o peso deve ser significativo no bootstrapping. Se não for, mantenha o indicador quando a carga for de 0,50 ou mais.', 'In formative constructs, the weight should be significant in bootstrapping. If it is not, keep the indicator when its loading is 0.50 or higher.'))],
@@ -221,6 +224,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   const lowRel = reliability.filter((c) => !single.has(c.id) && (e.rhoC[at.get(c.id)!] ?? 1) < 0.7)
   if (reliability.length)
     add({
+      next: results.analyses?.cta ? undefined : { analysis: 'cta', question: t('Meus constructos são mesmo reflexivos?', 'Are my constructs really reflective?') },
       id: 'reliability', group: 'quality', title: t('Confiabilidade e validade convergente', 'Reliability and convergent validity'),
       lead: t('Consistência interna dos indicadores e variância que eles compartilham com o constructo. Vale só para constructos reflexivos com mais de um indicador.', 'Internal consistency of the indicators and the variance they share with the construct. Applies only to reflective constructs with more than one indicator.'),
       criteria: [
@@ -258,6 +262,9 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   const refIds = reliability.map((c) => c.id)
   if (refIds.length > 1) {
     const ownBelow = refIds.flatMap((a) => refIds.filter((c) => c !== a && !single.has(a) && Math.sqrt(e.ave[at.get(a)!] ?? 1) <= Math.abs(e.constructCorrelations[at.get(a)!][at.get(c)!] ?? 0)).map((c) => [a, c] as const))
+    // Rede de cada constructo: as correlações com todos, com a confiabilidade na diagonal.
+    const net = spec.dimensions ? [] : measured.map((c) => c.id)
+    const profile = new Map(net.map((r) => [r, net.map((c) => (r === c ? (e.rhoA[at.get(r)!] ?? 1) : (e.constructCorrelations[at.get(r)!][at.get(c)!] ?? 0)))]))
     const crossBad = reflective.filter((i) => {
       const own = Math.abs(e.loadings[i.k] ?? 0)
       return measured.some((c) => c.id !== i.c.id && Math.abs(e.crossLoadings[i.k][at.get(c.id)!] ?? 0) >= own)
@@ -270,6 +277,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         book('78', t('O critério de Fornell-Larcker falha em detectar problemas e deve ser evitado. Aparece aqui porque muitos leitores ainda o pedem.', 'The Fornell-Larcker criterion fails to detect problems and should be avoided. It is shown here because many readers still ask for it.')),
         other('fornell1981', t('A raiz da AVE (diagonal) deve superar as correlações com os outros constructos.', 'The square root of the AVE (diagonal) should exceed the correlations with the other constructs.')),
         ...(e.htmt2 ? [other('roemer2021', t('O HTMT2 não supõe que todos os indicadores de um constructo tenham a mesma carga.', 'HTMT2 does not assume that all indicators of a construct have the same loading.'))] : []),
+        ...(net.length > 2 ? [other('franke2021', t('Congruência: quanto mais perto de 1, mais os dois constructos se relacionam com os demais do mesmo jeito. Não há ponto de corte.', 'Congruence: the closer to 1, the more both constructs relate to the others in the same way. There is no cutoff.'))] : []),
         other('henseler2015', t('Teste mais brando: o intervalo de confiança do HTMT não deve conter 1.', 'More lenient test: the confidence interval of the HTMT should not contain 1.')),
       ],
       tables: [
@@ -290,6 +298,11 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
           title: 'HTMT2', corner: '', columns: refIds.map(L), detail: true,
           rows: lower(refIds, (r, c, d) => (d ? { v: '' } : num(e.htmt2![at.get(r)!][at.get(c)!] ?? e.htmt2![at.get(c)!][at.get(r)!]))),
           note: t('Versão do HTMT com média geométrica, mais precisa quando as cargas dos indicadores são muito diferentes entre si. Os limites são os mesmos.', 'Version of the HTMT with geometric means, more accurate when the indicator loadings differ a lot. The cutoffs are the same.'),
+        }] : []),
+        ...(net.length > 2 ? [{
+          title: t('Congruência', 'Congruence'), corner: '', columns: net.map(L), detail: true,
+          rows: lower(net, (r, c, d) => (d ? { v: '' } : { v: congruence(profile.get(r)!, profile.get(c)!) })),
+          note: t('É uma medida de semelhança, não um teste.', 'It is a measure of similarity, not a test.'),
         }] : []),
         {
           title: t('Cargas cruzadas', 'Cross-loadings'), corner: t('Indicador', 'Indicator'), columns: measured.map((c) => L(c.id)),
@@ -312,6 +325,11 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     ...formative.filter((i) => (e.vifItems[i.k] ?? 0) >= 5).map((i) => `${L(i.x)} (${f(e.vifItems[i.k])})`),
     ...spec.paths.filter(([a, c]) => (e.vifInner[at.get(a)!][at.get(c)!] ?? 0) >= 5).map(([a, c]) => `${L(a)} → ${L(c)} (${f(e.vifInner[at.get(a)!][at.get(c)!])})`),
   ]
+  // Sinal trocado ou caminho maior que a correlação: um preditor está distorcendo o outro.
+  const linked = spec.paths.filter(([a]) => !interactions.has(a)).map(([a, c]) => ({ a, c, path: e.paths[at.get(a)!][at.get(c)!] ?? 0, r: e.constructCorrelations[at.get(a)!][at.get(c)!] ?? 0 }))
+  const flipped = linked.filter((x) => x.path * x.r < 0 && Math.abs(x.path) >= 0.1)
+  const share = (test: (x: (typeof linked)[number]) => boolean) => linked.filter(test).length / linked.length
+  const gains = linked.map((x) => x.path * x.r)
   add({
     id: 'vif', group: 'quality', title: t('Colinearidade (VIF)', 'Collinearity (VIF)'),
     lead: t('Mostra se preditores ou indicadores repetem a mesma informação, o que distorce pesos e coeficientes.', 'Shows whether predictors or indicators carry the same information, which distorts weights and coefficients.'),
@@ -334,8 +352,20 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         })),
         note: t('O critério vale para indicadores formativos. Nos reflexivos, a correlação entre indicadores é esperada.', 'The criterion applies to formative indicators. In reflective ones, correlation between indicators is expected.'),
       },
+      ...(linked.length > 1 ? [{
+        title: t('Caminhos e correlações combinam?', 'Do paths and correlations agree?'), corner: t('Índice', 'Index'), detail: true, columns: [t('Valor', 'Value'), t('Mínimo aceitável', 'Minimum acceptable')],
+        rows: [
+          { head: t('Caminhos com o mesmo sinal da correlação (SPR)', 'Paths with the same sign as the correlation (SPR)'), cells: [num(share((x) => x.path * x.r >= 0)), num(0.7, { digits: 1 })] },
+          { head: t('Contribuição ao R² sem sinal trocado (RSCR)', 'Contribution to R² without sign reversal (RSCR)'), cells: [num(gains.filter((v) => v > 0).reduce((x, y) => x + y, 0) / gains.reduce((x, y) => x + Math.abs(y), 0)), num(0.9, { digits: 1 })] },
+          { head: t('Caminhos sem supressão estatística (SSR)', 'Paths without statistical suppression (SSR)'), cells: [num(share((x) => Math.abs(x.path) <= Math.abs(x.r))), num(0.7, { digits: 1 })] },
+        ],
+        note: t(`Índices de Kock e Gaskins (2016), os mesmos nomes usados no WarpPLS. O ideal é 1.`, `Indices from Kock and Gaskins (2016), with the same names used in WarpPLS. The ideal is 1.`),
+      }] : []),
     ],
-    advice: highVif.length ? [t(`Colinearidade crítica em: ${highVif.join(', ')}. Retire ou combine os elementos redundantes.`, `Critical collinearity in: ${highVif.join(', ')}. Remove or combine the redundant elements.`)] : [],
+    advice: [
+      ...(highVif.length ? [t(`Colinearidade crítica em: ${highVif.join(', ')}. Retire ou combine os elementos redundantes.`, `Critical collinearity in: ${highVif.join(', ')}. Remove or combine the redundant elements.`)] : []),
+      ...flipped.map((x) => t(`${L(x.a)} → ${L(x.c)}: o caminho é ${f(x.path)}, mas a correlação é ${f(x.r)}, com o sinal oposto. Em geral, outro preditor está distorcendo este. Não interprete o sinal antes de testar o modelo sem um deles.`, `${L(x.a)} → ${L(x.c)}: the path is ${f(x.path)}, but the correlation is ${f(x.r)}, with the opposite sign. Usually another predictor is distorting this one. Do not interpret the sign before testing the model without one of them.`)),
+    ],
   })
 
   const low = e.lower
@@ -422,6 +452,8 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
           title: t('Outras medidas de ajuste', 'Other fit measures'), corner: t('Medida', 'Measure'), columns: models, detail: true,
           rows: [
             both('d_ULS', 'dUls'), both('d_G', 'dG'), both(t('Qui-quadrado', 'Chi-square'), 'chi2'), both('NFI', 'nfi'),
+            // FIT da GSCA: parte da variância de itens e constructos que o modelo explica.
+            ...(spec.method === 'gsca' ? [{ head: 'FIT', cells: [num(null), num(gscaFit(e, spec))] }] : []),
             { head: 'RMS_theta', cells: [num(rmsTheta), num(null)] }, { head: 'GoF', cells: [num(null), num(gof)] },
           ],
           note: t('d_ULS e d_G são distâncias entre as duas matrizes, sem limite fixo: servem para comparar modelos com os mesmos dados. O NFI vai, em geral, de 0 a 1, e valores maiores são melhores.', 'd_ULS and d_G are distances between the two matrices, with no fixed cutoff: use them to compare models on the same data. The NFI usually ranges from 0 to 1, and higher is better.'),
@@ -430,6 +462,36 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
       advice: [
         ...((s.srmr ?? 0) > 0.08 ? [t('O SRMR do modelo saturado passa de 0,08: o problema está na mensuração. Reveja cargas baixas e cargas cruzadas.', 'The SRMR of the saturated model exceeds 0.08: the problem lies in the measurement. Review low loadings and cross-loadings.')] : []),
         ...((m.srmr ?? 0) > 0.08 && (s.srmr ?? 1) <= 0.08 ? [t('A mensuração vai bem, mas o SRMR do modelo estimado passa de 0,08: pode faltar algum caminho entre os constructos.', 'The measurement is fine, but the SRMR of the estimated model exceeds 0.08: some path between constructs may be missing.')] : []),
+      ],
+    })
+  }
+
+  if (e.bias && measured.length > 1) {
+    const { vif } = e.bias
+    const harman = (e.lower ?? e).bias?.harman ?? null
+    const high = measured.filter((_, i) => (vif[i] ?? 0) > 3.3)
+    const percent = harman === null ? '' : `${f(harman * 100, 0)}%`
+    add({
+      id: 'bias', group: 'quality', title: t('Viés do método comum', 'Common method bias'),
+      lead: t('Quando a mesma pessoa responde tudo no mesmo questionário, parte da relação entre os constructos pode vir do jeito de responder. Aqui estão dois sinais de alerta.', 'When the same person answers everything in the same questionnaire, part of the relationship between constructs may come from the way of answering. Here are two warning signs.'),
+      criteria: [
+        from('kock2015', t('VIF de colinearidade completa de até 3,3 em todos os constructos: sem sinal de viés do método comum.', 'Full collinearity VIF up to 3.3 in all constructs: no sign of common method bias.')),
+        other('podsakoff2003', t('Teste de Harman: um só fator não deve explicar a maior parte da variância. É um teste fraco e não basta sozinho.', 'Harman’s test: a single factor should not explain most of the variance. It is a weak test and is not enough on its own.')),
+      ],
+      tables: [
+        {
+          title: t('Colinearidade completa', 'Full collinearity'), corner: t('Constructo', 'Construct'), columns: ['VIF'],
+          rows: measured.map((c, i) => ({ head: L(c.id), cells: [num(vif[i], { status: vif[i] === null ? undefined : vif[i]! <= 3.3 ? 'ok' : 'warn' })] })),
+          note: t('Cada constructo contra todos os outros do modelo, estejam ou não ligados por setas.', 'Each construct against all others in the model, whether or not linked by arrows.'),
+        },
+        ...(harman === null ? [] : [{
+          title: t('Teste de Harman', 'Harman’s test'), corner: '', detail: true, columns: [t('Variância explicada', 'Variance explained')],
+          rows: [{ head: t('Um só fator para todos os indicadores', 'A single factor for all indicators'), cells: [{ v: percent }] }],
+        }]),
+      ],
+      advice: [
+        ...(high.length ? [t(`${listing(high.map((c) => L(c.id)), 'e')}: VIF acima de 3,3. Pode ser viés do método, ou só constructos parecidos. Confira o HTMT e diga no trabalho como os dados foram coletados.`, `${listing(high.map((c) => L(c.id)), 'and')}: VIF above 3.3. It may be method bias, or just similar constructs. Check the HTMT and state in the paper how the data were collected.`)] : []),
+        ...((harman ?? 0) > 0.5 ? [t(`Um só fator explica ${percent} da variância dos indicadores. Discuta o viés do método comum nas limitações.`, `A single factor explains ${percent} of the variance of the indicators. Discuss common method bias in the limitations.`)] : []),
       ],
     })
   }
@@ -608,6 +670,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         return { type: t('sem efeito', 'no effect'), meaning: t('Nem mediação nem efeito direto.', 'Neither mediation nor a direct effect.') }
       }
       add({
+        next: results.analyses?.pcm || !triples(spec).length ? undefined : { analysis: 'pcm', question: t('O mediador ajuda mesmo a prever?', 'Does the mediator really help predict?') },
         id: 'mediation', group: 'boot', title: t('Mediação', 'Mediation'),
         lead: t('Classifica cada mediação pela significância do efeito indireto e do direto.', 'Classifies each mediation by the significance of the indirect and direct effects.'),
         criteria: [
@@ -766,15 +829,21 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   add({
     id: 'config', group: 'config', title: t('Configuração do cálculo', 'Calculation settings'),
     lead: t('Tudo o que é preciso relatar para que outra pessoa repita a análise.', 'Everything that must be reported for someone else to repeat the analysis.'),
-    criteria: [book('18', t('Com menos de 5% de ausentes por indicador, substituir pela média muda pouco o resultado.', 'With less than 5% missing per indicator, mean replacement changes the result very little.'))],
+    criteria: [book('18', t('Com menos de 5% de ausentes por indicador, substituir pela média muda pouco o resultado.', 'With less than 5% missing per indicator, mean replacement changes the result very little.')),
+      ...(settings.estimation === 'ordinal' ? [other('schuberth2018ord', t('Itens com poucas categorias distorcem a correlação comum. A policórica supõe uma variável contínua por trás de cada item.', 'Items with few categories distort the ordinary correlation. The polychoric one assumes a continuous variable behind each item.'))] : []),
+      ...(settings.estimation === 'robust' ? [other('schamberger2020', t('Correlações robustas protegem o PLS-SEM de casos extremos que não vêm da população estudada.', 'Robust correlations protect PLS-SEM from extreme cases that do not come from the population studied.'))] : []),
+      ...(settings.estimation === 'gsca' ? [other('hwang2004', t('A GSCA minimiza, com um só critério, o erro da mensuração e o dos caminhos.', 'GSCA minimizes, with a single criterion, the error of the measurement and of the paths.'))] : []),
+      ...(spec.weighted ? [other('becker2016', t('Os pesos amostrais corrigem amostras em que alguns grupos têm mais ou menos gente do que na população.', 'Sampling weights correct samples in which some groups have more or fewer people than in the population.'))] : []),
+    ],
     tables: [{
       corner: t('Item', 'Item'), columns: [t('Valor', 'Value')],
       rows: [
         pair(t('Modelo', 'Model'), model.name), pair(t('Dados', 'Data'), facts.data), pair(t('Casos no arquivo', 'Cases in the file'), facts.rows), pair(t('Casos usados', 'Cases used'), e.n),
         pair(t('Células ausentes nos indicadores usados', 'Missing cells in the indicators used'), facts.lost),
-        pair(t('Tratamento de ausentes', 'Missing value treatment'), settings.missing === 'mean' ? t('substituição pela média', 'mean replacement') : t('exclusão do caso', 'casewise deletion')),
+        pair(t('Tratamento de ausentes', 'Missing value treatment'), spec.missing === 'mean' ? t('substituição pela média', 'mean replacement') : t('exclusão do caso', 'casewise deletion')),
         pair(t('Tipo de estimação', 'Estimation type'), settingValue('estimation', settings.estimation, t)),
-        pair(t('Esquema de ponderação', 'Weighting scheme'), settingValue('scheme', settings.scheme, t)),
+        ...(spec.method ? [] : [pair(t('Esquema de ponderação', 'Weighting scheme'), settingValue('scheme', settings.scheme, t))]),
+        ...(settings.weights && spec.weighted ? [pair(t('Pesos amostrais', 'Sampling weights'), settings.weights)] : []),
         ...(spec.dimensions ? [pair(t('Constructos de ordem superior', 'Higher-order constructs'), t('dois estágios, abordagem disjunta', 'two stages, disjoint approach'))] : []),
         pair(t('Iterações até convergir', 'Iterations to converge'), e.iterations), pair(t('Convergiu', 'Converged'), e.converged ? t('sim', 'yes') : t('não', 'no')),
         pair(t('Critério de parada', 'Stop criterion'), settingValue('stopCriterion', settings.stopCriterion, t)),
@@ -785,6 +854,13 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     }],
   })
   return { sections: [summary(sections, e, input, t, L, r2Name, endogenous), ...order(sections)], missing }
+}
+
+/** FIT de Hwang e Takane (2004), sobre itens e constructos juntos. */
+export function gscaFit(e: Pick<Estimate, 'loadings' | 'r2' | 'indicators' | 'ids'>, spec: EngineInput['spec']): number {
+  const formative = new Set(spec.constructs.filter((c) => c.mode === 'B' && c.items.length > 1).flatMap((c) => c.items))
+  const items = e.loadings.reduce<number>((s, v, i) => s + (formative.has(e.indicators[i]) ? 0 : (v ?? 0) ** 2), 0)
+  return (items + e.r2.reduce<number>((s, v) => s + (v ?? 0), 0)) / (e.loadings.length + e.ids.length)
 }
 
 /** A moderação é calculada depois do bootstrap, mas é lida junto dos resultados finais. */

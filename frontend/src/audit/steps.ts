@@ -4,7 +4,7 @@ import { replay } from './replay.ts'
 
 /** Assunto de um passo. Cada um tem a sua introdução no documento. */
 export type Topic =
-  | 'open' | 'data' | 'codes' | 'cells' | 'explore' | 'model' | 'revision' | 'settings' | 'engine'
+  | 'open' | 'data' | 'codes' | 'column' | 'cells' | 'explore' | 'model' | 'revision' | 'settings' | 'engine'
   | 'estimate' | 'section' | 'bootstrap' | 'predict' | 'analysis' | 'stopped' | 'files' | 'code' | 'console' | 'verify'
 
 export interface Step {

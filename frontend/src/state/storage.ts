@@ -10,6 +10,8 @@ db.version(1).stores({ projects: 'id, updatedAt' })
 
 /** Última versão de cada projeto que o banco ainda não confirmou ter gravado. */
 const unsaved = new Map<string, Project>()
+/** Uma coluna acrescentada não muda a revisão, porque os resultados continuam valendo, mas precisa ser gravada. */
+const dataVersion = (d: Project['dataset']) => (d ? `${d.revision}|${d.columns.map((c) => c.name).join('|')}` : '')
 /** Versão dos dados que o banco já tem, por projeto. */
 const storedData = new Map<string, string>()
 
@@ -22,7 +24,7 @@ const storedData = new Map<string, string>()
 const EXIT = 'plsweb.saida.'
 function keepExitCopy(p: Project) {
   try {
-    const slim = p.dataset && storedData.get(p.id) === p.dataset.revision
+    const slim = p.dataset && storedData.get(p.id) === dataVersion(p.dataset)
     localStorage.setItem(EXIT + p.id, JSON.stringify(slim ? { ...p, slim, dataset: { ...p.dataset, columns: [] } } : p))
   } catch {
     // Não coube: resta a gravação normal, que pode não terminar.
@@ -68,7 +70,7 @@ export async function loadProject(id: string): Promise<Project | null> {
   if (pending) return pending
   const parsed = projectSchema.safeParse(await db.projects.get(id))
   if (!parsed.success) return null
-  if (parsed.data.dataset) storedData.set(id, parsed.data.dataset.revision)
+  if (parsed.data.dataset) storedData.set(id, dataVersion(parsed.data.dataset))
   return parsed.data
 }
 export function deleteProject(id: string) {
@@ -84,7 +86,7 @@ async function flush(p: Project) {
     // Antes da gravação: ao sair da página, o que vem depois do `await` pode não rodar.
     localStorage.setItem('plsweb.last', p.id)
     await db.projects.put(p)
-    if (p.dataset) storedData.set(p.id, p.dataset.revision)
+    if (p.dataset) storedData.set(p.id, dataVersion(p.dataset))
     // Uma gravação anterior que termina tarde não apaga a cópia mais nova.
     if (unsaved.get(p.id) !== p) return
     unsaved.delete(p.id)

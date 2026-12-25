@@ -63,8 +63,10 @@ export const dataOrigin = (d: Dataset): string => d.revision.split('~')[0]
 export const sameOrigin = (a?: Dataset | null, b?: Dataset | null): boolean => !!a && !!b && dataOrigin(a) === dataOrigin(b)
 
 export const settingsSchema = z.object({
-  /** `plsc` é o PLS consistente. Ausente em projetos anteriores à versão 1.1. */
-  estimation: z.enum(['pls', 'plsc']).default('pls'),
+  /** `plsc` é o PLS consistente; os outros tipos vieram na versão 1.3. Ausente em projetos anteriores à versão 1.1. */
+  estimation: z.enum(['pls', 'plsc', 'ordinal', 'robust', 'gsca', 'pca', 'sum']).default('pls'),
+  /** Coluna com o peso amostral de cada caso (desde a 1.3). */
+  weights: z.string().optional(),
   scheme: schemeSchema,
   missing: missingSchema,
   maxIterations: z.number().int().min(1).max(5000),

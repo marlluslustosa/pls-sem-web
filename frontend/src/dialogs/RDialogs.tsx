@@ -11,7 +11,7 @@ import { engineLabel } from '../report/names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import { uid } from '../model/types.ts'
 import { rData, rObjects, rScript, safeNames } from '../report/rcode.ts'
-import { engines, explain, useAnalysis, useResults } from '../state/analysis.ts'
+import { comparable, engines, explain, useAnalysis, useResults } from '../state/analysis.ts'
 import { newProject, useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { download, openProject } from '../ui/files.ts'
@@ -26,7 +26,7 @@ export function RCode() {
   return (
     <Modal
       wide title={t('Código R', 'R code')}
-      lead={t('Script do pacote seminr equivalente ao seu desenho. Anexe-o ao artigo para que outros repitam a análise.', 'Script for the seminr package equivalent to your drawing. Attach it to your paper so others can repeat the analysis.')}
+      lead={t('Script em R equivalente ao seu desenho. Anexe-o ao artigo para que outros repitam a análise.', 'R script equivalent to your drawing. Attach it to your paper so others can repeat the analysis.')}
       footer={
         <>
           <button className="button" onClick={() => void navigator.clipboard.writeText(code).then(() => {
@@ -201,9 +201,10 @@ export function Verify() {
   const run = async () => {
     if (!input) return
     setState('busy')
+    const { spec, data } = comparable(input)
     const signal = new AbortController().signal
     try {
-      const [mine, r] = await Promise.all([engines.core.estimate(input.spec, input.data, signal), engines[target].estimate(input.spec, input.data, signal)])
+      const [mine, r] = await Promise.all([engines.core.estimate(spec, data, signal), engines[target].estimate(spec, data, signal)])
       const rows = compare(mine, r)
       const max = Math.max(...rows.map((x) => x.max))
       record({ kind: 'verify', target, version: r.engineVersion, same: max < SAME, max: Number.isFinite(max) ? max : -1, values: rows.reduce((s, x) => s + x.count, 0) })
@@ -225,6 +226,7 @@ export function Verify() {
         {openedByR ? null : <label><input type="radio" name="verify" checked={target === 'webr'} onChange={() => setTarget('webr')} />{engineLabel('webr', t)}</label>}
         <label><input type="radio" name="verify" checked={target === 'local'} onChange={() => setTarget('local')} />{engineLabel('local', t)}</label>
       </div>
+      {input && !comparable(input).same ? <p className="notice">{t('O seminr não faz o tipo de estimação ou os pesos amostrais que você escolheu. A conferência usa o PLS-SEM padrão com o mesmo desenho.', 'seminr does not have the estimation type or the sampling weights you chose. The check uses standard PLS-SEM with the same drawing.')}</p> : null}
       {target === 'webr' ? <p className="hint">{phaseText(phase, t)}</p> : null}
       {state && typeof state === 'object' && 'error' in state ? <p className="notice error" role="alert">{state.error}</p> : null}
       {rows ? (

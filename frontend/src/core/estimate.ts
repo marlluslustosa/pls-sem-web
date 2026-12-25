@@ -1,12 +1,12 @@
 import type { EngineData, EngineSpec, Estimate } from '../contract/engine.ts'
 import { blindfold } from './blindfold.ts'
-import { modelFit } from './fit.ts'
+import { eigenSymmetric, modelFit } from './fit.ts'
 import { ipma, type Ipma } from './ipma.ts'
 import { submatrix, vifs } from './linalg.ts'
 import { lowerScores, ModelError, prepare, type Prepared } from './model.ts'
 import { Estimator, htmt, rhoA, scoreOf, totalEffects } from './solver.ts'
 
-export const CORE_VERSION = '1.2'
+export const CORE_VERSION = '1.3'
 
 type Num = number | null
 const clean = (v: number): Num => (Number.isFinite(v) ? v : null)
@@ -51,6 +51,7 @@ function fSquared(spec: EngineSpec, m: Prepared, r2: Num[]): Num[][] {
     const j = position.get(id)
     return Array.from({ length: m.n }, (_, i) => (j === undefined || Number.isNaN(m.X[i * m.p + j]) ? null : m.X[i * m.p + j]))
   })
+  if (m.w) rows.push(Array.from(m.w))
   const out: Num[][] = Array.from({ length: c }, () => Array<Num>(c).fill(null))
   for (let to = 0; to < c; to++) {
     // O efeito principal não pode sair enquanto a interação que o usa estiver no modelo.
@@ -82,6 +83,15 @@ export function estimate(spec: EngineSpec, data: EngineData): Estimate {
     return { ...estimatePrepared(spec, m, { m: m.lower.m, value: lower.ipma! }), lower }
   }
   return estimatePrepared(spec, m)
+}
+
+/** Correlações entre os escores, sem a correção do PLS consistente. */
+function scoreCorrelations(S: Float64Array, p: number, items: Int32Array[], w: Float64Array): Float64Array {
+  const c = items.length
+  const out = new Float64Array(c * c)
+  for (let a = 0; a < c; a++) for (let b = 0; b < c; b++) for (const i of items[a]) for (const j of items[b]) out[a * c + b] += w[i] * w[j] * S[i * p + j]
+  const sd = Array.from({ length: c }, (_, k) => Math.sqrt(out[k * c + k]))
+  return out.map((v, k) => v / (sd[Math.floor(k / c)] * sd[k % c]))
 }
 
 function estimatePrepared(spec: EngineSpec, m: Prepared, below?: { m: Prepared; value: Ipma }): Estimate {
@@ -186,6 +196,7 @@ function estimatePrepared(spec: EngineSpec, m: Prepared, below?: { m: Prepared; 
     // Com moderação, a influência de um constructo depende do outro, e o mapa não se aplica.
     ipma: m.interactions.length ? undefined : ipma(m, est, total, below),
     q2: blindfold(spec, m),
+    bias: { harman: clean(Math.max(...eigenSymmetric(S1, p).values) / p), vif: vifs(scoreCorrelations(S1, p, first.s.items, first.weights), measured).map((v) => (v === null ? null : clean(v))) },
   }
 }
 

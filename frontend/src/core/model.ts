@@ -16,6 +16,7 @@ export interface Structure {
   scheme: EngineSpec['scheme']
   /** PLS consistente: corrige correlações e cargas dos constructos reflexivos. */
   consistent: boolean
+  method?: EngineSpec['method']
   maxIterations: number
   tolerance: number
 }
@@ -33,6 +34,9 @@ export interface Prepared {
   p: number
   /** Dados por linha (n×p); NaN é ausente. */
   X: Float64Array
+  correlations?: EngineSpec['correlations']
+  /** Peso de cada linha, com média 1; ausente quando todas valem o mesmo. */
+  w?: Float64Array
   /** Constructos medidos e, em seguida, interações. */
   ids: string[]
   measured: number
@@ -71,7 +75,7 @@ function makeStructure(
   items: number[][],
   modeB: boolean[],
   paths: [number, number][],
-  spec: Pick<EngineSpec, 'scheme' | 'consistent' | 'maxIterations' | 'stopCriterion'>,
+  spec: Pick<EngineSpec, 'scheme' | 'consistent' | 'method' | 'maxIterations' | 'stopCriterion'>,
 ): Structure {
   const c = items.length
   const p = items.reduce((m, it) => Math.max(m, ...it.map((i) => i + 1)), 0)
@@ -87,6 +91,7 @@ function makeStructure(
     modeB,
     scheme: spec.scheme,
     consistent: !!spec.consistent,
+    ...(spec.method ? { method: spec.method } : {}),
     maxIterations: spec.maxIterations,
     tolerance: 10 ** -spec.stopCriterion,
   }
@@ -99,9 +104,12 @@ export function prepare(spec: EngineSpec, data: EngineData): Prepared {
   const column = new Map(spec.indicators.map((id, i) => [id, data[i]]))
   const cols = used.map((id) => column.get(id)!)
   const total = cols[0]?.length ?? 0
+  const weight = spec.weighted ? data[spec.indicators.length] : null
   const rows: number[] = []
   for (let r = 0; r < total; r++)
-    if (spec.missing === 'mean' || cols.every((col) => col[r] !== null)) rows.push(r)
+    if (weight && !((weight[r] ?? 0) > 0)) continue
+    // A média de uma escala não é uma das categorias dela.
+    else if ((spec.missing === 'mean' && spec.correlations !== 'polychoric') || cols.every((col) => col[r] !== null)) rows.push(r)
   const n = rows.length
   const p = used.length
   if (n < 3) throw new ModelError('tooFewRows', 'menos de 3 linhas válidas')
@@ -129,7 +137,8 @@ export function prepare(spec: EngineSpec, data: EngineData): Prepared {
   const first = interactions.length
     ? makeStructure(items, modeB, paths.filter(([a]) => a < measured), spec)
     : full
-  return { n, p, X, ids, measured, full, first, interactions }
+  const sum = weight ? rows.reduce((a, r) => a + weight[r]!, 0) : 0
+  return { n, p, X, ids, measured, full, first, interactions, ...(spec.correlations ? { correlations: spec.correlations } : {}), ...(weight ? { w: Float64Array.from(rows, (r) => (weight[r]! * n) / sum) } : {}) }
 }
 
 /** Escores das dimensões, uma coluna por constructo de `lower.scores`, para as linhas estimadas. */
@@ -156,6 +165,7 @@ function prepareHigher(spec: EngineSpec, data: EngineData): Prepared {
     const j = lowItems.indexOf(id)
     return Array.from({ length: lm.n }, (_, i) => (Number.isNaN(lm.X[i * lm.p + j]) ? null : lm.X[i * lm.p + j]))
   })
+  if (lm.w) columns.push(Array.from(lm.w))
   // Os casos com ausentes, se for a opção, já saíram no primeiro estágio.
   return { ...prepare({ ...spec, dimensions: undefined, indicators: used, missing: 'mean' }, columns), lower }
 }

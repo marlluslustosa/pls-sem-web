@@ -1,4 +1,6 @@
 import { solve } from './linalg.ts'
+import { polychoricMatrix } from './polychoric.ts'
+import { otherWeights } from './weights.ts'
 import type { Interaction, Prepared, Structure } from './model.ts'
 
 /**
@@ -70,6 +72,12 @@ export class Solver {
   /** Estima pesos, cargas e correlações. Devolve falso se a solução não existir. */
   run(S: Float64Array): boolean {
     const { p, c, items, antecedents, successors, modeB, scheme, maxIterations, tolerance } = this.s
+    if (this.s.method) {
+      const r = otherWeights(this.s.method, S, this.s, this.weights)
+      this.converged = !!r?.converged
+      this.iterations = r?.iterations ?? 0
+      return !!r && this.project(S)
+    }
     this.weights.fill(1)
     this.converged = false
     const blocks = items.map((I, k) => {
@@ -209,6 +217,14 @@ export interface Standardized {
   sd: Float64Array
   width: number
   n: number
+  /** Peso de cada linha da amostra, somando n. */
+  w?: Float64Array
+}
+function sampleWeights(idx: Int32Array, weights?: Float64Array): Float64Array | undefined {
+  if (!weights) return undefined
+  let sum = 0
+  for (const i of idx) sum += weights[i]
+  return Float64Array.from(idx, (i) => (weights[i] * idx.length) / sum)
 }
 
 /** Padroniza as linhas `idx` de X, trocando ausentes pela média da própria amostra. */
@@ -217,20 +233,23 @@ export function standardize(
   p: number,
   idx: Int32Array,
   extra = 0,
+  weights?: Float64Array,
+  correlations?: Prepared['correlations'],
 ): Standardized | null {
   const n = idx.length
   const width = p + extra
   const Z = new Float64Array(n * width)
   const mean = new Float64Array(width)
   const sd = new Float64Array(width)
+  const w = sampleWeights(idx, weights)
   for (let j = 0; j < p; j++) {
     let s = 0
     let k = 0
     for (let i = 0; i < n; i++) {
       const v = X[idx[i] * p + j]
       if (v === v) {
-        s += v
-        k++
+        s += w ? w[i] * v : v
+        k += w ? w[i] : 1
       }
     }
     if (!k) return null
@@ -240,19 +259,20 @@ export function standardize(
       const v = X[idx[i] * p + j]
       const d = v === v ? v - m : 0
       Z[i * width + j] = d
-      q += d * d
+      q += w ? w[i] * d * d : d * d
     }
     const dev = Math.sqrt(q / (n - 1))
     if (!(dev > 1e-12 * (1 + Math.abs(m)))) return null
     mean[j] = m
     sd[j] = dev
     for (let i = 0; i < n; i++) Z[i * width + j] /= dev
+    if (correlations === 'spearman') rankColumn(Z, width, n, j)
   }
   const S = new Float64Array(width * width)
   for (let i = 0; i < n; i++) {
     const o = i * width
     for (let a = 0; a < p; a++) {
-      const za = Z[o + a]
+      const za = w ? w[i] * Z[o + a] : Z[o + a]
       for (let b = a; b < p; b++) S[a * width + b] += za * Z[o + b]
     }
   }
@@ -262,7 +282,23 @@ export function standardize(
       S[a * width + b] = v
       S[b * width + a] = v
     }
-  return { Z, S, mean, sd, width, n }
+  if (correlations === 'polychoric') polychoricMatrix(Z, S, width, p, n, w)
+  return { Z, S, mean, sd, width, n, ...(w ? { w } : {}) }
+}
+
+/** Troca a coluna pelos postos padronizados, com a média nos empates: assim Pearson vira Spearman. */
+function rankColumn(Z: Float64Array, width: number, n: number, j: number): void {
+  const order = Int32Array.from({ length: n }, (_, i) => i).sort((a, b) => Z[a * width + j] - Z[b * width + j])
+  const rank = new Float64Array(n)
+  for (let i = 0; i < n;) {
+    let k = i
+    while (k < n && Z[order[k] * width + j] - Z[order[i] * width + j] < 1e-12) k++
+    for (let q = i; q < k; q++) rank[order[q]] = (i + k + 1) / 2
+    i = k
+  }
+  const mean = (n + 1) / 2
+  const sd = Math.sqrt(rank.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1))
+  for (let i = 0; i < n; i++) Z[i * width + j] = (rank[i] - mean) / sd
 }
 
 /** Escores de constructo de uma linha padronizada. */
@@ -274,7 +310,7 @@ export function scoreOf(Z: Float64Array, offset: number, items: Int32Array, w: F
 
 /** Acrescenta a Z e S as colunas de produto dos escores do primeiro estágio. */
 export function appendInteractions(d: Standardized, p: number, inter: Interaction[], first: Solver): boolean {
-  const { Z, S, mean, sd, width, n } = d
+  const { Z, S, mean, sd, width, n, w } = d
   inter.forEach((it, k) => {
     const col = p + k
     let sum = 0
@@ -284,17 +320,17 @@ export function appendInteractions(d: Standardized, p: number, inter: Interactio
         scoreOf(Z, o, first.s.items[it.iv], first.weights) *
         scoreOf(Z, o, first.s.items[it.moderator], first.weights)
       Z[o + col] = v
-      sum += v
+      sum += w ? w[i] * v : v
     }
     const m = sum / n
     let q = 0
-    for (let i = 0; i < n; i++) q += (Z[i * width + col] -= m) ** 2
+    for (let i = 0; i < n; i++) q += (w ? w[i] : 1) * (Z[i * width + col] -= m) ** 2
     mean[col] = m
     sd[col] = Math.sqrt(q / (n - 1))
     for (let i = 0; i < n; i++) Z[i * width + col] /= sd[col]
     for (let j = 0; j <= col; j++) {
       let s = 0
-      for (let i = 0; i < n; i++) s += Z[i * width + col] * Z[i * width + j]
+      for (let i = 0; i < n; i++) s += (w ? w[i] : 1) * Z[i * width + col] * Z[i * width + j]
       S[col * width + j] = S[j * width + col] = j === col ? 1 : s / (n - 1)
     }
   })
@@ -325,6 +361,7 @@ export class Estimator {
    */
   run(idx: Int32Array, X = this.m.X, XL: Float64Array | null | undefined = this.m.lower?.m.X): boolean {
     const { p, interactions, lower } = this.m
+    let w = this.m.w
     if (lower && XL) {
       if (!this.lower!.run(idx, XL)) return false
       const n = idx.length
@@ -334,9 +371,10 @@ export class Estimator {
       for (const { column, construct } of lower.scores)
         for (let i = 0; i < n; i++) Y[i * p + column] = scoreOf(Z, i * width, lower.m.full.items[construct], this.lower!.full.weights)
       X = Y
+      if (w) w = Float64Array.from(idx, (i) => w![i])
       idx = Int32Array.from({ length: n }, (_, i) => i)
     }
-    const d = standardize(X, p, idx, interactions.length)
+    const d = standardize(X, p, idx, interactions.length, w, this.m.correlations)
     if (!d) return false
     this.data = d
     if (interactions.length) {

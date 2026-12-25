@@ -1,5 +1,6 @@
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
 import type { GroupsOptions } from './groups.ts'
+import type { Descriptor } from './scores.ts'
 
 /** Uma coluna que pode separar os casos, com o tamanho de cada grupo. */
 export interface Grouping {
@@ -51,3 +52,17 @@ export function membership(d: Dataset, o: GroupsOptions): number[] {
     return String(v) === o.a ? 1 : String(v) === o.b ? 2 : 0
   })
 }
+
+/** Todas as colunas que podem descrever um segmento, com o grupo de cada linha. */
+export const descriptors = (d: Dataset, used: Set<string>): Descriptor[] =>
+  groupings(d, used).map((g) => {
+    const c = d.columns.find((x) => x.name === g.column)!
+    const at = new Map(g.groups.map((x, i) => [x.name, i + 1]))
+    return {
+      column: g.column, names: g.groups.map((x) => x.name),
+      member: Array.from({ length: d.rows }, (_, r) => {
+        const v = valueOf(c, r, d.missingCodes)
+        return v === null ? 0 : g.cut !== undefined ? ((v as number) <= g.cut ? 1 : 2) : (at.get(String(v)) ?? 0)
+      }),
+    }
+  })

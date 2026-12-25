@@ -106,7 +106,8 @@ function diffData(a: Dataset | null, b: Dataset | null): Action[] {
   const out: Action[] = []
   b.columns.forEach((c, i) => {
     const o = a.columns[i]
-    if (o === c || o.values === c.values) return
+    // Coluna acrescentada no fim: quem a criou já registrou.
+    if (!o || o === c || o.values === c.values) return
     c.values.forEach((v, r) => {
       // Corrigir o último texto de uma coluna a torna numérica: "3" e 3 são o mesmo valor.
       if (o.values[r] !== v && String(o.values[r]) !== String(v)) out.push({ kind: 'cell', column: c.name, row: r + 1, before: o.values[r], after: v })

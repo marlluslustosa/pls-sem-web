@@ -33,6 +33,8 @@ export type Action =
   | { kind: 'project-name'; before: string; after: string }
   | { kind: 'data'; name: string; rows: number; columns: number; numeric: number; codes: number[]; replaced: string | null }
   | { kind: 'codes'; before: number[]; after: number[] }
+  /** Coluna criada a partir de uma análise. */
+  | { kind: 'column'; name: string; from: AnalysisId }
   | { kind: 'cell'; column: string; row: number; before: number | string | null; after: number | string | null }
   | { kind: 'explore'; revision: string; name: string; rows: number; codes: number[]; stats: Describe[] }
   | { kind: 'model'; what: 'add' | 'copy' | 'remove' | 'select'; name: string; from?: string; /** Modelo que ficou aberto depois de excluir. */ active?: string }
@@ -50,7 +52,7 @@ export type Action =
   /** Como o constructo aparece: de que lado ficam os indicadores, ou se estão à mostra. */
   | { kind: 'look'; what: Side | 'hide' | 'show'; name: string; model: string }
   | { kind: 'note'; what: 'add' | 'edit' | 'remove'; text: string; model: string }
-  | { kind: 'setting'; key: string; before: string | number; after: string | number }
+  | { kind: 'setting'; key: string; before?: string | number; after?: string | number }
   | { kind: 'engine'; engine: EngineId }
   | { kind: 'estimate'; snap: string; engine: EngineId; version: string }
   | { kind: 'bootstrap'; snap: string; result: string }

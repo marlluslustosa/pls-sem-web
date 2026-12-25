@@ -1,4 +1,4 @@
-import { Copy, FileSpreadsheet, FileText, Play, RefreshCw } from 'lucide-react'
+import { Copy, FileSpreadsheet, FileText, Play, RefreshCw, TableProperties } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { jobName } from '../audit/phrases.ts'
 import { record, snapshot } from '../audit/record.ts'
@@ -12,7 +12,7 @@ import { DistributionChart } from '../report/DistributionChart.tsx'
 import { ScatterChart } from '../report/ScatterChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
-import { useAnalysis, useResults } from '../state/analysis.ts'
+import { saveSegments, useAnalysis, useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { IssueList, useIssues } from '../ui/CalculateButton.tsx'
@@ -72,6 +72,22 @@ function NextStep({ analysis, question }: NonNullable<Section['next']>) {
   )
 }
 
+/** Leva os segmentos para os dados, de onde servem a qualquer outra análise. */
+function SaveSegments({ from }: { from: 'fimix' | 'pos' | 'tree' }) {
+  const { t } = useT()
+  const toast = useUi((s) => s.toast)
+  const save = () => {
+    const name = saveSegments(from)
+    if (name) toast(t(`Coluna “${name}” criada. Ela já aparece em Dados e em Comparar grupos.`, `Column “${name}” created. It now appears in Data and in Compare groups.`), 'ok')
+  }
+  return (
+    <p className="next-step">
+      <span>{t('Quer saber em que segmento está cada caso?', 'Want to know which segment each case is in?')}</span>
+      <button className="button" onClick={save}><TableProperties />{t('Guardar como coluna dos dados', 'Save as a data column')}</button>
+    </p>
+  )
+}
+
 function WriteUp({ parts }: { parts: NonNullable<Section['text']> }) {
   const { t } = useT()
   const toast = useUi((s) => s.toast)
@@ -114,6 +130,7 @@ function SectionView({ s }: { s: Section }) {
         ) : <TableView key={i} tb={tb} title={s.title} />)}
       {s.scatters?.map((p) => <ScatterChart key={p.title} plot={p} />)}
       {s.distributions?.length ? <DistributionChart list={s.distributions} /> : null}
+      {s.segment ? <SaveSegments from={s.segment} /> : null}
       {s.next ? <NextStep {...s.next} /> : null}
       {main.length ? <section className="criteria"><h2>{t('Critério', 'Criterion')}</h2>{criteria(main)}</section> : null}
       {others.length ? (

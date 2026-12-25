@@ -1,5 +1,5 @@
 import { Gauge } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Technique } from '../contract/engine.ts'
 import { coreCount } from '../engines/core.ts'
 import type { EngineId } from '../engines/types.ts'
@@ -188,6 +188,31 @@ export function PredictDialog() {
   )
 }
 
+/** Só aparece quando os dados têm uma coluna que pode ser de pesos. */
+function WeightsField({ value, change }: { value?: string; change(v: string | undefined): void }) {
+  const { t } = useT()
+  const dataset = useProject((s) => s.project!.dataset)
+  const models = useProject((s) => s.project!.models)
+  const columns = useMemo(() => {
+    const used = new Set(models.flatMap((m) => m.constructs.flatMap((c) => c.items)))
+    return dataset?.columns.filter((c) => c.kind === 'number' && !used.has(c.name) && c.values.every((v) => v === null || (v as number) >= 0) && c.values.some((v) => (v as number) > 0)).map((c) => c.name) ?? []
+  }, [dataset, models])
+  if (!columns.length && !value) return null
+  return (
+    <label className="field">{t('Pesos amostrais', 'Sampling weights')}
+      <select value={value ?? ''} onChange={(e) => change(e.target.value || undefined)}>
+        <option value="">{t('Nenhum: todos os casos valem o mesmo', 'None: all cases count the same')}</option>
+        {columns.map((c) => <option key={c} value={c}>{c}</option>)}
+      </select>
+      <span className="hint">
+        {value
+          ? t('Cada caso conta conforme o peso, na estimativa, no bootstrapping e na predição. Casos sem peso ficam de fora.', 'Each case counts according to its weight, in the estimation, in bootstrapping and in prediction. Cases without a weight are left out.')
+          : t('Só se a sua pesquisa trouxe uma coluna de pesos, para que a amostra represente a população.', 'Only if your survey came with a column of weights, so that the sample represents the population.')}
+      </span>
+    </label>
+  )
+}
+
 export function SettingsDialog() {
   const { t } = useT()
   const set = useUi((s) => s.set)
@@ -200,27 +225,41 @@ export function SettingsDialog() {
           <select value={settings.estimation} onChange={(e) => setSettings({ estimation: e.target.value as typeof settings.estimation })}>
             <option value="pls">{t('PLS-SEM padrão (recomendado)', 'Standard PLS-SEM (recommended)')}</option>
             <option value="plsc">{t('PLS consistente (PLSc)', 'Consistent PLS (PLSc)')}</option>
+            <optgroup label={t('Casos especiais', 'Special cases')}>
+              <option value="ordinal">{t('Itens ordinais, com poucas categorias (ordPLSc)', 'Ordinal items, with few categories (ordPLSc)')}</option>
+              <option value="robust">{t('Resistente a casos extremos (PLS robusto)', 'Resistant to extreme cases (robust PLS)')}</option>
+              <option value="gsca">{t('Componentes estruturados (GSCA)', 'Structured components (GSCA)')}</option>
+              <option value="pca">{t('Componentes principais', 'Principal components')}</option>
+              <option value="sum">{t('Soma dos itens', 'Sum of the items')}</option>
+            </optgroup>
           </select>
           <span className="hint">
-            {settings.estimation === 'plsc'
-              ? t('Trata os constructos reflexivos como fatores comuns e corrige o efeito do erro de medida nas cargas e nos caminhos. O PLSpredict continua com o PLS-SEM padrão.', 'Treats reflective constructs as common factors and corrects the effect of measurement error on loadings and paths. PLSpredict keeps using standard PLS-SEM.')
-              : t('Na dúvida, fique com o padrão. O PLSc serve quando a teoria trata os constructos como fatores comuns.', 'If in doubt, keep the standard. PLSc is meant for theories that treat constructs as common factors.')}
+            {{
+              pls: t('Na dúvida, fique com o padrão. O PLSc serve quando a teoria trata os constructos como fatores comuns.', 'If in doubt, keep the standard. PLSc is meant for theories that treat constructs as common factors.'),
+              plsc: t('Trata os constructos reflexivos como fatores comuns e corrige o efeito do erro de medida nas cargas e nos caminhos. O PLSpredict continua com o PLS-SEM padrão.', 'Treats reflective constructs as common factors and corrects the effect of measurement error on loadings and paths. PLSpredict keeps using standard PLS-SEM.'),
+              ordinal: t('PLSc com correlações policóricas, para escalas de 2 a 5 pontos com respostas concentradas. Casos com ausentes saem, e o bootstrapping demora mais.', 'PLSc with polychoric correlations, for 2-to-5-point scales with concentrated answers. Cases with missing values are left out, and bootstrapping takes longer.'),
+              robust: t('Usa a ordem das respostas (correlações de Spearman), para que poucos valores extremos não puxem o resultado.', 'Uses the order of the answers (Spearman correlations), so that a few extreme values do not pull the result.'),
+              gsca: t('Outro método de componentes: estima mensuração e caminhos com um só critério, em vez de por partes.', 'Another component method: it estimates measurement and paths with a single criterion instead of in parts.'),
+              pca: t('Cada constructo vira a primeira componente dos seus itens, sem olhar o resto do modelo.', 'Each construct becomes the first component of its items, regardless of the rest of the model.'),
+              sum: t('Todos os itens pesam o mesmo, como numa pontuação de questionário. Bom para comparar com o PLS-SEM.', 'All items weigh the same, as in a questionnaire score. Good for comparison with PLS-SEM.'),
+            }[settings.estimation]}
           </span>
         </label>
-        <label className="field">{t('Esquema de ponderação', 'Weighting scheme')}
+        {['gsca', 'pca', 'sum'].includes(settings.estimation) ? null : <label className="field">{t('Esquema de ponderação', 'Weighting scheme')}
           <select value={settings.scheme} onChange={(e) => setSettings({ scheme: e.target.value as typeof settings.scheme })}>
             <option value="path">{t('Caminhos (recomendado)', 'Path (recommended)')}</option>
             <option value="factorial">{t('Fatorial', 'Factor')}</option>
             <option value="centroid">{t('Centroide', 'Centroid')}</option>
           </select>
-        </label>
-        <label className="field">{t('Valores ausentes', 'Missing values')}
+        </label>}
+        {settings.estimation === 'ordinal' ? null : <label className="field">{t('Valores ausentes', 'Missing values')}
           <select value={settings.missing} onChange={(e) => setSettings({ missing: e.target.value as typeof settings.missing })}>
             <option value="mean">{t('Substituir pela média', 'Mean replacement')}</option>
             <option value="casewise">{t('Excluir o caso inteiro', 'Casewise deletion')}</option>
           </select>
           <span className="hint">{t('A média é aceitável com menos de 5% de ausentes por indicador.', 'Mean replacement is acceptable with less than 5% missing per indicator.')}</span>
-        </label>
+        </label>}
+        <WeightsField value={settings.weights} change={(weights) => setSettings({ weights })} />
         <div className="columns">
           <label className="field">{t('Máximo de iterações', 'Maximum iterations')}
             <input type="number" min={1} max={5000} value={settings.maxIterations} onChange={(e) => setSettings({ maxIterations: int(e.target.value, 1, 5000) })} />
