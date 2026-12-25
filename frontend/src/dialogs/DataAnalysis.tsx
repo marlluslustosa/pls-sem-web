@@ -6,7 +6,7 @@ import { runData } from '../state/dataRuns.ts'
 import { useUi } from '../state/ui.ts'
 import { levelsOf } from '../stats/columns.ts'
 import { dataAnalysisIds, type DataAnalysisId } from '../stats/compute.ts'
-import { dataDefinition, runSection, type Choice, type Role } from '../stats/index.ts'
+import { dataDefinition, runSection, type Choice, type Role, type Theme } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
 
@@ -132,10 +132,16 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
 export function OtherAnalyses() {
   const { t } = useT()
   const set = useUi((s) => s.set)
+  const themes: { id: Theme; name: string }[] = [
+    { id: 'prepare', name: t('As perguntas e as respostas estão boas?', 'Are the questions and the answers good?') },
+    { id: 'groups', name: t('Há diferença entre grupos ou momentos?', 'Is there a difference between groups or moments?') },
+    { id: 'relations', name: t('O que se relaciona com o quê?', 'What is related to what?') },
+    { id: 'measure', name: t('Avaliadores, tempo e outros estudos', 'Raters, time and other studies') },
+  ]
   return (
     <Modal wide title={t('Outras análises', 'Other analyses')} lead={t('Só com as colunas dos seus dados, sem desenhar um modelo.', 'With the columns of your data only, without drawing a model.')}>
-      <ul className="cards">
-        {dataAnalysisIds.map((id) => {
+      {themes.map((theme) => <section key={theme.id} className="theme"><h3>{theme.name}</h3><ul className="cards">
+        {dataAnalysisIds.filter((id) => dataDefinition(id, t).theme === theme.id).map((id) => {
           const d = dataDefinition(id, t)
           return (
             <li key={id}>
@@ -145,7 +151,7 @@ export function OtherAnalyses() {
             </li>
           )
         })}
-      </ul>
+      </ul></section>)}
     </Modal>
   )
 }

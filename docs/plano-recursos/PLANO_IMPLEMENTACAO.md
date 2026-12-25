@@ -201,6 +201,22 @@ Referências: naniar (Little), psych (Mardia, com a covariância de divisor n), 
 
 Ficaram de fora, por simplicidade: imputação por KNN e múltipla (R064), resíduos como coluna (R066), cores livres e formas no desenho (R067) e gráficos 3D (R069). R075 (instaladores) depende da assinatura paga. R076 (espanhol) fica para depois das fases 6 e 7, com os textos prontos.
 
+### Fase 6 (versão 2.2)
+
+**Situação em 25/12/2026: implementada (R077 a R084).**
+
+- A janela **Outras análises** passou a ter quatro grupos de perguntas, com 13 análises novas: confiabilidade de uma escala, análise fatorial, comparar médias, antes e depois, tabela cruzada, discriminante, correlação, correlação canônica, concordância, curva ROC, tempo até acontecer, série no tempo e meta-análise.
+- O teste certo sai dos dados: dois grupos levam ao teste t, três ou mais à análise de variância, e controles à ANCOVA. O teste por ordem, o fator de Bayes e o tamanho do efeito aparecem juntos, sem opção a marcar.
+- A regressão linear ganhou a importância relativa de cada variável e o fator de Bayes do conjunto.
+- **Tamanho da amostra** calcula também para dois grupos, antes e depois, três grupos ou mais, correlação e regressão.
+- Tudo no núcleo próprio. Nada depende de baixar pacotes R.
+
+Referências: base do R, car, BayesFactor, psych, ppcor, irr, metafor, pROC, survival, MASS, relaimpo e pwr. O RMSR é igual ao do psych com os dados brutos; quando o psych recebe só a matriz de correlação, o valor dele sai menor por raiz de dois.
+
+Ficaram de fora, por simplicidade: ANOVA bayesiana com mais de um fator, ARIMA, fatores de Bayes por variável na regressão e moderadores na meta-análise.
+
+Corrigido também um erro que vinha da versão 1.0: ao importar dados com o campo de códigos de ausente vazio, o zero virava resposta em branco.
+
 ## 6. NCA (R026, fase 2)
 
 Núcleo próprio, sem o pacote R na página: ele tem 87 dependências, e o teste no navegador não terminou em 2 minutos.

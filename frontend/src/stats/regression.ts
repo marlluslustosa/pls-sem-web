@@ -4,6 +4,8 @@ import { vifs } from '../core/linalg.ts'
 import { ModelError } from '../core/model.ts'
 import { shapiroWilk } from '../core/normality.ts'
 import { RRandom } from '../core/rng.ts'
+import { bayesR2 } from './bayes.ts'
+import { dominance } from './importance.ts'
 import { dot, fit, inference, leastSquares, type Family } from './fit.ts'
 import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
@@ -55,6 +57,10 @@ export interface Regression {
   }
   /** O que os preditores acrescentam aos controles. */
   added?: { before: number; after: number; stat: number; df1: number; df2?: number; p: number }
+  /** Parte do R² de cada variável, na média de todas as ordens de entrada. */
+  importance?: { variable: string; share: number }[]
+  /** Fator de Bayes do conjunto, só com números. */
+  bayes?: number
   checks: {
     /** Breusch-Pagan na versão de Koenker. */
     spread?: { stat: number; df: number; p: number }
@@ -279,12 +285,16 @@ export const regression = {
         }
       }
     }
+    const own = [...new Set(slopes.map((x) => x.variable!))]
+    const shares = linear && own.length > 1 && own.length <= 10 ? dominance(d.X.slice(1), d.y, own.map((v) => slopes.flatMap((x, i) => (x.variable === v ? [i] : [])))) : null
     const names = (role: string) => o.variables.filter((v) => v.role === role).map((v) => v.name)
     return {
       family, outcome: names('outcome')[0], levels: d.levels, ...(d.levels ? { sizes: d.levels.map((_, c) => d.y.reduce((s, v) => s + (v === c ? 1 : 0), 0)) } : {}),
       n, excluded: data[0].length - n, controls: names('controls'), predictors: names('predictors'), equations,
       ...(family === 'ordinal' ? { cuts: d.levels!.slice(1).map((level, c) => term(q - 1 + c, { level, reference: d.levels![c] })) } : {}),
       fit: result, added, checks,
+      ...(shares ? { importance: own.map((variable, i) => ({ variable, share: shares[i] })) } : {}),
+      ...(linear && slopes.every((x) => !x.level) && result.r2! < 1 ? { bayes: bayesR2(result.r2!, n, q - 1) } : {}),
       ...(o.samples ? { bootstrap: { samples: o.samples, seed: o.seed, failed: Array.from({ length: o.samples }, (_, s) => rows[s * size]).filter((v) => !Number.isFinite(v)).length } } : {}),
     }
   },

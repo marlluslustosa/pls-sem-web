@@ -1,6 +1,7 @@
 import type { T } from '../i18n.ts'
 import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Status, Table } from '../report/types.ts'
+import { bayesCell, bayesRule } from './text.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Regression, RegressionOptions, Term } from './regression.ts'
 
@@ -47,9 +48,10 @@ export function regressionSection(r: Regression, t: T): Section {
       ...(r.checks.hits ? [line(t('Área sob a curva ROC', 'Area under the ROC curve'), { v: r.checks.hits.auc, status: r.checks.hits.auc >= 0.7 ? 'ok' as const : 'warn' as const })] : []),
       line(linear ? t(`F (${g.df1}; ${g.df2})`, `F (${g.df1}, ${g.df2})`) : t(`Qui-quadrado (${g.df1})`, `Chi-square (${g.df1})`), { v: g.stat, digits: 2 }),
       line(t('Valor-p do modelo', 'Model p-value'), { v: g.p, p: true }),
+      ...(r.bayes === undefined ? [] : [line(t('Fator de Bayes do conjunto', 'Bayes factor of the set'), bayesCell(r.bayes, t))]),
       line('AIC', { v: g.aic, digits: 1 }), line('BIC', { v: g.bic, digits: 1 }),
     ],
-    note: t(`${r.n} casos${r.excluded ? `; ${r.excluded} com resposta em branco ficaram de fora` : ''}.`, `${r.n} cases${r.excluded ? `; ${r.excluded} with blank answers were left out` : ''}.`),
+    note: t(`${r.n} casos${r.excluded ? `; ${r.excluded} com resposta em branco ${r.excluded === 1 ? 'ficou' : 'ficaram'} de fora` : ''}.`, `${r.n} cases${r.excluded ? `; ${r.excluded} with blank answers ${r.excluded === 1 ? 'was' : 'were'} left out` : ''}.`),
   }
   const a = r.added
   const steps: Table[] = a ? [{
@@ -78,12 +80,19 @@ export function regressionSection(r: Regression, t: T): Section {
       { text: t('Valor-p abaixo de 0,05: dificilmente o efeito é só acaso.', 'P-value below 0.05: the effect is hardly just chance.'), source: '' },
       ...(uneven ? [from('hayes2007', t('A variação dos resíduos é desigual; por isso, os erros-padrão, os valores-p e os intervalos são os robustos (HC3).', 'The spread of the residuals is unequal; so the standard errors, the p-values and the intervals are the robust ones (HC3).'))] : []),
       ...(h ? [from('hosmer2013', t('Área sob a curva ROC a partir de 0,70: o modelo separa bem os dois grupos. Com 0,50, não separa nada.', 'Area under the ROC curve from 0.70: the model separates the two groups well. At 0.50, it separates nothing.'))] : []),
+      ...(r.importance ? [from('azen2003', t('Importância de cada variável: o que ela acrescenta ao R², na média de todas as ordens de entrada (dominância geral).', 'Importance of each variable: what it adds to the R², on average over all orders of entry (general dominance).'))] : []),
+      ...(r.bayes === undefined ? [] : [bayesRule(t)]),
       ...(c.cook ? [from('cook1977', t('Distância de Cook perto de 1 ou mais: um só caso muda o resultado; confira se ele está certo.', "Cook's distance close to 1 or above: a single case changes the result; check whether it is right."))] : []),
       ...(!linear ? [from('nagelkerke1991', t('O R² de Nagelkerke vai de 0 a 1, mas não é a parte explicada da variação, como na regressão linear.', 'The Nagelkerke R² goes from 0 to 1, but it is not the explained share of variation, as in linear regression.'))] : []),
       ...(r.family === 'negbin' ? [from('cameron2013', t('A contagem varia mais do que a regressão de Poisson supõe; por isso, foi usada a binomial negativa.', 'The count varies more than Poisson regression assumes; so the negative binomial was used.'))] : []),
     ],
     tables: [
       ...effects, quality, ...steps,
+      ...(r.importance ? [{
+        title: t('O que pesa mais?', 'What weighs the most?'), corner: t('Variável', 'Variable'), columns: [t('Parte do R²', 'Share of the R²'), t('Em porcentagem', 'As a percentage')],
+        rows: [...r.importance].sort((x, y) => y.share - x.share).map((x) => ({ head: x.variable, cells: [{ v: x.share }, { v: `${((100 * x.share) / g.r2!).toFixed(1).replace('.', t(',', '.'))}%` }] })),
+        note: t('Divide o R² entre as variáveis, mesmo quando elas se relacionam. As partes somam o R².', 'Splits the R² between the variables, even when they are related. The parts add up to the R².'),
+      }] : []),
       ...(h ? [{
         title: t('Acertos', 'Hits'), corner: t('O que aconteceu', 'What happened'), detail: true, columns: [t(`Previu ${r.levels![0]}`, `Predicted ${r.levels![0]}`), t(`Previu ${r.levels![1]}`, `Predicted ${r.levels![1]}`), t('Acerto (%)', 'Hits (%)')],
         rows: h.counts.map((x, i) => ({ head: r.levels![i], cells: [{ v: x[0], digits: 0 }, { v: x[1], digits: 0 }, { v: (100 * x[i]) / (x[0] + x[1]), digits: 1 }] })),
@@ -123,7 +132,7 @@ export function regressionScript(r: Regression, o: Partial<RegressionOptions>, t
 d <- na.omit(${all}[${list2r([r.outcome, ...names])}])
 ${r.levels ? `d[[${text2r(r.outcome)}]] <- factor(d[[${text2r(r.outcome)}]], levels = ${list2r(r.levels)}${r.family === 'ordinal' ? ', ordered = TRUE' : ''})\n` : ''}${categories.map(([v, ref]) => `d[[${text2r(v)}]] <- relevel(factor(d[[${text2r(v)}]]), ref = ${text2r(ref)})\n`).join('')}m <- ${call}
 print(summary(m))
-${r.family === 'linear' ? `print(confint(m))\n` : 'print(exp(cbind(coef(m))))\n'}${robust ? `# ${t('Erros-padrão robustos (HC3); requer', 'Robust standard errors (HC3); requires')} install.packages(c("sandwich", "lmtest"))
+${r.family === 'linear' ? `print(confint(m))\n${r.importance ? `# ${t('Importância; requer', 'Importance; requires')} install.packages("relaimpo")\nif (requireNamespace("relaimpo", quietly = TRUE)) print(relaimpo::calc.relimp(m, type = "lmg")@lmg)\n` : ''}` : 'print(exp(cbind(coef(m))))\n'}${robust ? `# ${t('Erros-padrão robustos (HC3); requer', 'Robust standard errors (HC3); requires')} install.packages(c("sandwich", "lmtest"))
 print(lmtest::coeftest(m, vcov. = sandwich::vcovHC(m, type = "HC3")))
 ` : ''}${r.controls.length ? `print(anova(update(m, . ~ ${right(r.controls)}), m${r.family === 'logistic' || r.family === 'poisson' ? ', test = "Chisq"' : ''}))\n` : ''}${o.samples ? `set.seed(${o.seed})
 faixas <- replicate(${o.samples}, coef(update(m, data = d[sample(nrow(d), replace = TRUE), ])))

@@ -72,6 +72,12 @@ export interface ScatterPlot {
   zone?: string
   /** Destaca a linha do zero. */
   zero?: boolean
+  /** Uma cor por linha, quando cada uma é um grupo. */
+  distinct?: boolean
+  /** O eixo vertical cresce para baixo, como no gráfico de funil. */
+  mirror?: boolean
+  /** O eixo horizontal conta itens: só números inteiros. */
+  whole?: boolean
   xRange: [number, number]
   yRange: [number, number]
 }

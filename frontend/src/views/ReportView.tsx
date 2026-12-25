@@ -15,6 +15,7 @@ import { ScatterChart } from '../report/ScatterChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
 import { saveSegments, useAnalysis, useResults } from '../state/analysis.ts'
+import { zeroLost, zeroNotice } from '../data/import.ts'
 import { runData } from '../state/dataRuns.ts'
 import { isDataAnalysis } from '../stats/compute.ts'
 import { dataReport } from '../stats/index.ts'
@@ -291,7 +292,7 @@ export function ReportView() {
           <button className="button" onClick={() => set({ dialog: { id: 'versions' } })}><GitCompareArrows />{t('Comparar versões', 'Compare versions')}</button>
         </div>
       </nav>
-      <div className="report-body" ref={body}>{shown ? <SectionView key={shown.id} s={shown} /> : <MissingView m={gone!} />}</div>
+      <div className="report-body" ref={body}>{dataset && zeroLost(dataset) ? <p className="notice warning">{zeroNotice(t)}</p> : null}{shown ? <SectionView key={shown.id} s={shown} /> : <MissingView m={gone!} />}</div>
     </main>
   )
 }

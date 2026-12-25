@@ -103,6 +103,58 @@
     "pt": { "title": "Examinar os dados", "url": "", "duration": "" },
     "en": { "title": "Check the data for problems", "url": "", "duration": "" }
   },
+  "reliability": {
+    "pt": { "title": "Posso somar estas perguntas?", "url": "", "duration": "" },
+    "en": { "title": "Can I add these questions together?", "url": "", "duration": "" }
+  },
+  "factor": {
+    "pt": { "title": "Descobrir quais perguntas andam juntas", "url": "", "duration": "" },
+    "en": { "title": "Find out which questions go together", "url": "", "duration": "" }
+  },
+  "compare": {
+    "pt": { "title": "Comparar a média de grupos", "url": "", "duration": "" },
+    "en": { "title": "Compare the mean of groups", "url": "", "duration": "" }
+  },
+  "repeated": {
+    "pt": { "title": "Comparar antes e depois", "url": "", "duration": "" },
+    "en": { "title": "Compare before and after", "url": "", "duration": "" }
+  },
+  "crosstab": {
+    "pt": { "title": "Cruzar duas colunas de categorias", "url": "", "duration": "" },
+    "en": { "title": "Cross two columns of categories", "url": "", "duration": "" }
+  },
+  "discriminant": {
+    "pt": { "title": "Descobrir o que separa os grupos", "url": "", "duration": "" },
+    "en": { "title": "Find out what separates the groups", "url": "", "duration": "" }
+  },
+  "relate": {
+    "pt": { "title": "Ver quais colunas andam juntas", "url": "", "duration": "" },
+    "en": { "title": "See which columns move together", "url": "", "duration": "" }
+  },
+  "canonical": {
+    "pt": { "title": "Ligar dois conjuntos de variáveis", "url": "", "duration": "" },
+    "en": { "title": "Link two sets of variables", "url": "", "duration": "" }
+  },
+  "agreement": {
+    "pt": { "title": "Ver se os avaliadores concordam", "url": "", "duration": "" },
+    "en": { "title": "See whether the raters agree", "url": "", "duration": "" }
+  },
+  "roc": {
+    "pt": { "title": "Escolher um corte com a curva ROC", "url": "", "duration": "" },
+    "en": { "title": "Choose a cut-off with the ROC curve", "url": "", "duration": "" }
+  },
+  "survival": {
+    "pt": { "title": "Medir quanto tempo leva até acontecer", "url": "", "duration": "" },
+    "en": { "title": "Measure how long it takes to happen", "url": "", "duration": "" }
+  },
+  "series": {
+    "pt": { "title": "Ler uma série no tempo", "url": "", "duration": "" },
+    "en": { "title": "Read a time series", "url": "", "duration": "" }
+  },
+  "meta": {
+    "pt": { "title": "Juntar os resultados de vários estudos", "url": "", "duration": "" },
+    "en": { "title": "Combine the results of several studies", "url": "", "duration": "" }
+  },
   "regression": {
     "pt": { "title": "Fazer uma regressão, sem modelo", "url": "", "duration": "" },
     "en": { "title": "Run a regression, without a model", "url": "", "duration": "" }

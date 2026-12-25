@@ -7,6 +7,13 @@ const W = 480
 const H = 320
 const M = { left: 54, right: 24, top: 16, bottom: 46 }
 const LINES = [{ color: '#1f6f7d', dash: undefined }, { color: '#9a5b13', dash: '7 4' }, { color: '#9a5b13', dash: '7 4' }]
+/** Azul-petróleo, laranja, roxo, verde, vermelho e cinza; o traço também muda, para impressão em preto e branco. */
+const GROUPS = [['#1f6f7d', undefined], ['#c2691c', '7 4'], ['#6a4c93', '2 3'], ['#3f7d3a', '10 3 2 3'], ['#a8323e', '4 2'], ['#5b6770', '12 5']].map(([color, dash]) => ({ color: color!, dash }))
+const styleOf = (plot: ScatterPlot, i: number) => {
+  // Uma linha sem nome continua a anterior, como a outra ponta de uma faixa.
+  if (plot.distinct) while (i && !plot.lines![i].name) i--
+  return plot.distinct ? GROUPS[i % GROUPS.length] : LINES[i % LINES.length]
+}
 
 function ticks([lo, hi]: [number, number]): number[] {
   const raw = (hi - lo) / 5
@@ -22,7 +29,7 @@ const digits = (v: number[]) => (v.length < 2 ? 1 : Math.max(0, Math.min(3, Math
 export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
   const px = (x: number) => M.left + ((x - plot.xRange[0]) / (plot.xRange[1] - plot.xRange[0])) * (W - M.left - M.right)
   const py = (y: number) => H - M.bottom - ((y - plot.yRange[0]) / (plot.yRange[1] - plot.yRange[0])) * (H - M.top - M.bottom)
-  const [tx, ty] = [ticks(plot.xRange), ticks(plot.yRange)]
+  const [tx, ty] = [plot.whole ? ticks(plot.xRange).filter(Number.isInteger) : ticks(plot.xRange), ticks(plot.yRange)]
   const many = plot.points.length > 40
   // Rótulos vizinhos se afastam na vertical, para não se cobrirem.
   const labels = plot.points.filter((q) => q.name).map((q) => ({ q, x: px(q.x), y: py(q.y), at: py(q.y) + 4 })).sort((a, b) => a.y - b.y)
@@ -35,10 +42,10 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       {ty.map((v) => (
         <g key={v}>
           <line x1={M.left} x2={W - M.right} y1={py(v)} y2={py(v)} stroke="#e6eaec" />
-          <text x={M.left - 8} y={py(v) + 4} textAnchor="end" fontSize="11" fill={muted}>{formatNumber(v, lang, digits(ty))}</text>
+          <text x={M.left - 8} y={py(v) + 4} textAnchor="end" fontSize="11" fill={muted}>{formatNumber(plot.mirror ? Math.abs(v) : v, lang, digits(ty))}</text>
         </g>
       ))}
-      {tx.map((v) => <text key={v} x={px(v)} y={H - M.bottom + 18} textAnchor="middle" fontSize="11" fill={muted}>{formatNumber(v, lang, digits(tx))}</text>)}
+      {tx.map((v) => <text key={v} x={px(v)} y={H - M.bottom + 18} textAnchor="middle" fontSize="11" fill={muted}>{formatNumber(v, lang, plot.whole ? 0 : digits(tx))}</text>)}
       <line x1={M.left} x2={W - M.right} y1={H - M.bottom} y2={H - M.bottom} stroke={line} />
       <text x={(M.left + W - M.right) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={ink}>{plot.x}</text>
       <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fill={ink}>{plot.y}</text>
@@ -51,7 +58,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       ) : null}
       {plot.cross && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
       {plot.points.map((q, i) => <circle key={i} cx={px(q.x)} cy={py(q.y)} r={many ? 2.6 : 5} fill={reflective.stroke} fillOpacity={many ? 0.45 : 1}>{q.name ? <title>{`${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}`}</title> : null}</circle>)}
-      {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={LINES[i].color} strokeWidth="2" strokeDasharray={LINES[i].dash} />)}
+      {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
       {labels.map(({ q, x, at }) => {
         const left = x > W - 110
         return <text key={q.name} x={x + (left ? -9 : 9)} y={at} textAnchor={left ? 'end' : 'start'} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{q.name}</text>
@@ -67,7 +74,7 @@ export function ScatterChart({ plot }: { plot: ScatterPlot }) {
       <figcaption>{plot.title}</figcaption>
       {plot.lines ? (
         <div className="legend">
-          {plot.lines.map((l, i) => l.name && <span key={l.name}><svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke={LINES[i].color} strokeWidth="2" strokeDasharray={LINES[i].dash} /></svg>{l.name}</span>)}
+          {plot.lines.map((l, i) => l.name && <span key={l.name}><svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} /></svg>{l.name}</span>)}
         </div>
       ) : null}
       <div className="chart-area"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={plot.title} fontFamily={sans}><Scatter plot={plot} lang={lang} /></svg></div>
@@ -76,7 +83,7 @@ export function ScatterChart({ plot }: { plot: ScatterPlot }) {
 }
 
 export function scatterSvg(plot: ScatterPlot, lang: Lang): { svg: string; width: number; height: number } {
-  const names = (plot.lines ?? []).flatMap((l, i) => (l.name ? [{ name: l.name, style: LINES[i] }] : []))
+  const names = (plot.lines ?? []).flatMap((l, i) => (l.name ? [{ name: l.name, style: styleOf(plot, i) }] : []))
   const top = names.length * 17
   const height = H + top
   const svg = renderToStaticMarkup(

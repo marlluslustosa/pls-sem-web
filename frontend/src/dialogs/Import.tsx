@@ -1,7 +1,7 @@
 import { Upload } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { recordOpen } from '../audit/record.ts'
-import { guessMissingCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
+import { guessMissingCodes, parseCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
 import { casesFrom, readMatrix } from '../data/matrix.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { uid } from '../model/types.ts'
@@ -9,7 +9,6 @@ import { newProject, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
 
-const parseCodes = (s: string) => s.split(/[;\s]+/).map((v) => Number(v.replace(',', '.'))).filter((v, i, a) => Number.isFinite(v) && a.indexOf(v) === i)
 
 export function Import() {
   const { t, lang } = useT()

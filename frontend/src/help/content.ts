@@ -229,6 +229,126 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Abra a aba Casos e confira as linhas apontadas. Só exclua um caso com motivo, e conte isso no trabalho.', en: 'Open the Cases tab and check the rows pointed out. Exclude a case only for a reason, and tell it in the paper.' },
     ],
   },
+  reliability: {
+    title: { pt: 'Posso somar estas perguntas?', en: 'Can I add these questions together?' },
+    intro: { pt: 'Antes de juntar várias perguntas em um número só, veja se elas medem a mesma coisa.', en: 'Before gathering several questions into a single number, see whether they measure the same thing.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Posso somar estas perguntas?”.', en: 'In Data, click Other analyses and choose “Can I add these questions together?”.' },
+      { pt: 'Marque só as perguntas de um conceito. Para cada escala, faça uma análise.', en: 'Check only the questions of one concept. For each scale, run one analysis.' },
+      { pt: 'Leia o ômega: de 0,70 a 0,95 está bom. Se uma pergunta for no sentido contrário, inverta a escala em Preparar os dados.', en: 'Read omega: from 0.70 to 0.95 is good. If a question goes in the opposite direction, reverse the scale in Prepare the data.' },
+    ],
+  },
+  factor: {
+    title: { pt: 'Descobrir quais perguntas andam juntas', en: 'Find out which questions go together' },
+    intro: { pt: 'A análise fatorial agrupa as perguntas pelas respostas, sem você dizer antes os grupos.', en: 'Factor analysis groups the questions by the answers, without you giving the groups beforehand.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Quais perguntas medem a mesma coisa?”.', en: 'In Data, click Other analyses and choose “Which questions measure the same thing?”.' },
+      { pt: 'Marque as perguntas de escala e clique em Iniciar. O número de fatores sai dos próprios dados.', en: 'Check the scale questions and click Start. The number of factors comes from the data themselves.' },
+      { pt: 'Na primeira tabela, leia os números em negrito: eles mostram a que fator cada pergunta pertence.', en: 'In the first table, read the numbers in bold: they show which factor each question belongs to.' },
+      { pt: 'Dê um nome a cada fator. Depois, desenhe o modelo com esses grupos e confirme em outra amostra.', en: 'Name each factor. Then draw the model with these groups and confirm in another sample.' },
+    ],
+  },
+  compare: {
+    title: { pt: 'Comparar a média de grupos', en: 'Compare the mean of groups' },
+    intro: { pt: 'Teste t, ANOVA, ANCOVA e os testes por ordem em um lugar só: a ferramenta escolhe pelo número de grupos.', en: 'T-test, ANOVA, ANCOVA and the tests by order in one place: the tool chooses by the number of groups.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Os grupos são diferentes?”.', en: 'In Data, click Other analyses and choose “Are the groups different?”.' },
+      { pt: 'Marque o que comparar e escolha a coluna dos grupos. A janela diz qual teste será usado.', en: 'Check what to compare and choose the column of the groups. The window tells which test will be used.' },
+      { pt: 'Leia o tamanho do efeito junto com o valor-p: uma diferença pode ser certa e pequena.', en: 'Read the effect size together with the p-value: a difference may be certain and small.' },
+      { pt: 'Para comparar os caminhos do modelo entre grupos, use Comparar grupos, no menu Calcular.', en: 'To compare the paths of the model between groups, use Compare groups, in the Calculate menu.' },
+    ],
+  },
+  repeated: {
+    title: { pt: 'Comparar antes e depois', en: 'Compare before and after' },
+    intro: { pt: 'Para saber se as mesmas pessoas mudaram, e se um grupo mudou mais que o outro.', en: 'To find out whether the same people changed, and whether one group changed more than the other.' },
+    steps: [
+      { pt: 'Deixe cada momento em uma coluna, com uma pessoa por linha.', en: 'Keep each moment in a column, with one person per row.' },
+      { pt: 'Em Dados, clique em Outras análises e escolha “As mesmas pessoas mudaram?”. Marque as colunas na ordem do tempo.', en: 'In Data, click Other analyses and choose “Did the same people change?”. Check the columns in time order.' },
+      { pt: 'Se há um grupo de comparação, escolha-o. A linha “Um grupo mudou mais que o outro?” é a que responde se algo funcionou.', en: 'If there is a comparison group, choose it. The row “Did one group change more than the other?” is the one that answers whether something worked.' },
+    ],
+  },
+  crosstab: {
+    title: { pt: 'Cruzar duas colunas de categorias', en: 'Cross two columns of categories' },
+    intro: { pt: 'Para saber se as respostas de uma pergunta mudam conforme o grupo.', en: 'To find out whether the answers to a question change with the group.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “As respostas mudam conforme o grupo?”.', en: 'In Data, click Other analyses and choose “Do the answers change with the group?”.' },
+      { pt: 'Ponha os grupos nas linhas e as respostas nas colunas.', en: 'Put the groups in the rows and the answers in the columns.' },
+      { pt: 'Leia as porcentagens de cada linha. O negrito mostra o que aparece mais do que o acaso faria.', en: 'Read the percentages of each row. Bold shows what appears more than chance would make it.' },
+    ],
+  },
+  discriminant: {
+    title: { pt: 'Descobrir o que separa os grupos', en: 'Find out what separates the groups' },
+    intro: { pt: 'A análise discriminante mostra quais variáveis distinguem os grupos e quanto elas acertam.', en: 'Discriminant analysis shows which variables distinguish the groups and how often they are right.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “O que separa os grupos?”.', en: 'In Data, click Other analyses and choose “What separates the groups?”.' },
+      { pt: 'Escolha a coluna dos grupos e marque os números que podem separá-los.', en: 'Choose the column of the groups and check the numbers that may separate them.' },
+      { pt: 'Compare o acerto com o de quem apostasse sempre no maior grupo: só vale se passar dele.', en: 'Compare the hit rate with that of always betting on the largest group: it is only worth it if it is above that.' },
+    ],
+  },
+  relate: {
+    title: { pt: 'Ver quais colunas andam juntas', en: 'See which columns move together' },
+    intro: { pt: 'A correlação mede a relação entre cada par de colunas.', en: 'Correlation measures the relationship between each pair of columns.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Quais colunas andam juntas?”.', en: 'In Data, click Other analyses and choose “Which columns move together?”.' },
+      { pt: 'Marque as colunas. Em Mais opções, dá para trocar para Spearman ou descontar outras variáveis.', en: 'Check the columns. In More options, you can change to Spearman or discount other variables.' },
+      { pt: 'Na matriz, o negrito marca as relações que dificilmente são acaso.', en: 'In the matrix, bold marks the relationships that are hardly chance.' },
+    ],
+  },
+  canonical: {
+    title: { pt: 'Ligar dois conjuntos de variáveis', en: 'Link two sets of variables' },
+    intro: { pt: 'A correlação canônica resume cada conjunto e mede quanto os resumos andam juntos.', en: 'Canonical correlation sums up each set and measures how much the summaries move together.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Dois conjuntos de variáveis estão ligados?”.', en: 'In Data, click Other analyses and choose “Are two sets of variables linked?”.' },
+      { pt: 'Marque ao menos duas colunas em cada conjunto.', en: 'Check at least two columns in each set.' },
+      { pt: 'Leia só os pares que importam e, neles, as variáveis em negrito.', en: 'Read only the pairs that matter and, in them, the variables in bold.' },
+    ],
+  },
+  agreement: {
+    title: { pt: 'Ver se os avaliadores concordam', en: 'See whether the raters agree' },
+    intro: { pt: 'Para notas ou medidas, o ICC; para categorias, o kappa. A janela diz qual será usado.', en: 'For scores or measures, the ICC; for categories, kappa. The window tells which will be used.' },
+    steps: [
+      { pt: 'Deixe um avaliador por coluna e um caso por linha.', en: 'Keep one rater per column and one case per row.' },
+      { pt: 'Em Dados, clique em Outras análises e escolha “Os avaliadores concordam?”. Diga se anotaram notas ou categorias.', en: 'In Data, click Other analyses and choose “Do the raters agree?”. Say whether they wrote down scores or categories.' },
+      { pt: 'Com dois avaliadores e notas, o gráfico de Bland-Altman mostra o tamanho das diferenças, caso a caso.', en: 'With two raters and scores, the Bland-Altman plot shows the size of the differences, case by case.' },
+    ],
+  },
+  roc: {
+    title: { pt: 'Escolher um corte com a curva ROC', en: 'Choose a cut-off with the ROC curve' },
+    intro: { pt: 'Para saber se um número separa dois grupos e a partir de que valor decidir.', en: 'To find out whether a number separates two groups and from which value to decide.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “A partir de que valor devo decidir?”.', en: 'In Data, click Other analyses and choose “From which value should I decide?”.' },
+      { pt: 'Escolha a coluna com duas respostas e marque os números a testar. A janela diz qual resposta será procurada.', en: 'Choose the column with two answers and check the numbers to test. The window tells which answer will be looked for.' },
+      { pt: 'Leia a área: a partir de 0,70, o número serve. Depois veja o corte e o que ele acerta e erra.', en: 'Read the area: from 0.70, the number is useful. Then see the cut-off and what it gets right and wrong.' },
+    ],
+  },
+  survival: {
+    title: { pt: 'Medir quanto tempo leva até acontecer', en: 'Measure how long it takes to happen' },
+    intro: { pt: 'A análise de sobrevivência aproveita também quem ainda não passou pelo acontecimento.', en: 'Survival analysis also uses those who have not yet gone through the event.' },
+    steps: [
+      { pt: 'Tenha uma coluna com o tempo e outra que diga se aconteceu.', en: 'Have one column with the time and another that says whether it happened.' },
+      { pt: 'Em Dados, clique em Outras análises e escolha “Quanto tempo leva até acontecer?”.', en: 'In Data, click Other analyses and choose “How long does it take to happen?”.' },
+      { pt: 'Compare as curvas dos grupos. Na razão de risco, acima de 1 quer dizer que acontece mais cedo.', en: 'Compare the curves of the groups. In the hazard ratio, above 1 means that it happens sooner.' },
+    ],
+  },
+  series: {
+    title: { pt: 'Ler uma série no tempo', en: 'Read a time series' },
+    intro: { pt: 'Para ver a tendência de uma coluna em ordem de tempo e prever os próximos momentos.', en: 'To see the trend of a column in time order and forecast the next moments.' },
+    steps: [
+      { pt: 'Deixe uma linha por momento, da mais antiga à mais nova, sem falhas no meio.', en: 'Keep one row per moment, from oldest to newest, without gaps in the middle.' },
+      { pt: 'Em Dados, clique em Outras análises e escolha “O que esperar dos próximos meses?”.', en: 'In Data, click Other analyses and choose “What to expect in the coming months?”.' },
+      { pt: 'Se há estações, abra Mais opções e informe o ciclo: 12 para meses, 4 para trimestres.', en: 'If there are seasons, open More options and give the cycle: 12 for months, 4 for quarters.' },
+      { pt: 'Confie na previsão só se ela errar menos do que repetir o valor anterior.', en: 'Trust the forecast only if it errs less than repeating the previous value.' },
+    ],
+  },
+  meta: {
+    title: { pt: 'Juntar os resultados de vários estudos', en: 'Combine the results of several studies' },
+    intro: { pt: 'A meta-análise dá mais peso aos estudos mais precisos e mostra se eles combinam.', en: 'Meta-analysis gives more weight to the more precise studies and shows whether they agree.' },
+    steps: [
+      { pt: 'Monte uma planilha com um estudo por linha: o resultado e o erro-padrão, ou a correlação e o número de pessoas.', en: 'Build a spreadsheet with one study per row: the result and the standard error, or the correlation and the number of people.' },
+      { pt: 'Em Dados, clique em Outras análises e escolha “O que dizem vários estudos juntos?”.', en: 'In Data, click Other analyses and choose “What do several studies say together?”.' },
+      { pt: 'Leia o efeito do conjunto e o I². Com I² alto, procure o que torna os estudos diferentes.', en: 'Read the effect of the whole and the I². With a high I², look for what makes the studies different.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },
@@ -310,6 +430,7 @@ export const help: Record<string, HelpTopic> = {
     intro: { pt: 'Faça esta conta antes de coletar os dados. Depois, o relatório mostra o que a sua amostra consegue perceber.', en: 'Do this before collecting the data. Afterwards, the report shows what your sample can detect.' },
     steps: [
       { pt: 'Menu Calcular, Tamanho da amostra.', en: 'Calculate menu, Sample size.' },
+      { pt: 'Diga o que vai testar: os caminhos de um modelo, a diferença entre grupos, antes e depois, uma correlação ou uma regressão.', en: 'Say what you are going to test: the paths of a model, the difference between groups, before and after, a correlation or a regression.' },
       { pt: 'Digite o menor caminho que importa para você. O número de respondentes aparece na hora.', en: 'Enter the smallest path that matters to you. The number of respondents appears at once.' },
       { pt: 'No relatório, veja a parte Tamanho da amostra.', en: 'In the report, see the Sample size part.' },
     ],

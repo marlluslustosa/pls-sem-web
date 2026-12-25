@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from 'vitest'
-import { describe, guessMissingCodes, parseCsv, parseNumber, toTable } from '../src/data/import.ts'
+import { describe, guessMissingCodes, parseCodes, parseCsv, parseNumber, toTable } from '../src/data/import.ts'
 
 const bytes = (s: string) => new TextEncoder().encode(s)
 
@@ -52,6 +52,11 @@ group('planilha', () => {
 })
 
 group('ausentes e descritivas', () => {
+  it('campo de códigos vazio não apaga os zeros dos dados', () => {
+    expect(parseCodes('')).toEqual([])
+    expect(parseCodes('  ')).toEqual([])
+    expect(parseCodes('-99; 0 -99 x -1,5')).toEqual([-99, 0, -1.5])
+  })
   it('sugere −99, mas não um −9 plausível', () => {
     expect(guessMissingCodes([{ name: 'a', kind: 'number', values: [1, 7, -99] }, { name: 'b', kind: 'number', values: [-9, -3, 4] }])).toEqual([-99])
   })

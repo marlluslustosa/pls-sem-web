@@ -15,6 +15,7 @@ function guide(p: Project, m: Model, issues: Issue[], r: Results, step: number, 
   if (!p.dataset) return t('Importe um arquivo do Excel, CSV, SPSS ou Stata com os seus dados.', 'Import an Excel, CSV, SPSS or Stata file with your data.')
   if (step === 1)
     return t('Confira os dados e os códigos de ausente. Depois vá para o Modelo.', 'Check the data and the missing value codes. Then go to the Model.')
+  if (step === 4 && p.dataRuns?.length && !r.estimate) return t('Leia o que fazer, em destaque, e exporte as tabelas para o seu artigo.', 'Read what to do, highlighted, and export the tables to your paper.')
   if (!m.constructs.length)
     return t('Selecione indicadores na lista e arraste para a tela para criar um constructo.', 'Select indicators in the list and drag them to the canvas to create a construct.')
   if (!m.paths.length)

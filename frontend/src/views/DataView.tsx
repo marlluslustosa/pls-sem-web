@@ -2,7 +2,7 @@ import { ChartScatter, FileUp, Waypoints, Wrench } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { shown } from '../audit/phrases.ts'
 import { record } from '../audit/record.ts'
-import { describe, parseCell, type Describe } from '../data/import.ts'
+import { describe, parseCell, type Describe, parseCodes, zeroLost, zeroNotice } from '../data/import.ts'
 import { prepareData, preparedText } from '../data/prepare.ts'
 import { matrixNotice } from '../data/matrix.ts'
 import { formatNumber, useT } from '../i18n.ts'
@@ -128,7 +128,7 @@ export function DataView() {
     )
   const text = codes ?? dataset.missingCodes.join(' ')
   const saveCodes = () => {
-    const next = text.split(/[;\s]+/).filter(Boolean).map((v) => Number(v.replace(',', '.'))).filter((v, i, a) => Number.isFinite(v) && a.indexOf(v) === i)
+    const next = parseCodes(text)
     if (next.join() !== dataset.missingCodes.join()) setDataset({ ...dataset, missingCodes: next })
     setCodes(null)
   }
@@ -161,6 +161,7 @@ export function DataView() {
         <button className="button primary" onClick={() => set({ view: 'model' })}><Waypoints />{t('Ir para o modelo', 'Go to the model')}</button>
       </header>
       {dataset.matrix ? <p className="notice warning">{matrixNotice(t)}</p> : null}
+      {zeroLost(dataset) ? <p className="notice warning">{zeroNotice(t)}</p> : null}
       {dataset.excluded ? (
         <p className="notice">{t(`${dataset.excluded.cases.length} casos estão fora do cálculo.`, `${dataset.excluded.cases.length} cases are out of the calculation.`)}{' '}
           <button className="link" onClick={() => { const r = prepareData(dataset, { kind: 'restore' }); if (typeof r === 'object') setDataset(r.dataset) }}>{t('Trazer de volta', 'Bring back')}</button>

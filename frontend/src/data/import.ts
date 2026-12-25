@@ -1,4 +1,5 @@
 import Papa from 'papaparse'
+import type { T } from '../i18n.ts'
 import type { Column } from '../model/types.ts'
 
 export interface Table {
@@ -123,6 +124,15 @@ export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { tabl
   }
   return { table: parseCsv(bytes) }
 }
+
+/** Códigos digitados. O campo vazio não é o código zero. */
+export const parseCodes = (s: string): number[] =>
+  [...new Set(s.split(/[;\s]+/).filter(Boolean).map((v) => Number(v.replace(',', '.'))).filter(Number.isFinite))]
+
+/** O zero está marcado como ausente, e há zeros nos dados. */
+export const zeroLost = (d: { missingCodes: number[]; columns: Column[] }): boolean =>
+  d.missingCodes.includes(0) && d.columns.some((c) => c.kind === 'number' && c.values.includes(0))
+export const zeroNotice = (t: T): string => t('O zero está marcado como resposta em branco, e há zeros nos seus dados. Se zero é uma resposta de verdade, apague o 0 em Códigos de ausente, na tela Dados, e calcule de novo.', 'Zero is marked as a blank answer, and there are zeros in your data. If zero is a real answer, delete the 0 in Missing value codes, on the Data screen, and calculate again.')
 
 /** Códigos de ausente prováveis: negativos conhecidos em colunas sem outros negativos. */
 export function guessMissingCodes(columns: Column[]): number[] {

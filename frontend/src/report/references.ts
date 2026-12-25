@@ -301,6 +301,151 @@ const list = {
     full: 'SHAPIRO, S. S.; WILK, M. B. An analysis of variance test for normality (complete samples). **Biometrika**, v. 52, n. 3-4, p. 591-611, 1965. DOI: 10.1093/biomet/52.3-4.591.',
     link: 'https://doi.org/10.1093/biomet/52.3-4.591',
   },
+  delacre2017: {
+    names: ['Delacre', 'Lakens', 'Leys'], year: 2017,
+    full: 'DELACRE, Marie; LAKENS, Daniël; LEYS, Christophe. Why psychologists should by default use Welch’s t-test instead of Student’s t-test. **International Review of Social Psychology**, v. 30, n. 1, p. 92-101, 2017. DOI: 10.5334/irsp.82.',
+    link: 'https://doi.org/10.5334/irsp.82',
+  },
+  welch1951: {
+    names: ['Welch'], year: 1951,
+    full: 'WELCH, B. L.. On the comparison of several mean values: an alternative approach. **Biometrika**, v. 38, n. 3-4, p. 330-336, 1951. DOI: 10.1093/biomet/38.3-4.330.',
+    link: 'https://doi.org/10.1093/biomet/38.3-4.330',
+  },
+  kruskal1952: {
+    names: ['Kruskal', 'Wallis'], year: 1952,
+    full: 'KRUSKAL, William H.; WALLIS, W. Allen. Use of ranks in one-criterion variance analysis. **Journal of the American Statistical Association**, v. 47, n. 260, p. 583-621, 1952. DOI: 10.1080/01621459.1952.10483441.',
+    link: 'https://doi.org/10.1080/01621459.1952.10483441',
+  },
+  rouder2009: {
+    names: ['Rouder', 'Speckman', 'Sun', 'Morey', 'Iverson'], year: 2009,
+    full: 'ROUDER, Jeffrey N.; SPECKMAN, Paul L.; SUN, Dongchu; MOREY, Richard D.; IVERSON, Geoffrey. Bayesian t tests for accepting and rejecting the null hypothesis. **Psychonomic Bulletin & Review**, v. 16, n. 2, p. 225-237, 2009. DOI: 10.3758/PBR.16.2.225.',
+    link: 'https://doi.org/10.3758/PBR.16.2.225',
+  },
+  rouder2012: {
+    names: ['Rouder', 'Morey', 'Speckman', 'Province'], year: 2012,
+    full: 'ROUDER, Jeffrey N.; MOREY, Richard D.; SPECKMAN, Paul L.; PROVINCE, Jordan M.. Default Bayes factors for ANOVA designs. **Journal of Mathematical Psychology**, v. 56, n. 5, p. 356-374, 2012. DOI: 10.1016/j.jmp.2012.08.001.',
+    link: 'https://doi.org/10.1016/j.jmp.2012.08.001',
+  },
+  ly2016: {
+    names: ['Ly', 'Verhagen', 'Wagenmakers'], year: 2016,
+    full: 'LY, Alexander; VERHAGEN, Josine; WAGENMAKERS, Eric-Jan. Harold Jeffreys’s default Bayes factor hypothesis tests: explanation, extension, and application in psychology. **Journal of Mathematical Psychology**, v. 72, p. 19-32, 2016. DOI: 10.1016/j.jmp.2015.06.004.',
+    link: 'https://doi.org/10.1016/j.jmp.2015.06.004',
+  },
+  kass1995: {
+    names: ['Kass', 'Raftery'], year: 1995,
+    full: 'KASS, Robert E.; RAFTERY, Adrian E.. Bayes factors. **Journal of the American Statistical Association**, v. 90, n. 430, p. 773-795, 1995. DOI: 10.1080/01621459.1995.10476572.',
+    link: 'https://doi.org/10.1080/01621459.1995.10476572',
+  },
+  greenhouse1959: {
+    names: ['Greenhouse', 'Geisser'], year: 1959,
+    full: 'GREENHOUSE, Samuel W.; GEISSER, Seymour. On methods in the analysis of profile data. **Psychometrika**, v. 24, n. 2, p. 95-112, 1959. DOI: 10.1007/BF02289823.',
+    link: 'https://doi.org/10.1007/BF02289823',
+  },
+  horn1965: {
+    names: ['Horn'], year: 1965,
+    full: 'HORN, John L.. A rationale and test for the number of factors in factor analysis. **Psychometrika**, v. 30, n. 2, p. 179-185, 1965. DOI: 10.1007/BF02289447.',
+    link: 'https://doi.org/10.1007/BF02289447',
+  },
+  kaiser1974: {
+    names: ['Kaiser'], year: 1974,
+    full: 'KAISER, Henry F.. An index of factorial simplicity. **Psychometrika**, v. 39, n. 1, p. 31-36, 1974. DOI: 10.1007/BF02291575.',
+    link: 'https://doi.org/10.1007/BF02291575',
+  },
+  fabrigar1999: {
+    names: ['Fabrigar', 'Wegener', 'MacCallum', 'Strahan'], year: 1999,
+    full: 'FABRIGAR, Leandre R.; WEGENER, Duane T.; MACCALLUM, Robert C.; STRAHAN, Erin J.. Evaluating the use of exploratory factor analysis in psychological research. **Psychological Methods**, v. 4, n. 3, p. 272-299, 1999. DOI: 10.1037/1082-989X.4.3.272.',
+    link: 'https://doi.org/10.1037/1082-989X.4.3.272',
+  },
+  mcneish2018: {
+    names: ['McNeish'], year: 2018,
+    full: 'MCNEISH, Daniel. Thanks coefficient alpha, we’ll take it from here. **Psychological Methods**, v. 23, n. 3, p. 412-433, 2018. DOI: 10.1037/met0000144.',
+    link: 'https://doi.org/10.1037/met0000144',
+  },
+  koo2016: {
+    names: ['Koo', 'Li'], year: 2016,
+    full: 'KOO, Terry K.; LI, Mae Y.. A guideline of selecting and reporting intraclass correlation coefficients for reliability research. **Journal of Chiropractic Medicine**, v. 15, n. 2, p. 155-163, 2016. DOI: 10.1016/j.jcm.2016.02.012.',
+    link: 'https://doi.org/10.1016/j.jcm.2016.02.012',
+  },
+  landis1977: {
+    names: ['Landis', 'Koch'], year: 1977,
+    full: 'LANDIS, J. Richard; KOCH, Gary G.. The measurement of observer agreement for categorical data. **Biometrics**, v. 33, n. 1, p. 159-174, 1977. DOI: 10.2307/2529310.',
+    link: 'https://doi.org/10.2307/2529310',
+  },
+  cohen1968: {
+    names: ['Cohen'], year: 1968,
+    full: 'COHEN, Jacob. Weighted kappa: nominal scale agreement provision for scaled disagreement or partial credit. **Psychological Bulletin**, v. 70, n. 4, p. 213-220, 1968. DOI: 10.1037/h0026256.',
+    link: 'https://doi.org/10.1037/h0026256',
+  },
+  bland1986: {
+    names: ['Bland', 'Altman'], year: 1986,
+    full: 'BLAND, J. Martin; ALTMAN, Douglas G.. Statistical methods for assessing agreement between two methods of clinical measurement. **The Lancet**, v. 327, n. 8476, p. 307-310, 1986. DOI: 10.1016/S0140-6736(86)90837-8.',
+    link: 'https://doi.org/10.1016/S0140-6736(86)90837-8',
+  },
+  inthout2014: {
+    names: ['IntHout', 'Ioannidis', 'Borm'], year: 2014,
+    full: 'INTHOUT, Joanna; IOANNIDIS, John P. A.; BORM, George F.. The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. **BMC Medical Research Methodology**, v. 14, n. 1, art. 25, 2014. DOI: 10.1186/1471-2288-14-25.',
+    link: 'https://doi.org/10.1186/1471-2288-14-25',
+  },
+  egger1997: {
+    names: ['Egger', 'Smith', 'Schneider', 'Minder'], year: 1997,
+    full: 'EGGER, Matthias; SMITH, George Davey; SCHNEIDER, Martin; MINDER, Christoph. Bias in meta-analysis detected by a simple, graphical test. **BMJ**, v. 315, n. 7109, p. 629-634, 1997. DOI: 10.1136/bmj.315.7109.629.',
+    link: 'https://doi.org/10.1136/bmj.315.7109.629',
+  },
+  higgins2003: {
+    names: ['Higgins', 'Thompson', 'Deeks', 'Altman'], year: 2003,
+    full: 'HIGGINS, Julian P. T.; THOMPSON, Simon G.; DEEKS, Jonathan J.; ALTMAN, Douglas G.. Measuring inconsistency in meta-analyses. **BMJ**, v. 327, n. 7414, p. 557-560, 2003. DOI: 10.1136/bmj.327.7414.557.',
+    link: 'https://doi.org/10.1136/bmj.327.7414.557',
+  },
+  delong1988: {
+    names: ['DeLong', 'DeLong', 'Clarke-Pearson'], year: 1988,
+    full: 'DELONG, Elizabeth R.; DELONG, David M.; CLARKE-PEARSON, Daniel L.. Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach. **Biometrics**, v. 44, n. 3, p. 837-845, 1988. DOI: 10.2307/2531595.',
+    link: 'https://doi.org/10.2307/2531595',
+  },
+  youden1950: {
+    names: ['Youden'], year: 1950,
+    full: 'YOUDEN, W. J.. Index for rating diagnostic tests. **Cancer**, v. 3, n. 1, p. 32-35, 1950. DOI: 10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3.',
+    link: 'https://doi.org/10.1002/1097-0142(1950)3:1%3C32::AID-CNCR2820030106%3E3.0.CO;2-3',
+  },
+  kaplan1958: {
+    names: ['Kaplan', 'Meier'], year: 1958,
+    full: 'KAPLAN, E. L.; MEIER, Paul. Nonparametric estimation from incomplete observations. **Journal of the American Statistical Association**, v. 53, n. 282, p. 457-481, 1958. DOI: 10.1080/01621459.1958.10501452.',
+    link: 'https://doi.org/10.1080/01621459.1958.10501452',
+  },
+  cox1972: {
+    names: ['Cox'], year: 1972,
+    full: 'COX, D. R.. Regression models and life-tables. **Journal of the Royal Statistical Society: Series B**, v. 34, n. 2, p. 187-202, 1972. DOI: 10.1111/j.2517-6161.1972.tb00899.x.',
+    link: 'https://doi.org/10.1111/j.2517-6161.1972.tb00899.x',
+  },
+  fisher1936: {
+    names: ['Fisher'], year: 1936,
+    full: 'FISHER, R. A.. The use of multiple measurements in taxonomic problems. **Annals of Eugenics**, v. 7, n. 2, p. 179-188, 1936. DOI: 10.1111/j.1469-1809.1936.tb02137.x.',
+    link: 'https://doi.org/10.1111/j.1469-1809.1936.tb02137.x',
+  },
+  hotelling1936: {
+    names: ['Hotelling'], year: 1936,
+    full: 'HOTELLING, Harold. Relations between two sets of variates. **Biometrika**, v. 28, n. 3-4, p. 321-377, 1936. DOI: 10.1093/biomet/28.3-4.321.',
+    link: 'https://doi.org/10.1093/biomet/28.3-4.321',
+  },
+  winters1960: {
+    names: ['Winters'], year: 1960,
+    full: 'WINTERS, Peter R.. Forecasting sales by exponentially weighted moving averages. **Management Science**, v. 6, n. 3, p. 324-342, 1960. DOI: 10.1287/mnsc.6.3.324.',
+    link: 'https://doi.org/10.1287/mnsc.6.3.324',
+  },
+  sen1968: {
+    names: ['Sen'], year: 1968,
+    full: 'SEN, Pranab Kumar. Estimates of the regression coefficient based on Kendall’s tau. **Journal of the American Statistical Association**, v. 63, n. 324, p. 1379-1389, 1968. DOI: 10.1080/01621459.1968.10480934.',
+    link: 'https://doi.org/10.1080/01621459.1968.10480934',
+  },
+  ljung1978: {
+    names: ['Ljung', 'Box'], year: 1978,
+    full: 'LJUNG, G. M.; BOX, G. E. P.. On a measure of lack of fit in time series models. **Biometrika**, v. 65, n. 2, p. 297-303, 1978. DOI: 10.1093/biomet/65.2.297.',
+    link: 'https://doi.org/10.1093/biomet/65.2.297',
+  },
+  azen2003: {
+    names: ['Azen', 'Budescu'], year: 2003,
+    full: 'AZEN, Razia; BUDESCU, David V.. The dominance analysis approach for comparing predictors in multiple regression. **Psychological Methods**, v. 8, n. 2, p. 129-148, 2003. DOI: 10.1037/1082-989X.8.2.129.',
+    link: 'https://doi.org/10.1037/1082-989X.8.2.129',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

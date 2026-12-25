@@ -158,3 +158,12 @@ export function trigamma(x: number): number {
   const q = 1 / (y * y)
   return s + 1 / y + q / 2 + (q / y) * (1 / 6 - q * (1 / 30 - q * (1 / 42 - q * (1 / 30 - (q * 5) / 66))))
 }
+
+/** Poder de um teste F: P(F > `critical`) quando o efeito tem não centralidade `lambda`. */
+export function fPower(critical: number, a: number, b: number, lambda: number): number {
+  const half = lambda / 2
+  const from = Math.max(0, Math.floor(half - 12 * Math.sqrt(half + 1)))
+  let sum = 0
+  for (let j = from; j <= half + 12 * Math.sqrt(half + 1) + 20; j++) sum += Math.exp(-half + (half ? j * Math.log(half) : j ? -Infinity : 0) - logGamma(j + 1)) * betaInc(b / (b + a * critical), b / 2, a / 2 + j)
+  return Math.min(1, sum)
+}

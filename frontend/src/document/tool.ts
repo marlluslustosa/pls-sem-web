@@ -5,7 +5,7 @@ export const toolName = (t: T) => t('PLS-SEM Web', 'Web PLS-SEM')
 
 /** Como a ferramenta aparece nas citações. Mudou o endereço, muda só aqui. */
 export const TOOL = {
-  version: '2.1',
+  version: '2.2',
   year: 2026,
   author: 'LUSTOSA, Marllus',
   call: 'Lustosa',

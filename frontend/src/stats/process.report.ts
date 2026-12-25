@@ -94,7 +94,7 @@ export function processSection(r: Process, t: T): Section {
     id: 'process', group: 'data', title: `${kind}: ${x} → ${y}`,
     lead: [
       !r.mediators.length ? t(`Para quem, ou quando, ${x} afeta ${y}.`, `For whom, or when, ${x} affects ${y}.`) : t(`Por que caminho ${x} afeta ${y}${r.moderator ? `, e se isso depende de ${w}` : ''}.`, `Through which path ${x} affects ${y}${r.moderator ? `, and whether that depends on ${w}` : ''}.`),
-      t(`${r.n} casos${r.excluded ? `; ${r.excluded} com resposta em branco ficaram de fora` : ''}.`, `${r.n} cases${r.excluded ? `; ${r.excluded} with blank answers were left out` : ''}.`),
+      t(`${r.n} casos${r.excluded ? `; ${r.excluded} com resposta em branco ${r.excluded === 1 ? 'ficou' : 'ficaram'} de fora` : ''}.`, `${r.n} cases${r.excluded ? `; ${r.excluded} with blank answers ${r.excluded === 1 ? 'was' : 'were'} left out` : ''}.`),
       ...(r.controls.length ? [t(`Controles: ${r.controls.join(', ')}.`, `Controls: ${r.controls.join(', ')}.`)] : []), ...codes,
     ].join(' '),
     criteria: [

@@ -299,3 +299,45 @@ test('preparar os dados: inverter, preencher, tirar casos e trazer de volta, com
   await expect(there).toContainText('344 casos, 42 colunas, 0 células ausentes')
   await other.context().close()
 })
+
+test('estatística geral: a janela diz o teste, o zero não vira ausente e o relatório sai pelo Word', async ({ app }) => {
+  test.setTimeout(120_000)
+  app.setDefaultTimeout(10_000)
+  const csv = ['grupo;nota;prova;estudo;r;pessoas', ...Array.from({ length: 40 }, (_, i) => [i % 2 ? 'B' : 'A', (i * 7) % 5 + (i % 2) * 2, (i * 3) % 7, i < 8 ? `E${i}` : '', i < 8 ? [0, 0.2, 0.3, 0, 0.1, 0.4, 0.25, 0.15][i] : '', i < 8 ? 50 + i * 10 : ''].join(';'))].join('\n')
+  await app.getByRole('button', { name: /Usar meus dados/ }).click()
+  await app.getByTestId('data-file').setInputFiles({ name: 'geral.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
+  await app.getByRole('dialog').getByRole('button', { name: 'Importar', exact: true }).click()
+  await expect(app.getByLabel('Códigos de ausente')).toHaveValue('')
+  const box = app.getByRole('dialog')
+  const start = async (question: RegExp) => { await go(app, 'Dados'); await app.getByRole('button', { name: 'Outras análises' }).click(); await box.getByRole('button', { name: question }).click() }
+
+  await start(/Os grupos são diferentes/)
+  await box.getByRole('group', { name: /O que comparar/ }).getByRole('checkbox', { name: 'nota', exact: true }).check()
+  await box.getByLabel(/^Grupos/).selectOption('grupo')
+  await expect(box).toContainText('será usado o teste t')
+  await box.getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.locator('.report h1')).toHaveText('Comparar médias: nota')
+
+  // Dois estudos têm correlação zero e continuam na conta.
+  await start(/O que dizem vários estudos/)
+  await box.getByLabel(/^Resultado de cada estudo/).selectOption('r')
+  await box.getByLabel(/Erro-padrão, ou número/).selectOption('pessoas')
+  await box.getByLabel('O resultado de cada estudo é').selectOption('r')
+  await expect(box).toContainText('8 estudos')
+  await box.getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.locator('.report')).toContainText('8 estudos')
+
+  await app.getByRole('button', { name: 'Exportar' }).click()
+  const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /Relatório em Word/ }).click()])
+  const word = strFromU8(unzipSync(new Uint8Array(await readFile(await d.path())))['word/document.xml'])
+  expect(word).toContain('Comparar médias: nota')
+  expect(word).toContain('Meta-análise: r')
+
+  // Se alguém marcar o zero como ausente, a tela avisa.
+  await go(app, 'Dados')
+  await app.getByLabel('Códigos de ausente').fill('0')
+  await app.getByLabel('Códigos de ausente').press('Enter')
+  await expect(app.getByText(/O zero está marcado como resposta em branco/)).toBeVisible()
+  await go(app, 'Relatório')
+  await expect(app.getByText(/O zero está marcado como resposta em branco/)).toBeVisible()
+})

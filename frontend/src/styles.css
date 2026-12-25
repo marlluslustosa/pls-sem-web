@@ -383,6 +383,8 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .topic + .topic { margin-top: 18px; }
 .topic h3 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.theme + .theme { margin-top: 8px; }
+.theme h3 { margin-bottom: 8px; }
 .cards button { height: 100%; width: 100%; display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; }
 .cards button:hover { border-color: var(--accent); }
 .cards span { color: var(--muted); font-size: 13.5px; }

@@ -5,6 +5,7 @@ import type { Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'
 import { dataKey, levelsOf } from './columns.ts'
 import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResultOf, type DataRun } from './compute.ts'
+import { general } from './general.ts'
 import { inspectScript, inspectSection } from './inspect.report.ts'
 import { processName, processScript, processSection } from './process.report.ts'
 import { familyName, regressionScript, regressionSection } from './regression.report.ts'
@@ -30,7 +31,10 @@ export interface Choice {
   /** Fica à vista, fora de Mais opções, quando as colunas escolhidas pedem a decisão. */
   when?(o: DataOptions): boolean
 }
-interface Definition<O, R> {
+/** Agrupa as perguntas na janela Outras análises. */
+export type Theme = 'prepare' | 'groups' | 'relations' | 'measure'
+export interface Definition<O, R> {
+  theme: Theme
   name: string
   question: string
   lead: string
@@ -52,7 +56,9 @@ const seed = (t: T): NumberField => ({ key: 'seed', label: t('Semente aleatória
 
 export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
   return {
+    ...general(t),
     inspect: {
+      theme: 'prepare',
       name: t('Exame dos dados', 'Data check'),
       question: t('Há algo estranho nos meus dados?', 'Is there anything odd in my data?'),
       lead: t('Respostas em branco, distribuições tortas, casos distantes e quem marcou tudo igual, de uma vez.', 'Blank answers, skewed distributions, distant cases and who gave the same answer to everything, at once.'),
@@ -65,6 +71,7 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
       script: (r, _o, all) => inspectScript(r, t, all),
     },
     regression: {
+      theme: 'relations',
       name: t('Regressão', 'Regression'),
       question: t('O que explica este resultado?', 'What explains this outcome?'),
       lead: t('Escolha o resultado e o que pode explicá-lo. A ferramenta escolhe o tipo de regressão pelos seus dados.', 'Choose the outcome and what may explain it. The tool chooses the type of regression from your data.'),
@@ -104,6 +111,7 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
       script: (r, o, all) => regressionScript(r, o as never, t, all),
     },
     process: {
+      theme: 'relations',
       name: t('Mediação e moderação', 'Mediation and moderation'),
       question: t('Por que caminho, ou para quem, X afeta Y?', 'Through which path, or for whom, does X affect Y?'),
       lead: t('Mediador: o caminho pelo qual o efeito passa. Moderador: quem deixa o efeito mais forte ou mais fraco.', 'Mediator: the path the effect goes through. Moderator: what makes the effect stronger or weaker.'),

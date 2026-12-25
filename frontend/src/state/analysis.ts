@@ -186,6 +186,8 @@ export function explain(e: unknown, t: T): string {
       'Não há solução: alguma variável separa por completo as categorias do resultado, ou há variáveis repetidas. Tire uma variável por vez para descobrir qual é.',
       'There is no solution: some variable completely separates the categories of the outcome, or some variables are repeated. Remove one variable at a time to find out which.',
     )
+  if (code === 'gaps') return t('Há respostas em branco no meio da série. Preencha-as em Preparar os dados ou use um trecho sem falhas.', 'There are blank answers in the middle of the series. Fill them in Prepare the data or use a stretch without gaps.')
+  if (code === 'smallGroup') return t('Um dos grupos tem menos de dois casos com todas as respostas. Junte grupos ou escolha outra coluna.', 'One of the groups has fewer than two cases with all answers. Merge groups or choose another column.')
   if (code === 'levels') return t('O resultado tem categorias demais.', 'The outcome has too many categories.')
   if (code === 'counts') return t('Uma contagem só tem números inteiros a partir de zero.', 'A count only has whole numbers from zero up.')
   if (code === 'variables') return t('Faltam colunas para esta análise.', 'Columns are missing for this analysis.')

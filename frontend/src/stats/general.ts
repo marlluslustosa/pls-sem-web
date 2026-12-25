@@ -1,0 +1,233 @@
+import type { T } from '../i18n.ts'
+import type { Dataset } from '../model/types.ts'
+import { rocScript, rocSection, survivalScript, survivalSection } from './clinic.report.ts'
+import { levelsOf, valuesOf } from './columns.ts'
+import { compareScript, compareSections, repeatedScript, repeatedSection } from './compare.report.ts'
+import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
+import { canonicalScript, canonicalSection, discriminantScript, discriminantSection } from './discriminant.report.ts'
+import { factorScript, factorSection, reliabilityScript, reliabilitySection } from './factor.report.ts'
+import type { Choice, Definition } from './index.ts'
+import { metaScript, metaSection } from './meta.report.ts'
+import { agreementScript, agreementSection, crosstabScript, crosstabSection, relateScript, relateSection } from './relate.report.ts'
+import { seriesScript, seriesSection } from './series.report.ts'
+import type { DataOptions } from './types.ts'
+
+type Own = Exclude<DataAnalysisId, 'inspect' | 'regression' | 'process'>
+const levels = (d: Dataset, name?: string) => { const c = d.columns.find((x) => x.name === name); return c ? levelsOf(d, c) : [] }
+const isText = (d: Dataset, name: string) => d.columns.find((x) => x.name === name)?.kind === 'text'
+/** Primeiro bloco de perguntas do modelo, pelo começo do nome. */
+const block = (items: string[]) => { const stem = items[0]?.replace(/[_.\- ]?\d+$/, ''); return items.filter((i) => i.replace(/[_.\- ]?\d+$/, '') === stem) }
+
+/** Análises estatísticas gerais, cada uma pela pergunta que responde. */
+export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
+  const seed = { key: 'seed', label: t('Semente aleatória', 'Random seed'), min: 1, max: 2e9, hint: t('A mesma semente repete exatamente o mesmo resultado.', 'The same seed reproduces exactly the same result.') }
+  const target: Choice = {
+    key: 'target', label: t('Qual das duas respostas é a procurada', 'Which of the two answers is the one you look for'),
+    options: [{ value: 'last', label: t('A última, em ordem (1 em 0 e 1; “sim” em “não” e “sim”)', 'The last one, in order (1 in 0 and 1; “yes” in “no” and “yes”)') }, { value: 'first', label: t('A primeira, em ordem', 'The first one, in order') }],
+  }
+  const two = (o: DataOptions, d: Dataset, name?: string): { text: string; blocked?: boolean } | null => {
+    if (!name) return null
+    const l = levels(d, name)
+    if (l.length !== 2) return { text: t(`${name} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${name} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
+    return { text: t(`Será procurado “${o.target === 'first' ? l[0] : l[1]}” em ${name}.`, `“${o.target === 'first' ? l[0] : l[1]}” in ${name} will be looked for.`) }
+  }
+  const count = (v: string[] | undefined, one: string, many: string) => ((v ?? []).length === 1 ? v![0] : `${(v ?? []).length} ${(v ?? []).length === 1 ? one : many}`)
+  const columns = t('colunas', 'columns')
+  return {
+    reliability: {
+      theme: 'prepare', name: t('Confiabilidade de uma escala', 'Reliability of a scale'),
+      question: t('Posso somar estas perguntas?', 'Can I add these questions together?'),
+      lead: t('Vê se as perguntas de um mesmo conceito andam juntas o bastante para virar um número só.', 'Sees whether the questions of the same concept move together enough to become a single number.'),
+      roles: [{ key: 'items', label: t('Perguntas da escala', 'Questions of the scale'), hint: t('Só as de um mesmo conceito. Faça uma escala por vez.', 'Only those of the same concept. Do one scale at a time.'), kind: 'number', min: 2, max: 60 }],
+      defaults: { roles: {} }, start: (items) => ({ items: block(items).length > 1 ? block(items) : [] }), fields: [],
+      title: (o) => t(`Confiabilidade: ${count(o.roles.items, columns, columns)}`, `Reliability: ${count(o.roles.items, columns, columns)}`),
+      sections: (r) => [reliabilitySection(r, t)], script: (r, _o, all) => reliabilityScript(r, t, all),
+    },
+    factor: {
+      theme: 'prepare', name: t('Análise fatorial', 'Factor analysis'),
+      question: t('Quais perguntas medem a mesma coisa?', 'Which questions measure the same thing?'),
+      lead: t('Descobre os grupos de perguntas que são respondidas de forma parecida, sem você dizer antes quais são.', 'Finds the groups of questions that are answered in a similar way, without you saying beforehand what they are.'),
+      roles: [{ key: 'items', label: t('Perguntas', 'Questions'), hint: t('Perguntas de escala. Deixe de fora idade, renda e códigos.', 'Scale questions. Leave out age, income and codes.'), kind: 'number', min: 3, max: 60 }],
+      defaults: { roles: {}, factors: 0, rotation: 'oblimin', samples: 200, seed: 123 }, start: (items) => ({ items }),
+      choices: [{ key: 'rotation', label: t('Os fatores podem se relacionar entre si?', 'Can the factors be related to each other?'), options: [{ value: 'oblimin', label: t('Sim (recomendado)', 'Yes (recommended)') }, { value: 'varimax', label: t('Não: varimax', 'No: varimax') }] }],
+      fields: [{ key: 'factors', label: t('Número de fatores', 'Number of factors'), min: 0, max: 20, hint: t('0 deixa os dados decidirem, por análise paralela.', '0 lets the data decide, by parallel analysis.') }, { key: 'samples', label: t('Embaralhamentos da análise paralela', 'Shuffles of the parallel analysis'), min: 50, max: 2000, step: 50, hint: t('200 bastam na maioria dos casos.', '200 are enough in most cases.') }, seed],
+      title: (o) => t(`Análise fatorial: ${count(o.roles.items, columns, columns)}`, `Factor analysis: ${count(o.roles.items, columns, columns)}`),
+      sections: (r) => [factorSection(r, t)], script: (r, _o, all) => factorScript(r, t, all),
+    },
+    compare: {
+      theme: 'groups', name: t('Comparar médias', 'Compare means'),
+      question: t('Os grupos são diferentes?', 'Are the groups different?'),
+      lead: t('Compara a média de um resultado entre grupos, como homens e mulheres ou três cidades. Não usa o modelo desenhado.', 'Compares the mean of an outcome between groups, such as men and women or three cities. It does not use the drawn model.'),
+      roles: [
+        { key: 'outcomes', label: t('O que comparar', 'What to compare'), hint: t('Uma ou mais colunas de números.', 'One or more columns of numbers.'), kind: 'number', min: 1, max: 10 },
+        { key: 'group', label: t('Grupos', 'Groups'), hint: '', kind: 'category', min: 1, max: 1 },
+        { key: 'second', label: t('Segundo agrupamento', 'Second grouping'), hint: t('Para ver se a diferença muda conforme outra característica.', 'To see whether the difference changes with another characteristic.'), kind: 'category', min: 0, max: 1, more: true },
+        { key: 'covariates', label: t('Descontar o efeito de', 'Discount the effect of'), hint: t('Exemplo: idade e renda.', 'Example: age and income.'), kind: 'any', min: 0, max: 20, more: true },
+      ],
+      defaults: { roles: {} }, fields: [], categories: ['covariates'],
+      plan(o, d) {
+        const [g, h] = [o.roles.group?.[0], o.roles.second?.[0]]
+        if (!g || !o.roles.outcomes?.length) return null
+        const k = levels(d, g).length
+        if (h || o.roles.covariates?.length) return { text: t(`Será usada a análise de variância${h ? ' com dois fatores' : ''}${o.roles.covariates?.length ? ' e controles (ANCOVA)' : ''}.`, `The analysis of variance${h ? ' with two factors' : ''}${o.roles.covariates?.length ? ' and controls (ANCOVA)' : ''} will be used.`) }
+        return { text: k === 2 ? t('São dois grupos: será usado o teste t.', 'There are two groups: the t-test will be used.') : t(`São ${k} grupos: será usada a análise de variância (ANOVA).`, `There are ${k} groups: the analysis of variance (ANOVA) will be used.`) }
+      },
+      title: (o) => t(`Comparar médias: ${count(o.roles.outcomes, columns, columns)} por ${o.roles.group?.[0] ?? ''}`, `Compare means: ${count(o.roles.outcomes, columns, columns)} by ${o.roles.group?.[0] ?? ''}`),
+      sections: (r) => compareSections(r, t), script: (r, _o, all) => compareScript(r, t, all),
+    },
+    repeated: {
+      theme: 'groups', name: t('Antes e depois', 'Before and after'),
+      question: t('As mesmas pessoas mudaram?', 'Did the same people change?'),
+      lead: t('Compara duas ou mais medidas das mesmas pessoas, como antes e depois de um curso.', 'Compares two or more measures of the same people, such as before and after a course.'),
+      roles: [
+        { key: 'measures', label: t('Momentos, na ordem do tempo', 'Moments, in time order'), hint: t('Uma coluna por momento. A ordem em que você marca é a ordem do tempo.', 'One column per moment. The order in which you check them is the time order.'), kind: 'number', min: 2, max: 12 },
+        { key: 'group', label: t('Grupos', 'Groups'), hint: t('Exemplo: quem fez e quem não fez o curso. Mostra se um grupo mudou mais.', 'Example: who took and who did not take the course. Shows whether one group changed more.'), kind: 'category', min: 0, max: 1 },
+      ],
+      defaults: { roles: {} }, fields: [],
+      plan: (o) => ((o.roles.measures ?? []).length > 1 ? { text: `${o.roles.measures.join(' → ')}.` } : null),
+      title: (o) => t(`Antes e depois: ${(o.roles.measures ?? []).join(', ')}`, `Before and after: ${(o.roles.measures ?? []).join(', ')}`),
+      sections: (r) => [repeatedSection(r, t)], script: (r, _o, all) => repeatedScript(r, t, all),
+    },
+    crosstab: {
+      theme: 'groups', name: t('Tabela cruzada', 'Cross-tabulation'),
+      question: t('As respostas mudam conforme o grupo?', 'Do the answers change with the group?'),
+      lead: t('Cruza duas colunas de categorias, como região e produto preferido, e vê se estão ligadas.', 'Crosses two columns of categories, such as region and preferred product, and sees whether they are linked.'),
+      roles: [
+        { key: 'row', label: t('Grupos (linhas)', 'Groups (rows)'), hint: '', kind: 'category', min: 1, max: 1 },
+        { key: 'column', label: t('Respostas (colunas)', 'Answers (columns)'), hint: '', kind: 'category', min: 1, max: 1 },
+      ],
+      defaults: { roles: {}, seed: 123 }, fields: [seed],
+      title: (o) => t(`Tabela cruzada: ${o.roles.row?.[0] ?? ''} e ${o.roles.column?.[0] ?? ''}`, `Cross-tabulation: ${o.roles.row?.[0] ?? ''} and ${o.roles.column?.[0] ?? ''}`),
+      sections: (r) => [crosstabSection(r, t)], script: (r, _o, all) => crosstabScript(r, t, all),
+    },
+    discriminant: {
+      theme: 'groups', name: t('Análise discriminante', 'Discriminant analysis'),
+      question: t('O que separa os grupos?', 'What separates the groups?'),
+      lead: t('Vê quais variáveis mais distinguem os grupos e se dá para adivinhar o grupo de alguém por elas.', 'Sees which variables best distinguish the groups and whether they can be used to guess the group of someone.'),
+      roles: [
+        { key: 'group', label: t('Grupos', 'Groups'), hint: '', kind: 'category', min: 1, max: 1 },
+        { key: 'predictors', label: t('O que pode separá-los', 'What may separate them'), hint: '', kind: 'number', min: 1, max: 40 },
+      ],
+      defaults: { roles: {} }, fields: [],
+      title: (o) => t(`O que separa os grupos: ${o.roles.group?.[0] ?? ''}`, `What separates the groups: ${o.roles.group?.[0] ?? ''}`),
+      sections: (r) => [discriminantSection(r, t)], script: (r, _o, all) => discriminantScript(r, t, all),
+    },
+    relate: {
+      theme: 'relations', name: t('Correlação', 'Correlation'),
+      question: t('Quais colunas andam juntas?', 'Which columns move together?'),
+      lead: t('Mede a relação entre cada par de colunas, de −1 a 1.', 'Measures the relationship between each pair of columns, from −1 to 1.'),
+      roles: [
+        { key: 'columns', label: t('Colunas', 'Columns'), hint: '', kind: 'number', min: 2, max: 30 },
+        { key: 'controls', label: t('Descontar o efeito de', 'Discount the effect of'), hint: t('Mostra a relação que sobra depois de tirar essas variáveis (correlação parcial).', 'Shows the relationship left after removing these variables (partial correlation).'), kind: 'number', min: 0, max: 10, more: true },
+      ],
+      defaults: { roles: {}, method: 'pearson' }, fields: [],
+      choices: [{ key: 'method', label: t('Tipo de correlação', 'Type of correlation'), options: [{ value: 'pearson', label: t('Pearson: relação em linha reta', 'Pearson: straight-line relationship') }, { value: 'spearman', label: t('Spearman: só a ordem importa', 'Spearman: only the order matters') }, { value: 'kendall', label: t('Kendall: ordem, com amostra pequena ou muitos empates', 'Kendall: order, with a small sample or many ties') }] }],
+      plan: (o) => (o.method === 'kendall' && o.roles.controls?.length ? { text: t('O tau de Kendall não tem versão parcial aqui. Use Spearman ou tire as variáveis a descontar.', "Kendall's tau has no partial version here. Use Spearman or remove the variables to discount."), blocked: true } : null),
+      title: (o) => t(`Correlação: ${count(o.roles.columns, columns, columns)}`, `Correlation: ${count(o.roles.columns, columns, columns)}`),
+      sections: (r) => [relateSection(r, t)], script: (r, _o, all) => relateScript(r, t, all),
+    },
+    canonical: {
+      theme: 'relations', name: t('Correlação canônica', 'Canonical correlation'),
+      question: t('Dois conjuntos de variáveis estão ligados?', 'Are two sets of variables linked?'),
+      lead: t('Exemplo: hábitos de estudo, de um lado, e notas em várias matérias, do outro.', 'Example: study habits on one side, and grades in several subjects on the other.'),
+      roles: [
+        { key: 'first', label: t('Primeiro conjunto', 'First set'), hint: '', kind: 'number', min: 2, max: 20 },
+        { key: 'second', label: t('Segundo conjunto', 'Second set'), hint: '', kind: 'number', min: 2, max: 20 },
+      ],
+      defaults: { roles: {} }, fields: [],
+      title: (o) => t(`Correlação canônica: ${(o.roles.first ?? []).length} e ${(o.roles.second ?? []).length} variáveis`, `Canonical correlation: ${(o.roles.first ?? []).length} and ${(o.roles.second ?? []).length} variables`),
+      sections: (r) => [canonicalSection(r, t)], script: (r, _o, all) => canonicalScript(r, t, all),
+    },
+    agreement: {
+      theme: 'measure', name: t('Concordância', 'Agreement'),
+      question: t('Os avaliadores concordam?', 'Do the raters agree?'),
+      lead: t('Duas ou mais pessoas, ou aparelhos, avaliaram os mesmos casos. Vê se dão o mesmo resultado.', 'Two or more people, or devices, rated the same cases. Sees whether they give the same result.'),
+      roles: [{ key: 'raters', label: t('Avaliadores', 'Raters'), hint: t('Uma coluna por avaliador; cada linha é um caso avaliado por todos.', 'One column per rater; each row is a case rated by all.'), kind: 'any', min: 2, max: 20 }],
+      defaults: { roles: {}, scale: 'number' }, fields: [],
+      choices: [{ key: 'scale', label: t('O que cada um anotou', 'What each one wrote down'), when: (o) => (o.roles.raters ?? []).length > 1, options: [{ value: 'number', label: t('Uma nota ou medida', 'A score or measure') }, { value: 'order', label: t('Categorias em ordem, como leve, médio e grave', 'Ordered categories, such as mild, medium and severe') }, { value: 'category', label: t('Categorias sem ordem', 'Categories without order') }] }],
+      plan(o, d) {
+        const names = o.roles.raters ?? []
+        if (names.length < 2) return null
+        if (names.some((n) => isText(d, n))) {
+          if (names.some((n) => levels(d, n).length > 12)) return { text: t('Há categorias demais em uma das colunas. São aceitas até 12.', 'There are too many categories in one of the columns. Up to 12 are accepted.'), blocked: true }
+          if (o.scale !== 'category') return { text: t('As colunas têm texto: será usado o kappa, sem contar a ordem. Para contar a ordem, troque os textos por números em Preparar os dados.', 'The columns have text: kappa will be used, without counting the order. To count the order, replace the texts with numbers in Prepare the data.') }
+        }
+        if (o.scale !== 'number' && names.some((n) => levels(d, n).length > 12)) return { text: t('Há valores diferentes demais para tratar como categorias. Escolha “Uma nota ou medida”.', 'There are too many different values to treat as categories. Choose “A score or measure”.'), blocked: true }
+        return { text: o.scale === 'number' ? t('Será usado o ICC.', 'The ICC will be used.') : names.length > 2 ? t('Será usado o kappa de Fleiss, que não conta a ordem.', "Fleiss' kappa will be used, which does not count the order.") : t('Será usado o kappa de Cohen.', "Cohen's kappa will be used.") }
+      },
+      title: (o) => t(`Concordância: ${(o.roles.raters ?? []).join(', ')}`, `Agreement: ${(o.roles.raters ?? []).join(', ')}`),
+      sections: (r) => [agreementSection(r, t)], script: (r, _o, all) => agreementScript(r, t, all),
+    },
+    roc: {
+      theme: 'measure', name: t('Curva ROC', 'ROC curve'),
+      question: t('A partir de que valor devo decidir?', 'From which value should I decide?'),
+      lead: t('Vê se um número, como uma pontuação, separa dois grupos, e sugere o corte.', 'Sees whether a number, such as a score, separates two groups, and suggests the cut-off.'),
+      roles: [
+        { key: 'outcome', label: t('O que se quer descobrir (duas respostas)', 'What you want to find out (two answers)'), hint: t('Exemplo: comprou ou não.', 'Example: bought or not.'), kind: 'category', min: 1, max: 1 },
+        { key: 'tests', label: t('Números que podem apontar', 'Numbers that may point to it'), hint: '', kind: 'number', min: 1, max: 5 },
+      ],
+      defaults: { roles: {}, target: 'last' }, fields: [], choices: [target],
+      plan: (o, d) => two(o, d, o.roles.outcome?.[0]),
+      title: (o) => t(`Curva ROC: ${o.roles.outcome?.[0] ?? ''}`, `ROC curve: ${o.roles.outcome?.[0] ?? ''}`),
+      sections: (r) => [rocSection(r, t)], script: (r, _o, all) => rocScript(r, t, all),
+    },
+    survival: {
+      theme: 'measure', name: t('Tempo até acontecer', 'Time until it happens'),
+      question: t('Quanto tempo leva até acontecer?', 'How long does it take to happen?'),
+      lead: t('Exemplo: meses até o cliente cancelar. Conta também quem ainda não cancelou. É a análise de sobrevivência.', 'Example: months until the customer cancels. Also counts those who have not cancelled yet. It is survival analysis.'),
+      roles: [
+        { key: 'time', label: t('Tempo observado', 'Observed time'), hint: t('Quanto tempo cada pessoa foi acompanhada.', 'How long each person was followed.'), kind: 'number', min: 1, max: 1 },
+        { key: 'event', label: t('Aconteceu? (duas respostas)', 'Did it happen? (two answers)'), hint: '', kind: 'category', min: 1, max: 1 },
+        { key: 'group', label: t('Comparar grupos', 'Compare groups'), hint: t('Deixe em branco se não houver.', 'Leave blank if there is none.'), kind: 'category', min: 0, max: 1 },
+        { key: 'covariates', label: t('O que mais pode apressar ou atrasar', 'What else may speed it up or delay it'), hint: t('Entram na regressão de Cox.', 'They enter the Cox regression.'), kind: 'any', min: 0, max: 20, more: true },
+      ],
+      defaults: { roles: {}, target: 'last' }, fields: [], choices: [target], categories: ['covariates'],
+      plan(o, d) {
+        const time = d.columns.find((c) => c.name === o.roles.time?.[0])
+        if (time && valuesOf(d, time).some((v) => typeof v === 'number' && v < 0)) return { text: t('Há tempos negativos nesta coluna. Corrija-os antes.', 'There are negative times in this column. Correct them first.'), blocked: true }
+        return two(o, d, o.roles.event?.[0])
+      },
+      title: (o) => t(`Tempo até acontecer: ${o.roles.event?.[0] ?? ''}`, `Time until it happens: ${o.roles.event?.[0] ?? ''}`),
+      sections: (r) => [survivalSection(r, t)], script: (r, _o, all) => survivalScript(r, t, all),
+    },
+    series: {
+      theme: 'measure', name: t('Série no tempo', 'Time series'),
+      question: t('O que esperar dos próximos meses?', 'What to expect in the coming months?'),
+      lead: t('Lê uma coluna em ordem de tempo, vê se sobe ou desce e faz uma previsão.', 'Reads a column in time order, sees whether it goes up or down and makes a forecast.'),
+      roles: [{ key: 'value', label: t('Coluna, com uma linha por momento', 'Column, with one row per moment'), hint: t('As linhas precisam estar da mais antiga à mais nova.', 'The rows must go from oldest to newest.'), kind: 'number', min: 1, max: 1 }],
+      defaults: { roles: {}, period: 0, ahead: 6 },
+      fields: [{ key: 'period', label: t('Quantos momentos tem um ciclo', 'How many moments a cycle has'), min: 0, max: 60, hint: t('12 para meses em um ano, 4 para trimestres, 7 para dias da semana. 0 se não há estações.', '12 for months in a year, 4 for quarters, 7 for days of the week. 0 if there are no seasons.') }, { key: 'ahead', label: t('Quantos momentos prever', 'How many moments to forecast'), min: 1, max: 36, hint: t('Quanto mais longe, menos certeza.', 'The farther, the less certainty.') }],
+      plan(o, d) {
+        const c = d.columns.find((x) => x.name === o.roles.value?.[0])
+        if (!c) return null
+        const n = valuesOf(d, c).filter((v) => v !== null).length
+        return n > 2000 ? { text: t('Esta coluna tem mais de 2.000 momentos. Use um trecho mais recente.', 'This column has more than 2,000 moments. Use a more recent stretch.'), blocked: true } : { text: t('As linhas serão lidas como momentos seguidos. Se cada linha é uma pessoa, esta análise não serve.', 'The rows will be read as consecutive moments. If each row is a person, this analysis does not fit.') }
+      },
+      title: (o) => t(`Série no tempo: ${o.roles.value?.[0] ?? ''}`, `Time series: ${o.roles.value?.[0] ?? ''}`),
+      sections: (r) => [seriesSection(r, t)], script: (r, _o, all) => seriesScript(r, t, all),
+    },
+    meta: {
+      theme: 'measure', name: t('Meta-análise', 'Meta-analysis'),
+      question: t('O que dizem vários estudos juntos?', 'What do several studies say together?'),
+      lead: t('Cada linha dos dados é um estudo. Junta os resultados em um só e vê se eles combinam.', 'Each row of the data is a study. Combines the results into one and sees whether they agree.'),
+      roles: [
+        { key: 'effect', label: t('Resultado de cada estudo', 'Result of each study'), hint: '', kind: 'number', min: 1, max: 1 },
+        { key: 'precision', label: t('Erro-padrão, ou número de pessoas se o resultado for uma correlação', 'Standard error, or number of people if the result is a correlation'), hint: '', kind: 'number', min: 1, max: 1 },
+        { key: 'study', label: t('Nome do estudo', 'Name of the study'), hint: t('Opcional, para o gráfico.', 'Optional, for the chart.'), kind: 'any', min: 0, max: 1 },
+      ],
+      defaults: { roles: {}, kind: 'effect' }, fields: [],
+      choices: [{ key: 'kind', label: t('O resultado de cada estudo é', 'The result of each study is'), when: () => true, options: [{ value: 'effect', label: t('Um efeito com erro-padrão', 'An effect with standard error') }, { value: 'r', label: t('Uma correlação com o número de pessoas', 'A correlation with the number of people') }] }],
+      plan(o, d) {
+        const get = (k: string) => { const c = d.columns.find((x) => x.name === o.roles[k]?.[0]); return c ? (valuesOf(d, c).filter((v) => typeof v === 'number') as number[]) : null }
+        const [e, s] = [get('effect'), get('precision')]
+        if (!e || !s) return null
+        if (o.kind === 'r' && e.some((v) => Math.abs(v) >= 1)) return { text: t('Uma correlação fica entre −1 e 1. Esta coluna tem valores fora disso.', 'A correlation is between −1 and 1. This column has values outside that.'), blocked: true }
+        if (o.kind === 'r' && s.some((v) => v <= 3)) return { text: t('Aqui a segunda coluna é o número de pessoas de cada estudo, e precisa passar de 3.', 'Here the second column is the number of people in each study, and must be above 3.'), blocked: true }
+        if (o.kind === 'effect' && s.some((v) => v <= 0)) return { text: t('O erro-padrão precisa ser maior que zero.', 'The standard error must be greater than zero.'), blocked: true }
+        return e.length < 3 ? { text: t('São precisos ao menos três estudos.', 'At least three studies are needed.'), blocked: true } : { text: t(`${Math.min(e.length, s.length)} estudos, um por linha.`, `${Math.min(e.length, s.length)} studies, one per row.`) }
+      },
+      title: (o) => t(`Meta-análise: ${o.roles.effect?.[0] ?? ''}`, `Meta-analysis: ${o.roles.effect?.[0] ?? ''}`),
+      sections: (r) => [metaSection(r, t)], script: (r, o, all) => metaScript(r, o as never, t, all),
+    },
+  }
+}
