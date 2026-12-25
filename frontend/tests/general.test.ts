@@ -11,6 +11,7 @@ import { dataDefinition, dataReport, dataScript } from '../src/stats/index.ts'
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'))
 const [one, two] = [read('./golden/_estatistica.json'), read('./golden/_estatistica2.json')]
+const long = read('./golden/_longitudinal.json')
 const N = 180
 type V = (string | number | null)[]
 const fit = (v: V): V => Array.from({ length: N }, (_, i) => v[i] ?? null)
@@ -26,6 +27,7 @@ const dataset: Dataset = {
     ...[1, 2, 3, 4].map((k) => number(`sim ${k}`, [...two.fa.data[['qual_1', 'qual_2', 'csor_1', 'csor_2'][k - 1]]].map((v: number) => (v > 4 ? 1 : 0)))),
     number('turma', Array.from({ length: 180 }, (_, i) => (i * 7) % 15)),
     text('turma B', Array.from({ length: 180 }, (_, i) => `Turma ${String.fromCharCode(65 + ((i * 7) % 12))}`)),
+    ...[1, 2, 3, 4].flatMap((k) => [number(`onda ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`x${k}`].slice(0, 180)), number(`par ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`y${k}`].slice(0, 180))]),
     number('ar', two.air.x), number('r', two.metar.r), number('pessoas', two.metar.n), text('estudo', two.metar.r.map((_: number, i: number) => `Estudo ${i + 1}`)),
     number('efeito', two.meta.y), number('erro', two.meta.v.map(Math.sqrt)),
     number('tempo', two.surv.data.time), number('status', two.surv.data.status), number('genero', two.surv.data.sex), number('idade', two.surv.data.age),
@@ -44,6 +46,9 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['networks', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1'], group: ['sexo'] }, { samples: 30 }], ['networks', { items: ['comp_1', 'comp_2', 'comp_3'], group: ['sexo'] }, { samples: 30, method: 'spearman', search: 'explore' }],
   ['multilevel', { outcome: ['cusa'], group: ['turma'], predictors: ['comp_1', 'genero'], slopes: ['like_1'] }], ['multilevel', { outcome: ['cusa'], group: ['turma'], predictors: ['comp_1'], slopes: [] }, { split: 'yes' }], ['multilevel', { outcome: ['cusa'], group: ['turma'], predictors: [], slopes: [] }],
   ['multilevel', { outcome: ['like_1'], group: ['turma B'], predictors: ['cidade "A"'], slopes: [] }],
+  ['growth', { waves: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], covariates: ['cusa'] }, { spacing: 'names' }], ['growth', { waves: ['onda 1', 'onda 2', 'onda 4'], covariates: [] }], ['growth', { waves: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], covariates: [] }, { shape: 'curve' }],
+  ['panel', { x: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], y: ['par 1', 'par 2', 'par 4', 'par 7'] }], ['panel', { x: ['onda 1', 'onda 2'], y: ['par 1', 'par 2'] }],
+  ['stability', { first: ['qual_1', 'qual_2', 'qual_3'], second: ['csor_1', 'csor_2', 'csor_3'], third: [], fourth: [] }],
   ['canonical', { first: ['csor_1', 'csor_2'], second: ['qual_1', 'qual_2', 'qual_3'] }],
   ['agreement', { raters: ['comp_1', 'comp_2'] }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }], ['agreement', { raters: ['comp_1', 'comp_2'] }, { scale: 'order' }], ['agreement', { raters: ['nota A', 'nota B'] }, { scale: 'category' }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }, { scale: 'category' }],
   ['roc', { outcome: ['sexo'], tests: ['cusa', 'comp_1'] }], ['roc', { outcome: ['nota A'], tests: ['cusa'] }, { target: 'first' }],

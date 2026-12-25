@@ -9,6 +9,7 @@ import { dataAnalysisIds, type DataAnalysisId } from '../stats/compute.ts'
 import { dataDefinition, runSection, type Choice, type Role, type Theme } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { Catalog } from './Catalog.tsx'
 
 /** Escolha de várias colunas, com busca quando a lista é longa. */
 export function Checks({ role, columns, chosen, onChange }: { role: Role; columns: string[]; chosen: string[]; onChange(v: string[]): void }) {
@@ -136,25 +137,16 @@ export function OtherAnalyses() {
   const set = useUi((s) => s.set)
   const themes: { id: Theme; name: string }[] = [
     { id: 'prepare', name: t('As perguntas e as respostas estão boas?', 'Are the questions and the answers good?') },
-    { id: 'groups', name: t('Há diferença entre grupos ou momentos?', 'Is there a difference between groups or moments?') },
+    { id: 'groups', name: t('Há diferença entre grupos?', 'Is there a difference between groups?') },
     { id: 'relations', name: t('O que se relaciona com o quê?', 'What is related to what?') },
     { id: 'network', name: t('Como as perguntas se ligam umas às outras?', 'How do the questions link to each other?') },
-    { id: 'measure', name: t('Avaliadores, tempo e outros estudos', 'Raters, time and other studies') },
+    { id: 'time', name: t('O que muda com o tempo?', 'What changes over time?') },
+    { id: 'measure', name: t('Avaliadores, testes e outros estudos', 'Raters, tests and other studies') },
   ]
   return (
-    <Modal wide title={t('Outras análises', 'Other analyses')} lead={t('Só com as colunas dos seus dados, sem desenhar um modelo.', 'With the columns of your data only, without drawing a model.')}>
-      {themes.map((theme) => <section key={theme.id} className="theme"><h3>{theme.name}</h3><ul className="cards">
-        {dataAnalysisIds.filter((id) => dataDefinition(id, t).theme === theme.id).map((id) => {
-          const d = dataDefinition(id, t)
-          return (
-            <li key={id}>
-              <button onClick={() => set({ dialog: { id: 'data-analysis', analysis: id } })}>
-                <b>{d.question}</b><span>{d.lead}</span><span className="card-action">{d.name}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul></section>)}
-    </Modal>
+    <Catalog
+      folded title={t('Outras análises', 'Other analyses')} lead={t('Só com as colunas dos seus dados, sem desenhar um modelo. O que você quer saber?', 'With the columns of your data only, without drawing a model. What do you want to know?')}
+      themes={themes.map((theme) => ({ title: theme.name, items: dataAnalysisIds.map((id) => ({ id, d: dataDefinition(id, t) })).filter((x) => x.d.theme === theme.id).map(({ id, d }) => ({ id, question: d.question, lead: d.lead, name: d.name, open: () => set({ dialog: { id: 'data-analysis', analysis: id } }) })) }))}
+    />
   )
 }

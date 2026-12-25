@@ -526,6 +526,31 @@ const list = {
     full: 'KUZNETSOVA, Alexandra; BROCKHOFF, Per B.; CHRISTENSEN, Rune H. B. lmerTest package: tests in linear mixed effects models. **Journal of Statistical Software**, v. 82, n. 13, 2017. DOI: 10.18637/jss.v082.i13.',
     link: 'https://doi.org/10.18637/jss.v082.i13',
   },
+  kenny2015: {
+    names: ['Kenny', 'Kaniskan', 'McCoach'], year: 2015,
+    full: 'KENNY, David A.; KANISKAN, Burcu; MCCOACH, D. Betsy. The performance of RMSEA in models with small degrees of freedom. **Sociological Methods & Research**, v. 44, n. 3, p. 486-507, 2015. DOI: 10.1177/0049124114543236.',
+    link: 'https://doi.org/10.1177/0049124114543236',
+  },
+  hamaker2015: {
+    names: ['Hamaker', 'Kuiper', 'Grasman'], year: 2015,
+    full: 'HAMAKER, Ellen L.; KUIPER, Rebecca M.; GRASMAN, Raoul P. P. P. A critique of the cross-lagged panel model. **Psychological Methods**, v. 20, n. 1, p. 102-116, 2015. DOI: 10.1037/a0038889.',
+    link: 'https://doi.org/10.1037/a0038889',
+  },
+  curran2010: {
+    names: ['Curran', 'Obeidat', 'Losardo'], year: 2010,
+    full: 'CURRAN, Patrick J.; OBEIDAT, Khawla; LOSARDO, Diane. Twelve frequently asked questions about growth curve modeling. **Journal of Cognition and Development**, v. 11, n. 2, p. 121-136, 2010. DOI: 10.1080/15248371003699969.',
+    link: 'https://doi.org/10.1080/15248371003699969',
+  },
+  orth2024: {
+    names: ['Orth', 'Meier', 'Bühler', 'Dapp', 'Krauss', 'Messerli', 'Robins'], year: 2024,
+    full: 'ORTH, Ulrich; MEIER, Laurenz L.; BÜHLER, Janina Larissa; DAPP, Laura C.; KRAUSS, Samantha; MESSERLI, Denise; ROBINS, Richard W. Effect size guidelines for cross-lagged effects. **Psychological Methods**, v. 29, n. 2, p. 421-433, 2024. DOI: 10.1037/met0000499.',
+    link: 'https://doi.org/10.1037/met0000499',
+  },
+  putnick2016: {
+    names: ['Putnick', 'Bornstein'], year: 2016,
+    full: 'PUTNICK, Diane L.; BORNSTEIN, Marc H. Measurement invariance conventions and reporting: the state of the art and future directions for psychological research. **Developmental Review**, v. 41, p. 71-90, 2016. DOI: 10.1016/j.dr.2016.06.004.',
+    link: 'https://doi.org/10.1016/j.dr.2016.06.004',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

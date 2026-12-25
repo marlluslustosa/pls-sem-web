@@ -1,8 +1,9 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
-import { choleskyInverse, crossInformation, implied, maximize, observedInformation, type Cell, type GroupData, type Structure } from '../core/covariance.ts'
+import { implied, type Cell, type GroupData, type Structure } from '../core/covariance.ts'
 import { chiSquareUpper, normalCdf } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
-import { drawSem, indices, moments, saturatedTraces, type Adjusted } from '../core/sem.ts'
+import { fitted, saturate } from '../core/momentFit.ts'
+import { drawSem, indices, moments } from '../core/sem.ts'
 import type { GroupsOptions } from './groups.ts'
 
 export type InvarianceOptions = Omit<GroupsOptions, 'samples' | 'seed'>
@@ -55,29 +56,6 @@ function layout(one: ReturnType<typeof drawSem>, groups: GroupData[], level: num
   const structure: Structure = { p, k, cells, free: start.length, means: true }
   return { structure, start: Float64Array.from(start), single }
 }
-type Fitted = Adjusted & { x: Float64Array; structure: Structure; covariance: Float64Array }
-function fitted(l: ReturnType<typeof layout>, groups: GroupData[], cases: Float64Array[][], saturated: { f: number; trace: number }, robust = true): Fitted | null {
-  const s = l.structure
-  const N = groups.reduce((a, g) => a + g.n, 0)
-  const sol = maximize(s, groups, l.start)
-  if (!sol?.converged) return null
-  const df = groups.length * ((s.p * (s.p + 3)) / 2) - s.free
-  const chi2 = Math.max(0, N * (-2 * sol.f - saturated.f))
-  if (!robust) return { chi2, df, scaling: 1, x: sol.x, structure: s, covariance: new Float64Array(0) }
-  const H = observedInformation(s, sol.x, groups)
-  const inv = H && choleskyInverse(H, s.free)?.inverse
-  if (!inv) return null
-  const q = s.free
-  const J = crossInformation(s, sol.x, groups, cases)
-  const JH = new Float64Array(q * q)
-  const V = new Float64Array(q * q)
-  for (let i = 0; i < q; i++) for (let k = 0; k < q; k++) if (J[i * q + k]) for (let j = 0; j < q; j++) JH[i * q + j] += J[i * q + k] * inv[k * q + j]
-  for (let i = 0; i < q; i++) for (let k = 0; k < q; k++) for (let j = 0; j < q; j++) V[i * q + j] += (inv[i * q + k] * JH[k * q + j]) / N
-  let trace = 0
-  for (let i = 0; i < q; i++) trace += JH[i * (q + 1)]
-  return { chi2, df, scaling: (saturated.trace - trace) / df, x: sol.x, structure: s, covariance: V }
-}
-
 /** Queda do CFI e alta do RMSEA toleradas; em amostras de até 300 casos os limites são mais rígidos (Chen, 2007). */
 export const tolerated = (n: number) => (n <= 300 ? { cfi: 0.005, rmsea: 0.01 } : { cfi: 0.01, rmsea: 0.015 })
 export const holds = (s: Step, n: number) => !s.change || (s.change.cfi >= -tolerated(n).cfi && s.change.rmsea <= tolerated(n).rmsea)
@@ -95,15 +73,9 @@ export const invariance = {
     const parts = rows.map((r) => moments(columns, r))
     const [groups, cases] = [parts.map((x) => x.group), parts.map((x) => x.cases)]
     const N = groups.reduce((a, g) => a + g.n, 0)
-    const inv = groups.map((g) => choleskyInverse(g.S, p))
-    if (inv.some((x) => !x)) throw new ModelError('group', 'grupo sem solução')
-    const traces = groups.map((g, i) => saturatedTraces(g, cases[i], inv[i]!.inverse))
-    const saturated = { f: groups.reduce((a, g, i) => a + (g.n / N) * (inv[i]!.logDet + p), 0), trace: traces.reduce((a, x) => a + x.full, 0) }
-    const baseDf = groups.length * ((p * (p - 1)) / 2)
-    const base: Adjusted = {
-      df: baseDf, scaling: (saturated.trace - traces.reduce((a, x) => a + x.base, 0)) / baseDf,
-      chi2: groups.reduce((a, g, i) => a + g.n * (Array.from({ length: p }, (_, j) => Math.log(g.S[j * (p + 1)])).reduce((x, v) => x + v, 0) - inv[i]!.logDet), 0),
-    }
+    const ground = saturate(groups, cases)
+    if (!ground) throw new ModelError('group', 'grupo sem solução')
+    const { saturated, base } = ground
     const pooled = drawSem({ ...spec, paths: [] }, groups[0].S, true)
     const fits = LEVELS.map((_, i) => fitted(layout(pooled, groups, i), groups, cases, saturated))
     if (!fits[0]) throw new ModelError('group', 'grupo sem solução')

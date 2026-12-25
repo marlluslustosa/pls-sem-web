@@ -5,11 +5,17 @@ import { brazilianCsv, example, expect, test } from './helpers.ts'
 
 const nav = 'Telas do projeto'
 const go = (p: Page, name: string) => p.getByRole('navigation', { name: nav }).getByRole('button', { name }).click()
+/** Outras análises: abre o tema em que está a pergunta e a escolhe. */
+async function ask(p: Page, question: RegExp) {
+  await p.getByRole('button', { name: 'Outras análises', exact: true }).click()
+  const card = p.getByRole('button', { name: question, includeHidden: true })
+  await p.locator('details.fold', { has: card }).locator('summary').click()
+  await card.click()
+}
 /** Abre a janela por Dados, escolhe e inicia. */
 async function regress(p: Page, outcome: string, predictors: string[], more?: () => Promise<void>) {
   await go(p, 'Dados')
-  await p.getByRole('button', { name: 'Outras análises' }).click()
-  await p.getByRole('dialog').getByRole('button', { name: /O que explica este resultado/ }).click()
+  await ask(p, /O que explica este resultado/)
   await p.getByLabel('Resultado que você quer explicar').selectOption(outcome)
   for (const x of predictors) await p.getByRole('group', { name: /O que pode explicá-lo/ }).getByRole('checkbox', { name: x, exact: true }).check()
   await more?.()
@@ -100,8 +106,7 @@ test('mudar o desenho não afeta a regressão, e a recarga no meio do cálculo r
   await expect(app.locator('nav.sections').getByText('recalcular')).toHaveCount(0)
 
   await go(app, 'Dados')
-  await app.getByRole('button', { name: 'Outras análises' }).click()
-  await app.getByRole('dialog').getByRole('button', { name: /O que explica este resultado/ }).click()
+  await ask(app, /O que explica este resultado/)
   await app.getByLabel('Resultado que você quer explicar').selectOption('servicetype')
   await expect(app.getByRole('dialog').locator('.notice')).toContainText('regressão logística')
   await app.getByRole('group', { name: /O que pode explicá-lo/ }).getByRole('checkbox', { name: 'cusa', exact: true }).check()
@@ -118,9 +123,8 @@ test('mediação e moderação: a janela escreve o caminho e só pede a decisão
   app.setDefaultTimeout(10_000)
   await example(app, 'modelo simples')
   await go(app, 'Dados')
-  await app.getByRole('button', { name: 'Outras análises' }).click()
+  await ask(app, /Por que caminho, ou para quem/)
   const box = app.getByRole('dialog')
-  await box.getByRole('button', { name: /Por que caminho, ou para quem/ }).click()
   await box.getByLabel('Causa (X)').selectOption('comp_1')
   await box.getByLabel('Resultado (Y)').selectOption('cusl_1')
   await expect(box.locator('.notice')).toContainText('marque um mediador, um moderador ou os dois')
@@ -154,9 +158,8 @@ test('salvar e abrir em outro computador mantém as análises só com os dados, 
   await example(app, 'modelo simples')
   await regress(app, 'cusa', ['comp_1', 'like_1'])
   await go(app, 'Dados')
-  await app.getByRole('button', { name: 'Outras análises' }).click()
+  await ask(app, /Por que caminho, ou para quem/)
   const box = app.getByRole('dialog')
-  await box.getByRole('button', { name: /Por que caminho, ou para quem/ }).click()
   await box.getByLabel('Causa (X)').selectOption('comp_1')
   await box.getByLabel('Resultado (Y)').selectOption('cusl_1')
   await box.getByRole('group', { name: /Mediadores/ }).getByRole('checkbox', { name: 'like_1', exact: true }).check()
@@ -233,8 +236,7 @@ test('uma matriz de correlação entra pela importação comum e o aviso acompan
   await expect(app.locator('.report')).toContainText('Os casos são fictícios')
   // A matriz não traz a informação da moderação: a janela explica e não deixa rodar.
   await go(app, 'Dados')
-  await app.getByRole('button', { name: 'Outras análises' }).click()
-  await box.getByRole('button', { name: /Por que caminho, ou para quem/ }).click()
+  await ask(app, /Por que caminho, ou para quem/)
   await box.getByLabel('Causa (X)').selectOption('a')
   await box.getByLabel('Resultado (Y)').selectOption('b')
   await box.getByLabel('Moderador', { exact: false }).first().selectOption('c')
@@ -309,7 +311,7 @@ test('estatística geral: a janela diz o teste, o zero não vira ausente e o rel
   await app.getByRole('dialog').getByRole('button', { name: 'Importar', exact: true }).click()
   await expect(app.getByLabel('Códigos de ausente')).toHaveValue('')
   const box = app.getByRole('dialog')
-  const start = async (question: RegExp) => { await go(app, 'Dados'); await app.getByRole('button', { name: 'Outras análises' }).click(); await box.getByRole('button', { name: question }).click() }
+  const start = async (question: RegExp) => { await go(app, 'Dados'); await ask(app, question) }
 
   await start(/Os grupos são diferentes/)
   await box.getByRole('group', { name: /O que comparar/ }).getByRole('checkbox', { name: 'nota', exact: true }).check()
@@ -344,8 +346,7 @@ test('estatística geral: a janela diz o teste, o zero não vira ausente e o rel
 
 test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ app }) => {
   await app.getByRole('button', { name: /Personalidade em 25 perguntas/ }).click()
-  await app.getByRole('button', { name: 'Outras análises', exact: true }).click()
-  await app.getByRole('dialog').getByRole('button', { name: /Quais perguntas puxam/ }).click()
+  await ask(app, /Quais perguntas puxam/)
   await app.getByRole('dialog').getByText('Mais opções').click()
   await app.getByLabel(/^Reamostragens/).fill('100')
   await app.getByRole('dialog').getByRole('button', { name: 'Iniciar' }).click()

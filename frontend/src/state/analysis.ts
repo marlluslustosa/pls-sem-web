@@ -187,6 +187,7 @@ export function explain(e: unknown, t: T): string {
       'There is no solution: some variable completely separates the categories of the outcome, or some variables are repeated. Remove one variable at a time to find out which.',
     )
   if (code === 'gaps') return t('Há respostas em branco no meio da série. Preencha-as em Preparar os dados ou use um trecho sem falhas.', 'There are blank answers in the middle of the series. Fill them in Prepare the data or use a stretch without gaps.')
+  if (code === 'noPairs') return t('Quase ninguém dos dois grupos se parece: não há pares para comparar. Use menos características ou outro grupo de comparação.', 'Almost nobody in the two groups is alike: there are no pairs to compare. Use fewer characteristics or another comparison group.')
   if (code === 'fewGroups') return t('São precisos pelo menos 5 grupos com, em média, 2 ou mais pessoas com todas as respostas. Escolha outra coluna ou menos variáveis.', 'At least 5 groups are needed with, on average, 2 or more people with all answers. Choose another column or fewer variables.')
   if (code === 'smallGroup') return t('Um dos grupos tem menos de dois casos com todas as respostas. Junte grupos ou escolha outra coluna.', 'One of the groups has fewer than two cases with all answers. Merge groups or choose another column.')
   if (code === 'levels') return t('O resultado tem categorias demais.', 'The outcome has too many categories.')

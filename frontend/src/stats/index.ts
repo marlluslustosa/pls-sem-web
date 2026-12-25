@@ -33,7 +33,7 @@ export interface Choice {
   when?(o: DataOptions): boolean
 }
 /** Agrupa as perguntas na janela Outras análises. */
-export type Theme = 'prepare' | 'groups' | 'relations' | 'network' | 'measure'
+export type Theme = 'prepare' | 'groups' | 'relations' | 'network' | 'time' | 'measure'
 export interface Definition<O, R> {
   theme: Theme
   name: string

@@ -13,6 +13,7 @@ import { currentResults, runAnalysis, useAnalysis, WEIGHTED } from '../state/ana
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { Catalog } from './Catalog.tsx'
 
 type Options = Record<string, unknown>
 interface FormProps {
@@ -258,27 +259,11 @@ export function MoreAnalyses() {
     { title: t('Sobre os constructos', 'About the constructs'), ids: ['cta', 'redundancy'] },
     { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['cbsem', 'models', 'exactFit'] },
   ]
+  const fits = (id: AnalysisId | 'sample') => (id !== 'redundancy' || formative) && (id !== 'nested' || clustered) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)
   return (
-    <Modal wide title={t('Mais análises', 'More analyses')} lead={t('O que você quer saber sobre o seu modelo?', 'What do you want to know about your model?')}>
-      {topics.map(({ title, ids }) => (
-        <section key={title} className="topic">
-          <h3>{title}</h3>
-          <ul className="cards">
-            {ids.filter((id) => (id !== 'redundancy' || formative) && (id !== 'nested' || clustered) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)).map((id) => {
-              const d = id === 'sample' ? sample : definitionOf(id, t)
-              return (
-                <li key={id}>
-                  <button onClick={() => set({ dialog: id === 'sample' ? { id } : { id: 'analysis', analysis: id } })}>
-                    <b>{d.question}</b>
-                    <span>{d.lead}</span>
-                    <span className="card-action">{d.name}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
-    </Modal>
+    <Catalog
+      title={t('Mais análises', 'More analyses')} lead={t('O que você quer saber sobre o seu modelo?', 'What do you want to know about your model?')}
+      themes={topics.map(({ title, ids }) => ({ title, items: ids.filter(fits).map((id) => ({ ...(({ question, lead, name }) => ({ question, lead, name }))(id === 'sample' ? sample : definitionOf(id, t)), id, open: () => set({ dialog: id === 'sample' ? { id } : { id: 'analysis', analysis: id } }) })) }))}
+    />
   )
 }

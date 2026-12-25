@@ -395,6 +395,33 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Compare as duas primeiras colunas de caminhos e veja se alguma conclusão muda.', en: 'Compare the first two columns of paths and see whether any conclusion changes.' },
     ],
   },
+  growth: {
+    title: { pt: 'Como cada pessoa muda com o tempo', en: 'How each person changes over time' },
+    intro: { pt: 'Serve para três medidas ou mais das mesmas pessoas, uma coluna por momento.', en: 'Use it for three or more measures of the same people, one column per moment.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Como cada pessoa muda, e por quê?”.', en: 'In Data, click Other analyses and choose “How does each person change, and why?”.' },
+      { pt: 'Marque as colunas na ordem do tempo. Se quiser, marque características que possam explicar a mudança.', en: 'Check the columns in time order. If you want, check characteristics that may explain the change.' },
+      { pt: 'Leia a mudança por unidade de tempo e, depois, se as pessoas diferem entre si.', en: 'Read the change per unit of time and then whether people differ from each other.' },
+    ],
+  },
+  panel: {
+    title: { pt: 'O que vem antes no tempo', en: 'What comes first in time' },
+    intro: { pt: 'Serve para duas medidas repetidas das mesmas pessoas. Três momentos ou mais dão um resultado bem mais seguro.', en: 'Use it for two repeated measures of the same people. Three moments or more give a much safer result.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “O que vem antes: um leva ao outro ou o contrário?”.', en: 'In Data, click Other analyses and choose “What comes first: does one lead to the other or the reverse?”.' },
+      { pt: 'Marque a primeira medida em cada momento e, depois, a segunda, na mesma ordem.', en: 'Check the first measure at each moment and then the second, in the same order.' },
+      { pt: 'Compare os dois efeitos cruzados: o que passa no valor-p indica o que vem antes.', en: 'Compare the two crossed effects: the one that passes the p-value indicates what comes first.' },
+    ],
+  },
+  stability: {
+    title: { pt: 'A mesma medida em momentos diferentes', en: 'The same measure at different moments' },
+    intro: { pt: 'Faça antes de comparar um conceito entre momentos, como antes e depois de um curso.', en: 'Do it before comparing a concept between moments, such as before and after a course.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “As perguntas querem dizer o mesmo em todos os momentos?”.', en: 'In Data, click Other analyses and choose “Do the questions mean the same at all moments?”.' },
+      { pt: 'Marque as perguntas do primeiro momento e as mesmas do segundo, na mesma ordem.', en: 'Check the questions of the first moment and the same ones of the second, in the same order.' },
+      { pt: 'Veja até que passo a medida se sustenta. Com o passo 3, a tabela mostra se a média do conceito mudou.', en: 'See up to which step the measure holds. With step 3, the table shows whether the mean of the concept changed.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

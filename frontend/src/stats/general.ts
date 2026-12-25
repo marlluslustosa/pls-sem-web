@@ -7,6 +7,8 @@ import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
 import { canonicalScript, canonicalSection, discriminantScript, discriminantSection } from './discriminant.report.ts'
 import { factorScript, factorSection, reliabilityScript, reliabilitySection } from './factor.report.ts'
 import type { Choice, Definition } from './index.ts'
+import { growthScript, growthSection, panelScript, panelSection, stabilityScript, stabilitySection, stem } from './longitudinal.report.ts'
+import { timesOf } from './longitudinal.ts'
 import { multilevelScript, multilevelSection } from './multilevel.report.ts'
 import { enoughGroups } from './multilevel.ts'
 import { networkScript, networkSection, networksScript, networksSection } from './network.report.ts'
@@ -90,7 +92,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       sections: (r) => compareSections(r, t), script: (r, _o, all) => compareScript(r, t, all),
     },
     repeated: {
-      theme: 'groups', name: t('Antes e depois', 'Before and after'),
+      theme: 'time', name: t('Antes e depois', 'Before and after'),
       question: t('As mesmas pessoas mudaram?', 'Did the same people change?'),
       lead: t('Compara duas ou mais medidas das mesmas pessoas, como antes e depois de um curso.', 'Compares two or more measures of the same people, such as before and after a course.'),
       roles: [
@@ -101,6 +103,60 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       plan: (o) => ((o.roles.measures ?? []).length > 1 ? { text: `${o.roles.measures.join(' → ')}.` } : null),
       title: (o) => t(`Antes e depois: ${(o.roles.measures ?? []).join(', ')}`, `Before and after: ${(o.roles.measures ?? []).join(', ')}`),
       sections: (r) => [repeatedSection(r, t)], script: (r, _o, all) => repeatedScript(r, t, all),
+    },
+    growth: {
+      theme: 'time', name: t('Curva de crescimento', 'Growth curve'),
+      question: t('Como cada pessoa muda, e por quê?', 'How does each person change, and why?'),
+      lead: t('Para três medidas ou mais das mesmas pessoas. Mostra a trajetória média, quanto as pessoas diferem e o que explica a diferença.', 'For three or more measures of the same people. Shows the average trajectory, how much people differ and what explains the difference.'),
+      roles: [
+        { key: 'waves', label: t('A mesma medida em cada momento', 'The same measure at each moment'), hint: t('Uma coluna por momento, três ou mais.', 'One column per moment, three or more.') + ' ' + t('A ordem em que você marca é a ordem do tempo.', 'The order in which you check them is the time order.'), kind: 'number', min: 3, max: 10 },
+        { key: 'covariates', label: t('Características que podem explicar a mudança', 'Characteristics that may explain the change'), hint: t('Opcional. Exemplo: idade, ou 0 e 1 para quem não fez e quem fez o curso.', 'Optional. Example: age, or 0 and 1 for those who did not and those who did take the course.'), kind: 'number', min: 0, max: 5 },
+      ],
+      defaults: { roles: {}, shape: 'auto', spacing: 'equal' }, fields: [],
+      choices: [
+        { key: 'spacing', label: t('Distância entre os momentos', 'Distance between the moments'), when: (o) => { const x = timesOf(o.roles.waves ?? []); return !!x && x.length > 2 && x.some((v, i) => v !== i) }, options: [{ value: 'equal', label: t('Todos à mesma distância', 'All at the same distance') }, { value: 'names', label: t('A dos números nos nomes das colunas', 'That of the numbers in the column names') }] },
+        { key: 'shape', label: t('Forma da mudança', 'Shape of the change'), options: [{ value: 'auto', label: t('Testar reta e curva (recomendado)', 'Test line and curve (recommended)') }, { value: 'line', label: t('Reta', 'Straight line') }, { value: 'curve', label: t('Curva: acelera ou perde força', 'Curve: speeds up or loses strength') }] },
+      ],
+      plan: (o, d) => { const w = o.roles.waves ?? []; if (w.length < 2) return null; const need = 2 * (w.length + (o.roles.covariates ?? []).length) + 10; const n = whole(d, [...w, ...(o.roles.covariates ?? [])]); return { text: `${w.join(' → ')}. ${t(`${n} pessoas com todos os momentos.`, `${n} people with all moments.`)}${o.shape === 'curve' && w.length === 3 ? t(' A curva pede quatro momentos: será usada a reta.', ' The curve needs four moments: the line will be used.') : ''}${n < need ? t(` São precisas pelo menos ${need}.`, ` At least ${need} are needed.`) : ''}`, blocked: n < need } },
+      title: (o) => t(`Mudança no tempo: ${stem(o.roles.waves ?? [''])}`, `Change over time: ${stem(o.roles.waves ?? [''])}`),
+      sections: (r) => [growthSection(r, t)], script: (r, _o, all) => growthScript(r, t, all),
+    },
+    panel: {
+      theme: 'time', name: t('Painel cruzado', 'Cross-lagged panel'),
+      question: t('O que vem antes: um leva ao outro ou o contrário?', 'What comes first: does one lead to the other or the reverse?'),
+      lead: t('Para duas medidas repetidas das mesmas pessoas. Exemplo: o estresse de hoje prevê o sono de amanhã, ou é o sono que prevê o estresse?', 'For two repeated measures of the same people. Example: does stress today predict sleep tomorrow, or does sleep predict stress?'),
+      roles: [
+        { key: 'x', label: t('Primeira medida, em cada momento', 'First measure, at each moment'), hint: t('Uma coluna por momento.', 'One column per moment.') + ' ' + t('A ordem em que você marca é a ordem do tempo.', 'The order in which you check them is the time order.'), kind: 'number', min: 2, max: 8 },
+        { key: 'y', label: t('Segunda medida, nos mesmos momentos', 'Second measure, at the same moments'), hint: t('O mesmo número de colunas, na mesma ordem.', 'The same number of columns, in the same order.'), kind: 'number', min: 2, max: 8 },
+      ],
+      defaults: { roles: {} }, fields: [],
+      plan(o, d) {
+        const [x, y] = [o.roles.x ?? [], o.roles.y ?? []]
+        if (!x.length || !y.length) return null
+        if (x.length !== y.length) return { text: t(`A primeira medida tem ${x.length} momentos e a segunda, ${y.length}. Marque o mesmo número nas duas.`, `The first measure has ${x.length} moments and the second, ${y.length}. Check the same number in both.`), blocked: true }
+        const [n, need] = [whole(d, [...x, ...y]), 4 * x.length + 10]
+        return { text: `${x.map((v, i) => t(`Momento ${i + 1}: ${v} e ${y[i]}`, `Moment ${i + 1}: ${v} and ${y[i]}`)).join('. ')}. ${t(`${n} pessoas com todas as respostas.`, `${n} people with all answers.`)}${n < need ? t(` São precisas pelo menos ${need}.`, ` At least ${need} are needed.`) : ''}`, blocked: n < need }
+      },
+      title: (o) => t(`O que vem antes: ${stem(o.roles.x ?? [''])} ou ${stem(o.roles.y ?? [''])}`, `What comes first: ${stem(o.roles.x ?? [''])} or ${stem(o.roles.y ?? [''])}`),
+      sections: (r) => [panelSection(r, t)], script: (r, _o, all) => panelScript(r, t, all),
+    },
+    stability: {
+      theme: 'time', name: t('Mesma medida no tempo (invariância)', 'Same measure over time (invariance)'),
+      question: t('As perguntas querem dizer o mesmo em todos os momentos?', 'Do the questions mean the same at all moments?'),
+      lead: t('Antes de comparar um conceito entre momentos, veja se as pessoas entendem as perguntas do mesmo jeito.', 'Before comparing a concept between moments, see whether people understand the questions in the same way.'),
+      roles: (['first', 'second', 'third', 'fourth'] as const).map((key, i) => ({ key, label: t(`Perguntas no momento ${i + 1}`, `Questions at moment ${i + 1}`), hint: i ? i === 1 ? t('As mesmas perguntas, marcadas na mesma ordem.', 'The same questions, checked in the same order.') : '' : t('Três perguntas ou mais do mesmo conceito.', 'Three or more questions of the same concept.'), kind: 'number' as const, min: i < 2 ? 3 : 0, max: 10, more: i > 1 })),
+      defaults: { roles: {} }, fields: [],
+      plan(o, d) {
+        const w = [o.roles.first, o.roles.second, o.roles.third, o.roles.fourth].map((x) => x ?? [])
+        const used = w.filter((x) => x.length)
+        if (used.length < 2) return null
+        if (!w[2].length && w[3].length) return { text: t('Preencha o momento 3 antes do 4.', 'Fill in moment 3 before 4.'), blocked: true }
+        if (used.some((x) => x.length !== used[0].length)) return { text: t(`Cada momento precisa das mesmas perguntas. Marcadas: ${used.map((x) => x.length).join(', ')}.`, `Each moment needs the same questions. Checked: ${used.map((x) => x.length).join(', ')}.`), blocked: true }
+        const [n, need] = [whole(d, used.flat()), used.flat().length + 10]
+        return { text: `${t('Pares', 'Pairs')}: ${used[0].map((_, i) => used.map((x) => x[i]).join(' = ')).join('; ')}.${n < need ? t(` Só ${n} pessoas têm todas as respostas; são precisas ${need}.`, ` Only ${n} people have all answers; ${need} are needed.`) : ''}`, blocked: n < need }
+      },
+      title: (o) => t(`Mesma medida no tempo: ${stem(o.roles.first ?? [''])}`, `Same measure over time: ${stem(o.roles.first ?? [''])}`),
+      sections: (r) => [stabilitySection(r, t)], script: (r, _o, all) => stabilityScript(r, t, all),
     },
     crosstab: {
       theme: 'groups', name: t('Tabela cruzada', 'Cross-tabulation'),
@@ -252,7 +308,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       sections: (r) => [rocSection(r, t)], script: (r, _o, all) => rocScript(r, t, all),
     },
     survival: {
-      theme: 'measure', name: t('Tempo até acontecer', 'Time until it happens'),
+      theme: 'time', name: t('Tempo até acontecer', 'Time until it happens'),
       question: t('Quanto tempo leva até acontecer?', 'How long does it take to happen?'),
       lead: t('Exemplo: meses até o cliente cancelar. Conta também quem ainda não cancelou. É a análise de sobrevivência.', 'Example: months until the customer cancels. Also counts those who have not cancelled yet. It is survival analysis.'),
       roles: [
@@ -271,7 +327,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       sections: (r) => [survivalSection(r, t)], script: (r, _o, all) => survivalScript(r, t, all),
     },
     series: {
-      theme: 'measure', name: t('Série no tempo', 'Time series'),
+      theme: 'time', name: t('Série no tempo', 'Time series'),
       question: t('O que esperar dos próximos meses?', 'What to expect in the coming months?'),
       lead: t('Lê uma coluna em ordem de tempo, vê se sobe ou desce e faz uma previsão.', 'Reads a column in time order, sees whether it goes up or down and makes a forecast.'),
       roles: [{ key: 'value', label: t('Coluna, com uma linha por momento', 'Column, with one row per moment'), hint: t('As linhas precisam estar da mais antiga à mais nova.', 'The rows must go from oldest to newest.'), kind: 'number', min: 1, max: 1 }],

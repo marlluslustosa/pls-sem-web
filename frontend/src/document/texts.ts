@@ -216,6 +216,39 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`The model gives each group its own starting point and was estimated by restricted maximum likelihood. The p-values use Satterthwaite degrees of freedom ${c(['kuznetsova2017'])}, and the R² separates what comes from the variables and what comes from the groups ${c(['nakagawa2013'])}. The number of groups matters more than the number of people ${c(['maas2005'])}.`,
       R`In the paper, it replaces the ordinary regression whenever data were collected by classes, teams or stores.`,
     ]),
+    growth: () => intro(lang, () => [
+      'Curva de crescimento',
+      R`Este passo descreve como um valor muda ao longo do tempo, pessoa por pessoa.`,
+      R`Cada pessoa tem o próprio ponto de partida e o próprio ritmo, estimados como fatores latentes por máxima verossimilhança com correção para dados não normais. São precisos pelo menos três momentos ${c(['curran2010'])}. A curva só substitui a reta quando melhora o ajuste ${c(['satorra2001'])}.`,
+      R`No trabalho, responde se houve mudança, se ela foi igual para todos e o que a explica.`,
+    ], () => [
+      'Growth curve',
+      R`This step describes how a value changes over time, person by person.`,
+      R`Each person has their own starting point and their own rate, estimated as latent factors by maximum likelihood with correction for nonnormal data. At least three moments are needed ${c(['curran2010'])}. The curve only replaces the straight line when it improves the fit ${c(['satorra2001'])}.`,
+      R`In the paper, it answers whether there was change, whether it was the same for everyone and what explains it.`,
+    ]),
+    panel: () => intro(lang, () => [
+      'Painel cruzado',
+      R`Este passo verifica qual de duas medidas antecipa a mudança da outra.`,
+      R`Com três momentos ou mais, o modelo separa o nível estável de cada pessoa das variações dela em torno desse nível ${c(['hamaker2015'])}. Os efeitos ficam iguais em todos os intervalos quando o teste não mostra diferença entre eles. Os tamanhos de referência são próprios para efeitos cruzados ${c(['orth2024'])}.`,
+      R`No trabalho, apoia a direção de uma relação melhor que uma coleta única, sem provar a causa.`,
+    ], () => [
+      'Cross-lagged panel',
+      R`This step checks which of two measures anticipates the change of the other.`,
+      R`With three moments or more, the model separates the stable level of each person from their variations around that level ${c(['hamaker2015'])}. The effects are equal in all intervals when the test shows no difference between them. The reference sizes are specific to crossed effects ${c(['orth2024'])}.`,
+      R`In the paper, it supports the direction of a relationship better than a single collection, without proving the cause.`,
+    ]),
+    stability: () => intro(lang, () => [
+      'Mesma medida no tempo',
+      R`Este passo verifica se as perguntas têm o mesmo sentido em todos os momentos.`,
+      R`Os passos seguem a invariância longitudinal: mesma forma, mesmas cargas, mesmos interceptos e mesmos resíduos, com os resíduos da mesma pergunta ligados entre os momentos ${c(['putnick2016'])}. Cada passo se sustenta quando o ajuste quase não piora ${c(['cheung2002'])}.`,
+      R`No trabalho, vem antes de qualquer comparação de médias entre momentos.`,
+    ], () => [
+      'Same measure over time',
+      R`This step checks whether the questions have the same meaning at all moments.`,
+      R`The steps follow longitudinal invariance: same form, same loadings, same intercepts and same residuals, with the residuals of the same question linked between moments ${c(['putnick2016'])}. Each step holds when the fit barely worsens ${c(['cheung2002'])}.`,
+      R`In the paper, it comes before any comparison of means between moments.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,
