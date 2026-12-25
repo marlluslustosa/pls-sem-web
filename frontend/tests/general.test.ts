@@ -49,6 +49,8 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['growth', { waves: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], covariates: ['cusa'] }, { spacing: 'names' }], ['growth', { waves: ['onda 1', 'onda 2', 'onda 4'], covariates: [] }], ['growth', { waves: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], covariates: [] }, { shape: 'curve' }],
   ['panel', { x: ['onda 1', 'onda 2', 'onda 4', 'onda 7'], y: ['par 1', 'par 2', 'par 4', 'par 7'] }], ['panel', { x: ['onda 1', 'onda 2'], y: ['par 1', 'par 2'] }],
   ['stability', { first: ['qual_1', 'qual_2', 'qual_3'], second: ['csor_1', 'csor_2', 'csor_3'], third: [], fourth: [] }],
+  ['causal', { outcome: ['cusa'], treatment: ['sexo'], covariates: ['comp_1', 'cidade "A"', 'like_1'] }], ['causal', { outcome: ['like_1'], treatment: ['genero'], covariates: ['idade'] }, { target: 'first' }],
+  ['did', { treatment: ['sexo'], before: ['onda 1', 'onda 2'], after: ['onda 4', 'onda 7'], covariates: ['cidade "A"'] }], ['did', { treatment: ['sexo'], before: ['onda 1'], after: ['onda 2'], covariates: [] }],
   ['canonical', { first: ['csor_1', 'csor_2'], second: ['qual_1', 'qual_2', 'qual_3'] }],
   ['agreement', { raters: ['comp_1', 'comp_2'] }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }], ['agreement', { raters: ['comp_1', 'comp_2'] }, { scale: 'order' }], ['agreement', { raters: ['nota A', 'nota B'] }, { scale: 'category' }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }, { scale: 'category' }],
   ['roc', { outcome: ['sexo'], tests: ['cusa', 'comp_1'] }], ['roc', { outcome: ['nota A'], tests: ['cusa'] }, { target: 'first' }],

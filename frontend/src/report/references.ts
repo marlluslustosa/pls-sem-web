@@ -551,6 +551,36 @@ const list = {
     full: 'PUTNICK, Diane L.; BORNSTEIN, Marc H. Measurement invariance conventions and reporting: the state of the art and future directions for psychological research. **Developmental Review**, v. 41, p. 71-90, 2016. DOI: 10.1016/j.dr.2016.06.004.',
     link: 'https://doi.org/10.1016/j.dr.2016.06.004',
   },
+  austin2009: {
+    names: ['Austin'], year: 2009,
+    full: 'AUSTIN, Peter C. Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. **Statistics in Medicine**, v. 28, n. 25, p. 3083-3107, 2009. DOI: 10.1002/sim.3697.',
+    link: 'https://doi.org/10.1002/sim.3697',
+  },
+  austin2011: {
+    names: ['Austin'], year: 2011,
+    full: 'AUSTIN, Peter C. Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. **Pharmaceutical Statistics**, v. 10, n. 2, p. 150-161, 2011. DOI: 10.1002/pst.433.',
+    link: 'https://doi.org/10.1002/pst.433',
+  },
+  cinelli2020: {
+    names: ['Cinelli', 'Hazlett'], year: 2020,
+    full: 'CINELLI, Carlos; HAZLETT, Chad. Making sense of sensitivity: extending omitted variable bias. **Journal of the Royal Statistical Society: Series B (Statistical Methodology)**, v. 82, n. 1, p. 39-67, 2020. DOI: 10.1111/rssb.12348.',
+    link: 'https://doi.org/10.1111/rssb.12348',
+  },
+  ho2011: {
+    names: ['Ho', 'Imai', 'King', 'Stuart'], year: 2011,
+    full: 'HO, Daniel E.; IMAI, Kosuke; KING, Gary; STUART, Elizabeth A. MatchIt: nonparametric preprocessing for parametric causal inference. **Journal of Statistical Software**, v. 42, n. 8, 2011. DOI: 10.18637/jss.v042.i08.',
+    link: 'https://doi.org/10.18637/jss.v042.i08',
+  },
+  angrist2009: {
+    names: ['Angrist', 'Pischke'], year: 2009,
+    full: 'ANGRIST, Joshua D.; PISCHKE, Jörn-Steffen. **Mostly harmless econometrics**: an empiricist’s companion. Princeton: Princeton University Press, 2009. DOI: 10.1515/9781400829828.',
+    link: 'https://doi.org/10.1515/9781400829828',
+  },
+  bertrand2004: {
+    names: ['Bertrand', 'Duflo', 'Mullainathan'], year: 2004,
+    full: 'BERTRAND, Marianne; DUFLO, Esther; MULLAINATHAN, Sendhil. How much should we trust differences-in-differences estimates? **The Quarterly Journal of Economics**, v. 119, n. 1, p. 249-275, 2004. DOI: 10.1162/003355304772839588.',
+    link: 'https://doi.org/10.1162/003355304772839588',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

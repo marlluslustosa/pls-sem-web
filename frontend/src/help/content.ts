@@ -422,6 +422,24 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Veja até que passo a medida se sustenta. Com o passo 3, a tabela mostra se a média do conceito mudou.', en: 'See up to which step the measure holds. With step 3, the table shows whether the mean of the concept changed.' },
     ],
   },
+  causal: {
+    title: { pt: 'Comparar pessoas parecidas', en: 'Comparing similar people' },
+    intro: { pt: 'Serve quando as pessoas não foram sorteadas para participar, e quem participou já era diferente.', en: 'Use it when people were not randomly assigned to participate, and those who participated were already different.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Participar fez diferença, comparando pessoas parecidas?”.', en: 'In Data, click Other analyses and choose “Did participating make a difference, comparing similar people?”.' },
+      { pt: 'Escolha o resultado, a coluna de quem participou e as características medidas antes.', en: 'Choose the outcome, the column of who participated and the characteristics measured before.' },
+      { pt: 'Veja primeiro se os dois lados ficaram parecidos. Só depois leia a diferença entre os pares.', en: 'First see whether the two sides became alike. Only then read the difference between the pairs.' },
+    ],
+  },
+  did: {
+    title: { pt: 'Quem participou mudou mais?', en: 'Did those who participated change more?' },
+    intro: { pt: 'Serve quando há a mesma medida antes e depois, para quem participou e para quem não participou.', en: 'Use it when there is the same measure before and after, for those who participated and those who did not.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Quem participou mudou mais que os outros?”.', en: 'In Data, click Other analyses and choose “Did those who participated change more than the others?”.' },
+      { pt: 'Escolha quem participou e marque as colunas de antes e as de depois.', en: 'Choose who participated and check the columns before and after.' },
+      { pt: 'Leia a diferença entre as mudanças. No gráfico, a terceira linha mostra o esperado sem a participação.', en: 'Read the difference between the changes. In the chart, the third line shows what would be expected without the participation.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

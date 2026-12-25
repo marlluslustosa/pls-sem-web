@@ -249,6 +249,28 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`The steps follow longitudinal invariance: same form, same loadings, same intercepts and same residuals, with the residuals of the same question linked between moments ${c(['putnick2016'])}. Each step holds when the fit barely worsens ${c(['cheung2002'])}.`,
       R`In the paper, it comes before any comparison of means between moments.`,
     ]),
+    causal: () => intro(lang, () => [
+      'Comparação de pessoas parecidas',
+      R`Este passo estima o efeito de participar quando não houve sorteio.`,
+      R`Cada pessoa que participou foi comparada com outra de chance parecida de participar, sem repetir ninguém, com distância máxima de 0,2 desvio-padrão ${c(['austin2011'])}, no mesmo procedimento do MatchIt ${c(['ho2011'])}. O equilíbrio foi avaliado pela diferença padronizada ${c(['austin2009'])}, e a fragilidade a algo não medido, pelo valor de robustez ${c(['cinelli2020'])}.`,
+      R`No trabalho, sustenta uma conclusão de efeito com mais cuidado que a simples diferença de médias.`,
+    ], () => [
+      'Comparison of similar people',
+      R`This step estimates the effect of participating when there was no random assignment.`,
+      R`Each person who participated was compared with another with a similar chance of participating, without repeating anyone, with a maximum distance of 0.2 standard deviations ${c(['austin2011'])}, in the same procedure as MatchIt ${c(['ho2011'])}. Balance was assessed by the standardized difference ${c(['austin2009'])}, and fragility to something unmeasured, by the robustness value ${c(['cinelli2020'])}.`,
+      R`In the paper, it supports a conclusion about an effect more carefully than the simple difference of means.`,
+    ]),
+    did: () => intro(lang, () => [
+      'Diferenças em diferenças',
+      R`Este passo compara a mudança de quem participou com a de quem não participou.`,
+      R`O efeito é a diferença entre as mudanças dos dois grupos, com erro-padrão robusto. Ele supõe que, sem a participação, os grupos andariam em paralelo ${c(['angrist2009'])}. Quando a participação é decidida por turma ou cidade, o erro-padrão por pessoa subestima a incerteza ${c(['bertrand2004'])}.`,
+      R`No trabalho, separa o efeito da participação do que mudou para todos no período.`,
+    ], () => [
+      'Difference in differences',
+      R`This step compares the change of those who participated with that of those who did not.`,
+      R`The effect is the difference between the changes of the two groups, with a robust standard error. It assumes that, without the participation, the groups would move in parallel ${c(['angrist2009'])}. When the participation is decided by class or city, the standard error by person underestimates the uncertainty ${c(['bertrand2004'])}.`,
+      R`In the paper, it separates the effect of the participation from what changed for everyone over the period.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,

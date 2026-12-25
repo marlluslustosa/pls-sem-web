@@ -9,6 +9,7 @@ import { regression } from './regression.ts'
 import { agreement, crosstab, relate } from './relate.ts'
 import { meta } from './meta.ts'
 import { series } from './series.ts'
+import { causal, did } from './causal.ts'
 import { growth, panel, stability } from './longitudinal.ts'
 import { multilevel } from './multilevel.ts'
 import { network, networks } from './network.ts'
@@ -16,7 +17,7 @@ import type { DataCompute, DataOptions } from './types.ts'
 
 /** Análises que usam só os dados, sem modelo desenhado. Ficam à parte: quem percorre `computes` supõe um modelo. */
 export const dataComputes = {
-  inspect, reliability, factor, compare, crosstab, discriminant, multilevel, network, networks, relate, regression, process, canonical, repeated, growth, panel, stability, series, survival, agreement, roc, meta,
+  inspect, reliability, factor, compare, crosstab, discriminant, causal, multilevel, network, networks, relate, regression, process, canonical, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
 } satisfies Record<string, DataCompute<never, unknown>>
 export type DataAnalysisId = keyof typeof dataComputes
 export type DataOptionsOf<K extends DataAnalysisId> = Omit<Parameters<(typeof dataComputes)[K]['total']>[0], 'variables'>

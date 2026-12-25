@@ -1,5 +1,6 @@
 import type { T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
+import { causalScript, causalSection, didScript, didSection } from './causal.report.ts'
 import { rocScript, rocSection, survivalScript, survivalSection } from './clinic.report.ts'
 import { levelsOf, valuesOf } from './columns.ts'
 import { compareScript, compareSections, repeatedScript, repeatedSection } from './compare.report.ts'
@@ -42,6 +43,20 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     const l = levels(d, name)
     if (l.length !== 2) return { text: t(`${name} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${name} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
     return { text: t(`Será procurado “${o.target === 'first' ? l[0] : l[1]}” em ${name}.`, `“${o.target === 'first' ? l[0] : l[1]}” in ${name} will be looked for.`) }
+  }
+  const joined: Choice = {
+    key: 'target', label: t('Qual das duas respostas é a de quem participou', 'Which of the two answers is that of those who participated'),
+    options: [{ value: 'last', label: t('A última, em ordem (1 em 0 e 1; “sim” em “não” e “sim”)', 'The last one, in order (1 in 0 and 1; “yes” in “no” and “yes”)') }, { value: 'first', label: t('A primeira, em ordem', 'The first one, in order') }],
+  }
+  /** Quantas pessoas completas há em cada lado; bloqueia quando faltam. */
+  const sides = (o: DataOptions, d: Dataset, names: string[], least: number) => {
+    const g = o.roles.treatment?.[0]
+    if (!g) return null
+    const l = levels(d, g)
+    if (l.length !== 2) return { text: t(`${g} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${g} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
+    const [yes, no] = o.target === 'first' ? l : [l[1], l[0]]
+    const n = [yes, no].map((value) => whole(d, names, { name: g, value }))
+    return { text: t(`Participou: “${yes}” (${n[0]} pessoas). Comparação: “${no}” (${n[1]}).${Math.min(...n) < least ? ` São precisas pelo menos ${least} de cada lado.` : ''}`, `Participated: “${yes}” (${n[0]} people). Comparison: “${no}” (${n[1]}).${Math.min(...n) < least ? ` At least ${least} are needed on each side.` : ''}`), blocked: Math.min(...n) < least }
   }
   const netChoices: Choice[] = [
     { key: 'search', label: t('Quais ligações desenhar', 'Which links to draw'), options: [{ value: 'usual', label: t('As usuais (recomendado)', 'The usual ones (recommended)') }, { value: 'strict', label: t('Só as mais seguras', 'Only the safest ones') }, { value: 'explore', label: t('Também as fracas, para explorar', 'Also the weak ones, to explore') }] },
@@ -103,6 +118,39 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       plan: (o) => ((o.roles.measures ?? []).length > 1 ? { text: `${o.roles.measures.join(' → ')}.` } : null),
       title: (o) => t(`Antes e depois: ${(o.roles.measures ?? []).join(', ')}`, `Before and after: ${(o.roles.measures ?? []).join(', ')}`),
       sections: (r) => [repeatedSection(r, t)], script: (r, _o, all) => repeatedScript(r, t, all),
+    },
+    causal: {
+      theme: 'groups', name: t('Pessoas parecidas (escore de propensão)', 'Similar people (propensity score)'),
+      question: t('Participar fez diferença, comparando pessoas parecidas?', 'Did participating make a difference, comparing similar people?'),
+      lead: t('Para quando as pessoas não foram sorteadas. Forma pares parecidos, um que participou e outro que não, e compara o resultado.', 'For when people were not randomly assigned. Forms similar pairs, one who participated and one who did not, and compares the outcome.'),
+      roles: [
+        { key: 'outcome', label: t('Resultado', 'Outcome'), hint: '', kind: 'number', min: 1, max: 1 },
+        { key: 'treatment', label: t('Quem participou', 'Who participated'), hint: t('Coluna com duas respostas, como fez e não fez o curso.', 'Column with two answers, such as took and did not take the course.'), kind: 'category', min: 1, max: 1 },
+        { key: 'covariates', label: t('Características para achar pessoas parecidas', 'Characteristics to find similar people'), hint: t('O que influencia tanto participar quanto o resultado, medido antes. Exemplo: idade, renda e nota anterior.', 'What influences both participating and the outcome, measured before. Example: age, income and previous grade.'), kind: 'any', min: 1, max: 20 },
+      ],
+      defaults: { roles: {}, target: 'last' }, categories: ['covariates'], fields: [], choices: [joined],
+      plan: (o, d) => sides(o, d, [...(o.roles.outcome ?? []), ...(o.roles.covariates ?? [])], 10),
+      title: (o) => t(`Pessoas parecidas: ${o.roles.outcome?.[0] ?? ''}`, `Similar people: ${o.roles.outcome?.[0] ?? ''}`),
+      sections: (r) => [causalSection(r, t)], script: (r, _o, all) => causalScript(r, t, all),
+    },
+    did: {
+      theme: 'time', name: t('Diferenças em diferenças', 'Difference in differences'),
+      question: t('Quem participou mudou mais que os outros?', 'Did those who participated change more than the others?'),
+      lead: t('Compara a mudança de dois grupos no mesmo período, antes e depois de um curso, uma lei ou uma campanha.', 'Compares the change of two groups over the same period, before and after a course, a law or a campaign.'),
+      roles: [
+        { key: 'treatment', label: t('Quem participou', 'Who participated'), hint: t('Coluna com duas respostas.', 'Column with two answers.'), kind: 'category', min: 1, max: 1 },
+        { key: 'before', label: t('A medida antes', 'The measure before'), hint: t('Uma coluna por momento, na ordem do tempo. Com duas ou mais, dá para conferir a comparação.', 'One column per moment, in time order. With two or more, the comparison can be checked.'), kind: 'number', min: 1, max: 8 },
+        { key: 'after', label: t('A mesma medida depois', 'The same measure after'), hint: '', kind: 'number', min: 1, max: 8 },
+        { key: 'covariates', label: t('Características a descontar', 'Characteristics to discount'), hint: '', kind: 'any', min: 0, max: 10, more: true },
+      ],
+      defaults: { roles: {}, target: 'last' }, categories: ['covariates'], fields: [], choices: [joined],
+      plan(o, d) {
+        const [b, a] = [o.roles.before ?? [], o.roles.after ?? []]
+        const s = sides(o, d, [...b, ...a, ...(o.roles.covariates ?? [])], 5)
+        return s && b.length && a.length ? { ...s, text: `${t('Antes', 'Before')}: ${b.join(' → ')}. ${t('Depois', 'After')}: ${a.join(' → ')}. ${s.text}` } : s
+      },
+      title: (o) => t(`Quem mudou mais: ${o.roles.after?.[0] ?? ''}`, `Who changed more: ${o.roles.after?.[0] ?? ''}`),
+      sections: (r) => [didSection(r, t)], script: (r, _o, all) => didScript(r, t, all),
     },
     growth: {
       theme: 'time', name: t('Curva de crescimento', 'Growth curve'),
