@@ -10,6 +10,7 @@ const pairsTable = (pairs: Pair[], t: T, title: string): Table => ({
   note: t('Em negrito, os pares que diferem de verdade. O valor-p já desconta o número de comparações (Holm); a faixa de 95% é a de cada par sozinho.', 'In bold, the pairs that really differ. The p-value already discounts the number of comparisons (Holm); the 95% range is that of each pair on its own.'),
 })
 
+const chain = (x: Compared) => (x.ordered!.order === 'up' ? x.groups : [...x.groups].reverse()).map((g) => g.name).join(' ≤ ')
 function one(r: Compare, x: Compared, t: T): Section {
   const two = x.groups.length === 2
   const named = (n: string) => (n === `${r.group} × ${r.second}` ? t(`${n} (a diferença muda de um para outro?)`, `${n} (does the difference change from one to another?)`) : n)
@@ -31,6 +32,7 @@ function one(r: Compare, x: Compared, t: T): Section {
       { text: t('Valor-p abaixo de 0,05: dificilmente a diferença é só acaso.', 'P-value below 0.05: the difference is hardly just chance.'), source: '' },
       ...(m ? [from('delacre2017', t('Foi usado o teste de Welch, que não exige a mesma variação em todos os grupos.', "Welch's test was used, which does not require the same spread in all groups."))] : []),
       from('cohen1988', two && m ? t('Tamanho do efeito (d): 0,2 é pequeno, 0,5 é médio e 0,8 é grande.', 'Effect size (d): 0.2 is small, 0.5 is medium and 0.8 is large.') : t('Tamanho do efeito (parte da variação explicada): 0,01 é pequeno, 0,06 é médio e 0,14 é grande.', 'Effect size (share of variation explained): 0.01 is small, 0.06 is medium and 0.14 is large.')),
+      ...(x.ordered ? [from('vanbrabant2015', t('Ordem esperada: precisa passar nas duas perguntas. A primeira com valor-p abaixo de 0,05; a segunda, não.', 'Expected order: it must pass both questions. The first with a p-value below 0.05; the second, not.'))] : []),
       ...(m ? [bayesRule(t)] : []),
     ],
     tables: [
@@ -53,6 +55,14 @@ function one(r: Compare, x: Compared, t: T): Section {
         rows: effects!.map((e) => ({ head: named(e.name), cells: [{ v: e.stat, digits: 2 }, { v: `${e.df1}; ${e.df2}` }, { v: e.p, p: true, strong: e.p < 0.05 }, { v: e.effect }] })),
         note: t(`Cada linha desconta o efeito das outras (soma de quadrados do tipo II). Tamanho do efeito: eta ao quadrado parcial. R² do conjunto: ${num(x.r2!, t, 3)}.`, `Each row discounts the effect of the others (type II sums of squares). Effect size: partial eta squared. R² of the whole: ${num(x.r2!, t, 3)}.`),
       }]),
+      ...(x.ordered ? [{
+        title: t('As médias seguem a ordem esperada?', 'Do the means follow the expected order?'), corner: t('Pergunta', 'Question'), columns: [t('Estatística', 'Statistic'), pvalue(t)],
+        rows: [
+          { head: t('Há aumento nessa ordem, em vez de médias iguais?', 'Is there a rise in this order, instead of equal means?'), cells: [{ v: x.ordered.a.stat, digits: 2 }, { v: x.ordered.a.p, p: true, strong: x.ordered.a.p < 0.05 }] },
+          { head: t('Os dados contrariam a ordem?', 'Do the data contradict the order?'), cells: [{ v: x.ordered.b.stat, digits: 2 }, { v: x.ordered.b.p, p: true, strong: x.ordered.b.p < 0.05 }] },
+        ],
+        note: t(`Ordem testada, da menor para a maior: ${chain(x)}. Teste F-barra. A ordem só vale se foi decidida antes de ver os dados.`, `Order tested, from lowest to highest: ${chain(x)}. F-bar test. The order only counts if it was decided before seeing the data.`),
+      }] : []),
       ...(m && !two ? [pairsTable(x.pairs, t, t('Quais grupos diferem entre si?', 'Which groups differ from each other?'))] : []),
       ...(m && two ? [{ title: t('Diferença entre as médias', 'Difference between the means'), corner: t('Par', 'Pair'), columns: [t('Diferença', 'Difference'), ...range95(t)], rows: x.pairs.map((k) => ({ head: t(`${k.a} menos ${k.b}`, `${k.a} minus ${k.b}`), cells: [{ v: k.diff, strong: k.p < 0.05 }, { v: k.low }, { v: k.high }] })) }] : []),
       {
@@ -69,6 +79,7 @@ function one(r: Compare, x: Compared, t: T): Section {
       p < 0.05 ? t(`Há diferença entre os grupos, de tamanho ${size}. A maior média é a de ${best[0].name}.`, `There is a difference between the groups, of ${size} size. The highest mean is that of ${best[0].name}.`) : t(`Não há evidência de diferença entre os grupos de ${r.group}.`, `There is no evidence of a difference between the groups of ${r.group}.`),
       ...(m && !two && m.p < 0.05 ? [apart.length ? t(`Diferem entre si: ${apart.map((k) => `${k.a} e ${k.b}`).join('; ')}.`, `They differ from each other: ${apart.map((k) => `${k.a} and ${k.b}`).join('; ')}.`) : t('O conjunto difere, mas nenhum par se destaca sozinho.', 'The whole differs, but no pair stands out alone.')] : []),
       ...(cross && cross.p < 0.05 ? [t(`A diferença entre os grupos de ${r.group} muda conforme ${r.second}. Compare os grupos dentro de cada ${r.second}.`, `The difference between the groups of ${r.group} changes with ${r.second}. Compare the groups within each ${r.second}.`)] : []),
+      ...(x.ordered ? [x.ordered.b.p < 0.05 ? t('Os dados contrariam a ordem que você esperava.', 'The data contradict the order you expected.') : x.ordered.a.p < 0.05 ? t('As médias seguem a ordem que você esperava, e nada nos dados a contraria.', 'The means follow the order you expected, and nothing in the data contradicts it.') : t('Não há evidência de que as médias subam na ordem que você esperava.', 'There is no evidence that the means rise in the order you expected.')] : []),
       ...(m ? bayesSays(m.bayes, m.p, t) : []),
       ...(disagree ? [t('O teste pela média e o teste pela ordem não concordam. Veja se há valores muito distantes antes de concluir.', 'The test by the mean and the test by the order do not agree. See whether there are very distant values before concluding.')] : []),
       ...(small.length ? [t(`Grupo pequeno: ${small.map((g) => `${g.name} (${g.n})`).join(', ')}. Só diferenças grandes aparecem com tão poucos casos.`, `Small group: ${small.map((g) => `${g.name} (${g.n})`).join(', ')}. Only large differences show with so few cases.`)] : []),
@@ -95,11 +106,17 @@ export function compareScript(r: Compare, t: T, all: string): string {
   return `# ${t('Comparar médias', 'Compare means')}: ${r.group.replace(/\s+/g, ' ')}
 d <- na.omit(${all}[${list2r([...r.outcomes.map((x) => x.outcome), ...factors, ...r.covariates])}])
 for (v in ${list2r(factors)}) d[[v]] <- factor(d[[v]])
-${r.outcomes.map(({ outcome, groups }) => plain
+${r.outcomes.map(({ outcome, groups, ordered }) => plain
     ? `f <- ${tick(outcome)} ~ ${tick(r.group)}
 print(aggregate(f, d, function(v) c(media = mean(v), dp = sd(v), n = length(v))))
 print(oneway.test(f, d)); print(${groups.length === 2 ? 'wilcox.test(f, d, exact = FALSE)' : 'kruskal.test(f, d)'})
-${groups.length > 2 ? `print(pairwise.t.test(d[[${text2r(outcome)}]], d[[${text2r(r.group)}]], p.adjust.method = "holm", pool.sd = FALSE))\n` : ''}# ${t('Fator de Bayes; requer', 'Bayes factor; requires')} install.packages("BayesFactor")
+${groups.length > 2 ? `print(pairwise.t.test(d[[${text2r(outcome)}]], d[[${text2r(r.group)}]], p.adjust.method = "holm", pool.sd = FALSE))\n` : ''}${ordered ? `# ${t('Ordem esperada; requer', 'Expected order; requires')} install.packages("restriktor")
+if (requireNamespace("restriktor", quietly = TRUE)) {
+  o <- data.frame(y = d[[${text2r(outcome)}]], g = factor(as.integer(d[[${text2r(r.group)}]]))); m <- lm(y ~ 0 + g, o)
+  h <- ${text2r(Array.from({ length: groups.length - 1 }, (_, i) => `g${i + 1} ${ordered.order === 'up' ? '<' : '>'} g${i + 2}`).join('; '))}
+  print(restriktor::iht(m, constraints = h, type = "A")); print(restriktor::iht(m, constraints = h, type = "B"))
+}
+` : ''}# ${t('Fator de Bayes; requer', 'Bayes factor; requires')} install.packages("BayesFactor")
 if (requireNamespace("BayesFactor", quietly = TRUE)) print(BayesFactor::${groups.length === 2 ? 'ttestBF(formula = f, data = d)' : 'anovaBF(f, data = d, progress = FALSE)'})`
     : `m <- lm(${tick(outcome)} ~ ${right}, data = d)
 print(summary(m))

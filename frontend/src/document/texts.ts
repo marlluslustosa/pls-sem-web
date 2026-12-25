@@ -304,6 +304,28 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`It compares people with the same score, by logistic regression ${c(['swaminathan1990'])}, simple or ordinal. The size follows the cut-offs of Jodoin and Gierl ${c(['jodoin2001'])}. The score is recomputed without the questions that change. With three groups or more, the means are aligned ${c(['asparouhov2014'])}.`,
       R`In the paper, it supports that the difference between the groups lies in the people, not in the questions.`,
     ]),
+    surface: () => intro(lang, () => [
+      'Acordo e diferença',
+      R`Este passo verifica se o resultado depende de duas medidas combinarem.`,
+      R`Usa a regressão polinomial no lugar da subtração ${c(['edwards1993'])}, com a leitura pela linha da igualdade e pela linha da diferença ${c(['shanock2010'])}. O parâmetro a5 diz se o topo sai da igualdade ${c(['schonbrodt2018'])}.`,
+      R`No trabalho, sustenta uma hipótese de acordo com mais rigor que a diferença entre as notas.`,
+    ], () => [
+      'Agreement and difference',
+      R`This step checks whether the outcome depends on two measures matching.`,
+      R`It uses polynomial regression instead of subtraction ${c(['edwards1993'])}, read along the line of equality and the line of difference ${c(['shanock2010'])}. The parameter a5 tells whether the top leaves equality ${c(['schonbrodt2018'])}.`,
+      R`In the paper, it supports an agreement hypothesis more rigorously than the difference between scores.`,
+    ]),
+    dyads: () => intro(lang, () => [
+      'Análise de duplas',
+      R`Este passo separa o efeito da própria pessoa do efeito da outra pessoa da dupla.`,
+      R`Usa o modelo de interdependência ator-parceiro ${c(['cook2005'])}, por máxima verossimilhança com erros-padrão robustos. Um teste compara os dois papéis ou, em duplas trocáveis, confere essa suposição.`,
+      R`No trabalho, respeita a ligação entre as respostas da dupla, que a regressão comum ignora.`,
+    ], () => [
+      'Analysis of pairs',
+      R`This step separates the person's own effect from that of the other person in the pair.`,
+      R`It uses the actor-partner interdependence model ${c(['cook2005'])}, by maximum likelihood with robust standard errors. A test compares the two roles or, for interchangeable pairs, checks this assumption.`,
+      R`In the paper, it respects the link between the answers of the pair, which ordinary regression ignores.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,
@@ -802,12 +824,12 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
     nested: () => intro(lang, () => [
       'Pessoas dentro de grupos',
       R`Este passo verifica se os caminhos se mantêm quando se considera que pessoas do mesmo grupo se parecem.`,
-      R`Os escores vêm do PLS-SEM com todos os casos, e cada equação interna foi refeita como regressão multinível, com os graus de liberdade de Satterthwaite ${c(['kuznetsova2017'])}. A mensuração é a mesma para todos os grupos.`,
+      R`Os escores vêm do PLS-SEM com todos os casos, e cada equação interna foi refeita como regressão multinível, com os graus de liberdade de Satterthwaite ${c(['kuznetsova2017'])}. A mensuração é a mesma para todos os grupos. Quando há constructos sem seta entre si, a separação dirigida testa se falta alguma ${c(['shipley2009'])}.`,
       R`No trabalho, responde à pergunta do revisor sobre a dependência entre pessoas do mesmo grupo.`,
     ], () => [
       'People within groups',
       R`This step checks whether the paths hold when one considers that people in the same group are alike.`,
-      R`The scores come from the PLS-SEM with all cases, and each inner equation was redone as a multilevel regression, with Satterthwaite degrees of freedom ${c(['kuznetsova2017'])}. The measurement is the same for all groups.`,
+      R`The scores come from the PLS-SEM with all cases, and each inner equation was redone as a multilevel regression, with Satterthwaite degrees of freedom ${c(['kuznetsova2017'])}. The measurement is the same for all groups. When there are constructs with no arrow between them, directed separation tests whether any is missing ${c(['shipley2009'])}.`,
       R`In the paper, it answers the reviewer’s question about the dependence between people in the same group.`,
     ]),
     redundancy: () => intro(lang, () => [

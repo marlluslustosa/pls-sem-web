@@ -469,6 +469,25 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Veja as perguntas com aviso e releia o texto delas.', en: 'See the questions with a warning and reread their wording.' },
     ],
   },
+  surface: {
+    title: { pt: 'Ver se duas medidas combinam', en: 'Seeing whether two measures match' },
+    intro: { pt: 'Serve quando a teoria diz que o importante é o acordo, como esperar e receber o mesmo.', en: 'Use it when the theory says that agreement is what matters, such as expecting and receiving the same.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Importa se duas medidas combinam?”.', en: 'In Data, click Other analyses and choose “Does it matter whether two measures match?”.' },
+      { pt: 'Escolha o resultado e as duas medidas, que precisam usar a mesma escala.', en: 'Choose the outcome and the two measures, which must use the same scale.' },
+      { pt: 'No gráfico, compare a linha das duas iguais com a das duas afastadas.', en: 'In the chart, compare the line of both equal with that of both apart.' },
+    ],
+  },
+  dyads: {
+    title: { pt: 'Analisar duplas de pessoas', en: 'Analysing pairs of people' },
+    intro: { pt: 'Serve quando cada linha tem respostas de duas pessoas ligadas, como um casal.', en: 'Use it when each row has answers from two linked people, such as a couple.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Em uma dupla, uma pessoa influencia a outra?”.', en: 'In Data, click Other analyses and choose “In a pair, does one person influence the other?”.' },
+      { pt: 'Escolha o resultado e a característica de cada pessoa.', en: 'Choose the outcome and the characteristic of each person.' },
+      { pt: 'Diga se as duas têm papéis diferentes ou são trocáveis.', en: 'Say whether the two have different roles or are interchangeable.' },
+      { pt: 'Leia primeiro o efeito do parceiro: ele mostra se uma pessoa pesa na outra.', en: 'Read the partner effect first: it shows whether one person weighs on the other.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

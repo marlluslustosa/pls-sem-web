@@ -219,7 +219,7 @@ Corrigido também um erro que vinha da versão 1.0: ao importar dados com o camp
 
 ### Fase 7 (versão 3.0)
 
-**Situação em 25/12/2026: em andamento. Implementados: R085, R086, R087, R088, R089, R090, R091 e R093.**
+**Situação em 25/12/2026: em andamento. Implementados: R085, R086, R087, R088, R089, R090, R091, R092 e R093.**
 
 - **Quais perguntas puxam as outras?** Rede de correlações parciais (EBICglasso) ou, quando todas as respostas têm dois valores, modelo de Ising. O relatório traz o desenho, a força e a influência esperada, a estabilidade (CS), as comunidades comparadas com os constructos do modelo, a previsibilidade e a precisão de cada ligação.
 - **A rede é diferente entre dois grupos?** As duas redes no mesmo desenho e o teste por permutação.
@@ -235,6 +235,10 @@ Corrigido também um erro que vinha da versão 1.0: ao importar dados com o camp
 - **Existem tipos diferentes de pessoas?** Uma entrada só: com números, perfis latentes; com categorias, classes latentes. Escolhe de um a seis tipos pelo BIC, com várias partidas, e o tipo de cada pessoa vira coluna com um clique. Conferido com mclust e poLCA.
 - **Cada pergunta separa bem as pessoas?** Teoria de resposta ao item: modelo logístico (duas respostas) e de resposta graduada (várias), com um teste que decide se a discriminação é uma só. Conferido com o ltm. Ficaram de fora o parâmetro de acerto ao acaso (3PL), o crédito parcial e a TRI com mais de um traço.
 - **As perguntas funcionam igual em todos os grupos?** Regressão logística ou ordinal com purificação (a pergunta que mais muda sai da pontuação, uma por vez) e, com três grupos ou mais, médias alinhadas. Conferido com glm, polr e sirt. A invariância já existente ganhou o dMACS, sem botão novo. Ficaram de fora a MNLFA e o SEM local.
+- **Importa se duas medidas combinam?** Superfície de resposta por regressão polinomial, no lugar de subtrair uma medida da outra. Conferida com lm e com o pacote RSA. O gráfico mostra duas linhas (iguais e afastadas), e não a superfície em 3D.
+- **Em uma dupla, uma pessoa influencia a outra?** Modelo ator-parceiro, com papéis diferentes ou trocáveis, conferido com o lavaan.
+- **Hipótese ordenada:** opção em Comparar médias, com o teste F-barra conferido com o restriktor.
+- **SEM por partes:** a análise de pessoas dentro de grupos agora testa se falta alguma seta (separação dirigida), sem botão novo.
 - **Participar fez diferença, comparando pessoas parecidas?** Pareamento 1 para 1 pelo escore de propensão, equilíbrio antes e depois, e sensibilidade a algo não medido. Conferido com MatchIt, sandwich e sensemakr a 1e-6, inclusive par a par. Quando há empates na chance de participar, os pares podem diferir dos do MatchIt, porque a escolha entre iguais é arbitrária.
 - **Quem participou mudou mais que os outros?** Diferenças em diferenças com vários momentos e teste de tendência anterior, conferido com fixest e sandwich a 1e-6. Adoção em datas diferentes ficou de fora: o pacote `did` não está disponível para conferência.
 - A janela **Outras análises** agora mostra primeiro os temas, com busca, em vez de todos os cartões de uma vez.

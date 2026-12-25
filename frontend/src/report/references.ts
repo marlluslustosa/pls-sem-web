@@ -630,6 +630,36 @@ const list = {
     full: 'ASPAROUHOV, Tihomir; MUTHÉN, Bengt. Multiple-group factor analysis alignment. **Structural Equation Modeling: A Multidisciplinary Journal**, v. 21, n. 4, p. 495-508, 2014. DOI: 10.1080/10705511.2014.919210.',
     link: 'https://doi.org/10.1080/10705511.2014.919210',
   },
+  vanbrabant2015: {
+    names: ['Vanbrabant', 'Van de Schoot', 'Rosseel'], year: 2015,
+    full: 'VANBRABANT, Leonard; VAN DE SCHOOT, Rens; ROSSEEL, Yves. Constrained statistical inference: sample-size tables for ANOVA and regression. **Frontiers in Psychology**, v. 5, 1565, 2015. DOI: 10.3389/fpsyg.2014.01565.',
+    link: 'https://doi.org/10.3389/fpsyg.2014.01565',
+  },
+  edwards1993: {
+    names: ['Edwards', 'Parry'], year: 1993,
+    full: 'EDWARDS, Jeffrey R.; PARRY, Mark E. On the use of polynomial regression equations as an alternative to difference scores in organizational research. **Academy of Management Journal**, v. 36, n. 6, p. 1577-1613, 1993. DOI: 10.2307/256822.',
+    link: 'https://doi.org/10.2307/256822',
+  },
+  shanock2010: {
+    names: ['Shanock', 'Baran', 'Gentry', 'Pattison', 'Heggestad'], year: 2010,
+    full: 'SHANOCK, Linda Rhoades; BARAN, Benjamin E.; GENTRY, William A.; PATTISON, Stacy Clever; HEGGESTAD, Eric D. Polynomial regression with response surface analysis: a powerful approach for examining moderation and overcoming limitations of difference scores. **Journal of Business and Psychology**, v. 25, n. 4, p. 543-554, 2010. DOI: 10.1007/s10869-010-9183-4.',
+    link: 'https://doi.org/10.1007/s10869-010-9183-4',
+  },
+  schonbrodt2018: {
+    names: ['Schönbrodt', 'Humberg', 'Nestler'], year: 2018,
+    full: 'SCHÖNBRODT, Felix D.; HUMBERG, Sarah; NESTLER, Steffen. Testing similarity effects with dyadic response surface analysis. **European Journal of Personality**, v. 32, n. 6, p. 627-641, 2018. DOI: 10.1002/per.2169.',
+    link: 'https://doi.org/10.1002/per.2169',
+  },
+  cook2005: {
+    names: ['Cook', 'Kenny'], year: 2005,
+    full: 'COOK, William L.; KENNY, David A. The actor-partner interdependence model: a model of bidirectional effects in developmental studies. **International Journal of Behavioral Development**, v. 29, n. 2, p. 101-109, 2005. DOI: 10.1080/01650250444000405.',
+    link: 'https://doi.org/10.1080/01650250444000405',
+  },
+  shipley2009: {
+    names: ['Shipley'], year: 2009,
+    full: 'SHIPLEY, Bill. Confirmatory path analysis in a generalized multilevel context. **Ecology**, v. 90, n. 2, p. 363-368, 2009. DOI: 10.1890/08-1034.1.',
+    link: 'https://doi.org/10.1890/08-1034.1',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

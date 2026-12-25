@@ -1,4 +1,5 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
+import { chiSquareUpper } from '../core/distributions.ts'
 import { mixed } from '../core/mixed.ts'
 import { ModelError } from '../core/model.ts'
 import { clustering, edge, enoughGroups, indexOf, ordinary, type Clustering } from '../stats/multilevel.ts'
@@ -27,6 +28,21 @@ export interface Nested {
   groups: number; sizes: [number, number, number]
   constructs: { id: string; icc: number; design: number; p: number }[]
   paths: NestedPath[]
+  /** Caminhos ausentes no desenho: o que sobra de ligação em cada um e o teste do conjunto. */
+  missing?: { claims: { from: string; to: string; b: number; p: number }[]; stat: number; df: number; p: number }
+}
+
+/** Pares sem seta, do anterior para o posterior, com os antecedentes dos dois (Shipley, 2009). Vazio se houver volta. */
+export function absent(ids: string[], paths: [string, string][]): { from: string; to: string; given: string[] }[] {
+  const parents = new Map(ids.map((id) => [id, paths.filter(([, b]) => b === id).map(([a]) => a)]))
+  const order: string[] = []
+  while (order.length < ids.length) {
+    const next = ids.filter((id) => !order.includes(id) && parents.get(id)!.every((a) => order.includes(a)))
+    if (!next.length) return []
+    order.push(...next)
+  }
+  const linked = new Set(paths.map(([a, b]) => `${a}\n${b}`))
+  return order.flatMap((to, i) => (parents.get(to)!.length ? order.slice(0, i).filter((from) => !linked.has(`${from}\n${to}`)).map((from) => ({ from, to, given: [...new Set([...parents.get(to)!, ...parents.get(from)!])].filter((x) => x !== from) })) : []))
 }
 
 /**
@@ -59,8 +75,14 @@ export const nested = {
       })
     })
     const [first] = clusters.values()
+    const missing = absent(spec.constructs.map((c) => c.id), spec.paths).map(({ from, to, given }) => {
+      const X = [one, ...given.map((id) => score.get(id)!), score.get(from)!]
+      const m = mixed(X, score.get(to)!, [one], at, count)
+      return m && { from, to, b: m.b[X.length - 1], p: m.p[X.length - 1] }
+    }).filter((c) => c !== null)
+    const stat = missing.reduce((s, c) => s - 2 * Math.log(Math.max(c.p, 1e-300)), 0)
     return {
-      column: o.column, consistent: !!spec.consistent, n, excluded: member.length - n, groups: count, sizes: first.sizes, paths,
+      column: o.column, consistent: !!spec.consistent, n, excluded: member.length - n, groups: count, sizes: first.sizes, paths, ...(missing.length ? { missing: { claims: missing, stat, df: 2 * missing.length, p: chiSquareUpper(stat, 2 * missing.length) } } : {}),
       constructs: spec.constructs.filter((c) => clusters.has(c.id)).map((c) => { const k = clusters.get(c.id)!; return { id: c.id, icc: k.icc, design: k.design, p: k.p } }),
     }
   },

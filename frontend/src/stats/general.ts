@@ -1,5 +1,6 @@
 import type { T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
+import { dyadsScript, dyadsSection, surfaceScript, surfaceSection } from './pairs.report.ts'
 import { difScript, difSection } from './dif.report.ts'
 import { itemsScript, itemsSection, typesScript, typesSection } from './latent.report.ts'
 import { causalScript, causalSection, didScript, didSection } from './causal.report.ts'
@@ -97,12 +98,17 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         { key: 'second', label: t('Segundo agrupamento', 'Second grouping'), hint: t('Para ver se a diferença muda conforme outra característica.', 'To see whether the difference changes with another characteristic.'), kind: 'category', min: 0, max: 1, more: true },
         { key: 'covariates', label: t('Descontar o efeito de', 'Discount the effect of'), hint: t('Exemplo: idade e renda.', 'Example: age and income.'), kind: 'any', min: 0, max: 20, more: true },
       ],
-      defaults: { roles: {} }, fields: [], categories: ['covariates'],
+      defaults: { roles: {}, order: 'none' }, fields: [], categories: ['covariates'],
+      choices: [{
+        key: 'order', label: t('Você já esperava uma ordem entre os grupos? (três grupos ou mais)', 'Did you already expect an order between the groups? (three groups or more)'), hint: t('Decida antes de ver as médias. Vale a ordem numérica ou alfabética dos grupos.', 'Decide before seeing the means. The numeric or alphabetical order of the groups is used.'),
+        options: [{ value: 'none', label: t('Não', 'No') }, { value: 'up', label: t('Sim: a média sobe do primeiro ao último grupo', 'Yes: the mean rises from the first to the last group') }, { value: 'down', label: t('Sim: a média desce do primeiro ao último grupo', 'Yes: the mean falls from the first to the last group') }],
+      }],
       plan(o, d) {
         const [g, h] = [o.roles.group?.[0], o.roles.second?.[0]]
         if (!g || !o.roles.outcomes?.length) return null
         const k = levels(d, g).length
         if (h || o.roles.covariates?.length) return { text: t(`Será usada a análise de variância${h ? ' com dois fatores' : ''}${o.roles.covariates?.length ? ' e controles (ANCOVA)' : ''}.`, `The analysis of variance${h ? ' with two factors' : ''}${o.roles.covariates?.length ? ' and controls (ANCOVA)' : ''} will be used.`) }
+        if (k > 2 && (o.order === 'up' || o.order === 'down')) { const chain = (o.order === 'up' ? levels(d, g) : levels(d, g).reverse()).join(' ≤ '); return { text: t(`São ${k} grupos: será usada a análise de variância (ANOVA). Ordem esperada, da menor média para a maior: ${chain}.`, `There are ${k} groups: the analysis of variance (ANOVA) will be used. Expected order, from the lowest mean to the highest: ${chain}.`) } }
         return { text: k === 2 ? t('São dois grupos: será usado o teste t.', 'There are two groups: the t-test will be used.') : t(`São ${k} grupos: será usada a análise de variância (ANOVA).`, `There are ${k} groups: the analysis of variance (ANOVA) will be used.`) }
       },
       title: (o) => t(`Comparar médias: ${count(o.roles.outcomes, columns, columns)} por ${o.roles.group?.[0] ?? ''}`, `Compare means: ${count(o.roles.outcomes, columns, columns)} by ${o.roles.group?.[0] ?? ''}`),
@@ -189,6 +195,53 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       },
       title: (o) => t(`Perguntas iguais para todos: ${o.roles.group?.[0] ?? ''}`, `Questions equal for everyone: ${o.roles.group?.[0] ?? ''}`),
       sections: (r) => [difSection(r, t)], script: (r, _o, all) => difScript(r, t, all),
+    },
+    surface: {
+      theme: 'relations', name: t('Acordo e diferença (superfície de resposta)', 'Agreement and difference (response surface)'),
+      question: t('Importa se duas medidas combinam?', 'Does it matter whether two measures match?'),
+      lead: t('Exemplo: a satisfação é maior quando o que a pessoa espera e o que recebe são iguais? Substitui a conta de subtrair uma da outra.', 'Example: is satisfaction higher when what the person expects and what they get are the same? Replaces subtracting one from the other.'),
+      roles: [
+        { key: 'outcome', label: t('Resultado', 'Outcome'), hint: '', kind: 'number', min: 1, max: 1 },
+        { key: 'first', label: t('Primeira medida', 'First measure'), hint: t('Exemplo: o que esperava.', 'Example: what was expected.'), kind: 'number', min: 1, max: 1 },
+        { key: 'second', label: t('Segunda medida, na mesma escala', 'Second measure, on the same scale'), hint: t('Exemplo: o que recebeu.', 'Example: what was received.'), kind: 'number', min: 1, max: 1 },
+        { key: 'covariates', label: t('Descontar o efeito de', 'Discount the effect of'), hint: '', kind: 'any', min: 0, max: 10, more: true },
+      ],
+      defaults: { roles: {} }, fields: [], categories: ['covariates'],
+      plan(o, d) {
+        const [z, a, b] = [o.roles.outcome?.[0], o.roles.first?.[0], o.roles.second?.[0]]
+        if (!z || !a || !b) return null
+        const [ra, rb] = [a, b].map((c) => { const v = levels(d, c).map(Number); return [v[0], v.at(-1)!] })
+        const n = whole(d, [z, a, b, ...(o.roles.covariates ?? [])])
+        if (n < 50) return { text: t(`Só ${n} pessoas responderam a tudo. São precisas pelo menos 50.`, `Only ${n} people answered everything. At least 50 are needed.`), blocked: true }
+        const text = t(`${a} vai de ${ra[0]} a ${ra[1]}; ${b}, de ${rb[0]} a ${rb[1]}.`, `${a} goes from ${ra[0]} to ${ra[1]}; ${b}, from ${rb[0]} to ${rb[1]}.`)
+        const [wa, wb] = [ra[1] - ra[0], rb[1] - rb[0]]
+        if (Math.max(ra[0], rb[0]) > Math.min(ra[1], rb[1]) || Math.max(wa, wb) > 3 * Math.min(wa, wb)) return { text: `${text} ${t('As escalas não se parecem. Ponha as duas na mesma escala antes.', 'The scales are not alike. Put both on the same scale first.')}`, blocked: true }
+        return { text: `${text} ${t('Confira se as duas usam a mesma escala.', 'Check that both use the same scale.')}` }
+      },
+      title: (o) => t(`Acordo e diferença: ${o.roles.outcome?.[0] ?? ''}`, `Agreement and difference: ${o.roles.outcome?.[0] ?? ''}`),
+      sections: (r) => [surfaceSection(r, t)], script: (r, _o, all) => surfaceScript(r, t, all),
+    },
+    dyads: {
+      theme: 'relations', name: t('Duplas (ator e parceiro)', 'Pairs (actor and partner)'),
+      question: t('Em uma dupla, uma pessoa influencia a outra?', 'In a pair, does one person influence the other?'),
+      lead: t('Para casais, chefe e funcionário, mãe e filho. Cada linha dos dados é uma dupla, com as respostas das duas pessoas.', 'For couples, manager and employee, mother and child. Each row of the data is a pair, with the answers of both people.'),
+      roles: [
+        { key: 'outcomeA', label: t('Resultado da primeira pessoa', "First person's outcome"), hint: t('Exemplo: satisfação do funcionário.', "Example: employee's satisfaction."), kind: 'number', min: 1, max: 1 },
+        { key: 'outcomeB', label: t('Resultado da segunda pessoa', "Second person's outcome"), hint: t('A mesma medida, da outra pessoa.', 'The same measure, from the other person.'), kind: 'number', min: 1, max: 1 },
+        { key: 'predictorA', label: t('Característica da primeira pessoa', "First person's characteristic"), hint: t('Exemplo: estresse do funcionário.', "Example: employee's stress."), kind: 'number', min: 1, max: 1 },
+        { key: 'predictorB', label: t('Característica da segunda pessoa', "Second person's characteristic"), hint: t('A mesma medida, da outra pessoa.', 'The same measure, from the other person.'), kind: 'number', min: 1, max: 1 },
+      ],
+      defaults: { roles: {}, roles2: 'distinct' }, fields: [],
+      choices: [{ key: 'roles2', label: t('As duas pessoas têm papéis diferentes?', 'Do the two people have different roles?'), when: (o) => !!o.roles.predictorB?.length, options: [{ value: 'distinct', label: t('Sim, como chefe e funcionário', 'Yes, such as manager and employee') }, { value: 'same', label: t('Não, são trocáveis, como dois amigos', 'No, they are interchangeable, such as two friends') }] }],
+      plan(o, d) {
+        const names = ['outcomeA', 'outcomeB', 'predictorA', 'predictorB'].flatMap((k) => o.roles[k] ?? [])
+        if (names.length < 4) return null
+        if (new Set(names).size < 4) return { text: t('Há coluna repetida. Cada pessoa precisa das próprias colunas.', 'A column is repeated. Each person needs their own columns.'), blocked: true }
+        const n = whole(d, names)
+        return n < 30 ? { text: t(`Só ${n} duplas completas. São precisas pelo menos 30.`, `Only ${n} complete pairs. At least 30 are needed.`), blocked: true } : { text: t(`${n} duplas completas.`, `${n} complete pairs.`) }
+      },
+      title: (o) => t(`Duplas: ${o.roles.outcomeA?.[0] ?? ''} e ${o.roles.outcomeB?.[0] ?? ''}`, `Pairs: ${o.roles.outcomeA?.[0] ?? ''} and ${o.roles.outcomeB?.[0] ?? ''}`),
+      sections: (r) => [dyadsSection(r, t)], script: (r, _o, all) => dyadsScript(r, t, all),
     },
     causal: {
       theme: 'groups', name: t('Pessoas parecidas (escore de propensão)', 'Similar people (propensity score)'),

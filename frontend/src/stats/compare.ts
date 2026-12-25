@@ -2,12 +2,18 @@ import { fUpperTail, studentCritical, studentTwoTailed } from '../core/distribut
 import { eigenSymmetric } from '../core/fit.ts'
 import { solve } from '../core/linalg.ts'
 import { ModelError } from '../core/model.ts'
+import { RRandom } from '../core/rng.ts'
 import { bayesAnova, bayesT } from './bayes.ts'
 import { leastSquares } from './fit.ts'
 import { friedman, holm, kruskal, mannWhitney, signedRank } from './ranks.ts'
 import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
-export type CompareOptions = DataOptions
+export interface CompareOptions extends DataOptions {
+  /** Ordem que se esperava antes de ver os dados: médias crescentes ou decrescentes, na ordem dos grupos. */
+  order?: 'none' | 'up' | 'down'
+}
+/** Teste F-barra: A pergunta se as médias seguem a ordem, contra todas iguais; B, se a ordem é contrariada. */
+export interface Ordered { order: 'up' | 'down'; means: number[]; a: { stat: number; p: number }; b: { stat: number; p: number } }
 export interface GroupStat { name: string; n: number; mean: number; sd: number; median: number; low: number; high: number; /** Média com os controles no valor médio. */ adjusted?: number }
 export interface FTest { name: string; stat: number; df1: number; df2: number; p: number; /** Eta ao quadrado parcial. */ effect: number }
 export interface Pair { a: string; b: string; diff: number; stat: number; df: number; p: number; holm: number; low: number; high: number; effect: number }
@@ -17,6 +23,7 @@ export interface Compared {
   /** Dois grupos: t de Welch. Três ou mais: ANOVA de Welch. Com controles ou dois fatores, vale `terms`. */
   main?: { stat: number; df1: number; df2: number; p: number; effect: number; effectLow?: number; effectHigh?: number; bayes: number; /** Um grupo sem variação impede o Welch; vale a ANOVA clássica. */ pooled?: boolean }
   classic?: FTest
+  ordered?: Ordered
   ranks?: { stat: number; df?: number; p: number; effect: number }
   spread: { stat: number; df1: number; df2: number; p: number }
   pairs: Pair[]
@@ -113,6 +120,43 @@ function linearTerms(y: Float64Array, parts: { name: string; X: Float64Array[]; 
   return { terms, r2: 1 - full.rss / total, full }
 }
 
+/** Médias mais próximas das observadas que respeitam a ordem crescente. */
+export function pava(m: ArrayLike<number>, n: ArrayLike<number>): { fit: number[]; levels: number } {
+  const blocks: { sum: number; w: number; size: number }[] = []
+  for (let i = 0; i < m.length; i++) {
+    blocks.push({ sum: m[i] * n[i], w: n[i], size: 1 })
+    while (blocks.length > 1) {
+      const [a, b] = blocks.slice(-2)
+      if (a.sum / a.w <= b.sum / b.w) break
+      blocks.splice(-2, 2, { sum: a.sum + b.sum, w: a.w + b.w, size: a.size + b.size })
+    }
+  }
+  return { fit: blocks.flatMap((b) => Array<number>(b.size).fill(b.sum / b.w)), levels: blocks.length }
+}
+const DRAWS = 100_000
+function ordered(g: number[][], order: 'up' | 'down', within: number, df: number): Ordered {
+  const sign = order === 'up' ? 1 : -1
+  const n = g.map((v) => v.length)
+  const m = g.map((v) => sign * avg(v))
+  const N = n.reduce((a, b) => a + b, 0)
+  const all = m.reduce((s, v, i) => s + v * n[i], 0) / N
+  const { fit } = pava(m, n)
+  const s2 = within / df
+  const up = fit.reduce((s, v, i) => s + n[i] * (v - all) ** 2, 0) / s2
+  const off = fit.reduce((s, v, i) => s + n[i] * (v - m[i]) ** 2, 0) / s2
+  // Chance de cada número de degraus quando as médias são iguais, por sorteio.
+  const share = new Float64Array(g.length + 1)
+  const rng = new RRandom(123)
+  const z = new Float64Array(g.length)
+  for (let r = 0; r < DRAWS; r++) {
+    for (let i = 0; i < z.length; i++) z[i] = Math.sqrt(-2 * Math.log(1 - rng.uniform())) * Math.cos(2 * Math.PI * rng.uniform()) / Math.sqrt(n[i])
+    share[pava(z, n).levels] += 1 / DRAWS
+  }
+  const k = g.length
+  const tail = (stat: number, parts: (level: number) => number) => (stat < 1e-12 ? 1 : share.reduce((s, w, l) => { const d = parts(l); return s + (l && d ? w * fUpperTail(stat / d, d, df) : 0) }, 0))
+  return { order, means: fit.map((v) => sign * v), a: { stat: up, p: tail(up, (l) => l - 1) }, b: { stat: off, p: tail(off, (l) => k - l) } }
+}
+
 export const compare = {
   total: () => 1,
   chunk: () => new Float64Array(1),
@@ -174,6 +218,7 @@ export const compare = {
         out.main = { ...(groups.every((v) => variance(v) > 0) ? welchAnova(groups) : { stat: c.stat, df1: c.df1, df2: c.df2, p: c.p, pooled: true }), effect: omega, bayes: bayesGroups(groups) }
         out.ranks = kruskal(groups)
       }
+      if (k > 2 && (o.order === 'up' || o.order === 'down') && c.within > 0) out.ordered = ordered(groups, o.order, c.within, c.df2)
       out.classic = { name: '', stat: c.stat, df1: c.df1, df2: c.df2, p: c.p, effect: c.between / (c.between + c.within) }
       return out
     })
