@@ -140,6 +140,7 @@ export function invarianceSection(r: Invariance, t: T, L: (id: string) => string
             from('cheung2002', t('Cada passo seguinte se sustenta se o CFI não cair mais que 0,01 em relação ao anterior.', 'Each following step holds if the CFI does not drop more than 0.01 from the previous one.')),
             from('chen2007', t('E se o RMSEA não subir mais que 0,015.', 'And if the RMSEA does not rise more than 0.015.')),
           ]),
+      ...(r.shifts?.length ? [from('nye2011', t('dMACS: o tamanho da mudança em cada item. Diz se a diferença importa, e não só se existe.', 'dMACS: the size of the change in each item. It says whether the difference matters, not only whether it exists.'))] : []),
       { ...from('satorra2001', t('O valor-p da diferença do qui-quadrado também aparece, mas em amostras grandes ele acusa diferenças sem importância.', 'The p-value of the chi-square difference is also shown, but in large samples it flags unimportant differences.')), other: true },
     ],
     tables: [
@@ -161,6 +162,11 @@ export function invarianceSection(r: Invariance, t: T, L: (id: string) => string
         title: t('Itens que mais mudam entre os grupos', 'Items that change most between the groups'), corner: t('Indicador', 'Indicator'), columns: [t('Constructo', 'Construct'), t('Melhora do qui-quadrado', 'Chi-square improvement')],
         rows: r.worst.filter((w) => w.level === r.steps[first].level).map((w) => ({ head: L(w.item), cells: [{ v: L(w.factor) }, { v: w.index, digits: 2 }] })),
         note: t('Quanto o ajuste melhora ao deixar só esse item livre. Compare a redação dele nos dois grupos.', 'How much the fit improves by leaving only this item free. Compare its wording in both groups.'),
+      }] : []),
+      ...(r.shifts?.length ? [{
+        title: t('Quanto cada item muda de um grupo para o outro?', 'How much does each item change from one group to the other?'), corner: t('Indicador', 'Indicator'), detail: first < 0 || first > 2, columns: [t('Constructo', 'Construct'), 'dMACS'],
+        rows: r.shifts.map((s) => ({ head: L(s.item), cells: [{ v: L(s.factor) }, s.anchor ? { v: t('base da comparação', 'base of the comparison') } : { v: s.value, digits: 2 }] })),
+        note: t('Quanto a resposta esperada muda só por a pessoa ser do outro grupo, com o mesmo nível do constructo, em desvios-padrão do item. A base é o item que deixa os outros mais parecidos. Zero é nenhuma mudança.', 'How much the expected answer changes only because the person is from the other group, at the same level of the construct, in standard deviations of the item. The base is the item that makes the others most alike. Zero is no change.'),
       }] : []),
     ],
     advice: [

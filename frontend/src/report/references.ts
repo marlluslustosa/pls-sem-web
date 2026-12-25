@@ -610,6 +610,26 @@ const list = {
     names: ['Baker'], year: 2001,
     full: 'BAKER, Frank B. **The basics of item response theory**. 2. ed. [S. l.]: ERIC Clearinghouse on Assessment and Evaluation, 2001.',
   },
+  nye2011: {
+    names: ['Nye', 'Drasgow'], year: 2011,
+    full: 'NYE, Christopher D.; DRASGOW, Fritz. Effect size indices for analyses of measurement equivalence: understanding the practical importance of differences between groups. **Journal of Applied Psychology**, v. 96, n. 5, p. 966-980, 2011. DOI: 10.1037/a0022955.',
+    link: 'https://doi.org/10.1037/a0022955',
+  },
+  swaminathan1990: {
+    names: ['Swaminathan', 'Rogers'], year: 1990,
+    full: 'SWAMINATHAN, Hariharan; ROGERS, H. Jane. Detecting differential item functioning using logistic regression procedures. **Journal of Educational Measurement**, v. 27, n. 4, p. 361-370, 1990. DOI: 10.1111/j.1745-3984.1990.tb00754.x.',
+    link: 'https://doi.org/10.1111/j.1745-3984.1990.tb00754.x',
+  },
+  jodoin2001: {
+    names: ['Jodoin', 'Gierl'], year: 2001,
+    full: 'JODOIN, Michael G.; GIERL, Mark J. Evaluating type I error and power rates using an effect size measure with the logistic regression procedure for DIF detection. **Applied Measurement in Education**, v. 14, n. 4, p. 329-349, 2001. DOI: 10.1207/S15324818AME1404_2.',
+    link: 'https://doi.org/10.1207/S15324818AME1404_2',
+  },
+  asparouhov2014: {
+    names: ['Asparouhov', 'Muthén'], year: 2014,
+    full: 'ASPAROUHOV, Tihomir; MUTHÉN, Bengt. Multiple-group factor analysis alignment. **Structural Equation Modeling: A Multidisciplinary Journal**, v. 21, n. 4, p. 495-508, 2014. DOI: 10.1080/10705511.2014.919210.',
+    link: 'https://doi.org/10.1080/10705511.2014.919210',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

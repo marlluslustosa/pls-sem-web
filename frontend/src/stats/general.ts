@@ -1,5 +1,6 @@
 import type { T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
+import { difScript, difSection } from './dif.report.ts'
 import { itemsScript, itemsSection, typesScript, typesSection } from './latent.report.ts'
 import { causalScript, causalSection, didScript, didSection } from './causal.report.ts'
 import { rocScript, rocSection, survivalScript, survivalSection } from './clinic.report.ts'
@@ -165,6 +166,29 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       },
       title: (o) => t(`Resposta ao item: ${count(o.roles.items, columns, columns)}`, `Item response: ${count(o.roles.items, columns, columns)}`),
       sections: (r) => [itemsSection(r, t)], script: (r, _o, all) => itemsScript(r, t, all),
+    },
+    dif: {
+      theme: 'measure', name: t('Perguntas que mudam conforme o grupo', 'Questions that change with the group'),
+      question: t('As perguntas funcionam igual em todos os grupos?', 'Do the questions work the same in all groups?'),
+      lead: t('Antes de comparar grupos, vê se alguma pergunta favorece um deles. Com três grupos ou mais, também alinha as médias.', 'Before comparing groups, sees whether any question favours one of them. With three groups or more, it also aligns the means.'),
+      roles: [
+        { key: 'items', label: t('Perguntas do mesmo assunto', 'Questions on the same subject'), hint: t('Todas escritas para o mesmo lado, com até 10 respostas possíveis cada.', 'All worded in the same direction, with up to 10 possible answers each.'), kind: 'number', min: 3, max: 40 },
+        { key: 'group', label: t('Grupos', 'Groups'), hint: t('De 2 a 10 grupos, como sexo, país ou turma.', 'From 2 to 10 groups, such as sex, country or class.'), kind: 'category', min: 1, max: 1 },
+      ],
+      defaults: { roles: {} }, fields: [],
+      plan(o, d) {
+        const [names, g] = [o.roles.items ?? [], o.roles.group?.[0]]
+        if (names.length < 3 || !g) return null
+        const l = levels(d, g)
+        if (l.length < 2 || l.length > 10) return { text: t(`${g} tem ${l.length} ${l.length === 1 ? 'grupo' : 'grupos'}. São aceitos de 2 a 10.`, `${g} has ${l.length} ${l.length === 1 ? 'group' : 'groups'}. From 2 to 10 are accepted.`), blocked: true }
+        const many = names.filter((n) => levels(d, n).length > 10)
+        if (many.length) return { text: t(`${many.join(', ')}: há mais de 10 respostas diferentes. Junte respostas em Preparar os dados ou tire a coluna.`, `${many.join(', ')}: there are more than 10 different answers. Merge answers in Prepare the data or remove the column.`), blocked: true }
+        const n = l.map((value) => whole(d, names, { name: g, value }))
+        const text = `${l.map((v, i) => `${v}: ${n[i]}`).join('; ')}.`
+        return Math.min(...n) < 30 ? { text: `${text} ${t('São precisas pelo menos 30 pessoas em cada grupo.', 'At least 30 people are needed in each group.')}`, blocked: true } : { text }
+      },
+      title: (o) => t(`Perguntas iguais para todos: ${o.roles.group?.[0] ?? ''}`, `Questions equal for everyone: ${o.roles.group?.[0] ?? ''}`),
+      sections: (r) => [difSection(r, t)], script: (r, _o, all) => difScript(r, t, all),
     },
     causal: {
       theme: 'groups', name: t('Pessoas parecidas (escore de propensão)', 'Similar people (propensity score)'),

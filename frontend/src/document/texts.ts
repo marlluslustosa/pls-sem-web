@@ -293,6 +293,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`With two answers, it uses the logistic model ${c(['rizopoulos2006'])}; with more, the graded response model ${c(['samejima1969'])}. Discrimination receives the labels of Baker ${c(['baker2001'])}. A test decides whether each question needs its own discrimination.`,
       R`In the paper, it justifies keeping, rewording or removing questions and shows for whom the instrument is precise.`,
     ]),
+    dif: () => intro(lang, () => [
+      'Funcionamento das perguntas entre grupos',
+      R`Este passo procura perguntas que mudam de sentido conforme o grupo.`,
+      R`Compara pessoas com a mesma pontuação, por regressão logística ${c(['swaminathan1990'])}, simples ou ordinal. O tamanho segue os cortes de Jodoin e Gierl ${c(['jodoin2001'])}. A pontuação é refeita sem as perguntas que mudam. Com três grupos ou mais, as médias são alinhadas ${c(['asparouhov2014'])}.`,
+      R`No trabalho, sustenta que a diferença entre os grupos está nas pessoas, e não nas perguntas.`,
+    ], () => [
+      'Working of the questions across groups',
+      R`This step looks for questions that change meaning with the group.`,
+      R`It compares people with the same score, by logistic regression ${c(['swaminathan1990'])}, simple or ordinal. The size follows the cut-offs of Jodoin and Gierl ${c(['jodoin2001'])}. The score is recomputed without the questions that change. With three groups or more, the means are aligned ${c(['asparouhov2014'])}.`,
+      R`In the paper, it supports that the difference between the groups lies in the people, not in the questions.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,

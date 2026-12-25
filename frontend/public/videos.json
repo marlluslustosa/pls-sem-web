@@ -203,6 +203,10 @@
     "pt": { "title": "Ver se cada pergunta separa as pessoas", "url": "", "duration": "" },
     "en": { "title": "Seeing whether each question separates people", "url": "", "duration": "" }
   },
+  "dif": {
+    "pt": { "title": "Ver se as perguntas servem para todos os grupos", "url": "", "duration": "" },
+    "en": { "title": "Seeing whether the questions work for all groups", "url": "", "duration": "" }
+  },
   "regression": {
     "pt": { "title": "Fazer uma regressão, sem modelo", "url": "", "duration": "" },
     "en": { "title": "Run a regression, without a model", "url": "", "duration": "" }

@@ -460,6 +460,15 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'No gráfico, veja para quem o conjunto mede melhor.', en: 'In the chart, see for whom the set measures best.' },
     ],
   },
+  dif: {
+    title: { pt: 'Ver se as perguntas servem para todos os grupos', en: 'Seeing whether the questions work for all groups' },
+    intro: { pt: 'Serve antes de comparar homens e mulheres, países ou turmas: uma pergunta pode favorecer um lado sem ninguém perceber.', en: 'Use it before comparing men and women, countries or classes: a question may favour one side without anyone noticing.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “As perguntas funcionam igual em todos os grupos?”.', en: 'In Data, click Other analyses and choose “Do the questions work the same in all groups?”.' },
+      { pt: 'Marque as perguntas do mesmo assunto e a coluna dos grupos.', en: 'Check the questions on the same subject and the column of the groups.' },
+      { pt: 'Veja as perguntas com aviso e releia o texto delas.', en: 'See the questions with a warning and reread their wording.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

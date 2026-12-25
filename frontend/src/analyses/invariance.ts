@@ -27,6 +27,32 @@ export interface Invariance {
   means: { id: string; value: number; p: number }[]
   /** Itens cuja igualdade mais pesa em cada passo. */
   worst: { level: 'metric' | 'scalar'; item: string; factor: string; index: number }[]
+  /** dMACS (Nye e Drasgow, 2011): quanto a resposta esperada muda só por causa do grupo, em desvios-padrão do item. */
+  shifts?: { item: string; factor: string; value: number; anchor?: true }[]
+}
+/**
+ * dMACS de cada item, com os grupos livres. As escalas dos dois grupos são ligadas pelo item que deixa
+ * os outros com a menor mudança mediana; por isso só vale com três itens ou mais.
+ */
+export function shiftsOf(load: [number[], number[]], nu: [number[], number[]], variance: number, sd: number[]): { values: number[]; anchor: number } | null {
+  const size = load[0].length
+  if (size < 3) return null
+  let best: { values: number[]; anchor: number; median: number } | null = null
+  for (let a = 0; a < size; a++) {
+    const s = load[1][a] / load[0][a]
+    const m = (nu[1][a] - nu[0][a]) / load[0][a]
+    if (!Number.isFinite(s) || s === 0) continue
+    const values = sd.map((d, i) => {
+      const l = load[1][i] / s
+      const slope = load[0][i] - l
+      return Math.sqrt((nu[0][i] - (nu[1][i] - l * m) + slope * m) ** 2 + slope ** 2 * s ** 2 * variance) / d
+    })
+    const others = values.filter((_, i) => i !== a).sort((x, y) => x - y)
+    const h = others.length >> 1
+    const median = others.length % 2 ? others[h] : (others[h - 1] + others[h]) / 2
+    if (!best || median < best.median) { values[a] = 0; best = { values, anchor: a, median } }
+  }
+  return best
 }
 const LEVELS: Level[] = ['configural', 'metric', 'scalar', 'strict']
 
@@ -106,6 +132,16 @@ export const invariance = {
         return g ? [{ level, item, factor: factorOf.get(r)!, index: f.chi2 - g.chi2 }] : []
       }).sort((a, b) => b.index - a.index).slice(0, 3)
     })
+    // Tamanho da mudança de cada item, com os grupos livres.
+    const free = fits[0]!
+    const sides = groups.map((g, i) => ({ m: free.structure.cells.filter((c) => c.group === i), O: implied(free.structure, free.x, i, g).Omega }))
+    const read = (i: number, kind: Cell['kind'], r: number) => { const c = sides[i].m.find((x) => x.kind === kind && x.r === r)!; return c.par < 0 ? c.value : free.x[c.par] }
+    const shifts = pooled.factors.flatMap((factor, j) => {
+      const own = spec.indicators.flatMap((item, r) => (factorOf.get(r) === factor ? [{ item, r }] : []))
+      const sd = own.map(({ r }) => groups.reduce((s, g) => s + (g.n - 1) * Math.sqrt((g.S[r * (p + 1)] * g.n) / (g.n - 1)), 0) / (N - 2))
+      const s = shiftsOf([0, 1].map((i) => own.map(({ r }) => read(i, 'load', r))) as [number[], number[]], [0, 1].map((i) => own.map(({ r }) => read(i, 'nu', r))) as [number[], number[]], sides[1].O[j * (pooled.structure.k + 1)], sd)
+      return s ? own.map(({ item }, i) => ({ item, factor, value: s.values[i], ...(i === s.anchor ? { anchor: true as const } : {}) })) : []
+    })
     const scalar = fits[2]
     const means = !scalar ? [] : pooled.factors.map((id, j) => {
       const par = scalar.structure.cells.find((c) => c.kind === 'alpha' && c.r === j)!.par
@@ -113,6 +149,6 @@ export const invariance = {
       const z = scalar.x[par] / Math.sqrt(scalar.covariance[par * (scalar.structure.free + 1)])
       return { id, value: scalar.x[par] / sd, p: 2 * (1 - normalCdf(Math.abs(z))) }
     })
-    return { column: o.column, a: { name: o.a, n: groups[0].n }, b: { name: o.b, n: groups[1].n }, steps, means, worst }
+    return { column: o.column, a: { name: o.a, n: groups[0].n }, b: { name: o.b, n: groups[1].n }, steps, means, worst, shifts }
   },
 }
