@@ -1,7 +1,7 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
 import { mixed } from '../core/mixed.ts'
 import { ModelError } from '../core/model.ts'
-import { clustering, edge, indexOf, ordinary, type Clustering } from '../stats/multilevel.ts'
+import { clustering, edge, enoughGroups, indexOf, ordinary, type Clustering } from '../stats/multilevel.ts'
 import { innerModel } from './scores.ts'
 
 export interface NestedOptions {
@@ -17,9 +17,13 @@ export interface NestedPath {
   b: number; se: number; p: number; low: number; high: number
   /** O caminho muda de um grupo para outro: desvio-padrão e teste. */
   sd: number; varies: number
+  /** O ajuste com efeito variável ficou no limite do que os dados sustentam. */
+  fragile: boolean
 }
 export interface Nested {
   column: string; n: number; excluded: number
+  /** O modelo pede PLS consistente, que não tem escores próprios. */
+  consistent: boolean
   groups: number; sizes: [number, number, number]
   constructs: { id: string; icc: number; design: number; p: number }[]
   paths: NestedPath[]
@@ -38,7 +42,7 @@ export const nested = {
     const rows = member.map((_, r) => r).filter((r) => member[r] !== null && (spec.missing === 'mean' || data.every((c) => c[r] !== null)))
     const { at, values } = indexOf(rows.map((r) => member[r]!))
     const count = values.length
-    if (count < 5 || count > rows.length / 2) throw new ModelError('smallGroup', o.column)
+    if (!enoughGroups(rows.length, count)) throw new ModelError('fewGroups', o.column)
     const { equations, score, n } = innerModel(spec, data.map((c) => rows.map((r) => c[r])))
     if (n !== rows.length) throw new ModelError('tooFewRows', '')
     const one = new Float64Array(n).fill(1)
@@ -51,12 +55,12 @@ export const nested = {
       if (!m || !plain) throw new ModelError('singular', '')
       return e.from.map((from, i): NestedPath => {
         const s = mixed(X, y, [one, X[i + 1]], at, count)
-        return { from, to: e.to, plain: plain.b[i + 1], plainSe: plain.se[i + 1], b: m.b[i + 1], se: m.se[i + 1], p: m.p[i + 1], low: m.low[i + 1], high: m.high[i + 1], sd: s ? Math.sqrt(s.G[1][1]) : NaN, varies: s ? edge(m.deviance - s.deviance, 2) : NaN }
+        return { from, to: e.to, plain: plain.b[i + 1], plainSe: plain.se[i + 1], b: m.b[i + 1], se: m.se[i + 1], p: m.p[i + 1], low: m.low[i + 1], high: m.high[i + 1], sd: s ? Math.sqrt(s.G[1][1]) : NaN, varies: s ? edge(m.deviance - s.deviance, 2) : NaN, fragile: !s || s.singular }
       })
     })
     const [first] = clusters.values()
     return {
-      column: o.column, n, excluded: member.length - n, groups: count, sizes: first.sizes, paths,
+      column: o.column, consistent: !!spec.consistent, n, excluded: member.length - n, groups: count, sizes: first.sizes, paths,
       constructs: spec.constructs.filter((c) => clusters.has(c.id)).map((c) => { const k = clusters.get(c.id)!; return { id: c.id, icc: k.icc, design: k.design, p: k.p } }),
     }
   },

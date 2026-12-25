@@ -8,6 +8,7 @@ import { canonicalScript, canonicalSection, discriminantScript, discriminantSect
 import { factorScript, factorSection, reliabilityScript, reliabilitySection } from './factor.report.ts'
 import type { Choice, Definition } from './index.ts'
 import { multilevelScript, multilevelSection } from './multilevel.report.ts'
+import { enoughGroups } from './multilevel.ts'
 import { networkScript, networkSection, networksScript, networksSection } from './network.report.ts'
 import { metaScript, metaSection } from './meta.report.ts'
 import { agreementScript, agreementSection, crosstabScript, crosstabSection, relateScript, relateSection } from './relate.report.ts'
@@ -196,8 +197,11 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         const g = o.roles.group?.[0]
         const used = [...(o.roles.outcome ?? []), ...(o.roles.predictors ?? []), ...(o.roles.slopes ?? [])]
         if (!g || !o.roles.outcome?.length) return null
-        const [n, k] = [whole(d, [...used, g]), levels(d, g).length]
-        return { text: t(`${n} pessoas em ${k} grupos, cerca de ${Math.round(n / k)} por grupo.`, `${n} people in ${k} groups, about ${Math.round(n / k)} per group.`), ...(n < k + 10 ? { blocked: true } : {}) }
+        const cols = [...used, g].map((name) => valuesOf(d, d.columns.find((c) => c.name === name)!))
+        const seen = cols.at(-1)!.filter((_, r) => cols.every((c) => c[r] !== null))
+        const [n, k] = [seen.length, new Set(seen).size]
+        return enoughGroups(n, k) ? { text: t(`${n} pessoas em ${k} grupos, cerca de ${Math.round(n / k)} por grupo.`, `${n} people in ${k} groups, about ${Math.round(n / k)} per group.`) }
+          : { text: t(`Sobram ${n} pessoas com todas as respostas, em ${k} grupos. São precisos 5 grupos ou mais, com 2 pessoas ou mais em média.`, `${n} people with all answers remain, in ${k} groups. It takes 5 groups or more, with 2 people or more on average.`), blocked: true }
       },
       title: (o) => t(`Pessoas em grupos: ${o.roles.outcome?.[0] ?? ''}`, `People in groups: ${o.roles.outcome?.[0] ?? ''}`),
       sections: (r) => [multilevelSection(r, t)], script: (r, _o, all) => multilevelScript(r, t, all),

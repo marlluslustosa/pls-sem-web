@@ -11,7 +11,7 @@ export interface Clustering {
   groups: number; sizes: [least: number, mean: number, most: number]
   /** Parte da variação do resultado que está entre os grupos. */
   icc: number
-  /** Quantas vezes a variância cresce por ignorar os grupos. */
+  /** Quantas vezes a variância das médias é maior que a de uma amostra sem grupos. */
   design: number
   /** O grupo pesa? Razão de verossimilhança, com o zero na borda. */
   p: number
@@ -88,6 +88,9 @@ export function indexOf(v: ArrayLike<number>): { at: Int32Array; values: number[
   return { at: Int32Array.from(v, (x) => place.get(x)!), values }
 }
 
+/** Grupos demais para poucas pessoas, ou grupos de menos, não sustentam a análise. */
+export const enoughGroups = (n: number, groups: number) => groups >= 5 && groups <= n / 2
+
 export const multilevel = {
   total: () => 1,
   chunk: () => new Float64Array(1),
@@ -102,7 +105,7 @@ export const multilevel = {
     if (y.every((x) => x === y[0])) throw new ModelError('zeroVariance', v[y0].name)
     const { at, values } = indexOf(col(g0))
     const count = values.length
-    if (count < 5 || count > n / 2) throw new ModelError('smallGroup', v[g0].name)
+    if (!enoughGroups(n, count)) throw new ModelError('fewGroups', v[g0].name)
     const sizes = new Array<number>(count).fill(0)
     for (const g of at) sizes[g]++
     const average = (x: Float64Array) => { const s = new Float64Array(count); x.forEach((k, r) => { s[at[r]] += k / sizes[at[r]] }); return x.map((_, r) => s[at[r]]) }

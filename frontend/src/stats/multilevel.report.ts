@@ -34,7 +34,7 @@ export function multilevelSection(r: Multilevel, t: T): Section {
         rows: [
           { head: t('Variação entre os grupos (ICC)', 'Variation between the groups (ICC)'), cells: [{ v: percent(c.icc, t), strong: true }] },
           { head: t('Teste do grupo: valor-p', 'Test of the group: p-value'), cells: [{ v: c.p, p: true }] },
-          { head: t('Quanto a variância cresce por ignorar os grupos', 'How much the variance grows by ignoring the groups'), cells: [{ v: t(`${num(c.design, t)} vezes`, `${num(c.design, t)} times`) }] },
+          { head: t('Quantas vezes a variância real é maior que a calculada sem os grupos', 'How many times the real variance is larger than the one computed without the groups'), cells: [{ v: t(`${num(c.design, t)} vezes`, `${num(c.design, t)} times`) }] },
           { head: t('Grupos', 'Groups'), cells: [{ v: c.groups, digits: 0 }] },
           { head: t('Pessoas por grupo', 'People per group'), cells: [{ v: t(`de ${c.sizes[0]} a ${c.sizes[2]}`, `${c.sizes[0]} to ${c.sizes[2]}`) }] },
         ],
@@ -60,6 +60,7 @@ export function multilevelSection(r: Multilevel, t: T): Section {
         : t(`Não há evidência de que o grupo pese em ${r.outcome}. A regressão comum tende a dar uma leitura parecida.`, `There is no evidence that the group weighs on ${r.outcome}. The ordinary regression tends to give a similar reading.`),
       sig.length ? t(`${sig.map(name).join('; ')}: ${sig.length === 1 ? 'efeito significativo' : 'efeitos significativos'}.`, `${sig.map(name).join('; ')}: significant ${sig.length === 1 ? 'effect' : 'effects'}.`) : r.terms.length > 1 ? t('Nenhuma variável teve efeito significativo.', 'No variable had a significant effect.') : '',
       lost.length ? t(`Sem levar os grupos em conta, ${lost.map(name).join('; ')} ${lost.length === 1 ? 'pareceria significativo' : 'pareceriam significativos'}, e não ${lost.length === 1 ? 'é' : 'são'}.`, `Without taking the groups into account, ${lost.map(name).join('; ')} would seem significant, and ${lost.length === 1 ? 'is' : 'are'} not.`) : '',
+      r.varying.length && r.singular ? t('O modelo chegou ao limite do que estes dados sustentam. Leia a variação do efeito entre os grupos com cautela e, se puder, refaça sem ela.', 'The model reached the limit of what these data can support. Read the variation of the effect between groups with caution and, if you can, run it again without it.') : '',
       ...r.varying.map((x) => (x.p < 0.05 ? t(`O efeito de ${x.variable} muda de um grupo para outro. Procure o que os grupos têm de diferente.`, `The effect of ${x.variable} changes from one group to another. Look for what is different about the groups.`) : t(`Não há evidência de que o efeito de ${x.variable} mude entre os grupos. Para um modelo mais simples, refaça sem essa opção.`, `There is no evidence that the effect of ${x.variable} changes between groups. For a simpler model, run it again without that option.`))),
       c.groups < 20 ? t(`São só ${c.groups} grupos: trate a variação entre eles como indicação.`, `There are only ${c.groups} groups: treat the variation between them as an indication.`) : '',
     ].filter(Boolean),
