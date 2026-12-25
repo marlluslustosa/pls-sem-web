@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
+import { canWeaken } from '../analyses/simulation.ts'
 import { fitsCbsem } from '../analyses/cbsem.ts'
-import { groupings } from '../analyses/groupings.ts'
+import { clusters, groupings } from '../analyses/groupings.ts'
 import { definitionOf, sectionOf, type AnalysisId } from '../analyses/index.ts'
 import { triples } from '../analyses/pcm.ts'
 import { outcomesOf } from '../analyses/qca.ts'
@@ -119,6 +120,24 @@ function MethodField({ options, change }: FormProps) {
   )
 }
 
+function useClusters() {
+  const dataset = useProject((s) => s.project?.dataset ?? null)
+  const model = useModel()
+  return useMemo(() => (dataset ? clusters(dataset, new Set(model?.constructs.flatMap((c) => c.items))) : []), [dataset, model])
+}
+function ClusterField({ options, change }: FormProps) {
+  const { t } = useT()
+  const list = useClusters()
+  return (
+    <label className="field">{t('Coluna que diz o grupo de cada pessoa', 'Column that tells the group of each person')}
+      <select value={String(options.column)} onChange={(e) => change({ ...options, column: e.target.value })}>
+        <option value="">{t('Escolha a coluna', 'Choose the column')}</option>
+        {list.map((c) => <option key={c.column} value={c.column}>{t(`${c.column} (${c.groups} grupos)`, `${c.column} (${c.groups} groups)`)}</option>)}
+      </select>
+      <span className="hint">{t('Turma, equipe, loja, cidade… Não use idade nem outra medida da própria pessoa.', 'Class, team, store, city… Do not use age or any other measure of the person.')}</span>
+    </label>
+  )
+}
 function useOutcomes() {
   const input = useAnalysis((s) => s.input)
   return useMemo(() => (input ? outcomesOf(input.spec).map((id) => ({ id, name: input.label[id] })) : []), [input])
@@ -168,7 +187,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const model = useModel()
   const rivals = useMemo(() => (id === 'models' && project?.dataset && model ? rivalsOf(model, project.models, project.dataset, project.settings) : []), [id, project, model])
   const paired = id === 'groups' || id === 'invariance'
-  const ready = paired ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id !== 'models' || !!rivals.length
+  const ready = paired ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id === 'nested' ? !!options.column : id !== 'models' || !!rivals.length
   const chosen = paired || id === 'cbsem' || id === 'models' || id === 'redundancy' || id === 'qca'
   const start = async () => {
     set({ dialog: null })
@@ -183,7 +202,9 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   }
   const ranked = project?.settings.estimation === 'ordinal' || project?.settings.estimation === 'robust'
   const weighted = !!project?.settings.weights && !WEIGHTED.has(id)
-  const numbers = d.fields.map((f) => (
+  const input = useAnalysis((s) => s.input)
+  const fields = d.fields.filter((f) => f.key !== 'strength' || !input || canWeaken(input.spec))
+  const inputs = (list: typeof fields) => list.map((f) => (
     <label key={f.key} className="field">{f.label}
       <input type="number" value={Number(options[f.key])} min={f.min} max={f.max} step={f.step} onChange={(e) => setOptions({ ...options, [f.key]: Number(e.target.value) })} />
       <span className="hint">{f.hint}</span>
@@ -206,9 +227,11 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
         {id === 'pos' ? <MethodField options={options} change={setOptions} /> : null}
         {id === 'qca' ? <OutcomeField options={options} change={setOptions} /> : null}
         {id === 'redundancy' ? <RedundancyFields options={options} change={setOptions} /> : null}
+        {id === 'nested' ? <ClusterField options={options} change={setOptions} /> : null}
         {id === 'models' ? <RivalList names={rivals.map((r) => r.name)} /> : null}
-        {chosen && ready && d.fields.length ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>{numbers}</details> : null}
-        {chosen ? null : numbers}
+        {chosen && ready && d.fields.length ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>{inputs(fields)}</details> : null}
+        {chosen ? null : inputs(fields.filter((f) => !f.more))}
+        {!chosen && fields.some((f) => f.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>{inputs(fields.filter((f) => f.more))}</details> : null}
       </div>
     </Modal>
   )
@@ -220,6 +243,7 @@ export function MoreAnalyses() {
   const set = useUi((s) => s.set)
   // Só aparece o que serve ao modelo atual.
   const formative = useRedundancy().constructs.length > 0
+  const clustered = useClusters().length > 0
   const factors = useAnalysis((s) => !!s.input && fitsCbsem(s.input.spec))
   const combined = useOutcomes().length > 0
   const mediated = useAnalysis((s) => !!s.input && triples(s.input.spec).length > 0)
@@ -229,7 +253,7 @@ export function MoreAnalyses() {
     name: t('Tamanho da amostra', 'Sample size'),
   }
   const topics: { title: string; ids: (AnalysisId | 'sample')[] }[] = [
-    { title: t('Sobre as pessoas', 'About the people'), ids: ['groups', 'invariance', 'tree', 'fimix', 'pos', 'sample'] },
+    { title: t('Sobre as pessoas', 'About the people'), ids: ['groups', 'invariance', 'nested', 'tree', 'fimix', 'pos', 'sample', 'simulation'] },
     { title: t('Sobre os efeitos', 'About the effects'), ids: ['nca', 'curves', 'qca', 'copula', 'pcm'] },
     { title: t('Sobre os constructos', 'About the constructs'), ids: ['cta', 'redundancy'] },
     { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['cbsem', 'models', 'exactFit'] },
@@ -240,7 +264,7 @@ export function MoreAnalyses() {
         <section key={title} className="topic">
           <h3>{title}</h3>
           <ul className="cards">
-            {ids.filter((id) => (id !== 'redundancy' || formative) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)).map((id) => {
+            {ids.filter((id) => (id !== 'redundancy' || formative) && (id !== 'nested' || clustered) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)).map((id) => {
               const d = id === 'sample' ? sample : definitionOf(id, t)
               return (
                 <li key={id}>

@@ -90,4 +90,4 @@ export function casesFrom(m: MatrixFile, n: number): Column[] {
 export const matrixNotice = (t: T): string => t('Os casos são fictícios, criados a partir de uma matriz. Caminhos retos, confiabilidade, R² e ajuste valem. Moderação, curvas, grupos e resultados sobre pessoas não valem: a matriz não traz essa informação. As faixas e os valores-p supõem curva normal.', 'The cases are fictitious, created from a matrix. Straight paths, reliability, R² and fit are valid. Moderation, curves, groups and results about people are not: the matrix does not carry that information. Ranges and p-values assume a normal curve.')
 
 /** Partes do relatório que a matriz não sustenta. */
-export const beyondMatrix = new Set(['moderation', 'curves', 'copula', 'nca', 'qca', 'fimix', 'pos', 'tree', 'groups', 'ipma', 'redundancy', 'invariance'])
+export const beyondMatrix = new Set(['moderation', 'curves', 'copula', 'nca', 'qca', 'fimix', 'pos', 'tree', 'groups', 'ipma', 'redundancy', 'invariance', 'simulation', 'nested'])

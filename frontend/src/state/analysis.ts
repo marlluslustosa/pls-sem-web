@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import type { AnalysisId } from '../analyses/compute.ts'
 import type { Models } from '../analyses/models.ts'
 import { rivalsOf, stillCompared } from '../analyses/rivals.ts'
-import { descriptors, membership } from '../analyses/groupings.ts'
+import { clusterOf, descriptors, membership } from '../analyses/groupings.ts'
 import type { GroupsOptions } from '../analyses/groups.ts'
 import type { JobName } from '../audit/log.ts'
 import { keepResult, record, snapshot, type StoredResult } from '../audit/record.ts'
@@ -376,6 +376,7 @@ export async function runAnalysis(id: AnalysisId, o: Record<string, unknown>): P
   // O grupo de cada linha só viaja para o cálculo: as opções guardadas trazem a coluna.
   const full = (id === 'groups' || id === 'invariance') && dataset ? { ...o, member: membership(dataset, o as unknown as GroupsOptions) }
     : (id === 'fimix' || id === 'pos' || id === 'tree') && dataset && model ? { ...o, columns: descriptors(dataset, new Set(model.constructs.flatMap((c) => c.items))) }
+    : id === 'nested' && dataset ? { ...o, member: clusterOf(dataset, String(o.column)) }
     : id === 'redundancy' && dataset ? { ...o, values: numericColumn(dataset, String(o.column)) }
     : id === 'models' && dataset && model ? { ...o, name: model.name, rivals: rivalsOf(model, models!, dataset, settings!) }
     : o

@@ -502,7 +502,9 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   const smallest = detectable(e.n)
   const faint = b ? spec.paths.filter(([a, c]) => Math.abs(e.paths[at.get(a)!][at.get(c)!] ?? 0) < smallest && (b.paths.find((r) => r.from === a && r.to === c)?.stat.p ?? 0) >= 0.05 && !interactions.has(a)) : []
   add({
-    id: 'sample', group: 'quality', title: t('Tamanho da amostra', 'Sample size'),
+    id: 'sample', group: 'quality',
+    next: results.analyses?.simulation ? undefined : { analysis: 'simulation', question: t('Com quantas pessoas cada caminho deste modelo aparece?', 'With how many people does each path of this model show up?') },
+    title: t('Tamanho da amostra', 'Sample size'),
     lead: t(`Com ${e.n} casos, a análise percebe caminhos a partir de ${f(smallest, 2)}, com 80% de chance. Um efeito menor pode existir e passar despercebido.`, `With ${e.n} cases, the analysis detects paths from ${f(smallest, 2)} up, with an 80% chance. A smaller effect may exist and go unnoticed.`),
     criteria: [{ source: screenCite('kock2018'), ref: 'kock2018', text: t('Método da raiz quadrada inversa: n mínimo = (2,486 ÷ menor caminho)², para 5% de significância unicaudal e poder de 80%.', 'Inverse square root method: minimum n = (2.486 ÷ smallest path)², for 5% one-tailed significance and 80% power.') }],
     tables: [{

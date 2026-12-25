@@ -368,6 +368,33 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Leia primeiro a tabela “As redes são diferentes?”. Só olhe ligação por ligação se a estrutura for diferente.', en: 'Read the table “Are the networks different?” first. Only look link by link if the structure is different.' },
     ],
   },
+  simulation: {
+    title: { pt: 'Planejar a amostra pelo seu modelo', en: 'Plan the sample from your model' },
+    intro: { pt: 'A regra da raiz quadrada olha um caminho só. A simulação usa o seu modelo inteiro.', en: 'The square root rule looks at a single path. The simulation uses your whole model.' },
+    steps: [
+      { pt: 'Com o modelo pronto, vá a Calcular, Mais análises, “Com quantas pessoas cada caminho do meu modelo aparece?”.', en: 'With the model ready, go to Calculate, More analyses, “With how many people does each path of my model show up?”.' },
+      { pt: 'Se os dados são de um pré-teste, baixe a “Força dos caminhos” para 75%.', en: 'If the data come from a pilot, lower the “Strength of the paths” to 75%.' },
+      { pt: 'Na tabela, procure a primeira coluna em que o caminho chega a 80%: é o tamanho a planejar.', en: 'In the table, look for the first column in which the path reaches 80%: that is the size to plan for.' },
+    ],
+  },
+  multilevel: {
+    title: { pt: 'Pessoas dentro de turmas, equipes ou lojas', en: 'People within classes, teams or stores' },
+    intro: { pt: 'Colegas do mesmo grupo se parecem. Ignorar isso faz efeitos do acaso parecerem significativos.', en: 'People in the same group are alike. Ignoring that makes chance effects look significant.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “A turma, a equipe ou a loja pesa no resultado?”.', en: 'In Data, click Other analyses and choose “Does the class, team or store weigh on the outcome?”.' },
+      { pt: 'Escolha o resultado, a coluna do grupo e o que pode explicar.', en: 'Choose the outcome, the group column and what may explain it.' },
+      { pt: 'Leia primeiro a variação entre os grupos (ICC). Depois, o efeito de cada variável.', en: 'Read the variation between the groups (ICC) first. Then, the effect of each variable.' },
+    ],
+  },
+  nested: {
+    title: { pt: 'Modelo PLS com pessoas dentro de grupos', en: 'PLS model with people within groups' },
+    intro: { pt: 'Serve quando a coleta foi feita por turmas, equipes, lojas ou cidades.', en: 'Use it when data were collected by classes, teams, stores or cities.' },
+    steps: [
+      { pt: 'Em Calcular, Mais análises, escolha “As pessoas vêm de turmas, equipes ou lojas. Isso muda os caminhos?”.', en: 'In Calculate, More analyses, choose “People come from classes, teams or stores. Does that change the paths?”.' },
+      { pt: 'Escolha a coluna que diz o grupo de cada pessoa. Ela precisa ter 5 grupos ou mais.', en: 'Choose the column that tells the group of each person. It needs 5 groups or more.' },
+      { pt: 'Compare as duas primeiras colunas de caminhos e veja se alguma conclusão muda.', en: 'Compare the first two columns of paths and see whether any conclusion changes.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

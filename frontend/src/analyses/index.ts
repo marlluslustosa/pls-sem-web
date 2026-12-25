@@ -12,6 +12,8 @@ import { pcmSection } from './pcm.report.ts'
 import { cbsemSection, invarianceSection } from './cbsem.report.ts'
 import { qcaSection } from './qca.report.ts'
 import { redundancySection } from './redundancy.report.ts'
+import { nestedSection } from './nested.report.ts'
+import { simulationSection } from './simulation.report.ts'
 import { treeSection } from './tree.report.ts'
 import { fimixSection, posSection } from './segments.report.ts'
 
@@ -22,6 +24,8 @@ export interface NumberField {
   min: number
   max: number
   step?: number
+  /** Raro: fica em Mais opções. */
+  more?: boolean
 }
 /** Como uma análise aparece: nome, janela de opções e parte do relatório. */
 interface Definition<O, R> {
@@ -62,6 +66,27 @@ export function describeAnalyses(t: T): { [K in AnalysisId]: Definition<OptionsO
         seedField(t),
       ],
       sections: (r, label) => [ctaSection(r, t, label)],
+    },
+    simulation: {
+      name: t('Simulação de poder', 'Power simulation'),
+      question: t('Com quantas pessoas cada caminho do meu modelo aparece?', 'With how many people does each path of my model show up?'),
+      lead: t('Repete a sua pesquisa centenas de vezes, com amostras de vários tamanhos, e conta em quantas cada caminho sai significativo.', 'Repeats your study hundreds of times, with samples of several sizes, and counts in how many each path comes out significant.'),
+      defaults: { samples: 200, seed: 123, strength: 100, extra: 0 },
+      fields: [
+        { key: 'strength', label: t('Força dos caminhos (%)', 'Strength of the paths (%)'), min: 30, max: 100, step: 5, hint: t('100 usa os valores que você encontrou. 75 é mais seguro: pesquisas pequenas costumam exagerar os efeitos.', '100 uses the values you found. 75 is safer: small studies tend to exaggerate effects.') },
+        { key: 'extra', label: t('Incluir este tamanho', 'Include this size'), min: 0, max: 5000, step: 10, hint: t('Quantas pessoas você pretende ouvir. Com 0, a ferramenta escolhe os tamanhos.', 'How many people you plan to survey. With 0, the tool chooses the sizes.') },
+        { key: 'samples', label: t('Pesquisas simuladas', 'Simulated studies'), min: 50, max: 2000, step: 50, more: true, hint: t('200 dão uma boa ideia. Use 500 ou mais no resultado final: demora mais.', '200 give a good idea. Use 500 or more for the final result: it takes longer.') },
+        { ...seedField(t), more: true },
+      ],
+      sections: (r, label) => [simulationSection(r, t, label)],
+    },
+    nested: {
+      name: t('Pessoas dentro de grupos (multinível)', 'People within groups (multilevel)'),
+      question: t('As pessoas vêm de turmas, equipes ou lojas. Isso muda os caminhos?', 'People come from classes, teams or stores. Does that change the paths?'),
+      lead: t('Refaz os caminhos levando em conta que pessoas do mesmo grupo se parecem.', 'Redoes the paths taking into account that people in the same group are alike.'),
+      defaults: { column: '' },
+      fields: [],
+      sections: (r, label) => [nestedSection(r, t, label)],
     },
     redundancy: {
       name: t('Análise de redundância', 'Redundancy analysis'),

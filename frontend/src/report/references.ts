@@ -496,6 +496,36 @@ const list = {
     full: 'BRINGMANN, Laura F. et al. What do centrality measures measure in psychological networks? **Journal of Abnormal Psychology**, v. 128, n. 8, p. 892-903, 2019. DOI: 10.1037/abn0000446.',
     link: 'https://doi.org/10.1037/abn0000446',
   },
+  muthen2002: {
+    names: ['Muthén', 'Muthén'], year: 2002,
+    full: 'MUTHÉN, Linda K.; MUTHÉN, Bengt O. How to use a Monte Carlo study to decide on sample size and determine power. **Structural Equation Modeling**, v. 9, n. 4, p. 599-620, 2002. DOI: 10.1207/S15328007SEM0904_8.',
+    link: 'https://doi.org/10.1207/S15328007SEM0904_8',
+  },
+  hoenig2001: {
+    names: ['Hoenig', 'Heisey'], year: 2001,
+    full: 'HOENIG, John M.; HEISEY, Dennis M. The abuse of power: the pervasive fallacy of power calculations for data analysis. **The American Statistician**, v. 55, n. 1, p. 19-24, 2001. DOI: 10.1198/000313001300339897.',
+    link: 'https://doi.org/10.1198/000313001300339897',
+  },
+  maas2005: {
+    names: ['Maas', 'Hox'], year: 2005,
+    full: 'MAAS, Cora J. M.; HOX, Joop J. Sufficient sample sizes for multilevel modeling. **Methodology**, v. 1, n. 3, p. 86-92, 2005. DOI: 10.1027/1614-2241.1.3.86.',
+    link: 'https://doi.org/10.1027/1614-2241.1.3.86',
+  },
+  enders2007: {
+    names: ['Enders', 'Tofighi'], year: 2007,
+    full: 'ENDERS, Craig K.; TOFIGHI, Davood. Centering predictor variables in cross-sectional multilevel models: a new look at an old issue. **Psychological Methods**, v. 12, n. 2, p. 121-138, 2007. DOI: 10.1037/1082-989X.12.2.121.',
+    link: 'https://doi.org/10.1037/1082-989X.12.2.121',
+  },
+  nakagawa2013: {
+    names: ['Nakagawa', 'Schielzeth'], year: 2013,
+    full: 'NAKAGAWA, Shinichi; SCHIELZETH, Holger. A general and simple method for obtaining R² from generalized linear mixed-effects models. **Methods in Ecology and Evolution**, v. 4, n. 2, p. 133-142, 2013. DOI: 10.1111/j.2041-210x.2012.00261.x.',
+    link: 'https://doi.org/10.1111/j.2041-210x.2012.00261.x',
+  },
+  kuznetsova2017: {
+    names: ['Kuznetsova', 'Brockhoff', 'Christensen'], year: 2017,
+    full: 'KUZNETSOVA, Alexandra; BROCKHOFF, Per B.; CHRISTENSEN, Rune H. B. lmerTest package: tests in linear mixed effects models. **Journal of Statistical Software**, v. 82, n. 13, 2017. DOI: 10.18637/jss.v082.i13.',
+    link: 'https://doi.org/10.18637/jss.v082.i13',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

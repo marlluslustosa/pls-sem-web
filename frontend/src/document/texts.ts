@@ -15,7 +15,7 @@ export interface Intro {
 export type Cite = (...refs: Call[]) => Rich
 
 export type SectionId =
-  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'qca' | 'cbsem' | 'invariance' | 'models' | 'curves' | 'copula' | 'pcm' | 'tree' | 'fimix' | 'pos' | 'redundancy' | 'cta' | 'bias' | 'sample'
+  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'qca' | 'cbsem' | 'invariance' | 'models' | 'curves' | 'copula' | 'pcm' | 'tree' | 'fimix' | 'pos' | 'redundancy' | 'cta' | 'bias' | 'sample' | 'simulation' | 'nested'
   | 'boot-paths' | 'boot-indirect' | 'boot-totals' | 'boot-measurement' | 'boot-htmt' | 'boot-r2' | 'mediation' | 'predict-items' | 'config'
 
 type Pair = [title: string, solves: Rich, why: Rich, use: Rich]
@@ -204,6 +204,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`This step checks whether the network of questions changes from one group to the other.`,
       R`The groups were shuffled many times, to find out what difference would arise by chance. The test compares the structure, the global strength and each link ${c(['vanborkulo2022'])}.`,
       R`In the paper, it answers whether the organization of the answers is the same in both groups.`,
+    ]),
+    multilevel: () => intro(lang, () => [
+      'Regressão multinível',
+      R`Este passo explica um resultado quando as pessoas estão dentro de grupos.`,
+      R`O modelo dá a cada grupo o próprio ponto de partida e foi estimado por máxima verossimilhança restrita. Os valores-p usam os graus de liberdade de Satterthwaite ${c(['kuznetsova2017'])}, e o R² separa o que vem das variáveis e o que vem dos grupos ${c(['nakagawa2013'])}. O número de grupos importa mais que o de pessoas ${c(['maas2005'])}.`,
+      R`No trabalho, substitui a regressão comum sempre que a coleta foi feita por turmas, equipes ou lojas.`,
+    ], () => [
+      'Multilevel regression',
+      R`This step explains an outcome when people are within groups.`,
+      R`The model gives each group its own starting point and was estimated by restricted maximum likelihood. The p-values use Satterthwaite degrees of freedom ${c(['kuznetsova2017'])}, and the R² separates what comes from the variables and what comes from the groups ${c(['nakagawa2013'])}. The number of groups matters more than the number of people ${c(['maas2005'])}.`,
+      R`In the paper, it replaces the ordinary regression whenever data were collected by classes, teams or stores.`,
     ]),
     regression: () => intro(lang, () => [
       'Regressão',
@@ -688,6 +699,28 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
       R`This step splits the cases into the segments in which the model explains the most.`,
       R`The search moves one case at a time as long as the sum of the R² values rises, and re-estimates the model at each move, measurement included ${c(['becker2013'])}.`,
       R`In the paper, it helps describe types of people, always as an exploratory finding.`,
+    ]),
+    simulation: () => intro(lang, () => [
+      'Simulação de poder',
+      R`Este passo mostra quantas pessoas são necessárias para que cada caminho do modelo apareça.`,
+      R`Pesquisas inteiras foram sorteadas dos dados, com vários tamanhos, e cada uma foi testada com bootstrapping. O poder, o desvio da média e a cobertura do intervalo seguem os limites usuais para esse tipo de estudo ${c(['muthen2002'])}.`,
+      R`No trabalho, justifica o tamanho planejado para a próxima coleta. Não explica por que um caminho não saiu significativo nesta ${c(['hoenig2001'])}.`,
+    ], () => [
+      'Power simulation',
+      R`This step shows how many people are needed for each path of the model to show up.`,
+      R`Whole studies were drawn from the data, with several sizes, and each one was tested with bootstrapping. Power, the deviation of the mean and the coverage of the interval follow the usual cutoffs for this type of study ${c(['muthen2002'])}.`,
+      R`In the paper, it justifies the size planned for the next data collection. It does not explain why a path was not significant in this one ${c(['hoenig2001'])}.`,
+    ]),
+    nested: () => intro(lang, () => [
+      'Pessoas dentro de grupos',
+      R`Este passo verifica se os caminhos se mantêm quando se considera que pessoas do mesmo grupo se parecem.`,
+      R`Os escores vêm do PLS-SEM com todos os casos, e cada equação interna foi refeita como regressão multinível, com os graus de liberdade de Satterthwaite ${c(['kuznetsova2017'])}. A mensuração é a mesma para todos os grupos.`,
+      R`No trabalho, responde à pergunta do revisor sobre a dependência entre pessoas do mesmo grupo.`,
+    ], () => [
+      'People within groups',
+      R`This step checks whether the paths hold when one considers that people in the same group are alike.`,
+      R`The scores come from the PLS-SEM with all cases, and each inner equation was redone as a multilevel regression, with Satterthwaite degrees of freedom ${c(['kuznetsova2017'])}. The measurement is the same for all groups.`,
+      R`In the paper, it answers the reviewer’s question about the dependence between people in the same group.`,
     ]),
     redundancy: () => intro(lang, () => [
       'Análise de redundância',

@@ -31,7 +31,7 @@ export function Checks({ role, columns, chosen, onChange }: { role: Role; column
 }
 
 /** Colunas que cabem em um papel: categorias precisam de poucos valores. */
-const fits = (role: Role, c: Column, levels: number) => levels > 1 && (role.kind === 'any' || (role.kind === 'number' ? c.kind === 'number' : levels <= 12))
+const fits = (role: Role, c: Column, levels: number) => levels > 1 && (role.kind === 'cluster' ? levels >= 5 && levels <= c.values.length / 2 : role.kind === 'any' || (role.kind === 'number' ? c.kind === 'number' : levels <= 12))
 
 function useColumns(dataset: Dataset) {
   return useMemo(() => dataset.columns.map((c) => ({ c, levels: levelsOf(dataset, c).length })), [dataset])

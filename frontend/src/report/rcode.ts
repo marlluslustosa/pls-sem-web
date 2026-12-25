@@ -10,6 +10,8 @@ import type { Pcm } from '../analyses/pcm.ts'
 import { productItems, sharedErrors } from '../core/semChecks.ts'
 import type { Cbsem } from '../analyses/cbsem.ts'
 import type { Qca } from '../analyses/qca.ts'
+import type { Nested } from '../analyses/nested.ts'
+import type { Simulation } from '../analyses/simulation.ts'
 import type { Tree } from '../analyses/tree.ts'
 import type { Redundancy } from '../analyses/redundancy.ts'
 import type { Prediction } from '../contract/engine.ts'
@@ -137,6 +139,24 @@ for (p in list(${curves.paths.map((p) => `c(${q(p.from)}, ${q(p.to)})`).join(', 
 #   m <- estimate_pls(${r.data}, constructs(composite("F", c(${itemsOf(formative.construct)}), weights = mode_B), composite("G", single_item("global"))), relationships(paths("F", "G")))
 #   print(m$path_coef)`)
   }
+  const inside = o.analyses?.nested as Nested | undefined
+  if (inside) out.push(`# ${t('Pessoas dentro de grupos: ponha em dados$grupo a coluna', 'People within groups: put in mydata$group the column')} ${JSON.stringify(inside.column)} ${t('e rode (requer', 'and run (requires')} install.packages("lmerTest"))
+#   e <- data.frame(${r.model}$construct_scores, ${t('grupo', 'group')} = ${r.data}$${t('grupo', 'group')}, check.names = FALSE)
+${[...new Set(spec.paths.map(([, b]) => b))].map((b) => `#   print(summary(lmerTest::lmer(\`${name(b)}\` ~ ${spec.paths.filter(([, x]) => x === b).map(([a]) => `\`${name(a)}\``).join(' + ')} + (1 | ${t('grupo', 'group')}), e)))`).join('\n')}`)
+  const sim = o.analyses?.simulation as Simulation | undefined
+  if (sim) out.push(`# ${t('Simulação de poder: pesquisas sorteadas dos dados, cada uma com bootstrapping', 'Power simulation: studies drawn from the data, each one with bootstrapping')}
+${t('simula', 'simulate')} <- function(n, ${t('pesquisas', 'studies')} = ${sim.samples}, nboot = 100) {
+  x <- ${t('sapply(seq_len(pesquisas)', 'sapply(seq_len(studies)')}, function(i) {
+    set.seed(${sim.seed} + i)
+    d <- ${r.data}[sample(nrow(${r.data}), n, replace = TRUE), ]
+    b <- suppressMessages(rerun(${r.model}, data = d))$path_coef
+    s <- replicate(nboot, suppressMessages(rerun(${r.model}, data = d[sample(n, n, replace = TRUE), ]))$path_coef)
+    abs(b) > qt(0.975, n - 1) * apply(s, 1:2, sd)
+  }, simplify = "array")
+  apply(x, 1:2, mean)
+}
+# ${t('Leva muitos minutos por tamanho; tire o # para rodar', 'Takes many minutes per size; remove the # to run')}${sim.strength < 100 ? t(' (usa os caminhos como foram encontrados)', ' (uses the paths as they were found)') : ''}
+# print(${t('simula', 'simulate')}(${sim.n}))`)
   const cop = o.analyses?.copula as Copula | undefined
   if (cop) out.push(`# ${t('Endogeneidade: cópula gaussiana com a função acumulada ajustada, uma origem por vez', 'Endogeneity: Gaussian copula with the adjusted cumulative function, one source at a time')}
 ${scores} <- as.data.frame(${r.model}$construct_scores)

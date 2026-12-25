@@ -40,7 +40,7 @@ function measure(s: Solver, S: Float64Array, n: number): number[] | null {
 }
 
 /** A^power de uma matriz simétrica positiva definida. */
-function power(A: Float64Array, n: number, e: number): Float64Array {
+export function power(A: Float64Array, n: number, e: number): Float64Array {
   const { values, V } = eigenSymmetric(A, n, true)
   const out = new Float64Array(n * n)
   for (let k = 0; k < n; k++) {
@@ -49,7 +49,7 @@ function power(A: Float64Array, n: number, e: number): Float64Array {
   }
   return out
 }
-function times(A: Float64Array, B: Float64Array, rows: number, n: number): Float64Array {
+export function times(A: Float64Array, B: Float64Array, rows: number, n: number): Float64Array {
   const out = new Float64Array(rows * n)
   for (let i = 0; i < rows; i++)
     for (let k = 0; k < n; k++) {

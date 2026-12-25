@@ -7,6 +7,7 @@ import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
 import { canonicalScript, canonicalSection, discriminantScript, discriminantSection } from './discriminant.report.ts'
 import { factorScript, factorSection, reliabilityScript, reliabilitySection } from './factor.report.ts'
 import type { Choice, Definition } from './index.ts'
+import { multilevelScript, multilevelSection } from './multilevel.report.ts'
 import { networkScript, networkSection, networksScript, networksSection } from './network.report.ts'
 import { metaScript, metaSection } from './meta.report.ts'
 import { agreementScript, agreementSection, crosstabScript, crosstabSection, relateScript, relateSection } from './relate.report.ts'
@@ -178,6 +179,28 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       },
       title: (o) => t(`Duas redes: ${o.roles.group?.[0] ?? ''}`, `Two networks: ${o.roles.group?.[0] ?? ''}`),
       sections: (r) => [networksSection(r, t)], script: (r, _o, all) => networksScript(r, t, all),
+    },
+    multilevel: {
+      theme: 'relations', name: t('Pessoas dentro de grupos (multinível)', 'People within groups (multilevel)'),
+      question: t('A turma, a equipe ou a loja pesa no resultado?', 'Does the class, team or store weigh on the outcome?'),
+      lead: t('Para quando as pessoas vêm de vários grupos. Mostra quanto o grupo pesa e o efeito de cada variável, sem tratar colegas como desconhecidos.', 'For when people come from several groups. Shows how much the group weighs and the effect of each variable, without treating groupmates as strangers.'),
+      roles: [
+        { key: 'outcome', label: t('O que você quer explicar', 'What you want to explain'), hint: '', kind: 'number', min: 1, max: 1 },
+        { key: 'group', label: t('Grupo de cada pessoa', 'Group of each person'), hint: t('Turma, equipe, loja… Precisa ter 5 grupos ou mais.', 'Class, team, store… It needs 5 groups or more.'), kind: 'cluster', min: 1, max: 1 },
+        { key: 'predictors', label: t('O que pode explicar', 'What may explain it'), hint: '', kind: 'any', min: 0, max: 15 },
+        { key: 'slopes', label: t('Efeito que pode mudar de um grupo para outro', 'Effect that may change from one group to another'), hint: t('Até duas variáveis. Exemplo: em algumas turmas, estudar rende mais.', 'Up to two variables. Example: in some classes, studying pays off more.'), kind: 'number', min: 0, max: 2, more: true },
+      ],
+      defaults: { roles: {}, split: 'no' }, categories: ['predictors'], fields: [],
+      choices: [{ key: 'split', label: t('Comparar', 'Compare'), options: [{ value: 'no', label: t('Todas as pessoas juntas (recomendado)', 'All people together (recommended)') }, { value: 'yes', label: t('Separar: dentro do grupo e entre grupos', 'Separately: within the group and between groups') }] }],
+      plan(o, d) {
+        const g = o.roles.group?.[0]
+        const used = [...(o.roles.outcome ?? []), ...(o.roles.predictors ?? []), ...(o.roles.slopes ?? [])]
+        if (!g || !o.roles.outcome?.length) return null
+        const [n, k] = [whole(d, [...used, g]), levels(d, g).length]
+        return { text: t(`${n} pessoas em ${k} grupos, cerca de ${Math.round(n / k)} por grupo.`, `${n} people in ${k} groups, about ${Math.round(n / k)} per group.`), ...(n < k + 10 ? { blocked: true } : {}) }
+      },
+      title: (o) => t(`Pessoas em grupos: ${o.roles.outcome?.[0] ?? ''}`, `People in groups: ${o.roles.outcome?.[0] ?? ''}`),
+      sections: (r) => [multilevelSection(r, t)], script: (r, _o, all) => multilevelScript(r, t, all),
     },
     canonical: {
       theme: 'relations', name: t('Correlação canônica', 'Canonical correlation'),

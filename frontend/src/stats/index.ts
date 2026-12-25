@@ -17,7 +17,8 @@ export interface Role {
   key: string
   label: string
   hint: string
-  kind: 'number' | 'category' | 'any'
+  /** `cluster` são muitos grupos com várias pessoas em cada um, como turmas. */
+  kind: 'number' | 'category' | 'any' | 'cluster'
   min: number
   max: number
   /** Fica recolhido em Mais opções. */

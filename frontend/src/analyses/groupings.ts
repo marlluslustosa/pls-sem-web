@@ -42,6 +42,22 @@ export function groupings(d: Dataset, used: Set<string>): Grouping[] {
   return out.sort((a, b) => a.rank - b.rank).map(({ rank: _r, ...g }) => g)
 }
 
+/** Colunas com muitos grupos de várias pessoas, como turma ou loja. */
+export function clusters(d: Dataset, used: Set<string>): { column: string; groups: number }[] {
+  return d.columns.filter((c) => !used.has(c.name)).flatMap((c) => {
+    const seen = new Set<string | number>()
+    let n = 0
+    for (let r = 0; r < d.rows; r++) { const v = valueOf(c, r, d.missingCodes); if (v !== null) { seen.add(v); n++ } }
+    return seen.size >= 5 && seen.size <= n / 2 ? [{ column: c.name, groups: seen.size, rank: c.kind === 'text' ? 0 : 1 }] : []
+  }).sort((a, b) => a.rank - b.rank).map(({ column, groups }) => ({ column, groups }))
+}
+/** Grupo de cada linha, de 0 em diante; nulo quando falta. */
+export function clusterOf(d: Dataset, column: string): (number | null)[] {
+  const c = d.columns.find((x) => x.name === column)
+  const at = new Map<string | number, number>()
+  return Array.from({ length: d.rows }, (_, r) => { const v = c ? valueOf(c, r, d.missingCodes) : null; if (v === null) return null; if (!at.has(v)) at.set(v, at.size); return at.get(v)! })
+}
+
 /** Grupo de cada linha: 1, 2 ou 0, para quem fica de fora. */
 export function membership(d: Dataset, o: GroupsOptions): number[] {
   const c = d.columns.find((x) => x.name === o.column)

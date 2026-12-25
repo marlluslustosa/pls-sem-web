@@ -1,0 +1,63 @@
+import type { EngineData, EngineSpec } from '../contract/engine.ts'
+import { mixed } from '../core/mixed.ts'
+import { ModelError } from '../core/model.ts'
+import { clustering, edge, indexOf, ordinary, type Clustering } from '../stats/multilevel.ts'
+import { innerModel } from './scores.ts'
+
+export interface NestedOptions {
+  /** Coluna que diz o grupo de cada pessoa. */
+  column: string
+  /** Grupo de cada linha, montado na hora de calcular. */
+  member?: (number | null)[]
+}
+export interface NestedPath {
+  from: string; to: string
+  /** Coeficiente do PLS-SEM comum e erro-padrão que ignora os grupos. */
+  plain: number; plainSe: number
+  b: number; se: number; p: number; low: number; high: number
+  /** O caminho muda de um grupo para outro: desvio-padrão e teste. */
+  sd: number; varies: number
+}
+export interface Nested {
+  column: string; n: number; excluded: number
+  groups: number; sizes: [number, number, number]
+  constructs: { id: string; icc: number; design: number; p: number }[]
+  paths: NestedPath[]
+}
+
+/**
+ * PLS-SEM com pessoas dentro de grupos, em dois passos: os escores vêm do PLS com
+ * todos os casos, e cada equação interna é refeita com a constante variando entre grupos.
+ */
+export const nested = {
+  total: (_o: NestedOptions) => 1,
+  chunk: () => new Float64Array(1),
+  finish(spec: EngineSpec, data: EngineData, o: NestedOptions): Nested {
+    const member = o.member
+    if (!member) throw new ModelError('variables', 'falta a coluna do grupo')
+    const rows = member.map((_, r) => r).filter((r) => member[r] !== null && (spec.missing === 'mean' || data.every((c) => c[r] !== null)))
+    const { at, values } = indexOf(rows.map((r) => member[r]!))
+    const count = values.length
+    if (count < 5 || count > rows.length / 2) throw new ModelError('smallGroup', o.column)
+    const { equations, score, n } = innerModel(spec, data.map((c) => rows.map((r) => c[r])))
+    if (n !== rows.length) throw new ModelError('tooFewRows', '')
+    const one = new Float64Array(n).fill(1)
+    const clusters = new Map<string, Clustering>()
+    for (const c of spec.constructs) { const k = clustering(score.get(c.id)!, at, count); if (k) clusters.set(c.id, k) }
+    const paths = equations.flatMap((e) => {
+      const X = [one, ...e.from.map((id) => score.get(id)!)]
+      const y = score.get(e.to)!
+      const [m, plain] = [mixed(X, y, [one], at, count), ordinary(X, y)]
+      if (!m || !plain) throw new ModelError('singular', '')
+      return e.from.map((from, i): NestedPath => {
+        const s = mixed(X, y, [one, X[i + 1]], at, count)
+        return { from, to: e.to, plain: plain.b[i + 1], plainSe: plain.se[i + 1], b: m.b[i + 1], se: m.se[i + 1], p: m.p[i + 1], low: m.low[i + 1], high: m.high[i + 1], sd: s ? Math.sqrt(s.G[1][1]) : NaN, varies: s ? edge(m.deviance - s.deviance, 2) : NaN }
+      })
+    })
+    const [first] = clusters.values()
+    return {
+      column: o.column, n, excluded: member.length - n, groups: count, sizes: first.sizes, paths,
+      constructs: spec.constructs.filter((c) => clusters.has(c.id)).map((c) => { const k = clusters.get(c.id)!; return { id: c.id, icc: k.icc, design: k.design, p: k.p } }),
+    }
+  },
+}

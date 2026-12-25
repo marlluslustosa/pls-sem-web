@@ -9,6 +9,7 @@ import { cta } from '../src/analyses/cta.ts'
 import { cbsem, fitsCbsem } from '../src/analyses/cbsem.ts'
 import { invariance } from '../src/analyses/invariance.ts'
 import { curves } from '../src/analyses/curves.ts'
+import { simulation } from '../src/analyses/simulation.ts'
 import { fimix } from '../src/analyses/fimix.ts'
 import { groups } from '../src/analyses/groups.ts'
 import { nca } from '../src/analyses/nca.ts'
@@ -141,6 +142,8 @@ ${steps ? 'for (e in niveis) cat("I:", format(as.numeric(fitMeasures(cfa(fatores
     const required = nca.finish(input.spec, input.data, o, nca.chunk(input.spec, input.data, o, 1, 20))
     const cop = copula.finish(input.spec, input.data, o, copula.chunk(input.spec, input.data, o, 1, 20))
     const hidden = fimix.finish(input.spec, input.data, { samples: 2, seed: 7 }, fimix.chunk(input.spec, input.data, { samples: 2, seed: 7 }, 1, 8))
+    const so = { samples: 12, seed: 7, strength: 100, extra: 0 }
+    const power = simulation.finish(input.spec, input.data, so, simulation.chunk(input.spec, input.data, so, 1, 12))
     const tetrads = cta.finish(input.spec, input.data, o, cta.chunk(input.spec, input.data, o, 1, 20))
     const sets = qca.finish(input.spec, input.data, { outcome: outcomesOf(input.spec).at(-1)!, consistency: 80, pri: 50, cases: 3 })
     const via = pcm.finish(input.spec, input.data, { samples: 1, seed: 7 }, pcm.chunk(input.spec, input.data, { samples: 1, seed: 7 }, 1, 1))
@@ -150,10 +153,10 @@ ${steps ? 'for (e in niveis) cat("I:", format(as.numeric(fitMeasures(cfa(fatores
     const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
     try {
       // Na conferência, a NCA só precisa dos tamanhos de efeito: o teste completo leva minutos.
-      const script = rScript(input, { modelName: 'm', bootstrap: boot, prediction, analyses: { curves: bent, nca: required, copula: cop, fimix: hidden, cta: tetrads, qca: sets, pcm: via } }, t).replace('test.rep = 1000), plots', 'test.rep = 0), plots')
+      const script = rScript(input, { modelName: 'm', bootstrap: boot, prediction, analyses: { curves: bent, nca: required, copula: cop, fimix: hidden, cta: tetrads, qca: sets, pcm: via, simulation: power } }, t).replace('test.rep = 1000), plots', 'test.rep = 0), plots')
       expect(script).toContain('test.rep = 0')
       writeFileSync(join(dir, 'dados.csv'), rData(input))
-      writeFileSync(join(dir, 'm.R'), `${script}\ncat("I:", format(c(importancia, desempenho), digits = 12), "\\n")`)
+      writeFileSync(join(dir, 'm.R'), `${script}\np <- simula(60, 2, 5); stopifnot(all(p >= 0 & p <= 1))\ncat("I:", format(c(importancia, desempenho), digits = 12), "\\n")`)
       const r = spawnSync('Rscript', ['m.R'], { cwd: dir, encoding: 'utf8' })
       expect(r.status, r.stderr).toBe(0)
       const mine = [...e.ipma!.importance.flat(), ...e.ipma!.performance].filter((v): v is number => v !== null && v !== 0).sort((a, b) => a - b)
