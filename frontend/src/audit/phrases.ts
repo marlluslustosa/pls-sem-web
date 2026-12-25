@@ -1,3 +1,4 @@
+import { definitionOf, type AnalysisId } from '../analyses/index.ts'
 import type { FileKind, Entry, How, JobName } from './log.ts'
 import { formatNumber, translator, type Lang, type T } from '../i18n.ts'
 import type { EngineId } from '../engines/types.ts'
@@ -24,11 +25,12 @@ export const howText = (how: How, name: string, t: T): string =>
     first: t(`Projeto ${quote(name)}, anterior ao registro de passos`, `Project ${quote(name)}, older than the step log`),
   })[how]
 
-export const jobName = (j: JobName, t: T): string => ({ estimate: t('Algoritmo PLS-SEM', 'PLS-SEM algorithm'), bootstrap: 'Bootstrapping', predict: 'PLSpredict' })[j]
+export const jobName = (j: JobName, t: T): string => ({ estimate: t('Algoritmo PLS-SEM', 'PLS-SEM algorithm'), bootstrap: 'Bootstrapping', predict: 'PLSpredict' } as Partial<Record<JobName, string>>)[j] ?? definitionOf(j as AnalysisId, t).name
 export const modeName = (m: 'A' | 'B', t: T): string => (m === 'A' ? t('reflexivo', 'reflective') : t('formativo', 'formative'))
 export const fileName = (k: FileKind, t: T): string =>
   ({
-    xlsx: t('Relatório em Excel', 'Report in Excel'), html: t('Relatório em HTML', 'Report in HTML'), scores: t('Escores dos constructos em CSV', 'Construct scores in CSV'),
+    xlsx: t('Relatório em Excel', 'Report in Excel'), html: t('Relatório em HTML', 'Report in HTML'), docx: t('Relatório em Word', 'Report in Word'),
+    tex: t('Relatório em LaTeX', 'Report in LaTeX'), csv: t('Tabelas em CSV', 'Tables in CSV'), json: t('Tabelas em JSON', 'Tables in JSON'), scores: t('Escores dos constructos em CSV', 'Construct scores in CSV'),
     svg: t('Figura do modelo em SVG', 'Model figure in SVG'), png: t('Figura do modelo em PNG', 'Model figure in PNG'), project: t('Projeto completo', 'Whole project'),
     rscript: t('Código R', 'R code'), rdata: t('Dados para o código R', 'Data for the R code'),
     'steps-pdf': t('Passos da execução em PDF', 'Execution steps in PDF'), 'steps-odt': t('Passos da execução em ODT', 'Execution steps in ODT'),
@@ -36,17 +38,20 @@ export const fileName = (k: FileKind, t: T): string =>
 export function settingName(key: string, t: T): string {
   return (
     ({
-      scheme: t('Esquema de ponderação', 'Weighting scheme'), missing: t('Valores ausentes', 'Missing values'),
+      estimation: t('Tipo de estimação', 'Estimation type'), scheme: t('Esquema de ponderação', 'Weighting scheme'), missing: t('Valores ausentes', 'Missing values'),
       maxIterations: t('Máximo de iterações', 'Maximum iterations'), stopCriterion: t('Critério de parada', 'Stop criterion'),
     }) as Record<string, string>
   )[key] ?? key
 }
 export function settingValue(key: string, v: string | number, t: T): string {
-  if (key === 'scheme') return v === 'path' ? t('caminhos', 'path') : t('fatorial', 'factor')
+  if (key === 'estimation') return v === 'plsc' ? t('PLS consistente (PLSc)', 'consistent PLS (PLSc)') : t('PLS-SEM padrão', 'standard PLS-SEM')
+  if (key === 'scheme') return v === 'path' ? t('caminhos', 'path') : v === 'centroid' ? t('centroide', 'centroid') : t('fatorial', 'factor')
   if (key === 'missing') return v === 'mean' ? t('substituição pela média', 'mean replacement') : t('exclusão do caso inteiro', 'casewise deletion')
   if (key === 'stopCriterion') return `10⁻${[...String(v)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)] ?? d).join('')}`
   return String(v)
 }
+export const intervalName = (i: 'bc' | 'bca' | undefined, t: T): string =>
+  i === 'bca' ? t('intervalo corrigido e acelerado (BCa)', 'bias-corrected and accelerated (BCa) interval') : i === 'bc' ? t('intervalo com correção de viés (BC)', 'bias-corrected (BC) interval') : t('intervalo percentil', 'percentile interval')
 export const engineName = engineLabel
 /** Motor e versão. Nos motores em R, a versão já traz o nome do pacote. */
 export const engineFull = (e: EngineId, version: string, t: T): string =>
@@ -80,11 +85,16 @@ const phrase: { [K in Entry['kind']]: (e: Of<K>, t: T, lang: Lang) => string } =
     e.added.length ? t(`Inclusão de ${e.added.join(', ')} em ${e.name}`, `Adding ${e.added.join(', ')} to ${e.name}`) : '',
     e.removed.length ? t(`Retirada de ${e.removed.join(', ')} de ${e.name}`, `Removing ${e.removed.join(', ')} from ${e.name}`) : '',
   ].filter(Boolean).join('; '),
+  dimensions: (e, t) => !e.dimensions
+    ? t(`${e.name} voltou a ser medido por indicadores`, `${e.name} went back to being measured by indicators`)
+    : e.dimensions.length
+      ? t(`${e.name} medido pelos constructos ${e.dimensions.join(', ')}, como suas dimensões`, `${e.name} measured by the constructs ${e.dimensions.join(', ')}, as its dimensions`)
+      : t(`${e.name} definido como constructo de ordem superior, ainda sem dimensões`, `${e.name} set as a higher-order construct, with no dimensions yet`),
   path: (e, t) => e.what === 'add' ? t(`Caminho ${e.from} → ${e.to} ligado`, `Path ${e.from} → ${e.to} linked`) : t(`Caminho ${e.from} → ${e.to} excluído`, `Path ${e.from} → ${e.to} deleted`),
   moderation: (e, t) => e.what === 'add'
     ? t(`Moderação de ${e.moderator} sobre ${e.from} → ${e.to} criada`, `Moderation of ${e.moderator} on ${e.from} → ${e.to} created`)
     : t(`Moderação de ${e.moderator} sobre ${e.from} → ${e.to} excluída`, `Moderation of ${e.moderator} on ${e.from} → ${e.to} deleted`),
-  refused: (e, t) => `${t(`Ligação ${e.from} → ${e.to} recusada pela ferramenta`, `Link ${e.from} → ${e.to} refused by the tool`)}: ${e.reason === 'cycle' ? t('criaria um ciclo', 'it would create a cycle') : t('já existia', 'it already existed')}`,
+  refused: (e, t) => `${t(`Ligação ${e.from} → ${e.to} recusada pela ferramenta`, `Link ${e.from} → ${e.to} refused by the tool`)}: ${e.reason === 'cycle' ? t('criaria um ciclo', 'it would create a cycle') : e.reason === 'dimension' ? t('um dos constructos é dimensão de outro', 'one of the constructs is a dimension of another') : t('já existia', 'it already existed')}`,
   layout: (e, t) => t(`Posição dos elementos do desenho ajustada${e.n ? ` (${e.n} vezes)` : ''}`, `Position of the drawing elements adjusted${e.n ? ` (${e.n} times)` : ''}`),
   look: (e, t) => ({
     hide: t(`Indicadores de ${e.name} ocultados`, `Indicators of ${e.name} hidden`), show: t(`Indicadores de ${e.name} mostrados`, `Indicators of ${e.name} shown`),
@@ -101,6 +111,7 @@ const phrase: { [K in Entry['kind']]: (e: Of<K>, t: T, lang: Lang) => string } =
   estimate: (e, t) => t(`Modelo estimado com ${engineFull(e.engine, e.version, t)}`, `Model estimated with ${engineFull(e.engine, e.version, t)}`),
   bootstrap: (_e, t) => t('Bootstrapping concluído', 'Bootstrapping finished'),
   predict: (_e, t) => t('PLSpredict concluído', 'PLSpredict finished'),
+  analysis: (e, t) => t(`${jobName(e.id, t)}: concluído`, `${jobName(e.id, t)}: finished`),
   stopped: (e, t) => `${jobName(e.job, t)}: ${e.reason === 'cancel' ? t('cancelado antes do fim', 'cancelled before the end') : e.reason === 'reload' ? t('interrompido pela recarga da página e reiniciado com as mesmas opções', 'interrupted by a page reload and restarted with the same options') : t(`não concluído. ${e.detail}`, `not finished. ${e.detail}`)}`,
   section: (e, t) => t(`Relatório, ${quote(e.title)} consultado`, `Report, ${quote(e.title)} viewed`),
   file: (e, t) => t(`${fileName(e.what, t)}: arquivo ${quote(e.name)} gerado`, `${fileName(e.what, t)}: file ${quote(e.name)} generated`),

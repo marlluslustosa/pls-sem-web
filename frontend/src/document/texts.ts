@@ -14,7 +14,7 @@ export interface Intro {
 export type Cite = (...refs: Call[]) => Rich
 
 export type SectionId =
-  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif'
+  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'models' | 'curves' | 'sample'
   | 'boot-paths' | 'boot-indirect' | 'boot-totals' | 'boot-measurement' | 'boot-htmt' | 'boot-r2' | 'mediation' | 'predict-items' | 'config'
 
 type Pair = [title: string, solves: Rich, why: Rich, use: Rich]
@@ -158,6 +158,17 @@ export function topicIntro(topic: Exclude<Topic, 'section'>, lang: Lang, c: Cite
       R`This step measures whether the model predicts cases that did not take part in the estimation.`,
       R`The R² describes the fit to the sample itself; predictive power must be checked outside it. The procedure splits the sample into folds, estimates the model without one of them and predicts the cases left out ${c(['shmueli2019'])}.`,
       R`In the paper, it supports statements about the ability of the model to predict, not only to explain.`,
+    ]),
+    analysis: () => intro(lang, () => [
+      'Análise complementar',
+      R`Este passo roda uma análise além da estimação, do bootstrapping e do PLSpredict.`,
+      R`Análises complementares respondem a perguntas específicas sobre o modelo e reforçam, ou relativizam, os resultados principais.`,
+      R`No trabalho, entra quando a pergunta de pesquisa ou os avaliadores pedirem essa verificação.`,
+    ], () => [
+      'Additional analysis',
+      R`This step runs an analysis beyond estimation, bootstrapping and PLSpredict.`,
+      R`Additional analyses answer specific questions about the model and strengthen, or put into perspective, the main results.`,
+      R`In the paper, it is included when the research question or the reviewers call for this check.`,
     ]),
     stopped: () => intro(lang, () => [
       'Cálculo interrompido',
@@ -330,6 +341,17 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
       R`Reliability shows how strongly the indicators are associated with each other, and the average variance extracted (AVE) shows how much of their variance the construct explains ${c(['hair2021', '77-78'])}. Without it, there is no telling what the paths of the model are relating.`,
       R`In the paper, it is part of the measurement model assessment table.`,
     ]),
+    dimensions: () => intro(lang, () => [
+      'Exame das dimensões dos constructos de ordem superior',
+      R`Este passo avalia as partes que medem um conceito mais amplo, chamado constructo de ordem superior.`,
+      R`O constructo de ordem superior só é bem medido se cada dimensão também for. Por isso as dimensões são avaliadas primeiro, com os seus próprios indicadores, e depois os escores delas entram como indicadores do constructo mais amplo ${c(['sarstedt2019'])}.`,
+      R`No trabalho, vem antes da avaliação do constructo de ordem superior, na seção do modelo de mensuração.`,
+    ], () => [
+      'Examining the dimensions of the higher-order constructs',
+      R`This step assesses the parts that measure a broader concept, called a higher-order construct.`,
+      R`A higher-order construct is well measured only if each dimension is too. The dimensions are therefore assessed first, with their own indicators, and then their scores become indicators of the broader construct ${c(['sarstedt2019'])}.`,
+      R`In the paper, it comes before the assessment of the higher-order construct, in the measurement model section.`,
+    ]),
     discriminant: () => intro(lang, () => [
       'Exame da validade discriminante',
       R`Este passo verifica se cada constructo é, de fato, diferente dos outros.`,
@@ -351,6 +373,94 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
       R`This step shows whether predictors or indicators carry the same information.`,
       R`Highly correlated predictors distort the weights and the coefficients and increase the standard error. The variance inflation factor (VIF) measures this excess ${c(['hair2021', '117'])}.`,
       R`In the paper, it comes before the reading of the coefficients and makes it safer.`,
+    ]),
+    fit: () => intro(lang, () => [
+      'Exame do ajuste do modelo',
+      R`Este passo mede a distância entre as correlações observadas e as que o modelo implica.`,
+      R`Um modelo pode explicar boa parte da variância e, ainda assim, deixar de fora relações presentes nos dados. O SRMR resume essa discrepância em uma só medida ${c(['henseler2014'])}; valores de até 0,08 costumam indicar bom ajuste ${c(['hu1999'])}.`,
+      R`No trabalho, acompanha a avaliação do modelo como sinal de alerta contra má especificação.`,
+    ], () => [
+      'Examining the model fit',
+      R`This step measures the distance between the observed correlations and those implied by the model.`,
+      R`A model may explain a good share of the variance and still leave out relationships present in the data. The SRMR summarizes this discrepancy in a single measure ${c(['henseler2014'])}; values up to 0.08 usually indicate good fit ${c(['hu1999'])}.`,
+      R`In the paper, it goes with the model assessment as a warning sign against misspecification.`,
+    ]),
+    'exact-fit': () => intro(lang, () => [
+      'Teste de ajuste exato',
+      R`Este passo verifica se a distância entre o modelo e os dados cabe no que o acaso da amostra produziria.`,
+      R`Os dados são transformados para que o modelo seja verdadeiro neles e, em seguida, reamostrados muitas vezes. Assim se obtém a distribuição do desajuste sob um modelo correto; se o desajuste observado passa do limite de 95%, o modelo é rejeitado ${c(['dijkstra2015'])}.`,
+      R`No trabalho, complementa o SRMR com um teste estatístico do ajuste.`,
+    ], () => [
+      'Exact fit test',
+      R`This step checks whether the distance between the model and the data fits within what sampling chance would produce.`,
+      R`The data are transformed so that the model is true in them, and then resampled many times. This gives the distribution of the misfit under a correct model; if the observed misfit exceeds the 95% bound, the model is rejected ${c(['dijkstra2015'])}.`,
+      R`In the paper, it complements the SRMR with a statistical test of fit.`,
+    ]),
+    ipma: () => intro(lang, () => [
+      'Mapa de importância e desempenho',
+      R`Este passo cruza a influência de cada constructo sobre o resultado com o desempenho médio que ele tem hoje.`,
+      R`Um caminho forte diz o que importa, mas não diz onde há espaço para melhorar. Ao pôr os escores em uma escala de 0 a 100, o mapa mostra os constructos de grande influência e desempenho baixo, que são os primeiros candidatos à ação ${c(['ringle2016'])}.`,
+      R`No trabalho, apoia as implicações práticas, na discussão dos resultados.`,
+    ], () => [
+      'Importance-performance map',
+      R`This step crosses the influence of each construct on the outcome with its current average performance.`,
+      R`A strong path tells what matters, but not where there is room for improvement. By putting the scores on a 0 to 100 scale, the map shows the constructs with great influence and low performance, which are the first candidates for action ${c(['ringle2016'])}.`,
+      R`In the paper, it supports the practical implications, in the discussion of the results.`,
+    ]),
+    curves: () => intro(lang, () => [
+      'Relações em curva',
+      R`Este passo testa se algum caminho faz curva em vez de seguir uma reta.`,
+      R`Um efeito pode perder força quando a origem já é alta. Para testar isso, acrescenta-se ao modelo o quadrado da origem, um caminho por vez, e verifica-se a sua significância por bootstrapping ${c(['sarstedt2020'])}.`,
+      R`No trabalho, serve de verificação de robustez do modelo linear.`,
+    ], () => [
+      'Curved relationships',
+      R`This step tests whether any path bends instead of following a straight line.`,
+      R`An effect may weaken when the source is already high. To test this, the square of the source is added to the model, one path at a time, and its significance is checked by bootstrapping ${c(['sarstedt2020'])}.`,
+      R`In the paper, it serves as a robustness check of the linear model.`,
+    ]),
+    sample: () => intro(lang, () => [
+      'Tamanho da amostra',
+      R`Este passo mostra o menor caminho que a amostra permite perceber.`,
+      R`Quanto menor o efeito, mais casos são necessários para distingui-lo do acaso. O método da raiz quadrada inversa liga o número de casos ao menor caminho detectável ${c(['kock2018'])}.`,
+      R`No trabalho, justifica o tamanho da amostra e dá a medida certa para falar de resultados não significativos.`,
+    ], () => [
+      'Sample size',
+      R`This step shows the smallest path that the sample can detect.`,
+      R`The smaller the effect, the more cases are needed to tell it apart from chance. The inverse square root method links the number of cases to the smallest detectable path ${c(['kock2018'])}.`,
+      R`In the paper, it justifies the sample size and gives the right measure for discussing non-significant results.`,
+    ]),
+    models: () => intro(lang, () => [
+      'Comparação de modelos',
+      R`Este passo confronta modelos rivais que explicam o mesmo resultado.`,
+      R`O R² quase sempre sobe quando se acrescenta um caminho; por isso, não serve para escolher. O BIC desconta a complexidade e recupera melhor o modelo verdadeiro ${c(['sharma2019'])}. Os pesos mostram o quanto a escolha é segura ${c(['danks2020'])}, e o CVPAT testa se um modelo prevê melhor que o outro ${c(['liengaard2021'])}.`,
+      R`No trabalho, justifica o modelo adotado diante das explicações alternativas.`,
+    ], () => [
+      'Comparing models',
+      R`This step confronts rival models that explain the same outcome.`,
+      R`The R² almost always rises when a path is added; that is why it is not suited for choosing. The BIC discounts complexity and is better at recovering the true model ${c(['sharma2019'])}. The weights show how safe the choice is ${c(['danks2020'])}, and CVPAT tests whether one model predicts better than the other ${c(['liengaard2021'])}.`,
+      R`In the paper, it justifies the adopted model against the alternative explanations.`,
+    ]),
+    nca: () => intro(lang, () => [
+      'Análise de condição necessária',
+      R`Este passo procura o mínimo de cada constructo sem o qual o resultado não ocorre.`,
+      R`Um coeficiente alto indica que um constructo ajuda, mas a falta dele pode ser compensada por outros. Uma condição necessária não tem substituto: abaixo de certo nível, nenhum caso alcança o resultado ${c(['dul2016'])}. O tamanho da área vazia mede o efeito, e um teste de permutação verifica se ela poderia surgir por acaso ${c(['dul2020'])}. As duas leituras se completam no PLS-SEM ${c(['richter2020'])}.`,
+      R`No trabalho, sustenta hipóteses de necessidade e indica o que garantir antes de investir no resto.`,
+    ], () => [
+      'Necessary condition analysis',
+      R`This step looks for the minimum of each construct without which the outcome does not occur.`,
+      R`A high coefficient indicates that a construct helps, but its absence may be offset by others. A necessary condition has no substitute: below a certain level, no case reaches the outcome ${c(['dul2016'])}. The size of the empty area measures the effect, and a permutation test checks whether it could arise by chance ${c(['dul2020'])}. The two readings complement each other in PLS-SEM ${c(['richter2020'])}.`,
+      R`In the paper, it supports necessity hypotheses and indicates what to secure before investing in the rest.`,
+    ]),
+    groups: () => intro(lang, () => [
+      'Comparação de grupos',
+      R`Este passo separa os casos em dois grupos e verifica se as relações do modelo mudam de um para o outro.`,
+      R`Uma média geral pode esconder relações diferentes. A comparação só faz sentido se os constructos forem medidos do mesmo jeito nos dois grupos, o que o procedimento MICOM verifica antes ${c(['henseler2016'])}. A diferença entre os caminhos é então comparada com a que surge ao sortear os casos entre os grupos ${c(['chin2010'])}.`,
+      R`No trabalho, sustenta hipóteses sobre diferenças entre grupos ou justifica analisar todos os casos juntos.`,
+    ], () => [
+      'Comparing groups',
+      R`This step splits the cases into two groups and checks whether the relationships of the model change from one to the other.`,
+      R`An overall average may hide different relationships. The comparison only makes sense if the constructs are measured in the same way in both groups, which the MICOM procedure checks first ${c(['henseler2016'])}. The difference between the paths is then compared with the one that arises when cases are shuffled between the groups ${c(['chin2010'])}.`,
+      R`In the paper, it supports hypotheses about differences between groups or justifies analyzing all cases together.`,
     ]),
     'boot-paths': () => intro(lang, () => [
       'Exame da significância dos caminhos',

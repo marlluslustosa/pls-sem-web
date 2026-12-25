@@ -1,10 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { useUi } from '../state/ui.ts'
+import { AnalysisDialog, MoreAnalyses } from './Analysis.tsx'
 import { FromData } from './FromData.tsx'
 import { Import } from './Import.tsx'
 import { About, Examples, Help, Projects, Shortcuts, SmartPls, Videos } from './InfoDialogs.tsx'
 import { NewConstruct } from './NewConstruct.tsx'
 import { LocalR, RCode, RConsole, Verify } from './RDialogs.tsx'
+import { SampleSize } from './SampleSize.tsx'
 import { BootstrapDialog, PredictDialog, SettingsDialog } from './Runs.tsx'
 
 // Só quem exporta os passos carrega os textos do documento.
@@ -20,6 +22,9 @@ export function Dialogs() {
     case 'settings': return <SettingsDialog />
     case 'bootstrap': return <BootstrapDialog />
     case 'predict': return <PredictDialog />
+    case 'analysis': return <AnalysisDialog key={d.analysis} id={d.analysis} />
+    case 'more': return <MoreAnalyses />
+    case 'sample': return <SampleSize />
     case 'fromData': return <FromData />
     case 'newConstruct': return <NewConstruct items={d.items} x={d.x} y={d.y} />
     case 'help': return <Help key={d.screen} screen={d.screen} />

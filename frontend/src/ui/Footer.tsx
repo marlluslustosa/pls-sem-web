@@ -1,3 +1,4 @@
+import { jobName } from '../audit/phrases.ts'
 import { Check, CircleHelp, Play, X } from 'lucide-react'
 import { useT, type T } from '../i18n.ts'
 import { cancelJob, useAnalysis, useResults, type Results } from '../state/analysis.ts'
@@ -11,7 +12,7 @@ import { useIssues } from './CalculateButton.tsx'
 /** O passo aceso é sempre a tela aberta; o texto diz o que fazer nela. */
 function guide(p: Project, m: Model, issues: Issue[], r: Results, step: number, t: T): string {
   const error = issues.find((i) => i.level === 'error')
-  if (!p.dataset) return t('Importe um arquivo CSV ou XLSX com os seus dados.', 'Import a CSV or XLSX file with your data.')
+  if (!p.dataset) return t('Importe um arquivo do Excel, CSV, SPSS ou Stata com os seus dados.', 'Import an Excel, CSV, SPSS or Stata file with your data.')
   if (step === 1)
     return t('Confira os dados e os códigos de ausente. Depois vá para o Modelo.', 'Check the data and the missing value codes. Then go to the Model.')
   if (!m.constructs.length)
@@ -67,7 +68,7 @@ export function JobBar() {
   const { t } = useT()
   const job = useAnalysis((s) => s.job)
   if (!job) return null
-  const name = job.kind === 'bootstrap' ? 'Bootstrapping' : job.kind === 'predict' ? 'PLSpredict' : t('Algoritmo PLS-SEM', 'PLS-SEM algorithm')
+  const name = jobName(job.kind, t)
   const { left } = job
   const f = (n: number) => n.toLocaleString(t('pt-BR', 'en-US'))
   return (

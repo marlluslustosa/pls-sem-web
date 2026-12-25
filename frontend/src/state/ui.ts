@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { z } from 'zod'
+import type { AnalysisId } from '../analyses/compute.ts'
 import type { Construct, Path } from '../model/types.ts'
 
 export type View = Screen['view']
@@ -11,6 +12,9 @@ export type DialogId =
   | { id: 'settings' }
   | { id: 'bootstrap' }
   | { id: 'predict' }
+  | { id: 'analysis'; analysis: AnalysisId }
+  | { id: 'more' }
+  | { id: 'sample' }
   | { id: 'fromData' }
   | { id: 'newConstruct'; items: string[]; x: number; y: number }
   | { id: 'help'; screen: string }

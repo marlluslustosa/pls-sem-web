@@ -25,6 +25,13 @@ describe('passos', () => {
     expect(steps[1].revisits).toBe(2)
     expect(steps[4].earlier).toBe(1)
   })
+  it('rever uma parte que mudou com o cálculo novo abre outro passo', () => {
+    const withNca = { ...section('ipma', 's1'), extra: { nca: 'n1' } } as Action
+    const steps = toSteps(log(open, section('ipma', 's1'), section('sample', 's1'), section('r2', 's1'), withNca, section('sample', 's1', 'b1'), section('r2', 's1', 'b1')))
+    expect(steps.map((x) => x.section?.id ?? x.topic)).toEqual(['open', 'ipma', 'sample', 'r2', 'ipma', 'sample'])
+    const compared = (models: string) => ({ ...section('models', 's1'), extra: { models } }) as Action
+    expect(toSteps(log(open, compared('m1'), section('r2', 's1'), compared('m2'))).filter((x) => x.section?.id === 'models')).toHaveLength(2)
+  })
   it('cliques não viram passo nem partem um passo em dois', () => {
     const click: Action = { kind: 'click', label: 'x', place: 'y' }
     expect(toSteps(log(open, add('A'), click, add('B'))).map((s) => [s.topic, s.entries.length])).toEqual([['open', 1], ['model', 2]])

@@ -62,7 +62,7 @@ describe('registro de passos', () => {
         const c = cs[d(cs.length || 1)]
         const other = cs[d(cs.length || 1)]
         const items = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2']
-        const action = d(18)
+        const action = d(19)
         kinds.add(action)
         if (action <= 2) s().addConstruct({ name: `C${++serial}`, x: d(500), y: d(500), items: [items[d(6)]] })
         else if (action === 3 && c) s().updateConstruct(c.id, { name: `R${++serial}` })
@@ -80,10 +80,11 @@ describe('registro de passos', () => {
         else if (action === 16 && d(2)) s().duplicateModel(m.id, `Cópia ${++serial}`)
         else if (action === 16) s().renameModel(m.id, `N${++serial}`)
         else if (action === 17 && d(2) && project().models.length > 1) s().deleteModel(m.id)
+        else if (action === 18 && c) s().setDimensions(c.id, d(4) ? cs.filter((x) => x.id !== c.id && d(2)).map((x) => x.id) : null)
         else if (action === 17) s().selectModel(project().models[d(project().models.length)].id)
         expect(sorted(rebuilt(entries())), `semente ${seed}, passo ${k}, ação ${action}`).toEqual(sorted(openState(project())))
       }
-      expect(kinds.size).toBe(18)
+      expect(kinds.size).toBe(19)
     }
   })
 
@@ -103,6 +104,22 @@ describe('registro de passos', () => {
     undo()
     expect(entries().filter((e) => e.kind === 'cell').map((e) => [e.row, e.before, e.after, e.via])).toEqual([[3, 6, 99, undefined], [3, 99, 6, 'undo']])
     expect(project().dataset!.revision).toBe(d.revision)
+  })
+
+  it('os caminhos de uma dimensão passam para o constructo de ordem superior', () => {
+    const s = useProject.getState
+    const [comp, like, rep, sat, age] = ['COMP', 'LIKE', 'REP', 'SAT', 'AGE'].map((name) => s().addConstruct({ name, x: 0, y: 0 }))
+    for (const [a, b] of [[comp, sat], [like, sat], [age, sat]]) s().connect(a, b)
+    s().moderate(project().models[0].paths[0].id, age)
+    s().setDimensions(rep, [comp])
+    s().setDimensions(rep, [comp, like])
+    const m = project().models[0]
+    expect(m.paths.map((p) => [p.source, p.target])).toEqual([[age, sat], [rep, sat]])
+    expect(m.moderations).toMatchObject([{ path: m.paths[1].id, moderator: age }])
+    expect(s().connect(comp, sat)).toBe('dimension')
+    expect(sorted(rebuilt(entries()))).toEqual(sorted(openState(project())))
+    s().remove([like])
+    expect(project().models[0].constructs.find((c) => c.id === rep)?.dimensions).toEqual([comp])
   })
 
   it('registra ligação recusada', () => {

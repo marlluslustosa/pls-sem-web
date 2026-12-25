@@ -6,7 +6,7 @@ import { predictSchema } from '../contract/engine.ts'
 import { retype } from '../data/import.ts'
 import { createsCycle } from '../model/validate.ts'
 import {
-  dataOrigin, datasetSchema, defaultSettings, emptyModel, modelSchema, sameOrigin, settingsSchema, uid,
+  dataOrigin, datasetSchema, defaultSettings, dimensionOwners, emptyModel, modelSchema, sameOrigin, settingsSchema, uid,
   type Construct, type Dataset, type Model, type Note, type Settings, type Side,
 } from '../model/types.ts'
 import { screenSchema } from './ui.ts'
@@ -15,12 +15,26 @@ const stat = z.object({
   original: z.number(), mean: z.number(), sd: z.number(), t: z.number().nullable(), p: z.number().nullable(),
   pProportion: z.number(), low: z.number(), high: z.number(),
 })
-const row = z.object({ from: z.string(), to: z.string(), via: z.array(z.string()).optional(), stat })
+const row = z.object({
+  from: z.string(), to: z.string(), via: z.array(z.string()).optional(), stat,
+  /** Só nos caminhos: distribuição das subamostras em faixas iguais. */
+  histogram: z.object({ from: z.number(), width: z.number(), counts: z.array(z.number()) }).optional(),
+  /** Só no HTMT: limite superior do teste unicaudal. */
+  upper: z.number().optional(),
+})
 export const bootstrapSummarySchema = z.object({
   engine: z.enum(['core', 'webr', 'local']),
   samples: z.number(), failed: z.number(), seed: z.number(), alpha: z.number(), tails: z.union([z.literal(1), z.literal(2)]),
+  /** Ausente quando o intervalo é o percentil. */
+  interval: z.enum(['bc', 'bca']).optional(),
   paths: z.array(row), totals: z.array(row), indirect: z.array(row), specific: z.array(row),
   weights: z.array(row), loadings: z.array(row), htmt: z.array(row), r2: z.array(row),
+  /** Efeitos que dependem do moderador; ausente sem moderação e antes da versão 1.2. `levels` são −1, 0 e +1 DP. */
+  conditional: z.object({
+    slopes: z.array(z.object({ term: z.string(), from: z.string(), to: z.string(), moderator: z.string(), levels: z.array(stat), curve: z.array(z.object({ level: z.number(), value: z.number(), low: z.number(), high: z.number() })) })),
+    /** `index` só existe quando um único trecho do trajeto depende do moderador. */
+    indirect: z.array(z.object({ route: z.array(z.string()), moderator: z.string(), levels: z.array(stat), index: stat.nullable() })),
+  }).optional(),
 })
 export type BootstrapSummary = z.infer<typeof bootstrapSummarySchema>
 export type BootstrapRow = z.infer<typeof row>
@@ -29,6 +43,8 @@ export type BootstrapRow = z.infer<typeof row>
 const savedResultSchema = z.object({
   bootstrap: z.object({ key: z.string(), value: bootstrapSummarySchema }).optional(),
   predict: z.object({ key: z.string(), value: predictSchema }).optional(),
+  /** Análises do catálogo. Uma desconhecida, de versão futura, é guardada sem ser lida. */
+  analyses: z.record(z.string(), z.object({ key: z.string(), value: z.unknown() })).optional(),
 })
 export type SavedResult = z.infer<typeof savedResultSchema>
 
@@ -61,7 +77,12 @@ export function newProject(name: string, modelName: string): Project {
   }
 }
 
-export type ConnectError = 'self' | 'duplicate' | 'cycle'
+/** O que a mudança para ordem superior retirou do desenho, com os nomes da tela. */
+export interface Lost {
+  items: string[]
+  paths: string[]
+}
+export type ConnectError = 'self' | 'duplicate' | 'cycle' | 'dimension'
 
 interface Actions {
   open(p: Project): void
@@ -89,6 +110,8 @@ interface Actions {
   place(constructs: Map<string, { x: number; y: number }>, notes?: Map<string, { x: number; y: number }>): void
   addItems(id: string, items: string[]): void
   removeItem(id: string, item: string): void
+  /** Quem mede um constructo de ordem superior; `null` volta a medi-lo por indicadores. */
+  setDimensions(id: string, dimensions: string[] | null): Lost
   connect(source: string, target: string): ConnectError | null
   moderate(path: string, moderator: string): ConnectError | null
   remove(ids: string[]): void
@@ -104,6 +127,50 @@ const without = (m: Model, items: string[], except?: string): Construct[] =>
     c.id !== except && c.items.some((i) => items.includes(i)) ? { ...c, items: c.items.filter((i) => !items.includes(i)) } : c,
   )
 
+/** Os caminhos de uma dimensão passam para o constructo de ordem superior, que a representa no modelo. */
+function withDimensions(m: Model, id: string, dimensions: string[] | null): { model: Model; lost: Lost } {
+  const lost: Lost = { items: [], paths: [] }
+  const name = (x: string) => m.constructs.find((c) => c.id === x)?.name ?? ''
+  const constructs = m.constructs.map((c): Construct => {
+    if (c.id !== id) return c
+    const { dimensions: _, ...rest } = c
+    if (!dimensions) return rest
+    // Os indicadores só saem quando entra a primeira dimensão; mudar de ideia antes não custa nada.
+    if (dimensions.length) lost.items = c.items
+    return { ...rest, items: dimensions.length ? [] : c.items, dimensions }
+  })
+  const taken = new Set(dimensions)
+  const up = (x: string) => (taken.has(x) ? id : x)
+  const next: Model = { ...m, constructs, paths: [], moderations: [] }
+  const moved = new Map<string, string>()
+  for (const p of m.paths) {
+    const [source, target] = [up(p.source), up(p.target)]
+    if (source === p.source && target === p.target) {
+      next.paths.push(p)
+      moved.set(p.id, p.id)
+    }
+  }
+  for (const p of m.paths) {
+    if (moved.has(p.id)) continue
+    const [source, target] = [up(p.source), up(p.target)]
+    const same = next.paths.find((q) => q.source === source && q.target === target)
+    if (same) moved.set(p.id, same.id)
+    else if (!createsCycle(next, source, target)) {
+      // Identificador novo: para o registro, um caminho saiu e outro entrou.
+      const id = uid('r')
+      next.paths.push({ id, source, target })
+      moved.set(p.id, id)
+    } else lost.paths.push(`${name(p.source)} → ${name(p.target)}`)
+  }
+  for (const w of m.moderations) {
+    const p = next.paths.find((q) => q.id === moved.get(w.path))
+    const moderator = up(w.moderator)
+    if (!p || moderator === p.source || moderator === p.target) continue
+    if (!next.moderations.some((x) => x.path === p.id && x.moderator === moderator)) next.moderations.push(p.id === w.path && moderator === w.moderator ? w : { id: uid('w'), path: p.id, moderator })
+  }
+  return { model: next, lost }
+}
+
 export const useProject = create<ProjectState>()(
   temporal(
     (set, get) => {
@@ -116,7 +183,7 @@ export const useProject = create<ProjectState>()(
         return p?.models.find((m) => m.id === p.activeModel)
       }
       /** Uma ligação recusada também é um passo do usuário. */
-      const refuse = (reason: 'cycle' | 'duplicate', from: string, to: string): ConnectError => {
+      const refuse = (reason: 'cycle' | 'duplicate' | 'dimension', from: string, to: string): ConnectError => {
         const m = current()!
         const name = (id: string) => m.constructs.find((c) => c.id === id)?.name ?? ''
         get().log([{ kind: 'refused', at: Date.now(), reason, from: name(from), to: name(to), model: m.name }])
@@ -135,7 +202,7 @@ export const useProject = create<ProjectState>()(
         renameProject: (name) => edit((p) => ({ ...p, name })),
         setDataset: (dataset) => edit((p) => ({ ...p, dataset })),
         setSettings: (s) => edit((p) => ({ ...p, settings: { ...p.settings, ...s } })),
-        saveResult: (id, r) => edit((p) => ({ ...p, results: { ...p.results, [id]: { ...p.results[id], ...r } } })),
+        saveResult: (id, r) => edit((p) => ({ ...p, results: { ...p.results, [id]: { ...p.results[id], ...r, ...(r.analyses ? { analyses: { ...p.results[id]?.analyses, ...r.analyses } } : {}) } } })),
 
         setCell: (column, row, value) =>
           edit((p) => {
@@ -192,7 +259,8 @@ export const useProject = create<ProjectState>()(
         addItems: (id, items) =>
           editModel((m) => ({
             ...m,
-            constructs: without(m, items, id).map((c) =>
+            // Quem é medido por outros constructos não recebe indicadores.
+            constructs: m.constructs.find((c) => c.id === id)?.dimensions?.length ? m.constructs : without(m, items, id).map((c) =>
               c.id === id ? { ...c, items: [...c.items, ...items.filter((i) => !c.items.includes(i))] } : c,
             ),
           })),
@@ -201,9 +269,18 @@ export const useProject = create<ProjectState>()(
             ...m,
             constructs: m.constructs.map((c) => (c.id === id ? { ...c, items: c.items.filter((i) => i !== item) } : c)),
           })),
+        setDimensions: (id, dimensions) => {
+          const m = current()
+          if (!m) return { items: [], paths: [] }
+          const { model, lost } = withDimensions(m, id, dimensions)
+          editModel(() => model)
+          return lost
+        },
         connect: (source, target) => {
           const m = current()
           if (!m || source === target) return 'self'
+          const owner = dimensionOwners(m)
+          if (owner.has(source) || owner.has(target)) return refuse('dimension', source, target)
           if (m.paths.some((p) => p.source === source && p.target === target)) return refuse('duplicate', source, target)
           if (createsCycle(m, source, target)) return refuse('cycle', source, target)
           editModel((x) => ({ ...x, paths: [...x.paths, { id: uid('r'), source, target }] }))
@@ -213,6 +290,7 @@ export const useProject = create<ProjectState>()(
           const m = current()
           const p = m?.paths.find((q) => q.id === path)
           if (!m || !p || moderator === p.source || moderator === p.target) return 'self'
+          if (dimensionOwners(m).has(moderator)) return refuse('dimension', moderator, p.target)
           if (m.moderations.some((x) => x.path === path && x.moderator === moderator)) return refuse('duplicate', moderator, p.target)
           const direct = m.paths.some((q) => q.source === moderator && q.target === p.target)
           if (!direct && createsCycle(m, moderator, p.target)) return refuse('cycle', moderator, p.target)
@@ -231,7 +309,7 @@ export const useProject = create<ProjectState>()(
             const left = new Set(paths.map((p) => p.id))
             return {
               ...m,
-              constructs: m.constructs.filter((c) => !gone.has(c.id)),
+              constructs: m.constructs.filter((c) => !gone.has(c.id)).map((c) => (c.dimensions?.some((d) => gone.has(d)) ? { ...c, dimensions: c.dimensions.filter((d) => !gone.has(d)) } : c)),
               notes: m.notes.filter((n) => !gone.has(n.id)),
               paths,
               moderations: m.moderations.filter((x) => !gone.has(x.id) && !gone.has(x.moderator) && left.has(x.path)),

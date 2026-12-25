@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Describe } from '../data/import.ts'
 import type { Side } from '../model/types.ts'
+import type { AnalysisId } from '../analyses/compute.ts'
 import type { EngineId } from '../engines/types.ts'
 
 /**
@@ -10,7 +11,7 @@ import type { EngineId } from '../engines/types.ts'
  */
 export interface ModelState {
   name: string
-  constructs: { name: string; mode: 'A' | 'B'; items: string[] }[]
+  constructs: { name: string; mode: 'A' | 'B'; items: string[]; /** Nomes dos constructos que medem este, se for de ordem superior. */ dimensions?: string[] }[]
   paths: [string, string][]
   /** Moderador, origem e destino do caminho moderado. */
   moderations: [string, string, string][]
@@ -20,8 +21,8 @@ export interface OpenState {
   models: ModelState[]
   active: string
 }
-export type JobName = 'estimate' | 'bootstrap' | 'predict'
-export type FileKind = 'xlsx' | 'html' | 'scores' | 'svg' | 'png' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
+export type JobName = 'estimate' | 'bootstrap' | 'predict' | AnalysisId
+export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'svg' | 'png' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
 
 /** De onde o projeto veio. `first`: já existia antes de haver registro. */
 export type How = 'new' | 'example' | 'tutorial' | 'file' | 'copy' | 'list' | 'r' | 'first'
@@ -40,9 +41,11 @@ export type Action =
   | { kind: 'construct-name'; before: string; after: string; model: string }
   | { kind: 'mode'; name: string; mode: 'A' | 'B'; model: string }
   | { kind: 'items'; name: string; added: string[]; removed: string[]; model: string }
+  /** `null`: o constructo volta a ser medido por indicadores. */
+  | { kind: 'dimensions'; name: string; dimensions: string[] | null; model: string }
   | { kind: 'path'; what: 'add' | 'remove'; from: string; to: string; model: string }
   | { kind: 'moderation'; what: 'add' | 'remove'; moderator: string; from: string; to: string; model: string }
-  | { kind: 'refused'; reason: 'cycle' | 'duplicate' | 'self'; from: string; to: string; model: string }
+  | { kind: 'refused'; reason: 'cycle' | 'duplicate' | 'self' | 'dimension'; from: string; to: string; model: string }
   | { kind: 'layout'; model: string }
   /** Como o constructo aparece: de que lado ficam os indicadores, ou se estão à mostra. */
   | { kind: 'look'; what: Side | 'hide' | 'show'; name: string; model: string }
@@ -52,8 +55,9 @@ export type Action =
   | { kind: 'estimate'; snap: string; engine: EngineId; version: string }
   | { kind: 'bootstrap'; snap: string; result: string }
   | { kind: 'predict'; snap: string; result: string }
+  | { kind: 'analysis'; id: AnalysisId; snap: string; result: string }
   | { kind: 'stopped'; job: JobName; reason: 'cancel' | 'error' | 'reload'; detail: string }
-  | { kind: 'section'; id: string; title: string; snap: string; boot: string | null; pred: string | null }
+  | { kind: 'section'; id: string; title: string; snap: string; boot: string | null; pred: string | null; /** Resultados das análises do catálogo, por identificador. */ extra?: Record<string, string> }
   | { kind: 'file'; what: FileKind; name: string }
   | { kind: 'copy'; what: 'table' | 'code'; title: string }
   | { kind: 'console'; code: string; output: string; error: boolean; engine: 'webr' | 'local' }
@@ -105,7 +109,7 @@ function merge(last: Entry, next: Entry): Entry | null {
   if (last.kind === 'layout' && next.kind === 'layout' && last.model === next.model) return { ...next, n }
   // Só o que se digita: trocar o esquema e voltar são duas escolhas.
   if (last.kind === 'setting' && next.kind === 'setting' && last.key === next.key && last.key === 'maxIterations') return { ...next, before: last.before }
-  if (last.kind === 'section' && next.kind === 'section' && last.id === next.id && last.snap === next.snap && last.boot === next.boot && last.pred === next.pred) return last
+  if (last.kind === 'section' && next.kind === 'section' && last.id === next.id && last.snap === next.snap && last.boot === next.boot && last.pred === next.pred && JSON.stringify(last.extra) === JSON.stringify(next.extra)) return last
   if ((last.kind === 'click' || last.kind === 'key') && next.kind === last.kind && last.label === next.label && last.place === next.place) return { ...next, n }
   if (last.kind === 'resume' && next.kind === 'resume') return { ...next, n }
   return null

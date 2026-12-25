@@ -1,4 +1,5 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
+import { Estimator, scoreOf } from './solver.ts'
 
 /** Modelo indexado por números, pronto para o laço de estimação. */
 export interface Structure {
@@ -12,7 +13,9 @@ export interface Structure {
   antecedents: Int32Array[]
   successors: Int32Array[]
   modeB: boolean[]
-  factorial: boolean
+  scheme: EngineSpec['scheme']
+  /** PLS consistente: corrige correlações e cargas dos constructos reflexivos. */
+  consistent: boolean
   maxIterations: number
   tolerance: number
 }
@@ -37,11 +40,27 @@ export interface Prepared {
   /** Primeiro estágio, sem interações; igual a `full` se não houver moderação. */
   first: Structure
   interactions: Interaction[]
+  /** Primeiro estágio dos constructos de ordem superior: as dimensões no lugar deles. */
+  lower?: { m: Prepared; spec: EngineSpec; /** Colunas de X que são escores: posição e constructo do primeiro estágio. */ scores: { column: number; construct: number }[] }
 }
 
+/** Troca cada constructo de ordem superior pelas suas dimensões, que herdam os caminhos. */
+export function lowerOrder(spec: EngineSpec): EngineSpec {
+  const dims = new Map(spec.dimensions!.map((d) => [d.id, d]))
+  const parts = new Map(spec.constructs.filter((c) => dims.has(c.items[0])).map((c) => [c.id, c.items]))
+  const terms = new Set(spec.interactions.map((i) => i.id))
+  const open = (id: string) => parts.get(id) ?? [id]
+  return {
+    ...spec, dimensions: undefined, interactions: [],
+    constructs: [...spec.constructs.filter((c) => !parts.has(c.id)), ...spec.dimensions!],
+    paths: spec.paths.filter(([a]) => !terms.has(a)).flatMap(([a, b]) => open(a).flatMap((x) => open(b).map((y): [string, string] => [x, y]))),
+  }
+}
+
+type ModelErrorCode = 'singular' | 'zeroVariance' | 'tooFewRows' | 'inadmissible' | 'group'
 export class ModelError extends Error {
-  readonly code: 'singular' | 'zeroVariance' | 'tooFewRows'
-  constructor(code: 'singular' | 'zeroVariance' | 'tooFewRows', message: string) {
+  readonly code: ModelErrorCode
+  constructor(code: ModelErrorCode, message: string) {
     super(message)
     this.name = 'ModelError'
     this.code = code
@@ -52,7 +71,7 @@ function makeStructure(
   items: number[][],
   modeB: boolean[],
   paths: [number, number][],
-  spec: Pick<EngineSpec, 'scheme' | 'maxIterations' | 'stopCriterion'>,
+  spec: Pick<EngineSpec, 'scheme' | 'consistent' | 'maxIterations' | 'stopCriterion'>,
 ): Structure {
   const c = items.length
   const p = items.reduce((m, it) => Math.max(m, ...it.map((i) => i + 1)), 0)
@@ -66,13 +85,15 @@ function makeStructure(
     antecedents: items.map((_, j) => Int32Array.from(paths.filter(([, b]) => b === j).map(([a]) => a))),
     successors: items.map((_, j) => Int32Array.from(paths.filter(([a]) => a === j).map(([, b]) => b))),
     modeB,
-    factorial: spec.scheme === 'factorial',
+    scheme: spec.scheme,
+    consistent: !!spec.consistent,
     maxIterations: spec.maxIterations,
     tolerance: 10 ** -spec.stopCriterion,
   }
 }
 
 export function prepare(spec: EngineSpec, data: EngineData): Prepared {
+  if (spec.dimensions) return prepareHigher(spec, data)
   // Só entram os indicadores usados, na ordem dos constructos.
   const used = spec.constructs.flatMap((c) => c.items)
   const column = new Map(spec.indicators.map((id, i) => [id, data[i]]))
@@ -109,4 +130,32 @@ export function prepare(spec: EngineSpec, data: EngineData): Prepared {
     ? makeStructure(items, modeB, paths.filter(([a]) => a < measured), spec)
     : full
   return { n, p, X, ids, measured, full, first, interactions }
+}
+
+/** Escores das dimensões, uma coluna por constructo de `lower.scores`, para as linhas estimadas. */
+export function lowerScores(lower: NonNullable<Prepared['lower']>, est: Estimator): Float64Array[] {
+  const { Z, width, n } = est.data
+  return lower.scores.map(({ construct }) => Float64Array.from({ length: n }, (_, i) => scoreOf(Z, i * width, lower.m.full.items[construct], est.full.weights)))
+}
+
+/** Os escores das dimensões, estimados no primeiro estágio, viram indicadores no segundo. */
+function prepareHigher(spec: EngineSpec, data: EngineData): Prepared {
+  const low = lowerOrder(spec)
+  const lm = prepare(low, data)
+  const est = new Estimator(lm)
+  if (!est.run(Int32Array.from({ length: lm.n }, (_, i) => i)))
+    throw est.data ? new ModelError('singular', 'o primeiro estágio não tem solução') : new ModelError('zeroVariance', 'indicador sem variância')
+  const used = spec.constructs.flatMap((c) => c.items)
+  const lowItems = low.constructs.flatMap((c) => c.items)
+  const scores = used.flatMap((id, column) => (id.startsWith('c') ? [{ column, construct: lm.ids.indexOf(id) }] : []))
+  const lower = { m: lm, spec: low, scores }
+  const values = lowerScores(lower, est)
+  const columns: EngineData = used.map((id, column) => {
+    const k = scores.findIndex((s) => s.column === column)
+    if (k >= 0) return Array.from(values[k])
+    const j = lowItems.indexOf(id)
+    return Array.from({ length: lm.n }, (_, i) => (Number.isNaN(lm.X[i * lm.p + j]) ? null : lm.X[i * lm.p + j]))
+  })
+  // Os casos com ausentes, se for a opção, já saíram no primeiro estágio.
+  return { ...prepare({ ...spec, dimensions: undefined, indicators: used, missing: 'mean' }, columns), lower }
 }

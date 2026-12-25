@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { constructById, type Labels } from '../editor/labels.ts'
-import { ConstructShape, ModerationShape, NoteShape, PathShape } from '../editor/shapes.tsx'
-import { along, labelStops, modelBounds, moderationStop, onEllipse, pathSegment } from '../model/geometry.ts'
+import { ConstructShape, DimensionShape, ModerationShape, NoteShape, PathShape } from '../editor/shapes.tsx'
+import { along, dimensionSegment, labelStops, modelBounds, moderationStop, onEllipse, pathSegment } from '../model/geometry.ts'
 import type { Model } from '../model/types.ts'
 import type { EngineInput } from '../model/toEngine.ts'
-import type { Lang } from '../i18n.ts'
+import { translator, type Lang } from '../i18n.ts'
+import { scatterSvg } from './ScatterChart.tsx'
 import { SLOPE_SIZE, SlopeLines } from './SlopeChart.tsx'
-import type { SlopePlot } from './types.ts'
+import type { Section, SlopePlot } from './types.ts'
 
 /** A mesma figura da tela, sem a interface. */
 export function figureSvg(model: Model, labels: Labels, input: EngineInput | null): { svg: string; width: number; height: number } {
@@ -20,6 +21,10 @@ export function figureSvg(model: Model, labels: Labels, input: EngineInput | nul
     <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`${b.x - pad} ${b.y - pad} ${width} ${height}`}>
       <rect x={b.x - pad} y={b.y - pad} width={width} height={height} fill="#ffffff" />
       {model.constructs.map((c) => <ConstructShape key={c.id} c={c} inner={labels.node(c)} itemLabels={labels.items(c)} />)}
+      {model.constructs.flatMap((c) => (c.dimensions ?? []).flatMap((d, i) => {
+        const to = byId.get(d)
+        return to ? [<DimensionShape key={`${c.id}>${d}`} seg={dimensionSegment(c, to)} label={labels.dimensions(c)[i]} />] : []
+      }))}
       {model.paths.map((p) => {
         const l = labels.edge(input?.pathPair[p.id])
         return <PathShape key={p.id} seg={pathSegment(byId.get(p.source)!, byId.get(p.target)!)} label={l.text} weak={l.weak} labelAt={places.get(p.id) ?? 0.5} />
@@ -70,4 +75,19 @@ export function slopeSvg(plot: SlopePlot, lang: Lang): { svg: string; width: num
     </svg>,
   )
   return { svg, width, height }
+}
+
+export interface SectionFigure {
+  title: string
+  svg: string
+  width: number
+  height: number
+}
+/** Gráficos de uma parte do relatório, prontos para o HTML e o Word. */
+export function sectionFigures(s: Section, lang: Lang): SectionFigure[] {
+  const t = translator(lang)
+  return [
+    ...(s.plots ?? []).map((k) => ({ title: t(`Efeito de ${k.x} em ${k.y} para três níveis de ${k.moderator}`, `Effect of ${k.x} on ${k.y} at three levels of ${k.moderator}`), ...slopeSvg(k, lang) })),
+    ...(s.scatters ?? []).map((k) => ({ title: k.title, ...scatterSvg(k, lang) })),
+  ]
 }

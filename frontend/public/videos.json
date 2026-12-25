@@ -27,6 +27,26 @@
     "pt": { "title": "Adicionar uma moderação", "url": "https://videos-pls-sem.marllus.com/pt/moderation.mp4", "duration": "7:18" },
     "en": { "title": "Add a moderation", "url": "https://videos-pls-sem.marllus.com/en/moderation.mp4", "duration": "6:35" }
   },
+  "groups": {
+    "pt": { "title": "Comparar grupos", "url": "", "duration": "" },
+    "en": { "title": "Compare groups", "url": "", "duration": "" }
+  },
+  "curves": {
+    "pt": { "title": "Testar se há curva nos caminhos", "url": "", "duration": "" },
+    "en": { "title": "Test whether the paths bend", "url": "", "duration": "" }
+  },
+  "sample": {
+    "pt": { "title": "Saber quantos respondentes são necessários", "url": "", "duration": "" },
+    "en": { "title": "Find out how many respondents are needed", "url": "", "duration": "" }
+  },
+  "models": {
+    "pt": { "title": "Escolher entre dois modelos", "url": "", "duration": "" },
+    "en": { "title": "Choose between two models", "url": "", "duration": "" }
+  },
+  "nca": {
+    "pt": { "title": "Descobrir o que não pode faltar (NCA)", "url": "", "duration": "" },
+    "en": { "title": "Find out what cannot be missing (NCA)", "url": "", "duration": "" }
+  },
   "steps": {
     "pt": { "title": "Guardar, levar e relatar o que você fez", "url": "https://videos-pls-sem.marllus.com/pt/steps.mp4", "duration": "4:53" },
     "en": { "title": "Keep, take along and report what you did", "url": "https://videos-pls-sem.marllus.com/en/steps.mp4", "duration": "4:30" }

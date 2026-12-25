@@ -19,10 +19,10 @@ import { Modal } from '../ui/Modal.tsx'
 
 export function RCode() {
   const { t } = useT()
-  const { input, bootstrap } = useResults()
+  const { input, bootstrap, prediction, analyses } = useResults()
   const model = useModel()!
   const toast = useUi((s) => s.toast)
-  const code = useMemo(() => (input ? rScript(input, { modelName: model.name, bootstrap }, t) : ''), [input, model.name, bootstrap, t])
+  const code = useMemo(() => (input ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses }, t) : ''), [input, model.name, bootstrap, prediction, analyses, t])
   return (
     <Modal
       wide title={t('Código R', 'R code')}
@@ -150,14 +150,16 @@ export function RConsole() {
 
 /** Pedido com os nomes que o usuário conhece, para `modelo` ficar legível no console. */
 function readableSpec({ spec, data, label }: EngineInput) {
-  const cs = new Map(safeNames(spec.constructs.map((c) => label[c.id])).map((n, i) => [spec.constructs[i].id, n]))
+  const all = [...spec.constructs, ...(spec.dimensions ?? [])]
+  const cs = new Map(safeNames(all.map((c) => label[c.id])).map((n, i) => [all[i].id, n]))
   const name = (id: string) => cs.get(id) ?? id
   return {
     data,
     spec: {
       ...spec,
       indicators: spec.indicators.map((i) => label[i]),
-      constructs: spec.constructs.map((c) => ({ ...c, id: name(c.id), items: c.items.map((i) => label[i]) })),
+      constructs: spec.constructs.map((c) => ({ ...c, id: name(c.id), items: c.items.map((i) => cs.get(i) ?? label[i]) })),
+      ...(spec.dimensions ? { dimensions: spec.dimensions.map((c) => ({ ...c, id: name(c.id), items: c.items.map((i) => label[i]) })) } : {}),
       interactions: spec.interactions.map((i) => ({ ...i, iv: name(i.iv), moderator: name(i.moderator) })),
       paths: spec.paths.map(([a, b]) => [name(a), name(b)]),
     },
@@ -172,7 +174,7 @@ function compare(a: Estimate, b: Estimate): { name: string; count: number; max: 
   const flat = (v: unknown): (number | null)[] => (Array.isArray(v) ? v.flatMap(flat) : [v as number | null])
   const keys = ['paths', 'loadings', 'weights', 'r2', 'f2', 'alpha', 'rhoA', 'rhoC', 'ave', 'htmt', 'vifItems', 'vifInner'] as const
   return keys.map((k) => {
-    const [x, y] = [flat(a[k]), flat(b[k])]
+    const [x, y] = [flat([a[k], a.lower?.[k] ?? []]), flat([b[k], b.lower?.[k] ?? []])]
     let max = 0
     let count = 0
     x.forEach((v, i) => {

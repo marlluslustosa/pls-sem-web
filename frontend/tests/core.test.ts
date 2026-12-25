@@ -6,6 +6,7 @@ import { studentTwoTailed } from '../src/core/distributions.ts'
 import { estimate } from '../src/core/estimate.ts'
 import { predict } from '../src/core/predict.ts'
 import { cutFolds, RRandom } from '../src/core/rng.ts'
+import { close } from './close.ts'
 
 const dir = new URL('./golden/', import.meta.url)
 const load = (f: string) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'))
@@ -18,19 +19,6 @@ interface Golden {
   predict: Prediction[]
 }
 const cases: Golden[] = readdirSync(dir).filter((f) => !f.startsWith('_')).map(load)
-
-/** Compara estruturas numéricas; `null` precisa coincidir com `null`. */
-function close(actual: unknown, expected: unknown, tolerance: number, where = ''): void {
-  if (Array.isArray(expected)) {
-    expect((actual as unknown[]).length, where).toBe(expected.length)
-    expected.forEach((e, i) => close((actual as unknown[])[i], e, tolerance, `${where}[${i}]`))
-  } else if (expected && typeof expected === 'object') {
-    for (const [k, e] of Object.entries(expected)) close((actual as Record<string, unknown>)[k], e, tolerance, `${where}.${k}`)
-  } else if (typeof expected === 'number' && typeof actual === 'number') {
-    if (!(Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected))))
-      expect.fail(`${where}: núcleo ${actual}, seminr ${expected}`)
-  } else expect(actual, where).toBe(expected)
-}
 
 describe('gerador aleatório do R', () => {
   const r = load('_r.json')

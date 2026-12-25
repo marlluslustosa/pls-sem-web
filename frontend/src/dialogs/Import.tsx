@@ -23,9 +23,9 @@ export function Import() {
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
 
-  const accept = (tb: Table) => {
+  const accept = (tb: Table, known: number[] = []) => {
     setTable(tb)
-    setCodes(guessMissingCodes(tb.columns).join(' '))
+    setCodes([...new Set([...known, ...guessMissingCodes(tb.columns)])].join(' '))
   }
   const pick = (all: Sheet[], i: number) => {
     try {
@@ -44,20 +44,20 @@ export function Import() {
     setSheets([])
     setName(file.name.replace(/\.[^.]+$/, ''))
     try {
-      if (/\.(xls|sav|ods)$/i.test(file.name)) throw new Error('format')
       const r = await readFile(file)
       if ('sheets' in r) {
         setSheets(r.sheets)
         pick(r.sheets, 0)
-      } else accept(r.table)
+      } else accept(r.table, r.codes)
     } catch (e) {
       const code = e instanceof Error ? e.message : ''
       setError(
         code === 'format'
-          ? t('Este formato não é lido aqui. Salve o arquivo como CSV ou XLSX e tente de novo.', 'This format is not supported. Save the file as CSV or XLSX and try again.')
+          ? t('Esta versão do formato não é lida aqui. Salve o arquivo como CSV ou XLSX e tente de novo.', 'This version of the format is not supported. Save the file as CSV or XLSX and try again.')
+          : code === 'password' ? t('O arquivo tem senha. Abra-o no Excel, retire a senha e tente de novo.', 'The file has a password. Open it in Excel, remove the password and try again.')
           : code === 'empty'
             ? t('O arquivo não tem dados.', 'The file has no data.')
-            : t('Não foi possível ler o arquivo. Confira se é um CSV ou XLSX válido.', 'The file could not be read. Check that it is a valid CSV or XLSX.'),
+            : t('Não foi possível ler o arquivo. Se ele abre no programa de origem, salve como CSV ou XLSX e tente de novo.', 'The file could not be read. If it opens in the original program, save it as CSV or XLSX and try again.'),
       )
     }
     setBusy(false)
@@ -84,7 +84,7 @@ export function Import() {
   return (
     <Modal
       wide title={t('Importar dados', 'Import data')}
-      lead={t('Arquivo CSV ou XLSX com um caso por linha e um indicador por coluna. Os dados ficam no seu computador.', 'CSV or XLSX file with one case per row and one indicator per column. The data stay on your computer.')}
+      lead={t('Arquivo do Excel, LibreOffice, SPSS, Stata ou CSV, com um caso por linha e um indicador por coluna. Os dados ficam no seu computador.', 'Excel, LibreOffice, SPSS, Stata or CSV file, with one case per row and one indicator per column. The data stay on your computer.')}
       footer={
         <>
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
@@ -92,7 +92,7 @@ export function Import() {
         </>
       }
     >
-      <input ref={input} type="file" hidden accept=".csv,.txt,.tsv,.xlsx,.xls,.sav,.ods" onChange={(e) => { void load(e.target.files?.[0]); e.target.value = '' }} data-testid="data-file" />
+      <input ref={input} type="file" hidden accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,.sav,.zsav,.dta" onChange={(e) => { void load(e.target.files?.[0]); e.target.value = '' }} data-testid="data-file" />
       <button
         className={`dropzone ${over ? 'is-over' : ''}`} onClick={() => input.current?.click()} disabled={busy}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}

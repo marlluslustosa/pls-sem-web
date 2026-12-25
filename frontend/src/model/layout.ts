@@ -1,6 +1,6 @@
 import type { ElkNode } from 'elkjs/lib/elk-api'
 import { bounds, ellipseSize } from './geometry.ts'
-import type { Construct, Model, Side } from './types.ts'
+import { dimensionOwners, type Construct, type Model, type Side } from './types.ts'
 
 export type AlignKind = 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom' | 'spreadX' | 'spreadY'
 
@@ -37,9 +37,15 @@ export function align(items: Construct[], kind: AlignKind): Map<string, { x: num
   return out
 }
 
+/** Último constructo de uma cadeia: suas dimensões ficam depois dele; as dos demais, antes. */
+const ends = (model: Model, c: Construct) => model.paths.some((p) => p.target === c.id) && !model.paths.some((p) => p.source === c.id)
+
 function sides(model: Model): Map<string, Side> {
+  const owner = dimensionOwners(model)
   return new Map(
     model.constructs.map((c) => {
+      const above = owner.get(c.id)
+      if (above) return [c.id, ends(model, above) ? 'right' : 'left'] as const
       const enters = model.paths.some((p) => p.target === c.id)
       const leaves = model.paths.some((p) => p.source === c.id)
       return [c.id, !enters ? 'left' : !leaves ? 'right' : 'bottom'] as const
@@ -67,7 +73,7 @@ export async function autoLayout(model: Model): Promise<Construct[]> {
       'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
     },
     children: placed.map((c) => ({ id: c.id, width: box.get(c.id)!.w, height: box.get(c.id)!.h })),
-    edges: [...model.paths.map((p) => ({ id: p.id, sources: [p.source], targets: [p.target] })), ...moderated],
+    edges: [...placed.flatMap((c) => (c.dimensions ?? []).map((d) => (ends(model, c) ? { id: `${c.id}>${d}`, sources: [c.id], targets: [d] } : { id: `${c.id}>${d}`, sources: [d], targets: [c.id] }))), ...model.paths.map((p) => ({ id: p.id, sources: [p.source], targets: [p.target] })), ...moderated],
   })
   const at = new Map((graph.children ?? []).map((n) => [n.id, n]))
   // Constructos do meio na metade de cima recebem os indicadores em cima.

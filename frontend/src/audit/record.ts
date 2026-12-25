@@ -20,7 +20,7 @@ export interface Snapshot {
   input: EngineInput
   estimate: NonNullable<Results['estimate']>
 }
-export type StoredResult = BootstrapSummary | Prediction
+export type StoredResult = BootstrapSummary | Prediction | object
 
 /** Identificador curto e estável de um conteúdo (cyrb53). */
 function hash(text: string): string {
@@ -72,7 +72,7 @@ function keep(id: string, value: unknown): string {
 export const keepResult = (key: string, value: StoredResult): string => keep(`r${hash(key + JSON.stringify(value))}`, value)
 
 /** Guarda os números que estão na tela e devolve por onde achá-los. */
-export function snapshot(r: Results): { snap: string; boot: string | null; pred: string | null } | null {
+export function snapshot(r: Results): { snap: string; boot: string | null; pred: string | null; extra?: Record<string, string> } | null {
   const { project } = useProject.getState()
   const model = currentModel()
   if (!project?.dataset || !model || !r.input || !r.estimate) return null
@@ -84,6 +84,9 @@ export function snapshot(r: Results): { snap: string; boot: string | null; pred:
     snap: id,
     boot: r.bootstrap && keepResult(input.key, r.bootstrap),
     pred: r.prediction && keepResult(input.key, r.prediction),
+    ...(r.analyses && Object.keys(r.analyses).length
+      ? { extra: Object.fromEntries(Object.entries(r.analyses).map(([k, v]) => [k, keepResult(`${k}${input.key}`, v as object)])) }
+      : {}),
   }
 }
 

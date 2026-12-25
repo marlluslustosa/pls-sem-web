@@ -11,6 +11,8 @@ export const constructSchema = z.object({
   mode: z.enum(['A', 'B']),
   /** Nomes das colunas de dados. */
   items: z.array(z.string()),
+  /** Constructo de ordem superior: os constructos que o medem, no lugar dos indicadores. */
+  dimensions: z.array(z.string()).optional(),
   /** Centro da elipse. */
   x: z.number(),
   y: z.number(),
@@ -61,6 +63,8 @@ export const dataOrigin = (d: Dataset): string => d.revision.split('~')[0]
 export const sameOrigin = (a?: Dataset | null, b?: Dataset | null): boolean => !!a && !!b && dataOrigin(a) === dataOrigin(b)
 
 export const settingsSchema = z.object({
+  /** `plsc` é o PLS consistente. Ausente em projetos anteriores à versão 1.1. */
+  estimation: z.enum(['pls', 'plsc']).default('pls'),
   scheme: schemeSchema,
   missing: missingSchema,
   maxIterations: z.number().int().min(1).max(5000),
@@ -68,7 +72,11 @@ export const settingsSchema = z.object({
 })
 export type Settings = z.infer<typeof settingsSchema>
 
-export const defaultSettings: Settings = { scheme: 'path', missing: 'mean', maxIterations: 300, stopCriterion: 7 }
+export const defaultSettings: Settings = { estimation: 'pls', scheme: 'path', missing: 'mean', maxIterations: 300, stopCriterion: 7 }
+
+/** De qual constructo de ordem superior cada um é dimensão. */
+export const dimensionOwners = (m: Pick<Model, 'constructs'>): Map<string, Construct> =>
+  new Map(m.constructs.flatMap((c) => (c.dimensions ?? []).map((d) => [d, c] as const)))
 
 let counter = 0
 export function uid(prefix = 'k'): string {

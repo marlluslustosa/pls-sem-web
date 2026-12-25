@@ -1,20 +1,27 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
+import type { AnalysisId } from '../analyses/compute.ts'
+import type { Models } from '../analyses/models.ts'
+import { rivalsOf, stillCompared } from '../analyses/rivals.ts'
+import { membership } from '../analyses/groupings.ts'
+import type { GroupsOptions } from '../analyses/groups.ts'
+import type { JobName } from '../audit/log.ts'
 import { keepResult, record, snapshot, type StoredResult } from '../audit/record.ts'
 import type { Estimate, Prediction, Technique } from '../contract/engine.ts'
 import { bootstrapOriginal } from '../core/bootstrap.ts'
 import { buildSummary, type BootstrapOptions } from '../core/summary.ts'
-import { coreEngine, LiveEstimator } from '../engines/core.ts'
+import { analyze, coreEngine, jackknife, LiveEstimator } from '../engines/core.ts'
 import { localEngine, localInfo, openedByR, setLocalCores } from '../engines/local.ts'
 import { EngineError, type Engine, type EngineId } from '../engines/types.ts'
 import { webrEngine } from '../engines/webr.ts'
 import { translator, useLangStore, type T } from '../i18n.ts'
 import { toEngine, type EngineInput } from '../model/toEngine.ts'
+import type { Model } from '../model/types.ts'
 import { validate } from '../model/validate.ts'
 import { currentModel, useProject, type BootstrapSummary, type Project, type SavedResult } from './project.ts'
 import { useUi } from './ui.ts'
 
-export type JobKind = 'estimate' | 'bootstrap' | 'predict'
+export type JobKind = JobName
 export interface Job {
   kind: JobKind
   engine: EngineId
@@ -75,7 +82,7 @@ export function startAnalysis(): () => void {
     const now = [model, project?.dataset, project?.settings]
     if (now.every((v, i) => v === seen[i])) return
     seen = now
-    if (!project?.dataset || !model || validate(model, project.dataset, (pt) => pt).some((i) => i.level === 'error')) {
+    if (!project?.dataset || !model || validate(model, project.dataset, (pt) => pt, project.settings).some((i) => i.level === 'error')) {
       useAnalysis.setState({ input: null })
       return
     }
@@ -104,15 +111,22 @@ export interface Results {
   prediction: Prediction | null
   staleBootstrap: boolean
   stalePrediction: boolean
+  /** Resultados válidos das análises do catálogo. */
+  analyses?: Partial<Record<AnalysisId, unknown>>
+  /** Análises que o modelo atual já não sustenta. */
+  staleAnalyses?: string[]
   failure: EngineError | null
 }
 
 function gather(
-  { input, estimate, failure }: Pick<AnalysisState, 'input' | 'estimate' | 'failure'>, saved: SavedResult | undefined,
+  { input, estimate, failure }: Pick<AnalysisState, 'input' | 'estimate' | 'failure'>, saved: SavedResult | undefined, models: Model[] = [],
 ): Results {
   const key = input?.key
   const boot = saved?.bootstrap
   const pred = saved?.predict
+  const extra = Object.entries(saved?.analyses ?? {})
+  // A comparação também depende dos outros modelos do projeto.
+  const valid = (id: string, a: { key: string; value: unknown }) => !!key && a.key === key && (id !== 'models' || stillCompared(a.value as Models, models))
   return {
     input,
     estimate: key && estimate?.key === key ? estimate.value : null,
@@ -120,6 +134,8 @@ function gather(
     prediction: key && pred?.key === key ? pred.value : null,
     staleBootstrap: !!boot && boot.key !== key,
     stalePrediction: !!pred && pred.key !== key,
+    analyses: Object.fromEntries(extra.filter(([id, a]) => valid(id, a)).map(([id, a]) => [id, a.value])),
+    staleAnalyses: extra.filter(([id, a]) => !valid(id, a)).map(([id]) => id),
     failure: key && failure?.key === key ? failure.error : null,
   }
 }
@@ -128,10 +144,11 @@ const savedOf = (p: Project | null) => (p ? p.results[p.activeModel] : undefined
 export function useResults(): Results {
   const { input, estimate, failure } = useAnalysis()
   const saved = useProject((s) => savedOf(s.project))
-  return useMemo(() => gather({ input, estimate, failure }, saved), [input, estimate, failure, saved])
+  const models = useProject((s) => s.project?.models)
+  return useMemo(() => gather({ input, estimate, failure }, saved, models), [input, estimate, failure, saved, models])
 }
 /** O mesmo que `useResults`, fora de componentes. */
-export const currentResults = (): Results => gather(useAnalysis.getState(), savedOf(useProject.getState().project))
+export const currentResults = (): Results => gather(useAnalysis.getState(), savedOf(useProject.getState().project), useProject.getState().project?.models)
 
 export function explain(e: unknown, t: T): string {
   const code = e instanceof EngineError ? e.code : ''
@@ -139,6 +156,16 @@ export function explain(e: unknown, t: T): string {
     return t(
       'O modelo não tem solução: há indicadores ou constructos redundantes. Procure VIF muito alto, indicadores repetidos ou uma amostra pequena demais.',
       'The model has no solution: some indicators or constructs are redundant. Look for very high VIF, repeated indicators or a sample that is too small.',
+    )
+  if (code === 'inadmissible')
+    return t(
+      'O PLS consistente não funciona com estes dados: em algum constructo, os indicadores quase não se relacionam entre si. Volte ao PLS-SEM padrão nas opções do algoritmo e veja as cargas.',
+      'Consistent PLS does not work with these data: in some construct, the indicators are barely related to each other. Go back to standard PLS-SEM in the algorithm options and check the loadings.',
+    )
+  if (code === 'group')
+    return t(
+      'Não foi possível calcular em um dos grupos: ele tem poucos casos ou algum indicador quase não varia nele. Escolha grupos maiores.',
+      'The calculation was not possible in one of the groups: it has few cases or some indicator barely varies in it. Choose larger groups.',
     )
   if (code === 'zeroVariance') return t('Um indicador tem sempre o mesmo valor.', 'One indicator is constant.')
   if (code === 'tooFewRows')
@@ -157,6 +184,7 @@ type Pending = { project: string; model: string } & (
   | { kind: 'estimate' }
   | { kind: 'bootstrap'; options: BootstrapOptions }
   | { kind: 'predict'; options: PredictOptions }
+  | { kind: AnalysisId; options: Record<string, unknown> }
 )
 type Task = Pending extends infer P ? (P extends Pending ? Omit<P, 'project' | 'model'> : never) : never
 function keepJob(task: Task) {
@@ -181,7 +209,7 @@ export async function resumeJob(): Promise<void> {
   const t = translator(useLangStore.getState().lang)
   const { toast } = useUi.getState()
   toast(t('A página foi recarregada durante um cálculo. Ele recomeçou com as mesmas opções.', 'The page was reloaded during a calculation. It started again with the same options.'))
-  const ok = await (j.kind === 'bootstrap' ? runBootstrap(j.options) : j.kind === 'predict' ? runPredict(j.options) : runEstimate())
+  const ok = await (j.kind === 'bootstrap' ? runBootstrap(j.options) : j.kind === 'predict' ? runPredict(j.options) : j.kind === 'estimate' ? runEstimate() : runAnalysis(j.kind, j.options))
   if (ok) toast(t('Cálculo concluído. Veja no Relatório.', 'Calculation finished. See it in the Report.'), 'ok')
 }
 
@@ -232,6 +260,9 @@ export async function runEstimate(): Promise<boolean> {
   }
   const value = await run({ kind: 'estimate' }, (e, i, signal) => e.estimate(i.spec, i.data, signal))
   if (!value) return false
+  // O ajuste e o HTMT2 são sempre do núcleo próprio: o seminr não os calcula.
+  const own = await coreEngine.estimate(input.spec, input.data, new AbortController().signal).catch(() => null)
+  Object.assign(value, own && { fit: own.fit, htmt2: own.htmt2, ipma: own.ipma, q2: own.q2 })
   useAnalysis.setState({ estimate: { key: input.key, value }, failure: null })
   recordEstimate()
   return true
@@ -248,10 +279,13 @@ function origin() {
   const at = snapshot(currentResults())
   return {
     /** Guarda e registra o resultado; falso se o projeto já é outro. */
-    finish(kind: 'bootstrap' | 'predict', value: StoredResult | null): boolean {
+    finish(kind: Exclude<JobName, 'estimate'>, value: StoredResult | null): boolean {
       if (!value || !input || !model || useProject.getState().project?.id !== project?.id) return false
-      useProject.getState().saveResult(model.id, { [kind]: { key: input.key, value } })
-      if (at) record({ kind, snap: at.snap, result: keepResult(input.key, value) })
+      const own = kind === 'bootstrap' || kind === 'predict'
+      const entry = { [kind]: { key: input.key, value } }
+      useProject.getState().saveResult(model.id, own ? entry : { analyses: entry })
+      const result = keepResult(own ? input.key : `${kind}${input.key}`, value)
+      if (at) record(own ? { kind, snap: at.snap, result } : { kind: 'analysis', id: kind, snap: at.snap, result })
       return true
     },
   }
@@ -262,7 +296,8 @@ export async function runBootstrap(o: BootstrapOptions): Promise<boolean> {
   const value = await run({ kind: 'bootstrap', options: o }, async (e, i, signal, step) => {
     const rows = await e.bootstrap(i.spec, i.data, o, step, signal)
     const { layout, original } = bootstrapOriginal(i.spec, i.data)
-    return buildSummary(e.id, i.spec, layout, original, rows, o)
+    const jack = o.interval === 'bca' ? await jackknife(i.spec, i.data, signal) : undefined
+    return buildSummary(e.id, i.spec, layout, original, rows, o, jack)
   })
   return from.finish('bootstrap', value)
 }
@@ -275,6 +310,23 @@ export interface PredictOptions {
 }
 export async function runPredict(o: PredictOptions): Promise<boolean> {
   const from = origin()
-  const value = await run({ kind: 'predict', options: o }, (e, i, signal, step) => e.predict(i.spec, i.data, o, step, signal))
+  const value = await run({ kind: 'predict', options: o }, async (e, i, signal, step) => {
+    const r = await e.predict(i.spec, i.data, o, step, signal)
+    // O CVPAT é sempre do núcleo próprio: o seminr não o calcula.
+    return r.cvpat ? r : { ...r, cvpat: (await coreEngine.predict(i.spec, i.data, o, () => undefined, signal)).cvpat }
+  })
   return from.finish('predict', value)
+}
+
+/** Roda uma análise do catálogo. Os cálculos são sempre do núcleo próprio. */
+export async function runAnalysis(id: AnalysisId, o: Record<string, unknown>): Promise<boolean> {
+  const from = origin()
+  const { dataset, models, settings } = useProject.getState().project ?? {}
+  const model = currentModel()
+  // O grupo de cada linha só viaja para o cálculo: as opções guardadas trazem a coluna.
+  const full = id === 'groups' && dataset ? { ...o, member: membership(dataset, o as unknown as GroupsOptions) }
+    : id === 'models' && dataset && model ? { ...o, name: model.name, rivals: rivalsOf(model, models!, dataset, settings!) }
+    : o
+  const value = await run({ kind: id, options: o }, (_e, i, signal, step) => analyze(id, i.spec, i.data, full, step, signal))
+  return from.finish(id, value as object | null)
 }

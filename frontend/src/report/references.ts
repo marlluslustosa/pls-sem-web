@@ -51,6 +51,106 @@ const list = {
     full: 'SHMUELI, Galit; SARSTEDT, Marko; HAIR, Joseph F.; CHEAH, Jun-Hwa; TING, Hiram; VAITHILINGAM, Santha; RINGLE, Christian M. Predictive model assessment in PLS-SEM: guidelines for using PLSpredict. **European Journal of Marketing**, v. 53, n. 11, p. 2322-2347, 2019. DOI: 10.1108/EJM-02-2019-0189.',
     link: 'https://doi.org/10.1108/EJM-02-2019-0189',
   },
+  henseler2014: {
+    names: ['Henseler', 'Dijkstra', 'Sarstedt', 'Ringle', 'Diamantopoulos', 'Straub', 'Ketchen', 'Hair', 'Hult', 'Calantone'], year: 2014,
+    full: 'HENSELER, Jörg; DIJKSTRA, Theo K.; SARSTEDT, Marko; RINGLE, Christian M.; DIAMANTOPOULOS, Adamantios; STRAUB, Detmar W.; KETCHEN, David J.; HAIR, Joseph F.; HULT, G. Tomas M.; CALANTONE, Roger J. Common beliefs and reality about PLS: comments on Rönkkö and Evermann (2013). **Organizational Research Methods**, v. 17, n. 2, p. 182-209, 2014. DOI: 10.1177/1094428114526928.',
+    link: 'https://doi.org/10.1177/1094428114526928',
+  },
+  hu1999: {
+    names: ['Hu', 'Bentler'], year: 1999,
+    full: 'HU, Li-tze; BENTLER, Peter M. Cutoff criteria for fit indexes in covariance structure analysis: conventional criteria versus new alternatives. **Structural Equation Modeling**, v. 6, n. 1, p. 1-55, 1999. DOI: 10.1080/10705519909540118.',
+    link: 'https://doi.org/10.1080/10705519909540118',
+  },
+  dijkstra2015: {
+    names: ['Dijkstra', 'Henseler'], year: 2015,
+    full: 'DIJKSTRA, Theo K.; HENSELER, Jörg. Consistent partial least squares path modeling. **MIS Quarterly**, v. 39, n. 2, p. 297-316, 2015. DOI: 10.25300/MISQ/2015/39.2.02.',
+    link: 'https://doi.org/10.25300/MISQ/2015/39.2.02',
+  },
+  henseler2013: {
+    names: ['Henseler', 'Sarstedt'], year: 2013,
+    full: 'HENSELER, Jörg; SARSTEDT, Marko. Goodness-of-fit indices for partial least squares path modeling. **Computational Statistics**, v. 28, n. 2, p. 565-580, 2013. DOI: 10.1007/s00180-012-0317-1.',
+    link: 'https://doi.org/10.1007/s00180-012-0317-1',
+  },
+  roemer2021: {
+    names: ['Roemer', 'Schuberth', 'Henseler'], year: 2021,
+    full: 'ROEMER, Ellen; SCHUBERTH, Florian; HENSELER, Jörg. HTMT2: an improved criterion for assessing discriminant validity in structural equation modeling. **Industrial Management & Data Systems**, v. 121, n. 12, p. 2637-2650, 2021. DOI: 10.1108/IMDS-02-2021-0082.',
+    link: 'https://doi.org/10.1108/IMDS-02-2021-0082',
+  },
+  ringle2016: {
+    names: ['Ringle', 'Sarstedt'], year: 2016,
+    full: 'RINGLE, Christian M.; SARSTEDT, Marko. Gain more insight from your PLS-SEM results: the importance-performance map analysis. **Industrial Management & Data Systems**, v. 116, n. 9, p. 1865-1886, 2016. DOI: 10.1108/IMDS-10-2015-0449.',
+    link: 'https://doi.org/10.1108/IMDS-10-2015-0449',
+  },
+  dul2016: {
+    names: ['Dul'], year: 2016,
+    full: 'DUL, Jan. Necessary condition analysis (NCA): logic and methodology of “necessary but not sufficient” causality. **Organizational Research Methods**, v. 19, n. 1, p. 10-52, 2016. DOI: 10.1177/1094428115584005.',
+    link: 'https://doi.org/10.1177/1094428115584005',
+  },
+  dul2020: {
+    names: ['Dul', 'van der Laan', 'Kuik'], year: 2020,
+    full: 'DUL, Jan; VAN DER LAAN, Erwin; KUIK, Roelof. A statistical significance test for necessary condition analysis. **Organizational Research Methods**, v. 23, n. 2, p. 385-395, 2020. DOI: 10.1177/1094428118795272.',
+    link: 'https://doi.org/10.1177/1094428118795272',
+  },
+  richter2020: {
+    names: ['Richter', 'Schubring', 'Hauff', 'Ringle', 'Sarstedt'], year: 2020,
+    full: 'RICHTER, Nicole Franziska; SCHUBRING, Sandra; HAUFF, Sven; RINGLE, Christian M.; SARSTEDT, Marko. When predictors of outcomes are necessary: guidelines for the combined use of PLS-SEM and NCA. **Industrial Management & Data Systems**, v. 120, n. 12, p. 2243-2267, 2020. DOI: 10.1108/IMDS-11-2019-0638.',
+    link: 'https://doi.org/10.1108/IMDS-11-2019-0638',
+  },
+  hauff2024: {
+    names: ['Hauff', 'Richter', 'Sarstedt', 'Ringle'], year: 2024,
+    full: 'HAUFF, Sven; RICHTER, Nicole Franziska; SARSTEDT, Marko; RINGLE, Christian M. Importance and performance in PLS-SEM and NCA: introducing the combined importance-performance map analysis (cIPMA). **Journal of Retailing and Consumer Services**, v. 78, 103723, 2024. DOI: 10.1016/j.jretconser.2024.103723.',
+    link: 'https://doi.org/10.1016/j.jretconser.2024.103723',
+  },
+  sarstedt2020: {
+    names: ['Sarstedt', 'Ringle', 'Cheah', 'Ting', 'Moisescu', 'Radomir'], year: 2020,
+    full: 'SARSTEDT, Marko; RINGLE, Christian M.; CHEAH, Jun-Hwa; TING, Hiram; MOISESCU, Ovidiu I.; RADOMIR, Lacramioara. Structural model robustness checks in PLS-SEM. **Tourism Economics**, v. 26, n. 4, p. 531-554, 2020. DOI: 10.1177/1354816618823921.',
+    link: 'https://doi.org/10.1177/1354816618823921',
+  },
+  hayes2015: {
+    names: ['Hayes'], year: 2015,
+    full: 'HAYES, Andrew F. An index and test of linear moderated mediation. **Multivariate Behavioral Research**, v. 50, n. 1, p. 1-22, 2015. DOI: 10.1080/00273171.2014.962683.',
+    link: 'https://doi.org/10.1080/00273171.2014.962683',
+  },
+  spiller2013: {
+    names: ['Spiller', 'Fitzsimons', 'Lynch', 'McClelland'], year: 2013,
+    full: 'SPILLER, Stephen A.; FITZSIMONS, Gavan J.; LYNCH, John G.; MCCLELLAND, Gary H. Spotlights, floodlights, and the magic number zero: simple effects tests in moderated regression. **Journal of Marketing Research**, v. 50, n. 2, p. 277-288, 2013. DOI: 10.1509/jmr.12.0420.',
+    link: 'https://doi.org/10.1509/jmr.12.0420',
+  },
+  kock2018: {
+    names: ['Kock', 'Hadaya'], year: 2018,
+    full: 'KOCK, Ned; HADAYA, Pierre. Minimum sample size estimation in PLS-SEM: the inverse square root and gamma-exponential methods. **Information Systems Journal**, v. 28, n. 1, p. 227-261, 2018. DOI: 10.1111/isj.12131.',
+    link: 'https://doi.org/10.1111/isj.12131',
+  },
+  sharma2019: {
+    names: ['Sharma', 'Sarstedt', 'Shmueli', 'Kim', 'Thiele'], year: 2019,
+    full: 'SHARMA, Pratyush Nidhi; SARSTEDT, Marko; SHMUELI, Galit; KIM, Kevin H.; THIELE, Kai Oliver. PLS-based model selection: the role of alternative explanations in information systems research. **Journal of the Association for Information Systems**, v. 20, n. 4, p. 346-397, 2019. DOI: 10.17705/1jais.00538.',
+    link: 'https://doi.org/10.17705/1jais.00538',
+  },
+  danks2020: {
+    names: ['Danks', 'Sharma', 'Sarstedt'], year: 2020,
+    full: 'DANKS, Nicholas P.; SHARMA, Pratyush N.; SARSTEDT, Marko. Model selection uncertainty and multimodel inference in partial least squares structural equation modeling (PLS-SEM). **Journal of Business Research**, v. 113, p. 13-24, 2020. DOI: 10.1016/j.jbusres.2020.03.019.',
+    link: 'https://doi.org/10.1016/j.jbusres.2020.03.019',
+  },
+  liengaard2021: {
+    names: ['Liengaard', 'Sharma', 'Hult', 'Jensen', 'Sarstedt', 'Hair', 'Ringle'], year: 2021,
+    full: 'LIENGAARD, Benjamin Dybro; SHARMA, Pratyush Nidhi; HULT, G. Tomas M.; JENSEN, Morten Berg; SARSTEDT, Marko; HAIR, Joseph F.; RINGLE, Christian M. Prediction: coveted, yet forsaken? Introducing a cross-validated predictive ability test in partial least squares path modeling. **Decision Sciences**, v. 52, n. 2, p. 362-392, 2021. DOI: 10.1111/deci.12445.',
+    link: 'https://doi.org/10.1111/deci.12445',
+  },
+  sharma2023: {
+    names: ['Sharma', 'Liengaard', 'Hair', 'Sarstedt', 'Ringle'], year: 2023,
+    full: 'SHARMA, Pratyush N.; LIENGAARD, Benjamin D.; HAIR, Joseph F.; SARSTEDT, Marko; RINGLE, Christian M. Predictive model assessment and selection in composite-based modeling using PLS-SEM: extensions and guidelines for using CVPAT. **European Journal of Marketing**, v. 57, n. 6, p. 1662-1677, 2023. DOI: 10.1108/EJM-08-2020-0636.',
+    link: 'https://doi.org/10.1108/EJM-08-2020-0636',
+  },
+  henseler2016: {
+    names: ['Henseler', 'Ringle', 'Sarstedt'], year: 2016,
+    full: 'HENSELER, Jörg; RINGLE, Christian M.; SARSTEDT, Marko. Testing measurement invariance of composites using partial least squares. **International Marketing Review**, v. 33, n. 3, p. 405-431, 2016. DOI: 10.1108/IMR-09-2014-0304.',
+    link: 'https://doi.org/10.1108/IMR-09-2014-0304',
+  },
+  chin2010: {
+    names: ['Chin', 'Dibbern'], year: 2010,
+    full: 'CHIN, Wynne W.; DIBBERN, Jens. An introduction to a permutation based procedure for multi-group PLS analysis: results of tests of differences on simulated data and a cross cultural analysis of the sourcing of information system services between Germany and the USA. In: ESPOSITO VINZI, Vincenzo et al. (ed.). **Handbook of partial least squares**. Berlin: Springer, 2010. p. 171-193. DOI: 10.1007/978-3-540-32827-8_8.',
+    link: 'https://doi.org/10.1007/978-3-540-32827-8_8',
+  },
   zhao2010: {
     names: ['Zhao', 'Lynch', 'Chen'], year: 2010,
     full: 'ZHAO, Xinshu; LYNCH, John G.; CHEN, Qimei. Reconsidering Baron and Kenny: myths and truths about mediation analysis. **Journal of Consumer Research**, v. 37, n. 2, p. 197-206, 2010. DOI: 10.1086/651257.',
@@ -92,6 +192,11 @@ const list = {
     names: ['Tenenhaus', 'Esposito Vinzi', 'Chatelin', 'Lauro'], year: 2005,
     full: 'TENENHAUS, Michel; ESPOSITO VINZI, Vincenzo; CHATELIN, Yves-Marie; LAURO, Carlo. PLS path modeling. **Computational Statistics & Data Analysis**, v. 48, n. 1, p. 159-205, 2005. DOI: 10.1016/j.csda.2004.03.005.',
     link: 'https://doi.org/10.1016/j.csda.2004.03.005',
+  },
+  sarstedt2019: {
+    names: ['Sarstedt', 'Hair', 'Cheah', 'Becker', 'Ringle'], year: 2019,
+    full: 'SARSTEDT, Marko; HAIR, Joseph F.; CHEAH, Jun-Hwa; BECKER, Jan-Michael; RINGLE, Christian M. How to specify, estimate, and validate higher-order constructs in PLS-SEM. **Australasian Marketing Journal**, v. 27, n. 3, p. 197-211, 2019. DOI: 10.1016/j.ausmj.2019.05.003.',
+    link: 'https://doi.org/10.1016/j.ausmj.2019.05.003',
   },
   peng2011: {
     names: ['Peng'], year: 2011,

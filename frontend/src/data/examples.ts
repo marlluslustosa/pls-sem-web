@@ -8,6 +8,8 @@ const seq = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `
 type Spec = [name: string, mode: 'A' | 'B', items: string[], x: number, y: number, side: Side]
 interface ModelSpec {
   name: Text
+  /** Constructos de ordem superior e os que os medem. */
+  dimensions?: Record<string, string[]>
   constructs: Spec[]
   paths: [string, string][]
   moderations?: [moderator: string, iv: string, target: string][]
@@ -53,9 +55,23 @@ const extended: ModelSpec = {
   ],
 }
 
+/** A reputação como um conceito só, visto por competência e simpatia. */
+const higher: ModelSpec = {
+  name: { pt: 'Ordem superior', en: 'Higher-order' },
+  constructs: [
+    ['COMP', 'A', seq('comp_', 3), 0, 0, 'left'],
+    ['LIKE', 'A', seq('like_', 3), 0, 250, 'left'],
+    ['REPU', 'A', [], 260, 125, 'left'],
+    ['CUSA', 'A', ['cusa'], 520, 20, 'top'],
+    ['CUSL', 'A', seq('cusl_', 3), 780, 125, 'right'],
+  ],
+  dimensions: { REPU: ['COMP', 'LIKE'] },
+  paths: [['REPU', 'CUSA'], ['REPU', 'CUSL'], ['CUSA', 'CUSL']],
+}
+
 const corporate = {
   source: { pt: 'Hair et al., A Primer on PLS-SEM. n = 344, 41 colunas.', en: 'Hair et al., A Primer on PLS-SEM. n = 344, 41 columns.' },
-  file: 'corp_rep_data.json', dataName: 'Corporate reputation', missingCodes: [-99], models: [simple, extended],
+  file: 'corp_rep_data.json', dataName: 'Corporate reputation', missingCodes: [-99], models: [simple, extended, higher],
 }
 
 export const examples: Example[] = [
@@ -134,6 +150,7 @@ export const examples: Example[] = [
 function build(s: ModelSpec, lang: 'pt' | 'en'): Model {
   const constructs: Construct[] = s.constructs.map(([name, mode, items, x, y, side]) => ({ id: uid('c'), name, mode, items, x, y, side }))
   const id = new Map(constructs.map((c) => [c.name, c.id]))
+  for (const c of constructs) if (s.dimensions?.[c.name]) c.dimensions = s.dimensions[c.name].map((d) => id.get(d)!)
   const paths = s.paths.map(([a, b]) => ({ id: uid('r'), source: id.get(a)!, target: id.get(b)! }))
   const moderations = (s.moderations ?? []).map(([m, iv, to]) => ({
     id: uid('w'),

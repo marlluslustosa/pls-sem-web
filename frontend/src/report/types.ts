@@ -1,3 +1,5 @@
+import type { AnalysisId } from '../analyses/compute.ts'
+import type { Rich } from '../document/blocks.ts'
 import type { RefKey, Via } from './references.ts'
 
 /**
@@ -27,6 +29,8 @@ export interface Table {
   columns: string[]
   rows: Row[]
   note?: string
+  /** Complemento: na tela, começa recolhido. */
+  detail?: boolean
 }
 export interface Criterion {
   text: string
@@ -39,7 +43,7 @@ export interface Criterion {
   /** Limite de outra fonte, diferente do principal. Informa, mas não muda os sinais. */
   other?: boolean
 }
-export type GroupId = 'overview' | 'final' | 'quality' | 'boot' | 'predict' | 'config'
+export type GroupId = 'overview' | 'final' | 'quality' | 'boot' | 'predict' | 'more' | 'config'
 
 export interface SlopeLine {
   level: string
@@ -55,21 +59,52 @@ export interface SlopePlot {
   moderator: string
   lines: SlopeLine[]
 }
+/** Gráfico de pontos, com linhas e uma região em destaque opcionais. */
+export interface ScatterPlot {
+  title: string
+  x: string
+  y: string
+  points: { x: number; y: number; name?: string }[]
+  lines?: { name: string; points: [number, number][] }[]
+  /** Divide o gráfico em quatro partes; `zone` nomeia a de baixo, à direita. */
+  cross?: { x: number; y: number }
+  zone?: string
+  /** Destaca a linha do zero. */
+  zero?: boolean
+  xRange: [number, number]
+  yRange: [number, number]
+}
+/** Distribuição de um resultado nas subamostras. */
+export interface Distribution {
+  name: string
+  histogram: { from: number; width: number; counts: number[] }
+  original: number
+  low: number
+  high: number
+}
 export interface Section {
+  /** Análise que aprofunda esta parte, oferecida no fim dela. */
+  next?: { analysis: AnalysisId; question: string }
   id: string
   group: GroupId
   title: string
   lead: string
   criteria: Criterion[]
   tables: Table[]
+  /** Texto pronto para o trabalho, em partes com subtítulo. */
+  text?: { title: string; text: Rich[] }[]
+  /** Obras citadas no texto, além das que aparecem nos critérios. */
+  refs?: RefKey[]
   /** O que fazer com os itens que não atendem. */
   advice: string[]
   plots?: SlopePlot[]
+  scatters?: ScatterPlot[]
+  distributions?: Distribution[]
 }
 export interface Missing {
   id: string
   group: GroupId
   title: string
-  needs: 'bootstrap' | 'predict'
+  needs: 'bootstrap' | 'predict' | AnalysisId
   stale: boolean
 }

@@ -22,17 +22,19 @@ export function replay(state: OpenState, e: Entry): OpenState {
       return inModel(e.model, (m) =>
         e.what === 'add'
           ? { ...m, constructs: [...m.constructs, { name: e.name, mode: e.mode, items: e.items }] }
-          : { ...m, constructs: m.constructs.toSpliced(m.constructs.findLastIndex((c) => c.name === e.name), 1) })
+          : { ...m, constructs: m.constructs.toSpliced(m.constructs.findLastIndex((c) => c.name === e.name), 1).map((c) => (c.dimensions ? { ...c, dimensions: c.dimensions.filter((d) => d !== e.name) } : c)) })
     case 'construct-name': {
       const n = (x: string) => (x === e.before ? e.after : x)
       return inModel(e.model, (m) => ({
-        ...m, constructs: m.constructs.map((c) => ({ ...c, name: n(c.name) })),
+        ...m, constructs: m.constructs.map((c) => ({ ...c, name: n(c.name), ...(c.dimensions ? { dimensions: c.dimensions.map(n) } : {}) })),
         paths: m.paths.map(([a, b]) => [n(a), n(b)]), moderations: m.moderations.map(([a, b, c]) => [n(a), n(b), n(c)]),
       }))
     }
     case 'mode': return constructs(e.model, (c) => (c.name === e.name ? { ...c, mode: e.mode } : c))
     case 'items':
       return constructs(e.model, (c) => (c.name === e.name ? { ...c, items: [...c.items.filter((i) => !e.removed.includes(i)), ...e.added] } : c))
+    case 'dimensions':
+      return constructs(e.model, (c) => (c.name === e.name ? { name: c.name, mode: c.mode, items: e.dimensions?.length ? [] : c.items, ...(e.dimensions ? { dimensions: e.dimensions } : {}) } : c))
     case 'path':
       return inModel(e.model, (m) => ({ ...m, paths: e.what === 'add' ? [...m.paths, [e.from, e.to]] : m.paths.filter(([a, b]) => a !== e.from || b !== e.to) }))
     case 'moderation':

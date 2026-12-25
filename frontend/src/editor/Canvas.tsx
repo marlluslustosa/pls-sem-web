@@ -8,7 +8,7 @@ import '@xyflow/react/style.css'
 import { useEffect, useMemo, useState, type DragEvent } from 'react'
 import { useT } from '../i18n.ts'
 import {
-  along, bounds, distanceToSegment, ellipseSize, insideEllipse, labelStops, moderationStop, noteSize, onEllipse, pathSegment,
+  along, bounds, dimensionSegment, distanceToSegment, ellipseSize, insideEllipse, labelStops, moderationStop, noteSize, onEllipse, pathSegment,
   type Point,
 } from '../model/geometry.ts'
 import type { Construct, Model, Note } from '../model/types.ts'
@@ -19,7 +19,7 @@ import { useUi } from '../state/ui.ts'
 import { ink } from '../ui/palette.ts'
 import { CanvasMenu } from './CanvasMenu.tsx'
 import { constructById, diagramLabels } from './labels.ts'
-import { Arrow, ConstructShape, ModerationShape, PathShape } from './shapes.tsx'
+import { Arrow, ConstructShape, DimensionShape, ModerationShape, PathShape } from './shapes.tsx'
 
 type ConstructData = { c: Construct; inner: string; items: string[]; invalid: boolean }
 type ConstructNodeT = Node<ConstructData, 'construct'>
@@ -27,7 +27,8 @@ type NoteNodeT = Node<{ note: Note }, 'note'>
 type AnyNode = ConstructNodeT | NoteNodeT
 type PathEdgeT = Edge<{ label: string; weak: boolean; stop: number }, 'path'>
 type ModerationEdgeT = Edge<{ iv: string; stop: number; label: string }, 'moderation'>
-type AnyEdge = PathEdgeT | ModerationEdgeT
+type DimensionEdgeT = Edge<{ label: string }, 'dimension'>
+type AnyEdge = PathEdgeT | ModerationEdgeT | DimensionEdgeT
 
 export const ITEM_MIME = 'application/x-plsweb-items'
 
@@ -126,6 +127,13 @@ function ModerationEdge({ source, target, data, selected }: EdgeProps<Moderation
   )
 }
 
+function DimensionEdge({ source, target, data }: EdgeProps<DimensionEdgeT>) {
+  const higher = useLive(source)
+  const dimension = useLive(target)
+  if (!higher || !dimension) return null
+  return <DimensionShape seg={dimensionSegment(higher, dimension)} label={data?.label} />
+}
+
 function ConnectionLine({ fromNode, toX, toY }: ConnectionLineComponentProps<AnyNode>) {
   if (fromNode.type !== 'construct') return null
   const to = { x: toX, y: toY }
@@ -133,7 +141,7 @@ function ConnectionLine({ fromNode, toX, toY }: ConnectionLineComponentProps<Any
 }
 
 const nodeTypes = { construct: ConstructNode, note: NoteNode }
-const edgeTypes = { path: PathEdge, moderation: ModerationEdge }
+const edgeTypes = { path: PathEdge, moderation: ModerationEdge, dimension: DimensionEdge }
 
 const SNAP = 6
 
@@ -143,6 +151,8 @@ export function useConnectFeedback() {
   return (e: ConnectError | null) => {
     if (e === 'cycle')
       toast(t('Este caminho criaria um ciclo. O PLS-SEM exige modelos sem ciclos.', 'This path would create a cycle. PLS-SEM requires models without cycles.'), 'error')
+    else if (e === 'dimension')
+      toast(t('Um dos dois é dimensão de outro constructo. Ligue o caminho ao constructo de ordem superior.', 'One of them is a dimension of another construct. Link the path to the higher-order construct.'), 'error')
     else if (e === 'duplicate') toast(t('Essa ligação já existe.', 'That link already exists.'))
   }
 }
@@ -163,9 +173,10 @@ export function Canvas() {
     () => diagramLabels(results, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang),
     [results, ui.edgeLabel, ui.nodeLabel, ui.itemLabel, lang],
   )
+  const settings = useProject((s) => s.project!.settings)
   const invalid = useMemo(
-    () => new Set(validate(model, dataset, t).filter((i) => i.level === 'error').map((i) => i.target)),
-    [model, dataset, t],
+    () => new Set(validate(model, dataset, t, settings).filter((i) => i.level === 'error').map((i) => i.target)),
+    [model, dataset, t, settings],
   )
 
   const nodes = useMemo((): AnyNode[] => {
@@ -202,6 +213,9 @@ export function Canvas() {
     const { input } = results
     const seen = new Map<string, number>()
     return [
+      ...model.constructs.flatMap((c) => (c.dimensions ?? []).map((d, i): DimensionEdgeT => ({
+        id: `${c.id}>${d}`, type: 'dimension', source: c.id, target: d, selectable: false, focusable: false, data: { label: labels.dimensions(c)[i] ?? '' },
+      }))),
       ...model.paths.map((p): PathEdgeT => {
         const l = labels.edge(input?.pathPair[p.id])
         return {
@@ -323,7 +337,8 @@ export function Canvas() {
       const b = bounds(x)
       return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h
     })
-    if (c) addItems(c.id, items)
+    if (c?.dimensions) ui.toast(t(`${c.name} é medido por outros constructos. Solte os indicadores em uma das dimensões.`, `${c.name} is measured by other constructs. Drop the indicators on one of its dimensions.`), 'error')
+    else if (c) addItems(c.id, items)
     else ui.set({ dialog: { id: 'newConstruct', items, x: Math.round(p.x), y: Math.round(p.y) } })
   }
 
@@ -451,7 +466,7 @@ function EmptyCanvas() {
       ) : (
         <>
           <h2>{t('Comece pelos dados', 'Start with the data')}</h2>
-          <p>{t('Importe um arquivo CSV ou XLSX, com um indicador por coluna.', 'Import a CSV or XLSX file with one indicator per column.')}</p>
+          <p>{t('Importe um arquivo do Excel, CSV, SPSS ou Stata, com um indicador por coluna.', 'Import an Excel, CSV, SPSS or Stata file with one indicator per column.')}</p>
           <button className="button primary" onClick={() => set({ dialog: { id: 'import' } })}>{t('Importar dados', 'Import data')}</button>
         </>
       )}

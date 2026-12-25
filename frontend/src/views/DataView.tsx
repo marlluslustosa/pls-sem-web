@@ -120,7 +120,7 @@ export function DataView() {
     return (
       <main className="page empty">
         <h1>{t('Comece pelos dados', 'Start with the data')}</h1>
-        <p>{t('Um arquivo CSV ou XLSX, com um caso por linha e um indicador por coluna.', 'A CSV or XLSX file with one case per row and one indicator per column.')}</p>
+        <p>{t('Um arquivo do Excel, CSV, SPSS ou Stata, com um caso por linha e um indicador por coluna.', 'An Excel, CSV, SPSS or Stata file with one case per row and one indicator per column.')}</p>
         <button className="button primary" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Importar dados', 'Import data')}</button>
       </main>
     )

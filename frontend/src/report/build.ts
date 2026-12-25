@@ -1,15 +1,22 @@
 import type { Estimate } from '../contract/engine.ts'
 import type { BootstrapStat } from '../core/bootstrap.ts'
-import { mediatedRoutes } from '../core/summary.ts'
+import { itemAndOwner, mediatedRoutes } from '../core/summary.ts'
+import { listing } from '../document/blocks.ts'
 import { formatNumber, translator, type Lang } from '../i18n.ts'
+import { analysisIds, definitionOf, sectionOf } from '../analyses/index.ts'
 import { engineLabel } from './names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import type { Model, Settings } from '../model/types.ts'
 import type { Results } from '../state/analysis.ts'
 import type { BootstrapRow } from '../state/project.ts'
-import { engineFull, settingValue } from '../audit/phrases.ts'
+import { engineFull, intervalName, settingValue } from '../audit/phrases.ts'
 import type { ReportFacts } from './facts.ts'
 import { MAIN, screenCite, type RefKey, type Via } from './references.ts'
+import { writeUp } from './writeup.ts'
+import type { Nca } from '../analyses/nca.ts'
+import { detectable, requiredSample } from '../core/power.ts'
+import { conditionalParts } from './conditional.ts'
+import { ipmaSection } from './ipma.ts'
 import type { Cell, Criterion, Missing, Row, Section, SlopePlot, Status, Table } from './types.ts'
 
 const from = (ref: RefKey, text: string, page?: string, via?: Via): Criterion => ({ text, source: screenCite(ref, page, via), ref, page, via })
@@ -29,8 +36,19 @@ export interface ReportInput {
   lang: Lang
 }
 
+const upFirst = (s: string) => s[0].toUpperCase() + s.slice(1)
 const range = (v: number | null, bad: number, ok: number, tooHigh?: number): Status | undefined =>
   v === null ? undefined : v < bad ? 'bad' : v < ok || (tooHigh !== undefined && v > tooHigh) ? 'warn' : 'ok'
+
+/** Correções para vários testes, iguais às de `p.adjust()` do R. */
+export function correctP(p: (number | null)[]): { holm: (number | null)[]; bonferroni: (number | null)[] } {
+  const known = p.flatMap((v, i) => (v === null ? [] : [{ v, i }])).sort((a, b) => a.v - b.v)
+  const m = known.length
+  const holm: (number | null)[] = p.map(() => null)
+  let last = 0
+  known.forEach(({ v, i }, k) => (holm[i] = last = Math.max(last, Math.min(1, v * (m - k)))))
+  return { holm, bonferroni: p.map((v) => (v === null ? null : Math.min(1, v * m))) }
+}
 
 export const significant = (s: Pick<BootstrapStat, 'p'>, alpha: number) => s.p !== null && s.p < alpha
 
@@ -43,7 +61,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   const at = new Map(e.ids.map((id, i) => [id, i]))
   const { spec } = input
   const measured = spec.constructs
-  const mode = new Map(measured.map((c) => [c.id, c.mode]))
+  const mode = new Map([...measured, ...(spec.dimensions ?? [])].map((c) => [c.id, c.mode]))
   const single = new Set(measured.filter((c) => c.items.length === 1).map((c) => c.id))
   const all = e.ids
   const endogenous = all.filter((id) => spec.paths.some(([, to]) => to === id))
@@ -167,7 +185,11 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     tables: [{
       corner: t('Constructo', 'Construct'), columns: ['R²', t('R² ajustado', 'Adjusted R²'), t('Leitura', 'Reading')],
       rows: endogenous.map((id) => ({ head: L(id), cells: [num(e.r2[at.get(id)!], (e.r2[at.get(id)!] ?? 0) >= 0.9 ? { status: 'warn' } : {}), num(e.r2adj[at.get(id)!]), { v: r2Name(e.r2[at.get(id)!]) }] })),
-    }],
+    }, ...(e.q2 && endogenous.some((id) => e.q2!.q2[at.get(id)!] !== null) ? [{
+      title: t('Q² (blindfolding)', 'Q² (blindfolding)'), corner: t('Constructo', 'Construct'), columns: ['Q²'], detail: true,
+      rows: endogenous.map((id) => ({ head: L(id), cells: [e.q2!.q2[at.get(id)!] === null ? { v: na } : num(e.q2!.q2[at.get(id)!])] })),
+      note: t(`Medida antiga, ainda pedida por algumas revistas: acima de zero, o modelo tem relevância preditiva. Só para reflexivos, com distância de omissão ${e.q2.distance}. Para dizer que o modelo prevê, prefira o PLSpredict.`, `An older measure, still requested by some journals: above zero, the model has predictive relevance. Reflective constructs only, omission distance ${e.q2.distance}. To claim that the model predicts, prefer PLSpredict.`),
+    }] : [])],
   })
   const f2Name = (v: number, term: boolean) => {
     const [s, m, l] = term ? [0.005, 0.01, 0.025] : [0.02, 0.15, 0.35]
@@ -247,6 +269,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         book('79-80', t('HTMT abaixo de 0,85 para constructos conceitualmente distintos e abaixo de 0,90 para constructos parecidos.', 'HTMT below 0.85 for conceptually distinct constructs and below 0.90 for similar constructs.')),
         book('78', t('O critério de Fornell-Larcker falha em detectar problemas e deve ser evitado. Aparece aqui porque muitos leitores ainda o pedem.', 'The Fornell-Larcker criterion fails to detect problems and should be avoided. It is shown here because many readers still ask for it.')),
         other('fornell1981', t('A raiz da AVE (diagonal) deve superar as correlações com os outros constructos.', 'The square root of the AVE (diagonal) should exceed the correlations with the other constructs.')),
+        ...(e.htmt2 ? [other('roemer2021', t('O HTMT2 não supõe que todos os indicadores de um constructo tenham a mesma carga.', 'HTMT2 does not assume that all indicators of a construct have the same loading.'))] : []),
         other('henseler2015', t('Teste mais brando: o intervalo de confiança do HTMT não deve conter 1.', 'More lenient test: the confidence interval of the HTMT should not contain 1.')),
       ],
       tables: [
@@ -263,6 +286,11 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
             return num(v, failed ? { status: 'bad' } : {})
           }),
         },
+        ...(e.htmt2 ? [{
+          title: 'HTMT2', corner: '', columns: refIds.map(L), detail: true,
+          rows: lower(refIds, (r, c, d) => (d ? { v: '' } : num(e.htmt2![at.get(r)!][at.get(c)!] ?? e.htmt2![at.get(c)!][at.get(r)!]))),
+          note: t('Versão do HTMT com média geométrica, mais precisa quando as cargas dos indicadores são muito diferentes entre si. Os limites são os mesmos.', 'Version of the HTMT with geometric means, more accurate when the indicator loadings differ a lot. The cutoffs are the same.'),
+        }] : []),
         {
           title: t('Cargas cruzadas', 'Cross-loadings'), corner: t('Indicador', 'Indicator'), columns: measured.map((c) => L(c.id)),
           rows: itemsOf.map(({ x, c, k }) => ({
@@ -310,6 +338,135 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     advice: highVif.length ? [t(`Colinearidade crítica em: ${highVif.join(', ')}. Retire ou combine os elementos redundantes.`, `Critical collinearity in: ${highVif.join(', ')}. Remove or combine the redundant elements.`)] : [],
   })
 
+  const low = e.lower
+  if (spec.dimensions && low) {
+    const dims = spec.dimensions
+    const lowAt = new Map(low.ids.map((id, i) => [id, i]))
+    const items = dims.flatMap((c) => c.items.map((x) => ({ x, c, k: low.indicators.indexOf(x) })))
+    const alone = (c: (typeof dims)[number]) => c.items.length === 1
+    const kind = (c: (typeof dims)[number]) => (alone(c) ? t('Item único', 'Single item') : c.mode === 'A' ? t('Reflexivo', 'Reflective') : t('Formativo', 'Formative'))
+    const reflexive = low.ids.filter((id) => [...spec.constructs, ...dims].find((c) => c.id === id)?.mode === 'A')
+    const isDim = new Set(dims.map((d) => d.id))
+    const owner = new Map(measured.flatMap((c) => c.items.filter((x) => isDim.has(x)).map((x) => [x, c.id] as const)))
+    const ratio = (a: string, c: string) => low.htmt[lowAt.get(a)!][lowAt.get(c)!] ?? low.htmt[lowAt.get(c)!][lowAt.get(a)!]
+    const rows = reflexive.filter((id) => isDim.has(id))
+    const others = reflexive.filter((id) => !isDim.has(id))
+    const weakDims = dims.filter((c) => c.mode === 'A' && !alone(c) && ((low.ave[lowAt.get(c.id)!] ?? 1) < 0.5 || (low.rhoC[lowAt.get(c.id)!] ?? 1) < 0.7))
+    const names = measured.filter((c) => isDim.has(c.items[0]))
+    add({
+      id: 'dimensions', group: 'quality', title: t('Dimensões', 'Dimensions'),
+      lead: t(
+        `${names.map((c) => `${L(c.id)} é medido por ${listing(c.items.map(L), 'e')}`).join('; ')}. O cálculo tem dois estágios: primeiro cada dimensão é estimada com os seus indicadores; depois, os escores das dimensões servem de indicadores. Aqui estão as dimensões; nas outras tabelas, elas aparecem como indicadores.`,
+        `${names.map((c) => `${L(c.id)} is measured by ${listing(c.items.map(L), 'and')}`).join('; ')}. The calculation has two stages: first each dimension is estimated with its indicators; then the dimension scores serve as indicators. The dimensions are shown here; in the other tables, they appear as indicators.`),
+      criteria: [
+        from('sarstedt2019', t('Avalie primeiro as dimensões, com os mesmos critérios de qualquer constructo. Depois avalie o constructo de ordem superior, com as dimensões no papel de indicadores.', 'Assess the dimensions first, with the same criteria as any construct. Then assess the higher-order construct, with the dimensions in the role of indicators.')),
+        from('sarstedt2019', t('As dimensões também precisam se distinguir umas das outras pelo HTMT. Só entre uma dimensão e o seu próprio constructo de ordem superior a semelhança é esperada; por isso esse par não aparece.', 'Dimensions must also be distinct from one another by HTMT. Only between a dimension and its own higher-order construct is similarity expected, so that pair is not shown.')),
+      ],
+      tables: [
+        {
+          title: t('Indicadores', 'Indicators'), corner: t('Indicador', 'Indicator'), columns: [t('Dimensão', 'Dimension'), t('Mensuração', 'Measurement'), t('Carga', 'Loading'), t('Peso', 'Weight'), 'VIF'],
+          rows: items.map(({ x, c, k }) => ({
+            head: L(x),
+            cells: [
+              { v: L(c.id) }, { v: kind(c) }, num(low.loadings[k], c.mode === 'A' && !alone(c) ? { status: loadingStatus(low.loadings[k]) } : {}), num(low.weights[k]),
+              alone(c) ? { v: na } : num(low.vifItems[k], c.mode === 'B' ? { status: vifStatus(low.vifItems[k]) } : {}),
+            ],
+          })),
+        },
+        ...(dims.some((c) => c.mode === 'A' && !alone(c)) ? [{
+          title: t('Confiabilidade e validade convergente', 'Reliability and convergent validity'), corner: t('Dimensão', 'Dimension'),
+          columns: [t('Alfa de Cronbach', 'Cronbach’s alpha'), 'ρA', 'ρC', 'AVE'],
+          rows: dims.filter((c) => c.mode === 'A' && !alone(c)).map((c) => {
+            const i = lowAt.get(c.id)!
+            return { head: L(c.id), cells: [num(low.alpha[i], { status: composite(low.alpha[i]) }), num(low.rhoA[i], { status: composite(low.rhoA[i]) }), num(low.rhoC[i], { status: composite(low.rhoC[i]) }), num(low.ave[i], { status: range(low.ave[i], 0.5, 0.5) })] }
+          }),
+        }] : []),
+        ...(rows.length && rows.length + others.length > 1 ? [{
+          title: 'HTMT', corner: '', columns: [...rows, ...others].map(L),
+          rows: rows.map((r, i) => ({
+            head: L(r),
+            cells: [...rows, ...others].map((c, j) => (j <= i ? { v: '' } : num(ratio(r, c), { status: htmtStatus(ratio(r, c)) }))),
+          })),
+        }] : []),
+      ],
+      advice: [
+        ...items.filter((i) => i.c.mode === 'A' && !alone(i.c) && (low.loadings[i.k] ?? 1) < 0.4).map((i) => t(`Retire ${L(i.x)} de ${L(i.c.id)}: a carga ${f(low.loadings[i.k])} está abaixo de 0,40.`, `Remove ${L(i.x)} from ${L(i.c.id)}: its loading ${f(low.loadings[i.k])} is below 0.40.`)),
+        ...items.filter((i) => i.c.mode === 'B' && !alone(i.c) && (low.vifItems[i.k] ?? 0) >= 5).map((i) => t(`${L(i.x)} repete a informação de outros indicadores de ${L(i.c.id)} (VIF ${f(low.vifItems[i.k])}). Retire ou combine.`, `${L(i.x)} repeats the information of other indicators of ${L(i.c.id)} (VIF ${f(low.vifItems[i.k])}). Remove or combine.`)),
+        ...rows.flatMap((r, i) => [...rows, ...others].slice(i + 1).filter((c) => (ratio(r, c) ?? 0) >= 0.85).map((c) => t(`${L(r)} e ${L(c)} têm HTMT ${f(ratio(r, c))}: confira se medem conceitos diferentes.`, `${L(r)} and ${L(c)} have an HTMT of ${f(ratio(r, c))}: check whether they measure different concepts.`))),
+        ...weakDims.map((c) => t(`Reveja os indicadores de ${L(c.id)} antes de ler os resultados de ${L(owner.get(c.id)!)}: a confiabilidade ou a AVE está abaixo do mínimo.`, `Review the indicators of ${L(c.id)} before reading the results of ${L(owner.get(c.id)!)}: reliability or AVE is below the minimum.`)),
+      ],
+    })
+  }
+
+  if (e.fit) {
+    const { saturated: s, estimated: m, rmsTheta, gof } = e.fit
+    const fitStatus = (v: number | null): Status | undefined => (v === null ? undefined : v <= 0.08 ? 'ok' : 'warn')
+    const both = (head: string, k: keyof typeof s): Row => ({ head, cells: [num(s[k]), num(m[k])] })
+    const models = [t('Modelo saturado', 'Saturated model'), t('Modelo estimado', 'Estimated model')]
+    add({
+      next: results.analyses?.exactFit ? undefined : { analysis: 'exactFit', question: t('Essa diferença poderia ser só acaso?', 'Could this difference be just chance?') },
+      id: 'fit', group: 'quality', title: t('Ajuste do modelo', 'Model fit'),
+      lead: t('Compara as correlações observadas entre os indicadores com as que o modelo produziria se estivesse certo. Quanto menor a diferença, melhor.', 'Compares the observed correlations between indicators with those the model would produce if it were right. The smaller the difference, the better.'),
+      criteria: [
+        from('hu1999', t('SRMR de até 0,08: bom ajuste.', 'SRMR up to 0.08: good fit.')),
+        from('henseler2014', t('O SRMR foi proposto para evitar modelos mal especificados em PLS-SEM. Leia-o como sinal de alerta, junto com os outros critérios.', 'The SRMR was proposed to avoid misspecified models in PLS-SEM. Read it as a warning sign, together with the other criteria.')),
+        other('henseler2013', t('O GoF não separa modelos válidos de inválidos e não deve ser usado como medida de ajuste.', 'The GoF does not separate valid from invalid models and should not be used as a measure of fit.')),
+      ],
+      tables: [
+        {
+          corner: t('Medida', 'Measure'), columns: models,
+          rows: [{ head: 'SRMR', cells: [num(s.srmr, { status: fitStatus(s.srmr) }), num(m.srmr, { status: fitStatus(m.srmr) })] }],
+          note: `${t('O modelo saturado deixa todos os constructos se correlacionarem e avalia só a mensuração. O estimado avalia também os caminhos que você desenhou.', 'The saturated model lets all constructs correlate and assesses the measurement only. The estimated model also assesses the paths you drew.')}${spec.interactions.length ? ` ${t('Os termos de moderação ficam fora deste cálculo.', 'Moderation terms are left out of this calculation.')}` : ''}`,
+        },
+        {
+          title: t('Outras medidas de ajuste', 'Other fit measures'), corner: t('Medida', 'Measure'), columns: models, detail: true,
+          rows: [
+            both('d_ULS', 'dUls'), both('d_G', 'dG'), both(t('Qui-quadrado', 'Chi-square'), 'chi2'), both('NFI', 'nfi'),
+            { head: 'RMS_theta', cells: [num(rmsTheta), num(null)] }, { head: 'GoF', cells: [num(null), num(gof)] },
+          ],
+          note: t('d_ULS e d_G são distâncias entre as duas matrizes, sem limite fixo: servem para comparar modelos com os mesmos dados. O NFI vai, em geral, de 0 a 1, e valores maiores são melhores.', 'd_ULS and d_G are distances between the two matrices, with no fixed cutoff: use them to compare models on the same data. The NFI usually ranges from 0 to 1, and higher is better.'),
+        },
+      ],
+      advice: [
+        ...((s.srmr ?? 0) > 0.08 ? [t('O SRMR do modelo saturado passa de 0,08: o problema está na mensuração. Reveja cargas baixas e cargas cruzadas.', 'The SRMR of the saturated model exceeds 0.08: the problem lies in the measurement. Review low loadings and cross-loadings.')] : []),
+        ...((m.srmr ?? 0) > 0.08 && (s.srmr ?? 1) <= 0.08 ? [t('A mensuração vai bem, mas o SRMR do modelo estimado passa de 0,08: pode faltar algum caminho entre os constructos.', 'The measurement is fine, but the SRMR of the estimated model exceeds 0.08: some path between constructs may be missing.')] : []),
+      ],
+    })
+  }
+
+  const smallest = detectable(e.n)
+  const faint = b ? spec.paths.filter(([a, c]) => Math.abs(e.paths[at.get(a)!][at.get(c)!] ?? 0) < smallest && (b.paths.find((r) => r.from === a && r.to === c)?.stat.p ?? 0) >= 0.05 && !interactions.has(a)) : []
+  add({
+    id: 'sample', group: 'quality', title: t('Tamanho da amostra', 'Sample size'),
+    lead: t(`Com ${e.n} casos, a análise percebe caminhos a partir de ${f(smallest, 2)}, com 80% de chance. Um efeito menor pode existir e passar despercebido.`, `With ${e.n} cases, the analysis detects paths from ${f(smallest, 2)} up, with an 80% chance. A smaller effect may exist and go unnoticed.`),
+    criteria: [{ source: screenCite('kock2018'), ref: 'kock2018', text: t('Método da raiz quadrada inversa: n mínimo = (2,486 ÷ menor caminho)², para 5% de significância unicaudal e poder de 80%.', 'Inverse square root method: minimum n = (2.486 ÷ smallest path)², for 5% one-tailed significance and 80% power.') }],
+    tables: [{
+      corner: t('Menor caminho a perceber', 'Smallest path to detect'), columns: [t('Casos necessários', 'Cases needed'), t('Seus dados', 'Your data')],
+      rows: [0.1, 0.15, 0.2, 0.3, 0.4].map((v) => {
+        const n = requiredSample(v).inverse
+        return { head: f(v, 2), cells: [num(n, { digits: 0 }), { v: e.n >= n ? t('bastam', 'enough') : t(`faltam ${n - e.n}`, `${n - e.n} short`) }] }
+      }),
+    }],
+    advice: faint.length ? [t(`Não significativos e abaixo do que esta amostra percebe: ${faint.map(([a, c]) => `${L(a)} → ${L(c)}`).join('; ')}. Escreva “não foi possível detectar efeito”, e não “não há efeito”.`, `Not significant and below what this sample detects: ${faint.map(([a, c]) => `${L(a)} → ${L(c)}`).join('; ')}. Write “no effect could be detected”, not “there is no effect”.`)] : [],
+  })
+
+  const map = ipmaSection(e, spec, t, L, results.analyses?.nca as Nca | undefined)
+  if (map) sections.push(map)
+
+  // --------------------------------------------------------- análises do catálogo
+  for (const id of analysisIds) {
+    const value = results.analyses?.[id]
+    const d = definitionOf(id, t)
+    if (value) {
+      // Um arquivo de outra versão pode trazer um formato que esta não lê.
+      try {
+        sections.push(...d.sections(value, L))
+      } catch {
+        missing.push({ id: sectionOf[id], group: id === 'exactFit' ? 'quality' : 'more', title: d.name, needs: id, stale: true })
+      }
+    } else if (results.staleAnalyses?.includes(id)) missing.push({ id: sectionOf[id], group: id === 'exactFit' ? 'quality' : 'more', title: d.name, needs: id, stale: true })
+  }
+
   // --------------------------------------------------------------------- bootstrap
   const boot = (id: string, title: string) => missing.push({ id, group: 'boot', title, needs: 'bootstrap', stale: results.staleBootstrap })
   if (!b) {
@@ -335,7 +492,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     })
     const arrow = (r: BootstrapRow) => `${L(r.from)} → ${L(r.to)}`
     const pNote: Criterion = {
-      text: t(`Valor-p derivado da estatística t, teste ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, nível de ${b.alpha * 100}%. Intervalo percentil.`, `p value derived from the t statistic, ${b.tails === 2 ? 'two' : 'one'}-tailed test, ${b.alpha * 100}% level. Percentile interval.`),
+      text: t(`Valor-p derivado da estatística t, teste ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, nível de ${b.alpha * 100}%. ${upFirst(intervalName(b.interval, t))}.`, `p value derived from the t statistic, ${b.tails === 2 ? 'two' : 'one'}-tailed test, ${b.alpha * 100}% level. ${upFirst(intervalName(b.interval, t))}.`),
       source: `${b.samples.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US')} ${t('subamostras', 'subsamples')}`,
     }
     const subsamples = [
@@ -344,6 +501,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
     ]
     const failedNote = b.failed ? [t(`${b.failed} subamostras não tiveram solução e ficaram de fora.`, `${b.failed} subsamples had no solution and were left out.`)] : []
     const relation = t('Relação', 'Relationship')
+    const corrected = correctP(b.paths.map((r) => r.stat.p))
     const notSig = b.paths.filter((r) => !significant(r.stat, b.alpha))
     add({
       id: 'boot-paths', group: 'boot', title: t('Significância dos caminhos', 'Path significance'),
@@ -353,12 +511,14 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         book('94', t('Valores críticos de t no teste bicaudal: 1,645 (10%), 1,960 (5%) e 2,576 (1%).', 'Critical t values in the two-tailed test: 1.645 (10%), 1.960 (5%) and 2.576 (1%).')),
         ...subsamples, pNote,
       ],
+      distributions: b.paths.flatMap((r) => (r.histogram ? [{ name: arrow(r), histogram: r.histogram, original: r.stat.original, low: r.stat.low, high: r.stat.high }] : [])),
       tables: [
         statTable(b.paths, arrow, relation),
         {
-          title: t('Valor-p por proporção', 'p value by proportion'), corner: relation, columns: [t('Valor-p derivado de t', 'p value from t'), t('Valor-p por proporção', 'p value by proportion')],
-          rows: b.paths.map((r) => ({ head: arrow(r), cells: [num(r.stat.p, { p: true }), num(r.stat.pProportion, { p: true })] })),
-          note: t('A segunda coluna conta quantas subamostras trocaram de sinal, como faz o pacote seminr. O livro usa o valor derivado de t.', 'The second column counts how many subsamples changed sign, as the seminr package does. The book uses the value derived from t.'),
+          title: t('Outras formas do valor-p', 'Other forms of the p value'), corner: relation, detail: true,
+          columns: [t('Valor-p derivado de t', 'p value from t'), t('Valor-p por proporção', 'p value by proportion'), t('Holm', 'Holm'), t('Bonferroni', 'Bonferroni')],
+          rows: b.paths.map((r, i) => ({ head: arrow(r), cells: [num(r.stat.p, { p: true }), num(r.stat.pProportion, { p: true }), num(corrected.holm[i], { p: true }), num(corrected.bonferroni[i], { p: true })] })),
+          note: t('Holm e Bonferroni compensam o fato de testar vários caminhos ao mesmo tempo, o que aumenta a chance de um resultado significativo por acaso. O Holm é menos rígido e controla o mesmo risco. A segunda coluna conta quantas subamostras trocaram de sinal, como faz o pacote seminr. O livro usa o valor derivado de t.', 'Holm and Bonferroni compensate for testing several paths at once, which raises the chance of a significant result by luck. Holm is less strict and controls the same risk. The second column counts how many subsamples changed sign, as the seminr package does. The book uses the value derived from t.'),
         },
       ],
       advice: [...failedNote, ...(notSig.length ? [t(`Sem apoio nos dados: ${notSig.map(arrow).join(', ')}. Relate mesmo assim; retirar um caminho só porque não foi significativo enviesa o modelo.`, `Not supported by the data: ${notSig.map(arrow).join(', ')}. Report them anyway; removing a path only because it was not significant biases the model.`)] : [])],
@@ -377,9 +537,8 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
       lead: t('Soma do efeito direto com os indiretos.', 'Sum of direct and indirect effects.'), criteria: [pNote], tables: [statTable(b.totals, arrow, relation)],
     })
     const loadingOf = new Map(b.loadings.map((r) => [`${r.from}|${r.to}`, r.stat]))
-    // Em `weight` e `loading`, um dos lados é o indicador e o outro, o constructo.
-    const itemOf = (r: BootstrapRow) => (r.from.startsWith('x') ? r.from : r.to)
-    const ownerOf = (r: BootstrapRow) => (r.from.startsWith('x') ? r.to : r.from)
+    const itemOf = (r: BootstrapRow) => itemAndOwner(spec, r).item
+    const ownerOf = (r: BootstrapRow) => itemAndOwner(spec, r).owner
     const weakWeights = b.weights.filter((r) => mode.get(ownerOf(r)) === 'B' && !significant(r.stat, b.alpha))
     const measure = (r: BootstrapRow) => `${L(itemOf(r))} (${L(ownerOf(r))})`
     add({
@@ -400,6 +559,12 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
           : text('Retire o indicador.', 'Remove the indicator.')
       }),
     })
+    const htmtTest = (r: BootstrapRow): Cell[] => {
+      // Resultados anteriores à versão 1.1 só têm o limite do teste escolhido.
+      const v = r.upper ?? r.stat.high
+      const [low, similar] = [t('0,85', '0.85'), t('0,90', '0.90')]
+      return [num(v, { status: htmtStatus(v) }), { v: v < 0.85 ? t(`abaixo de ${low}: constructos distintos`, `below ${low}: distinct constructs`) : v < 0.9 ? t(`abaixo de ${similar}: serve para constructos parecidos`, `below ${similar}: fine for similar constructs`) : v < 1 ? t('abaixo de 1: só o teste mais brando', 'below 1: only the more lenient test') : t('não se distinguem', 'not distinct') }]
+    }
     const htmtRows = b.htmt.filter((r) => mode.get(r.from) === 'A' && mode.get(r.to) === 'A')
     if (htmtRows.length)
       add({
@@ -407,13 +572,13 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         lead: t('Confirma a validade discriminante: o limite superior do intervalo deve ficar abaixo do corte.', 'Confirms discriminant validity: the upper bound of the interval should stay below the cutoff.'),
         criteria: [
           book('79', t('Limite superior abaixo de 0,85 (constructos distintos) ou 0,90 (parecidos).', 'Upper bound below 0.85 (distinct constructs) or 0.90 (similar ones).')),
-          book('79', t('O teste é unicaudal: a 5%, corresponde ao limite superior do intervalo de 90%. Para obtê-lo, rode o bootstrapping como unicaudal.', 'The test is one-tailed: at 5%, it corresponds to the upper bound of the 90% interval. To obtain it, run bootstrapping as one-tailed.')),
+          book('79', t('O teste é unicaudal: a 5%, corresponde ao limite superior do intervalo de 90%. A coluna do limite unicaudal já traz esse valor.', 'The test is one-tailed: at 5%, it corresponds to the upper bound of the 90% interval. The one-tailed bound column already shows this value.')),
           other('henseler2015', t('Teste mais brando: o limite superior deve ficar abaixo de 1.', 'More lenient test: the upper bound should be below 1.')),
           pNote,
         ],
         tables: [{
-          corner: t('Par', 'Pair'), columns: ['HTMT', t('Média (M)', 'Sample mean (M)'), columns[5], columns[6]],
-          rows: htmtRows.map((r) => ({ head: `${L(r.from)} – ${L(r.to)}`, cells: [num(r.stat.original), num(r.stat.mean), num(r.stat.low), num(r.stat.high, { status: htmtStatus(r.stat.high) })] })),
+          corner: t('Par', 'Pair'), columns: ['HTMT', t('Média (M)', 'Sample mean (M)'), columns[5], columns[6], t(`Limite unicaudal ${100 - b.alpha * 100}%`, `One-tailed bound ${100 - b.alpha * 100}%`), t('Leitura', 'Reading')],
+          rows: htmtRows.map((r) => ({ head: `${L(r.from)} – ${L(r.to)}`, cells: [num(r.stat.original), num(r.stat.mean), num(r.stat.low), num(r.stat.high), ...htmtTest(r)] })),
         }],
       })
     add({
@@ -497,6 +662,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         slopes.push({ head: t(`${L(term.iv)} → ${L(to)}, com ${L(term.moderator)} em`, `${L(term.iv)} → ${L(to)}, with ${L(term.moderator)} at`), cells: lines.map((l) => num(l.slope)) })
       }
     }
+    const extra = b?.conditional ? conditionalParts(b.conditional, facts.products, t, L) : null
     add({
       id: 'moderation', group: 'final', title: t('Moderação', 'Moderation'),
       lead: t('Mostra como o moderador muda a força de um caminho. Abordagem de dois estágios.', 'Shows how the moderator changes the strength of a path. Two-stage approach.'),
@@ -504,6 +670,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         book('162', t('A moderação existe quando o efeito do termo de interação é significativo no bootstrapping.', 'Moderation exists when the effect of the interaction term is significant in bootstrapping.')),
         book('162', t('f² do termo de interação: 0,005 pequeno, 0,01 médio, 0,025 grande.', 'f² of the interaction term: 0.005 small, 0.01 medium, 0.025 large.'), KENNY),
         book('162', t('Os cortes gerais de f², 0,02, 0,15 e 0,35, não se aplicam ao termo de interação.', 'The general f² cutoffs, 0.02, 0.15 and 0.35, do not apply to the interaction term.')),
+        ...(extra?.criteria ?? []),
       ],
       tables: [
         {
@@ -512,10 +679,12 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
           rows,
           note: t('O coeficiente principal usa o produto dos escores padronizados, como o seminr. Alguns programas padronizam também o produto; nesse caso, compare com a segunda coluna.', 'The main coefficient uses the product of the standardized scores, as seminr does. Some programs also standardize the product; in that case, compare with the second column.'),
         },
-        { title: t('Inclinações simples', 'Simple slopes'), corner: t('Caminho', 'Path'), columns: [t('−1 DP', '−1 SD'), t('média', 'mean'), t('+1 DP', '+1 SD')], rows: slopes },
+        // Com o bootstrapping, a tabela por nível traz os mesmos números e a significância.
+        ...(extra ? [] : [{ title: t('Inclinações simples', 'Simple slopes'), corner: t('Caminho', 'Path'), columns: [t('−1 DP', '−1 SD'), t('média', 'mean'), t('+1 DP', '+1 SD')], rows: slopes }]),
+        ...(extra?.tables ?? []),
       ],
-      plots,
-      advice: b ? [] : [t('Rode o Bootstrapping para saber se a interação é significativa.', 'Run Bootstrapping to know whether the interaction is significant.')],
+      plots, scatters: extra?.scatters,
+      advice: b ? (extra?.advice ?? []) : [t('Rode o Bootstrapping para saber se a interação é significativa.', 'Run Bootstrapping to know whether the interaction is significant.')],
     })
   }
 
@@ -524,6 +693,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   else {
     const p = prediction
     const targets = [...new Set(p.items.map((i) => i.construct))]
+    const higherTargets = p.constructs.map((c) => c.construct).filter((c) => measured.some((m) => m.id === c && m.items[0].startsWith('c')))
     const beats = (i: (typeof p.items)[number]) => (i.plsRmse ?? Infinity) < (i.lmRmse ?? Infinity)
     const power = (items: typeof p.items): { text: string; status: Status } => {
       const n = items.filter(beats).length
@@ -538,17 +708,35 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
       criteria: [
         book('121', t('RMSE do PLS menor que o do LM em todos os indicadores: poder alto; na maioria ou na metade: médio; na minoria: baixo; em nenhum: sem poder preditivo.', 'PLS RMSE lower than LM in all indicators: high power; in most or half: medium; in a minority: low; in none: no predictive power.')),
         book('120', t('Dez grupos e dez repetições. Concentre a leitura no constructo endógeno principal.', 'Ten folds and ten repetitions. Focus on the key endogenous construct.')),
+        ...(p.cvpat ? [other('sharma2023', t('CVPAT: valor-p abaixo de 0,05 e erro menor que o da alternativa indicam que o modelo prevê melhor, e não por acaso.', 'CVPAT: a p-value below 0.05 and an error lower than that of the alternative indicate that the model predicts better, and not by chance.'))] : []),
         other('shmueli2019', t('Antes da comparação, o Q²predict precisa ser maior que zero: o modelo prevê melhor que a média.', 'Before the comparison, Q²predict must be above zero: the model predicts better than the mean.')),
       ],
+      advice: [...(spec.dimensions ? [t('Modelo com constructo de ordem superior: a regressão linear usa os indicadores das dimensões. Não há procedimento publicado para o PLSpredict neste caso; leia o resultado com cautela.', 'Model with a higher-order construct: the linear regression uses the indicators of the dimensions. There is no published procedure for PLSpredict in this case; read the result with caution.')] : []), ...(higherTargets.length ? [t(`${higherTargets.map(L).join(', ')} não tem indicadores próprios: conta só o Q²predict do constructo.`, `${higherTargets.map(L).join(', ')} has no indicators of its own: only the construct Q²predict counts.`)] : [])],
       tables: [
         {
           title: t('Conclusão por constructo', 'Conclusion by construct'), corner: t('Constructo', 'Construct'), columns: [t('Indicadores em que o PLS erra menos', 'Indicators where PLS errs less'), t('Poder preditivo', 'Predictive power'), t('Q²predict do constructo', 'Construct Q²predict')],
-          rows: targets.map((c) => {
+          rows: [...targets, ...higherTargets].map((c) => {
+            const q2 = p.constructs.find((x) => x.construct === c)?.q2 ?? null
+            if (higherTargets.includes(c)) return { head: L(c), cells: [{ v: na }, { v: na }, num(q2, { status: q2 === null ? undefined : q2 > 0 ? 'ok' : 'bad' })] }
             const items = p.items.filter((i) => i.construct === c)
             const w = power(items)
-            return { head: L(c), cells: [{ v: `${items.filter(beats).length} ${t('de', 'of')} ${items.length}` }, { v: w.text, status: w.status, tag: ' ' }, num(p.constructs.find((x) => x.construct === c)?.q2 ?? null)] }
+            return { head: L(c), cells: [{ v: `${items.filter(beats).length} ${t('de', 'of')} ${items.length}` }, { v: w.text, status: w.status, tag: ' ' }, num(q2)] }
           }),
         },
+        ...(p.cvpat ? [{
+          title: t('O modelo prevê melhor que alternativas simples?', 'Does the model predict better than simple alternatives?'), corner: t('Constructo', 'Construct'),
+          columns: [t('Erro do PLS', 'PLS error'), t('Erro da média', 'Error of the mean'), t('Valor-p', 'P-value'), t('Erro da regressão', 'Regression error'), t('Valor-p', 'P-value'), t('Leitura', 'Reading')],
+          rows: p.cvpat.map((c): Row => {
+            const wins = (other: number, q: number | null) => (q ?? 1) < 0.05 && c.pls < other
+            const loses = (other: number, q: number | null) => (q ?? 1) < 0.05 && c.pls > other
+            const read: Cell = !wins(c.mean, c.pMean) ? { v: t('não supera a média', 'does not beat the mean'), status: 'bad', tag: ' ' }
+              : wins(c.lm, c.pLm) ? { v: t('supera a média e a regressão', 'beats the mean and the regression'), status: 'ok', tag: ' ' }
+              : loses(c.lm, c.pLm) ? { v: t('supera a média, mas perde da regressão', 'beats the mean, but loses to the regression'), status: 'warn', tag: ' ' }
+              : { v: t('supera a média e empata com a regressão', 'beats the mean and ties with the regression'), status: 'ok', tag: ' ' }
+            return { head: c.construct ? L(c.construct) : t('Modelo inteiro', 'Whole model'), cells: [num(c.pls), num(c.mean), { v: c.pMean, p: true }, num(c.lm), { v: c.pLm, p: true }, read] }
+          }),
+          note: t('Teste CVPAT: compara, caso a caso, o erro ao quadrado. Superar a média é o mínimo; superar a regressão é o ideal.', 'CVPAT test: compares the squared error case by case. Beating the mean is the minimum; beating the regression is the ideal.'),
+        }] : []),
         {
           title: t('Indicadores', 'Indicators'), corner: t('Indicador', 'Indicator'),
           columns: ['Q²predict', 'PLS RMSE', 'LM RMSE', t('PLS − LM (RMSE)', 'PLS − LM (RMSE)'), 'PLS MAE', 'LM MAE', t('PLS − LM (MAE)', 'PLS − LM (MAE)')],
@@ -567,6 +755,13 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
   }
 
   // ------------------------------------------------------------------ configuração
+  const written = writeUp(e, input, results, settings, lang)
+  add({
+    id: 'writeup', group: 'config', title: t('Texto dos resultados', 'Results text'),
+    lead: t('Um rascunho com os números deste relatório, no padrão ABNT. Copie, leia com calma e complete com a teoria e a discussão, que são suas.', 'A draft with the numbers of this report, in APA style. Copy it, read it carefully and complete it with the theory and the discussion, which are yours.'),
+    text: written.map(({ title, text }) => ({ title, text })), refs: written[0].refs, tables: [],
+    advice: b ? [] : [t('Rode o Bootstrapping para que o texto traga a significância dos caminhos.', 'Run Bootstrapping so that the text includes the significance of the paths.')],
+  })
   const pair = (head: string, v: string | number): Row => ({ head, cells: [{ v, digits: 0 }] })
   add({
     id: 'config', group: 'config', title: t('Configuração do cálculo', 'Calculation settings'),
@@ -578,11 +773,13 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
         pair(t('Modelo', 'Model'), model.name), pair(t('Dados', 'Data'), facts.data), pair(t('Casos no arquivo', 'Cases in the file'), facts.rows), pair(t('Casos usados', 'Cases used'), e.n),
         pair(t('Células ausentes nos indicadores usados', 'Missing cells in the indicators used'), facts.lost),
         pair(t('Tratamento de ausentes', 'Missing value treatment'), settings.missing === 'mean' ? t('substituição pela média', 'mean replacement') : t('exclusão do caso', 'casewise deletion')),
-        pair(t('Esquema de ponderação', 'Weighting scheme'), settings.scheme === 'path' ? t('caminhos', 'path') : t('fatorial', 'factor')),
+        pair(t('Tipo de estimação', 'Estimation type'), settingValue('estimation', settings.estimation, t)),
+        pair(t('Esquema de ponderação', 'Weighting scheme'), settingValue('scheme', settings.scheme, t)),
+        ...(spec.dimensions ? [pair(t('Constructos de ordem superior', 'Higher-order constructs'), t('dois estágios, abordagem disjunta', 'two stages, disjoint approach'))] : []),
         pair(t('Iterações até convergir', 'Iterations to converge'), e.iterations), pair(t('Convergiu', 'Converged'), e.converged ? t('sim', 'yes') : t('não', 'no')),
         pair(t('Critério de parada', 'Stop criterion'), settingValue('stopCriterion', settings.stopCriterion, t)),
         pair(t('Motor da estimação', 'Estimation engine'), engineFull(e.engine, e.engineVersion, t)),
-        ...(b ? [pair('Bootstrapping', t(`${b.samples} subamostras, semente ${b.seed}, intervalo percentil, ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`, `${b.samples} subsamples, seed ${b.seed}, percentile interval, ${b.tails === 2 ? 'two' : 'one'}-tailed, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`))] : []),
+        ...(b ? [pair('Bootstrapping', t(`${b.samples} subamostras, semente ${b.seed}, ${intervalName(b.interval, t)}, ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`, `${b.samples} subsamples, seed ${b.seed}, ${intervalName(b.interval, t)}, ${b.tails === 2 ? 'two' : 'one'}-tailed, ${b.alpha * 100}%, ${engineLabel(b.engine, t)}`))] : []),
         ...(prediction ? [pair('PLSpredict', t(`${prediction.folds} grupos, ${prediction.reps} ${prediction.reps === 1 ? 'repetição' : 'repetições'}, semente ${prediction.seed}, ${prediction.technique === 'direct' ? 'antecedentes diretos' : 'antecedentes mais remotos'}, ${engineLabel(prediction.engine, t)}`, `${prediction.folds} folds, ${prediction.reps} ${prediction.reps === 1 ? 'repetition' : 'repetitions'}, seed ${prediction.seed}, ${prediction.technique === 'direct' ? 'direct antecedents' : 'earliest antecedents'}, ${engineLabel(prediction.engine, t)}`))] : []),
       ],
     }],
@@ -591,7 +788,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
 }
 
 /** A moderação é calculada depois do bootstrap, mas é lida junto dos resultados finais. */
-const GROUPS = ['overview', 'final', 'quality', 'boot', 'predict', 'config']
+const GROUPS = ['overview', 'final', 'quality', 'boot', 'predict', 'more', 'config']
 const order = (s: Section[]) => [...s].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
 
 /** Conta os sinais das outras seções: o usuário vê primeiro onde olhar. */
@@ -611,7 +808,7 @@ function summary(sections: Section[], e: Estimate, input: EngineInput, t: (pt: s
   const at = (id: string) => e.ids.indexOf(id)
   return {
     id: 'summary', group: 'overview', title: t('Resumo', 'Summary'),
-    lead: t(`${e.n} casos, ${input.spec.constructs.length} constructos, ${input.spec.paths.length} caminhos. O algoritmo ${e.converged ? 'convergiu' : 'não convergiu'} em ${e.iterations} iterações.`, `${e.n} cases, ${input.spec.constructs.length} constructs, ${input.spec.paths.length} paths. The algorithm ${e.converged ? 'converged' : 'did not converge'} in ${e.iterations} iterations.`),
+    lead: t(`${e.n} casos, ${input.spec.constructs.length + (input.spec.dimensions?.length ?? 0)} constructos, ${input.spec.paths.length} caminhos. O algoritmo ${e.converged ? 'convergiu' : 'não convergiu'} em ${e.iterations} iterações.`, `${e.n} cases, ${input.spec.constructs.length + (input.spec.dimensions?.length ?? 0)} constructs, ${input.spec.paths.length} paths. The algorithm ${e.converged ? 'converged' : 'did not converge'} in ${e.iterations} iterations.`),
     criteria: [],
     tables: [
       {

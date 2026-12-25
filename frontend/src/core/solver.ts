@@ -13,6 +13,14 @@ export class Solver {
   readonly SW: Float64Array
   /** Correlações entre constructos, c×c. */
   readonly R: Float64Array
+  /** Correlações usadas nos caminhos: iguais a R ou, no PLS consistente, corrigidas pelo ρA. */
+  C: Float64Array
+  /** Raiz do ρA de cada constructo; 1 onde não há correção. */
+  readonly rel: Float64Array
+  /** O PLS consistente não pôde corrigir algum constructo. */
+  inadmissible = false
+  /** Cargas corrigidas; nulas no PLS comum. */
+  private lambda: Float64Array | null = null
   iterations = 0
   converged = false
   private next: Float64Array
@@ -23,6 +31,8 @@ export class Solver {
     this.next = new Float64Array(s.p)
     this.SW = new Float64Array(s.p * s.c)
     this.R = new Float64Array(s.c * s.c)
+    this.C = this.R
+    this.rel = new Float64Array(s.c).fill(1)
   }
 
   /** Atualiza SW e R para os pesos atuais; devolve falso se algum escore não tiver variância. */
@@ -44,22 +54,22 @@ export class Solver {
   }
 
   /** Regressão do constructo k sobre seus antecedentes. */
-  regress(k: number): Float64Array | null {
+  regress(k: number, R = this.C): Float64Array | null {
     const { c, antecedents } = this.s
     const ant = antecedents[k]
     const n = ant.length
     const A = new Float64Array(n * n)
     const b = new Float64Array(n)
     for (let x = 0; x < n; x++) {
-      for (let y = 0; y < n; y++) A[x * n + y] = this.R[ant[x] * c + ant[y]]
-      b[x] = this.R[ant[x] * c + k]
+      for (let y = 0; y < n; y++) A[x * n + y] = R[ant[x] * c + ant[y]]
+      b[x] = R[ant[x] * c + k]
     }
     return solve(A, b, n)
   }
 
   /** Estima pesos, cargas e correlações. Devolve falso se a solução não existir. */
   run(S: Float64Array): boolean {
-    const { p, c, items, antecedents, successors, modeB, factorial, maxIterations, tolerance } = this.s
+    const { p, c, items, antecedents, successors, modeB, scheme, maxIterations, tolerance } = this.s
     this.weights.fill(1)
     this.converged = false
     const blocks = items.map((I, k) => {
@@ -76,11 +86,11 @@ export class Solver {
       const { R, SW, weights: w, next } = this
       for (let k = 0; k < c; k++) {
         e.fill(0)
-        for (const i of successors[k]) e[i] = R[i * c + k]
+        for (const i of successors[k]) e[i] = scheme === 'centroid' ? Math.sign(R[i * c + k]) : R[i * c + k]
         if (antecedents[k].length) {
-          if (factorial) for (const a of antecedents[k]) e[a] = R[a * c + k]
+          if (scheme !== 'path') for (const a of antecedents[k]) e[a] = scheme === 'centroid' ? Math.sign(R[a * c + k]) : R[a * c + k]
           else {
-            const b = this.regress(k)
+            const b = this.regress(k, R)
             if (!b) return false
             antecedents[k].forEach((a, q) => (e[a] = b[q]))
           }
@@ -118,10 +128,37 @@ export class Solver {
         break
       }
     }
-    return this.project(S)
+    return this.project(S) && (!this.s.consistent || this.correct(S))
+  }
+
+  /** PLS consistente: desfaz a atenuação que o erro de medida causa nos reflexivos. */
+  private correct(S: Float64Array): boolean {
+    const { p, c, items, own, modeB } = this.s
+    const { weights: w, R, SW, rel } = this
+    const lambda = (this.lambda = Float64Array.from({ length: p }, (_, i) => SW[i * c + own[i]]))
+    for (let k = 0; k < c; k++) {
+      rel[k] = 1
+      const I = items[k]
+      if (modeB[k] || I.length < 2) continue
+      const { rho, ww } = rhoA(S, p, I, w)
+      if (!(rho > 0)) {
+        this.inadmissible = true
+        return false
+      }
+      rel[k] = Math.sqrt(rho)
+      for (const i of I) lambda[i] = (w[i] * rel[k]) / ww
+    }
+    this.C = Float64Array.from(R, (v, i) => (i % (c + 1) ? v / (rel[Math.floor(i / c)] * rel[i % c]) : 1))
+    return true
+  }
+
+  /** Carga do indicador i no constructo k; fora do próprio bloco, é a carga cruzada. */
+  cross(i: number, k: number): number {
+    return k === this.s.own[i] ? this.loading(i) : this.SW[i * this.s.c + k] / this.rel[k]
   }
 
   loading(i: number): number {
+    if (this.lambda) return this.lambda[i]
     return this.SW[i * this.s.c + this.s.own[i]]
   }
 
@@ -142,9 +179,25 @@ export class Solver {
   r2(k: number, paths: Float64Array): number {
     const { c, antecedents } = this.s
     let s = 0
-    for (const a of antecedents[k]) s += paths[a * c + k] * this.R[a * c + k]
+    for (const a of antecedents[k]) s += paths[a * c + k] * this.C[a * c + k]
     return s
   }
+}
+
+/** ρA de Dijkstra e Henseler, com a soma dos quadrados dos pesos. */
+export function rhoA(S: Float64Array, width: number, I: Int32Array, w: Float64Array): { rho: number; ww: number } {
+  let ww = 0
+  let wSw = 0
+  let wwNon = 0
+  for (const a of I) {
+    ww += w[a] * w[a]
+    for (const b of I)
+      if (a !== b) {
+        wSw += w[a] * S[a * width + b] * w[b]
+        wwNon += w[a] * w[a] * w[b] * w[b]
+      }
+  }
+  return { rho: (ww * ww * wSw) / wwNon, ww }
 }
 
 /** Dados padronizados de uma amostra e a sua matriz de correlações. */
@@ -254,17 +307,35 @@ export class Estimator {
   readonly first: Solver
   readonly full: Solver
   data!: Standardized
+  /** Primeiro estágio dos constructos de ordem superior. */
+  readonly lower?: Estimator
   private S1: Float64Array
 
   constructor(m: Prepared) {
     this.m = m
+    if (m.lower) this.lower = new Estimator(m.lower.m)
     this.full = new Solver(m.full)
     this.first = m.interactions.length ? new Solver(m.first) : this.full
     this.S1 = new Float64Array(m.interactions.length ? m.p * m.p : 0)
   }
 
-  run(idx: Int32Array, X = this.m.X): boolean {
-    const { p, interactions } = this.m
+  /**
+   * `XL` são os dados do primeiro estágio, refeito a cada amostra. Com `null`,
+   * os escores das dimensões que já estão em X valem como estão.
+   */
+  run(idx: Int32Array, X = this.m.X, XL: Float64Array | null | undefined = this.m.lower?.m.X): boolean {
+    const { p, interactions, lower } = this.m
+    if (lower && XL) {
+      if (!this.lower!.run(idx, XL)) return false
+      const n = idx.length
+      const Y = new Float64Array(n * p)
+      for (let i = 0; i < n; i++) for (let j = 0; j < p; j++) Y[i * p + j] = X[idx[i] * p + j]
+      const { Z, width } = this.lower!.data
+      for (const { column, construct } of lower.scores)
+        for (let i = 0; i < n; i++) Y[i * p + column] = scoreOf(Z, i * width, lower.m.full.items[construct], this.lower!.full.weights)
+      X = Y
+      idx = Int32Array.from({ length: n }, (_, i) => i)
+    }
     const d = standardize(X, p, idx, interactions.length)
     if (!d) return false
     this.data = d
@@ -318,8 +389,15 @@ export function totalEffects(paths: Float64Array, c: number): Float64Array {
   return out
 }
 
-/** HTMT (triângulo superior) entre constructos medidos. */
-export function htmt(S: Float64Array, width: number, items: Int32Array[], measured: number, out: Float64Array): void {
+/** Médias do HTMT: aritméticas, ou geométricas no HTMT2. */
+const average = (geometric: boolean) => ({
+  put: geometric ? (v: number) => Math.log(Math.abs(v)) : (v: number) => Math.abs(v),
+  end: geometric ? (s: number, n: number) => Math.exp(s / n) : (s: number, n: number) => s / n,
+})
+
+/** HTMT ou HTMT2 (triângulo superior) entre constructos medidos. */
+export function htmt(S: Float64Array, width: number, items: Int32Array[], measured: number, out: Float64Array, geometric = false): void {
+  const { put, end } = average(geometric)
   const mono = new Float64Array(measured)
   for (let k = 0; k < measured; k++) {
     const I = items[k]
@@ -328,13 +406,13 @@ export function htmt(S: Float64Array, width: number, items: Int32Array[], measur
       continue
     }
     let s = 0
-    for (let a = 0; a < I.length; a++) for (let b = a + 1; b < I.length; b++) s += Math.abs(S[I[a] * width + I[b]])
-    mono[k] = s / ((I.length * (I.length - 1)) / 2)
+    for (let a = 0; a < I.length; a++) for (let b = a + 1; b < I.length; b++) s += put(S[I[a] * width + I[b]])
+    mono[k] = end(s, (I.length * (I.length - 1)) / 2)
   }
   for (let a = 0; a < measured; a++)
     for (let b = a + 1; b < measured; b++) {
       let s = 0
-      for (const i of items[a]) for (const j of items[b]) s += Math.abs(S[i * width + j])
-      out[a * measured + b] = s / (items[a].length * items[b].length) / Math.sqrt(mono[a] * mono[b])
+      for (const i of items[a]) for (const j of items[b]) s += put(S[i * width + j])
+      out[a * measured + b] = end(s, items[a].length * items[b].length) / Math.sqrt(mono[a] * mono[b])
     }
 }

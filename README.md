@@ -10,10 +10,11 @@ Modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no
 
 | Etapa | Recursos |
 |---|---|
-| Dados | CSV (vírgula ou ponto e vírgula, vírgula decimal, UTF-8 ou Windows-1252) e XLSX; códigos de ausente; estatísticas descritivas; correção de um valor com um clique |
-| Modelo | Arrastar indicadores, montar a partir dos dados, tabela de hipóteses, reflexivo e formativo, item único, moderação, alinhar e organizar, desfazer, vários modelos por projeto |
-| Cálculo | Algoritmo PLS (ponderação por caminhos ou fatorial), bootstrapping percentil, PLSpredict |
-| Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, mediação, moderação; critérios de Hair et al. (2021), com a página, e limites de outras fontes para comparar; Excel, HTML, SVG e PNG |
+| Dados | CSV (vírgula ou ponto e vírgula, vírgula decimal, UTF-8 ou Windows-1252), XLSX, ODS, XLS, SPSS (`.sav`, `.zsav`) e Stata (`.dta`); códigos de ausente; estatísticas descritivas; correção de um valor com um clique |
+| Modelo | Arrastar indicadores, montar a partir dos dados, tabela de hipóteses, reflexivo e formativo, item único, moderação, constructos de ordem superior (dois estágios), alinhar e organizar, desfazer, vários modelos por projeto |
+| Cálculo | Algoritmo PLS (ponderação por caminhos, fatorial ou centroide), PLS consistente, bootstrapping com intervalo percentil, BC ou BCa, teste de ajuste exato, PLSpredict com CVPAT |
+| Mais análises | Comparação de grupos (MICOM, permutação e PLS-MGA), condições necessárias (NCA), comparação de modelos (BIC, AIC e CVPAT), relações em curva e tamanho da amostra |
+| Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, ajuste do modelo (SRMR, d_ULS, d_G, NFI), HTMT2, Q², importância e desempenho, mediação, moderação (com faixa de Johnson-Neyman e mediação moderada) e um rascunho do texto dos resultados; critérios de Hair et al. (2021), com a página, e limites de outras fontes para comparar; Word, Excel, HTML, LaTeX, CSV, JSON, SVG e PNG |
 | Registro | Tudo o que o usuário faz fica guardado, passo a passo; **Exportar, Passos da execução** gera um documento em PDF ou ODT, no formato ABNT |
 | Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.plsweb`, e **Importar** continua em outro computador |
 | Ajuda | Tutorial guiado, vídeo e passo a passo por tela, quatro exemplos da literatura |
@@ -80,7 +81,8 @@ npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 | `frontend/vendor/r-wasm` | Pacotes R compilados para o navegador |
 | `r/plsweb` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |
 | `r/abrir.R` | Instala o que falta e abre o R local; publicado com a página |
-| `r/testes/gera_golden.R` | Gera os valores de referência dos testes |
+| `frontend/src/analyses` | Análises complementares: cálculo, opções e seção do relatório |
+| `r/testes` | Geram os valores de referência dos testes, com `seminr`, `cSEM` e `haven` |
 
 ## Publicar
 

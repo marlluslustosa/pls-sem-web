@@ -4,6 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { bootstrapChunk, bootstrapOriginal, summarize } from '../src/core/bootstrap.ts'
+import { curves } from '../src/analyses/curves.ts'
+import { groups } from '../src/analyses/groups.ts'
+import { nca } from '../src/analyses/nca.ts'
+import { predict } from '../src/core/predict.ts'
 import { estimate } from '../src/core/estimate.ts'
 import { defaultSettings, type Dataset, type Model } from '../src/model/types.ts'
 import { toEngine } from '../src/model/toEngine.ts'
@@ -25,13 +29,79 @@ const model: Model = {
   moderations: [{ id: 'z', path: 'r2', moderator: 'm' }],
 }
 
+/** Com ordem superior, um deles em modo B. */
+const higher: Model = {
+  id: 'h', name: 'Ordem superior', notes: [], moderations: [],
+  constructs: [
+    c('q', 'PQ', 'A', seq('pq_', 4)), c('l', 'PL', 'A', seq('pl_', 4)), { ...c('v', 'VALOR', 'B', []), dimensions: ['q', 'l'] },
+    c('p', 'PI', 'A', seq('pi_', 5)), c('w', 'wtp', 'A', ['wtp']), c('m', 'PIC', 'A', seq('pic_', 5)),
+  ],
+  paths: [['v', 'p'], ['m', 'p'], ['p', 'w']].map(([source, target], i) => ({ id: `r${i}`, source, target })),
+}
+
 describe('código R gerado', () => {
   it('gera nomes seguros e sem repetição', () => {
     expect(safeNames(['Satisfação "A"', 'satisfacao A', '1x', 'COMP'])).toEqual(['Satisfacao_A', 'satisfacao_A_2', 'v_1x', 'COMP'])
   })
   const hasR = spawnSync('Rscript', ['-e', 'library(seminr)']).status === 0
+  it.skipIf(!hasR).each(['mean', 'casewise'] as const)('a comparação de grupos roda em R e dá os mesmos números (%s)', { timeout: 90_000 }, (missing) => {
+    const input = toEngine(model, dataset, { ...defaultSettings, missing })
+    const o = { samples: 30, seed: 7, column: 'g', a: '1', b: '2', member: input.data[0].map((_, i) => (i % 7 === 0 ? 0 : i % 2 ? 1 : 2)) }
+    const g = groups.finish(input.spec, input.data, o, groups.chunk(input.spec, input.data, o, 1, 30))
+    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    try {
+      const t = (pt: string) => pt
+      const script = rScript(input, { modelName: 'm', bootstrap: { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary, analyses: { groups: g } }, t)
+      writeFileSync(join(dir, 'dados.csv'), rData(input))
+      writeFileSync(join(dir, 'm.R'), `${script}\nfor (i in seq_len(nrow(comparacao))) cat("G:", format(unlist(as.data.frame(unclass(comparacao))[i, c("group1_beta", "group2_beta", "pls_mga_p")]), digits = 12), "\\n")`)
+      const r = spawnSync('Rscript', ['m.R'], { cwd: dir, encoding: 'utf8' })
+      expect(r.status, r.stderr).toBe(0)
+      const rows = [...r.stdout.matchAll(/^G: (.*)$/gm)].map((x) => x[1].trim().split(/\s+/).map(Number))
+      expect(rows).toHaveLength(g.paths.length)
+      for (const p of g.paths) {
+        const row = rows.find((v) => Math.abs(v[0] - p.a) < 1e-6 && Math.abs(v[1] - p.b) < 1e-6)
+        expect(row, `${p.from} ${p.to}`).toBeDefined()
+        expect(2 * Math.min(row![2], 1 - row![2])).toBeCloseTo(p.mga, 6)
+      }
+    } finally {
+      rmSync(dir, { recursive: true })
+    }
+  })
+  it.skipIf(!hasR)('as análises do relatório rodam em R e dão os mesmos números', { timeout: 120_000 }, () => {
+    const plain: Model = { ...model, moderations: [], constructs: model.constructs.filter((k) => k.id !== 'm'), paths: model.paths.filter((k) => k.source !== 'm') }
+    const input = toEngine(plain, dataset, defaultSettings)
+    const e = estimate(input.spec, input.data)
+    const o = { samples: 20, seed: 7 }
+    const bent = curves.finish(input.spec, input.data, o, curves.chunk(input.spec, input.data, o, 1, 20))
+    const required = nca.finish(input.spec, input.data, o, nca.chunk(input.spec, input.data, o, 1, 20))
+    const prediction = predict(input.spec, input.data, { folds: 10, reps: 1, seed: 7, technique: 'direct' })
+    const boot = { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary
+    const t = (pt: string) => pt
+    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    try {
+      // Na conferência, a NCA só precisa dos tamanhos de efeito: o teste completo leva minutos.
+      const script = rScript(input, { modelName: 'm', bootstrap: boot, prediction, analyses: { curves: bent, nca: required } }, t).replace('test.rep = 1000), plots', 'test.rep = 0), plots')
+      expect(script).toContain('test.rep = 0')
+      writeFileSync(join(dir, 'dados.csv'), rData(input))
+      writeFileSync(join(dir, 'm.R'), `${script}\ncat("I:", format(c(importancia, desempenho), digits = 12), "\\n")`)
+      const r = spawnSync('Rscript', ['m.R'], { cwd: dir, encoding: 'utf8' })
+      expect(r.status, r.stderr).toBe(0)
+      const mine = [...e.ipma!.importance.flat(), ...e.ipma!.performance].filter((v): v is number => v !== null && v !== 0).sort((a, b) => a - b)
+      const theirs = /^I: (.*)$/m.exec(r.stdout)![1].trim().split(/\s+/).map(Number).filter((v) => v !== 0).sort((a, b) => a - b)
+      expect(theirs).toHaveLength(mine.length)
+      theirs.forEach((v, i) => expect(v).toBeCloseTo(mine[i], 5))
+      for (const p of bent.paths) {
+        const row = [...r.stdout.matchAll(/^\S+ \S+ (-?[\d.e-]+) sd ([\d.e-]+)/gm)].map((x) => [Number(x[1]), Number(x[2])])
+        expect(row.some((v) => Math.abs(v[0] - p.quadratic.original) < 1e-4 && Math.abs(v[1] - p.quadratic.sd) < 1e-4), `${p.from} ${p.to}`).toBe(true)
+      }
+      expect(r.stdout).toMatch(/CVPAT_compare_LM/)
+      expect(r.stdout.match(/ce_fdh/g)!.length).toBeGreaterThanOrEqual(required.pairs.filter((p) => p.direct).length)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
   // O script inteiro, como o usuário o baixa, nos dois idiomas.
-  it.skipIf(!hasR).each([['pt', 0], ['en', 1]] as const)('roda com Rscript e repete os números da tela (%s)', { timeout: 90_000 }, (_, k) => {
+  it.skipIf(!hasR).each([['pt', 0, model], ['en', 1, model], ['ordem superior', 0, higher]] as const)('roda com Rscript e repete os números da tela (%s)', { timeout: 90_000 }, (_, k, model) => {
     const t = (...text: [string, string]) => text[k]
     const o = rObjects(t)
     const input = toEngine(model, dataset, defaultSettings)

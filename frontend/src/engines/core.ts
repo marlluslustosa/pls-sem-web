@@ -1,4 +1,5 @@
 import type { EngineData, EngineSpec, Estimate, Prediction } from '../contract/engine.ts'
+import { computeOf, type AnalysisId } from '../analyses/compute.ts'
 import type { CoreReply, CoreRequest } from './core.worker.ts'
 import { EngineError, type Engine, type Progress } from './types.ts'
 
@@ -55,30 +56,45 @@ async function withWorkers<R>(n: number, spec: EngineSpec, data: EngineData, sig
   }
 }
 
+/** Divide as linhas 1..total entre os workers, em blocos de 50. */
+const inParts = (total: number, spec: EngineSpec, data: EngineData, signal: AbortSignal, onProgress: Progress, ask: (w: CoreWorker, from: number, to: number) => Promise<Float64Array>) =>
+  withWorkers(Math.min(coreCount(), Math.ceil(total / 50)), spec, data, signal, async (ws) => {
+    const parts = new Map<number, Float64Array>()
+    let next = 1
+    let done = 0
+    await Promise.all(
+      ws.map(async (w) => {
+        while (next <= total) {
+          const from = next
+          const to = Math.min(total, from + 49)
+          next = to + 1
+          parts.set(from, await ask(w, from, to))
+          done += to - from + 1
+          onProgress(done, total)
+        }
+      }),
+    )
+    return joinRows(parts)
+  })
+
+/** Reestima o modelo sem um caso por vez. Só o núcleo faz: o resultado não depende de sorteio. */
+export const jackknife = (spec: EngineSpec, data: EngineData, signal: AbortSignal): Promise<Float64Array> =>
+  inParts(data[0].length, spec, data, signal, () => undefined, (w, from, to) => w.ask<Float64Array>({ action: 'jackknife', from, to }))
+
+/** Análises do catálogo. Rodam sempre no núcleo próprio. */
+export async function analyze(analysis: AnalysisId, spec: EngineSpec, data: EngineData, options: unknown, onProgress: Progress, signal: AbortSignal): Promise<unknown> {
+  const total = computeOf(analysis).total(options)
+  const rows = await inParts(total, spec, data, signal, onProgress, (w, from, to) => w.ask<Float64Array>({ action: 'analysis', analysis, options, from, to }))
+  return withWorkers(1, spec, data, signal, ([w]) => w.ask({ action: 'finish', analysis, options, rows }))
+}
+
 export const coreEngine: Engine = {
   id: 'core',
   estimate: (spec, data, signal) => withWorkers(1, spec, data, signal, ([w]) => w.ask<Estimate>({ action: 'estimate' })),
   predict: (spec, data, options, onProgress, signal) =>
     withWorkers(1, spec, data, signal, ([w]) => w.ask<Prediction>({ action: 'predict', options }, onProgress)),
   bootstrap: (spec, data, { samples, seed }, onProgress, signal) =>
-    withWorkers(Math.min(coreCount(), Math.ceil(samples / 50)), spec, data, signal, async (ws) => {
-      const parts = new Map<number, Float64Array>()
-      let next = 1
-      let done = 0
-      await Promise.all(
-        ws.map(async (w) => {
-          while (next <= samples) {
-            const from = next
-            const to = Math.min(samples, from + 49)
-            next = to + 1
-            parts.set(from, await w.ask<Float64Array>({ action: 'bootstrap', seed, from, to }))
-            done += to - from + 1
-            onProgress(done, samples)
-          }
-        }),
-      )
-      return joinRows(parts)
-    }),
+    inParts(samples, spec, data, signal, onProgress, (w, from, to) => w.ask<Float64Array>({ action: 'bootstrap', seed, from, to })),
   calibrate: (spec, data, signal) =>
     withWorkers(1, spec, data, signal, async ([w]) => {
       // A primeira rodada só aquece o compilador do navegador.

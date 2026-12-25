@@ -1,9 +1,12 @@
 import type { EngineData, EngineSpec, Estimate } from '../contract/engine.ts'
+import { blindfold } from './blindfold.ts'
+import { modelFit } from './fit.ts'
+import { ipma, type Ipma } from './ipma.ts'
 import { submatrix, vifs } from './linalg.ts'
-import { ModelError, prepare, type Prepared } from './model.ts'
-import { Estimator, htmt, totalEffects } from './solver.ts'
+import { lowerScores, ModelError, prepare, type Prepared } from './model.ts'
+import { Estimator, htmt, rhoA, scoreOf, totalEffects } from './solver.ts'
 
-export const CORE_VERSION = '1.0'
+export const CORE_VERSION = '1.2'
 
 type Num = number | null
 const clean = (v: number): Num => (Number.isFinite(v) ? v : null)
@@ -17,6 +20,7 @@ export function estimateOriginal(m: Prepared): Estimator {
   const est = new Estimator(m)
   if (!est.run(identity(m.n))) {
     if (!est.data) throw new ModelError('zeroVariance', 'indicador sem variância')
+    if (est.first.inadmissible || est.full.inadmissible) throw new ModelError('inadmissible', 'ρA não positivo no PLS consistente')
     throw new ModelError('singular', 'matriz singular: há indicadores ou constructos redundantes')
   }
   return est
@@ -39,8 +43,11 @@ function specWithout(spec: EngineSpec, from: string, to: string): EngineSpec {
 function fSquared(spec: EngineSpec, m: Prepared, r2: Num[]): Num[][] {
   const { c, antecedents } = m.full
   // Mesmas linhas da estimação principal, mesmo com exclusão de casos.
-  const position = new Map(spec.constructs.flatMap((x) => x.items).map((id, j) => [id, j]))
-  const rows: EngineData = spec.indicators.map((id) => {
+  const used = spec.constructs.flatMap((x) => x.items)
+  // Com constructo de ordem superior, os escores das dimensões ficam fixos.
+  spec = { ...spec, indicators: used, dimensions: undefined }
+  const position = new Map(used.map((id, j) => [id, j]))
+  const rows: EngineData = used.map((id) => {
     const j = position.get(id)
     return Array.from({ length: m.n }, (_, i) => (j === undefined || Number.isNaN(m.X[i * m.p + j]) ? null : m.X[i * m.p + j]))
   })
@@ -70,6 +77,14 @@ function fSquared(spec: EngineSpec, m: Prepared, r2: Num[]): Num[][] {
 
 export function estimate(spec: EngineSpec, data: EngineData): Estimate {
   const m = prepare(spec, data)
+  if (m.lower) {
+    const lower = estimatePrepared(m.lower.spec, m.lower.m)
+    return { ...estimatePrepared(spec, m, { m: m.lower.m, value: lower.ipma! }), lower }
+  }
+  return estimatePrepared(spec, m)
+}
+
+function estimatePrepared(spec: EngineSpec, m: Prepared, below?: { m: Prepared; value: Ipma }): Estimate {
   const est = estimateOriginal(m)
   const { full } = est
   const { c, items, antecedents, modeB } = m.full
@@ -87,8 +102,16 @@ export function estimate(spec: EngineSpec, data: EngineData): Estimate {
   const H = new Float64Array(measured * measured)
   htmt(est.data.S, est.data.width, items, measured, H)
 
+  const H2 = new Float64Array(measured * measured)
+  htmt(est.data.S, est.data.width, items, measured, H2, true)
+
+  // O ajuste usa o modelo sem os termos de interação, que não têm indicadores próprios.
+  const { first } = est
+  const firstPaths = first.paths()
+  const S1 = submatrix(est.data.S, est.data.width, identity(p))
+
   const alpha: Num[] = []
-  const rhoA: Num[] = []
+  const rho: Num[] = []
   const rhoC: Num[] = []
   const ave: Num[] = []
   const vifItems: Num[] = Array<Num>(p).fill(null)
@@ -102,36 +125,23 @@ export function estimate(spec: EngineSpec, data: EngineData): Estimate {
     // Consistência interna não se aplica a item único, a formativo nem a interação.
     if (single || modeB[k]) {
       alpha.push(null)
-      rhoA.push(null)
+      rho.push(null)
       rhoC.push(null)
       ave.push(null)
       continue
     }
     const q = I.length
     let sum = 0
-    let ww = 0
-    let wSw = 0
-    let wwNon = 0
     let sumL = 0
     let sumL2 = 0
-    for (let a = 0; a < q; a++) {
-      const wa = full.weights[I[a]]
-      const l = full.loading(I[a])
-      ww += wa * wa
+    for (const x of I) {
+      const l = full.loading(x)
       sumL += l
       sumL2 += l * l
-      for (let b = 0; b < q; b++) {
-        const s = est.data.S[I[a] * est.data.width + I[b]]
-        sum += s
-        if (a !== b) {
-          const wb = full.weights[I[b]]
-          wSw += wa * s * wb
-          wwNon += wa * wa * wb * wb
-        }
-      }
+      for (const y of I) sum += est.data.S[x * est.data.width + y]
     }
     alpha.push(clean((q / (q - 1)) * (1 - q / sum)))
-    rhoA.push(clean((ww * ww * wSw) / wwNon))
+    rho.push(clean(rhoA(est.data.S, est.data.width, I, full.weights).rho))
     rhoC.push(clean(sumL ** 2 / (sumL ** 2 + (q - sumL2))))
     ave.push(clean(sumL2 / q))
   }
@@ -139,7 +149,7 @@ export function estimate(spec: EngineSpec, data: EngineData): Estimate {
   const vifInner: Num[][] = grid(() => null)
   for (let k = 0; k < c; k++) {
     const ant = antecedents[k]
-    if (ant.length) vifs(submatrix(full.R, c, ant), ant.length).forEach((v, q) => (vifInner[ant[q]][k] = v))
+    if (ant.length) vifs(submatrix(full.C, c, ant), ant.length).forEach((v, q) => (vifInner[ant[q]][k] = v))
   }
 
   return {
@@ -152,43 +162,60 @@ export function estimate(spec: EngineSpec, data: EngineData): Estimate {
     indicators: spec.constructs.flatMap((x) => x.items),
     weights: Array.from(full.weights.subarray(0, p), clean),
     loadings: Array.from({ length: p }, (_, i) => clean(full.loading(i))),
-    crossLoadings: grid((i, k) => clean(full.SW[i * c + k]), p),
+    crossLoadings: grid((i, k) => clean(full.cross(i, k)), p),
     paths: grid((a, b) => (antecedents[b].includes(a) ? clean(paths[a * c + b]) : null)),
     totalEffects: grid((a, b) => (total[a * c + b] !== 0 ? clean(total[a * c + b]) : null)),
     r2,
     r2adj,
     f2: fSquared(spec, m, r2),
     alpha,
-    rhoA,
+    rhoA: rho,
     rhoC,
     ave,
     htmt: grid((a, b) => (a < b && b < measured ? clean(H[a * measured + b]) : null)),
-    constructCorrelations: grid((a, b) => clean(full.R[a * c + b])),
+    constructCorrelations: grid((a, b) => clean(full.C[a * c + b])),
     vifItems,
     vifInner,
+    htmt2: grid((a, b) => (a < b && b < measured ? clean(H2[a * measured + b]) : null)),
+    fit: firstPaths
+      ? modelFit({
+          s: first.s, S: S1, n, weights: first.weights, loadings: Float64Array.from({ length: p }, (_, i) => first.loading(i)), R: first.C, paths: firstPaths,
+          r2: first.s.antecedents.flatMap((ant, k) => (ant.length ? [first.r2(k, firstPaths)] : [])),
+        })
+      : undefined,
+    // Com moderação, a influência de um constructo depende do outro, e o mapa não se aplica.
+    ipma: m.interactions.length ? undefined : ipma(m, est, total, below),
+    q2: blindfold(spec, m),
   }
 }
 
 /**
  * Escores dos constructos, para exportação e gráficos. `products` traz a média e
- * o desvio-padrão do produto que forma cada termo de interação, antes de padronizar.
+ * o desvio-padrão do produto que forma cada termo de interação, antes de padronizar,
+ * e a faixa observada do moderador.
  */
 export function constructScores(
   spec: EngineSpec,
   data: EngineData,
-): { ids: string[]; scores: number[][]; products: Map<string, { mean: number; sd: number }> } {
+): { ids: string[]; scores: number[][]; products: Map<string, { mean: number; sd: number; range: [number, number] }> } {
   const m = prepare(spec, data)
   const est = estimateOriginal(m)
   const { width, Z, mean, sd } = est.data
+  // As dimensões dos constructos de ordem superior vêm depois, com os escores do primeiro estágio.
+  const lower = m.lower && est.lower ? { ids: m.lower.scores.map((s) => m.lower!.m.ids[s.construct]), scores: lowerScores(m.lower, est.lower).map((s) => Array.from(s)) } : { ids: [], scores: [] }
+  const range = (I: Int32Array): [number, number] => {
+    const v = Array.from({ length: m.n }, (_, r) => scoreOf(Z, r * width, I, est.full.weights))
+    return [v.reduce((a, b) => Math.min(a, b)), v.reduce((a, b) => Math.max(a, b))]
+  }
   return {
-    ids: m.ids,
-    scores: m.full.items.map((I) =>
+    ids: [...m.ids, ...lower.ids],
+    scores: [...m.full.items.map((I) =>
       Array.from({ length: m.n }, (_, r) => {
         let s = 0
         for (const i of I) s += est.full.weights[i] * Z[r * width + i]
         return s
       }),
-    ),
-    products: new Map(m.interactions.map((it, k) => [m.ids[it.index], { mean: mean[m.p + k], sd: sd[m.p + k] }])),
+    ), ...lower.scores],
+    products: new Map(m.interactions.map((it, k) => [m.ids[it.index], { mean: mean[m.p + k], sd: sd[m.p + k], range: range(m.full.items[it.moderator]) }])),
   }
 }

@@ -7,6 +7,7 @@ import { useT, type T } from '../i18n.ts'
 import { engines, runBootstrap, runPredict, useAnalysis } from '../state/analysis.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
+import type { Interval } from '../core/bootstrap.ts'
 import { engineLabel as engineName } from '../report/names.ts'
 import { Modal } from '../ui/Modal.tsx'
 
@@ -80,9 +81,10 @@ export function BootstrapDialog() {
   const [seed, setSeed] = useState(123)
   const [alpha, setAlpha] = useState(0.05)
   const [tails, setTails] = useState<1 | 2>(2)
+  const [interval, setInterval] = useState<Interval>('percentile')
   const start = async () => {
     set({ dialog: null })
-    if (await runBootstrap({ samples: int(String(samples), 20, 50000), seed: int(String(seed), 1, 2e9), alpha, tails })) {
+    if (await runBootstrap({ samples: int(String(samples), 20, 50000), seed: int(String(seed), 1, 2e9), alpha, tails, interval })) {
       set({ view: 'report', section: 'boot-paths' })
       useUi.getState().toast(t('Bootstrapping concluído.', 'Bootstrapping finished.'), 'ok')
     }
@@ -118,7 +120,18 @@ export function BootstrapDialog() {
           </label>
         </div>
         <SeedField value={seed} onChange={setSeed} />
-        <p className="hint">{t('Intervalos de confiança pelo método percentil.', 'Percentile confidence intervals.')} {t('Motor', 'Engine')}: {engineName(engine, t)}.</p>
+        <details className="more">
+          <summary>{t('Mais opções', 'More options')}</summary>
+          <label className="field">{t('Intervalo de confiança', 'Confidence interval')}
+            <select value={interval} onChange={(e) => setInterval(e.target.value as Interval)}>
+              <option value="percentile">{t('Percentil (recomendado)', 'Percentile (recommended)')}</option>
+              <option value="bca">{t('Corrigido e acelerado (BCa)', 'Bias-corrected and accelerated (BCa)')}</option>
+              <option value="bc">{t('Com correção de viés (BC)', 'Bias-corrected (BC)')}</option>
+            </select>
+            <span className="hint">{t('O BCa ajusta o intervalo quando as estimativas se distribuem de forma assimétrica.', 'BCa adjusts the interval when the estimates are skewed.')}</span>
+          </label>
+        </details>
+        <p className="hint">{t('Motor', 'Engine')}: {engineName(engine, t)}.</p>
       </div>
     </Modal>
   )
@@ -183,10 +196,22 @@ export function SettingsDialog() {
   return (
     <Modal title={t('Opções do algoritmo', 'Algorithm options')} footer={<button className="button primary" onClick={() => set({ dialog: null })}>{t('Concluir', 'Done')}</button>}>
       <div className="fields">
+        <label className="field">{t('Tipo de estimação', 'Estimation type')}
+          <select value={settings.estimation} onChange={(e) => setSettings({ estimation: e.target.value as typeof settings.estimation })}>
+            <option value="pls">{t('PLS-SEM padrão (recomendado)', 'Standard PLS-SEM (recommended)')}</option>
+            <option value="plsc">{t('PLS consistente (PLSc)', 'Consistent PLS (PLSc)')}</option>
+          </select>
+          <span className="hint">
+            {settings.estimation === 'plsc'
+              ? t('Trata os constructos reflexivos como fatores comuns e corrige o efeito do erro de medida nas cargas e nos caminhos. O PLSpredict continua com o PLS-SEM padrão.', 'Treats reflective constructs as common factors and corrects the effect of measurement error on loadings and paths. PLSpredict keeps using standard PLS-SEM.')
+              : t('Na dúvida, fique com o padrão. O PLSc serve quando a teoria trata os constructos como fatores comuns.', 'If in doubt, keep the standard. PLSc is meant for theories that treat constructs as common factors.')}
+          </span>
+        </label>
         <label className="field">{t('Esquema de ponderação', 'Weighting scheme')}
           <select value={settings.scheme} onChange={(e) => setSettings({ scheme: e.target.value as typeof settings.scheme })}>
             <option value="path">{t('Caminhos (recomendado)', 'Path (recommended)')}</option>
             <option value="factorial">{t('Fatorial', 'Factor')}</option>
+            <option value="centroid">{t('Centroide', 'Centroid')}</option>
           </select>
         </label>
         <label className="field">{t('Valores ausentes', 'Missing values')}

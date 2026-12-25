@@ -105,6 +105,16 @@ export function PathShape({ seg, label, labelAt, weak, selected }: { seg: Segmen
   )
 }
 
+/** Ligação com uma dimensão: fina e cinza, como a de um indicador, para não parecer uma hipótese. */
+export function DimensionShape({ seg, label }: { seg: Segment; label?: string }) {
+  return (
+    <g>
+      <Arrow seg={seg} color={line} width={1.1} />
+      {label ? <Chip at={along(seg, 0.5)} text={label} size={10.5} color={muted} /> : null}
+    </g>
+  )
+}
+
 export function ModerationShape({ seg, label, selected }: { seg: Segment; label?: string; selected?: boolean }) {
   return (
     <g>

@@ -1,4 +1,5 @@
-import { describeEntry, engineFull, engineName, fileName, howText, jobName, listCodes, modeName, quote, settingName, settingValue, shown } from '../audit/phrases.ts'
+import { definitionOf } from '../analyses/index.ts'
+import { describeEntry, engineFull, engineName, fileName, howText, jobName, listCodes, modeName, quote, settingName, intervalName, settingValue, shown } from '../audit/phrases.ts'
 import type { Cover, Entry, ModelState } from '../audit/log.ts'
 import type { Snapshot } from '../audit/record.ts'
 import { activeModel, toSteps, type Step } from '../audit/steps.ts'
@@ -11,6 +12,7 @@ import type { Model } from '../model/types.ts'
 import { validate } from '../model/validate.ts'
 import { buildReport, significant } from '../report/build.ts'
 import { figureSvg, slopeSvg } from '../report/figure.tsx'
+import { scatterSvg } from '../report/ScatterChart.tsx'
 import { rScript } from '../report/rcode.ts'
 import { parenthesis, references, sortRefs, type RefKey } from '../report/references.ts'
 import { cellText, isTextColumn } from '../report/render.ts'
@@ -40,6 +42,7 @@ const MONTHS = {
   en: ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'],
 }
 const two = (n: number) => String(n).padStart(2, '0')
+type Extra = Record<string, string>
 const NONE: Results = { input: null, estimate: null, bootstrap: null, prediction: null, staleBootstrap: false, stalePrediction: false, failure: null }
 /** Uma tabela com mais colunas que isto é dividida em partes. */
 const MAX_COLUMNS = 10
@@ -82,13 +85,13 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
   const snap = (id: string) => snapshots[id] as Snapshot | undefined
   const boot = (id: string | null) => (id ? ((snapshots[id] as BootstrapSummary | undefined) ?? null) : null)
   const pred = (id: string | null) => (id ? ((snapshots[id] as Prediction | undefined) ?? null) : null)
-  const resultsOf = (s: Snapshot, b: string | null, p: string | null): Results => ({ ...NONE, input: s.input, estimate: s.estimate, bootstrap: boot(b), prediction: pred(p) })
+  const resultsOf = (s: Snapshot, b: string | null, p: string | null, extra: Extra = {}): Results => ({ ...NONE, input: s.input, estimate: s.estimate, bootstrap: boot(b), prediction: pred(p), analyses: Object.fromEntries(Object.entries(extra).map(([k, id]) => [k, snapshots[id]])) })
   const reports = new Map<string, Section[]>()
-  const reportOf = (id: string, b: string | null, p: string | null): Section[] => {
-    const key = [id, b, p].join('|')
+  const reportOf = (id: string, b: string | null, p: string | null, extra: Extra = {}): Section[] => {
+    const key = [id, b, p, JSON.stringify(extra)].join('|')
     const s = snap(id)
     if (!s) return []
-    if (!reports.has(key)) reports.set(key, buildReport({ model: s.model, facts: s.facts, settings: s.settings, results: resultsOf(s, b, p), lang }).sections)
+    if (!reports.has(key)) reports.set(key, buildReport({ model: s.model, facts: s.facts, settings: s.settings, results: resultsOf(s, b, p, extra), lang }).sections)
     return reports.get(key)!
   }
 
@@ -167,7 +170,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
       out.push(grid({
         closed: true, caption: t(`Constructos e indicadores do modelo ${name}`, `Constructs and indicators of the model ${name}`),
         head: [t('Constructo', 'Construct'), t('Mensuração', 'Measurement'), t('Indicadores', 'Indicators')], left: [true, true, true],
-        rows: m.constructs.map((c) => [c.name, c.items.length === 1 ? t('item único', 'single item') : modeName(c.mode, t), c.items.join(', ') || t('nenhum', 'none')]),
+        rows: m.constructs.map((c) => [c.name, c.items.length === 1 ? t('item único', 'single item') : modeName(c.mode, t), c.dimensions?.length ? `${t('dimensões', 'dimensions')}: ${c.dimensions.join(', ')}` : c.items.join(', ') || t('nenhum', 'none')]),
       }))
     if (m.paths.length) {
       const all: [string, string][] = [
@@ -213,13 +216,13 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
 
   const settingsText = (s: Project['settings']) =>
     t(
-      `esquema de ponderação por ${settingValue('scheme', s.scheme, t)}, ${settingValue('missing', s.missing, t)} nos ausentes, até ${s.maxIterations} iterações e critério de parada ${settingValue('stopCriterion', s.stopCriterion, t)}`,
-      `${settingValue('scheme', s.scheme, t)} weighting scheme, ${settingValue('missing', s.missing, t)} for missing values, up to ${s.maxIterations} iterations and stop criterion ${settingValue('stopCriterion', s.stopCriterion, t)}`,
+      `${s.estimation === 'plsc' ? 'PLS consistente (PLSc), ' : ''}esquema de ponderação por ${settingValue('scheme', s.scheme, t)}, ${settingValue('missing', s.missing, t)} nos ausentes, até ${s.maxIterations} iterações e critério de parada ${settingValue('stopCriterion', s.stopCriterion, t)}`,
+      `${s.estimation === 'plsc' ? 'consistent PLS (PLSc), ' : ''}${settingValue('scheme', s.scheme, t)} weighting scheme, ${settingValue('missing', s.missing, t)} for missing values, up to ${s.maxIterations} iterations and stop criterion ${settingValue('stopCriterion', s.stopCriterion, t)}`,
     )
   const bootText = (b: BootstrapSummary) =>
     t(
-      `${n(b.samples)} subamostras, semente ${b.seed}, teste ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, nível de ${b.alpha * 100}% e intervalo percentil`,
-      `${n(b.samples)} subsamples, seed ${b.seed}, ${b.tails === 2 ? 'two' : 'one'}-tailed test, ${b.alpha * 100}% level and percentile interval`,
+      `${n(b.samples)} subamostras, semente ${b.seed}, teste ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, nível de ${b.alpha * 100}% e ${intervalName(b.interval, t)}`,
+      `${n(b.samples)} subsamples, seed ${b.seed}, ${b.tails === 2 ? 'two' : 'one'}-tailed test, ${b.alpha * 100}% level and ${intervalName(b.interval, t)}`,
     )
   const predText = (r: Prediction) =>
     t(
@@ -255,7 +258,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
       case 'predict': { const k = s.entries.at(-1)!; const r = k.kind === 'predict' ? pred(k.result) : null; return r ? t(`${r.folds} grupos, ${r.reps} ${r.reps === 1 ? 'repetição' : 'repetições'}, semente ${r.seed}`, `${r.folds} folds, ${r.reps} ${r.reps === 1 ? 'repetition' : 'repetitions'}, seed ${r.seed}`) : '' }
       case 'section': {
         const k = s.section!
-        const tables = reportOf(k.snap, k.boot, k.pred).find((q) => q.id === k.id)?.tables ?? []
+        const tables = reportOf(k.snap, k.boot, k.pred, k.extra).find((q) => q.id === k.id)?.tables ?? []
         const at = snap(k.snap)
         if (k.id === 'predict-items' && tables.length)
           return `${t('Poder preditivo', 'Predictive power')}: ${tables[0].rows.map((r) => `${r.head}, ${cellText(r.cells[1], lang)}`).join('; ')}`
@@ -271,6 +274,7 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
           ? `${t(`${cells.length} valores avaliados`, `${cells.length} values assessed`)}: ${listing([...(bad ? [t(`${bad} ${bad === 1 ? 'não atende' : 'não atendem'}`, `${bad} not met`)] : []), ...(warn ? [t(`${warn} em atenção`, `${warn} needing attention`)] : [])], and)}`
           : t(`${cells.length} valores avaliados, todos atendem`, `${cells.length} values assessed, all met`)
       }
+      case 'analysis': return listing([...new Set(s.entries.flatMap((k) => (k.kind === 'analysis' ? [jobName(k.id, t)] : [])))], and)
       case 'stopped': return s.entries.map((k) => (k.kind === 'stopped' ? jobName(k.job, t) : '')).join('; ')
       case 'files': case 'code': return upFirst(listing([...new Set(s.entries.map((k) => (k.kind === 'file' ? fileName(k.what, t) : k.kind === 'copy' ? (k.what === 'table' ? t(`tabela ${quote(k.title)}`, `table ${quote(k.title)}`) : t('código R copiado', 'R code copied')) : '')))], and))
       case 'console': return s.entries.length === 1 ? t('1 execução', '1 run') : t(`${s.entries.length} execuções`, `${s.entries.length} runs`)
@@ -374,22 +378,30 @@ function writer({ project, lang, now }: Pick<DocumentInput, 'project' | 'lang' |
           if (!r || !o) return []
           const beats = o.items.filter((i) => (i.plsRmse ?? Infinity) < (i.lmRmse ?? Infinity)).length
           return [p(plain(t(
-            `Em ${date(q.at)}, às ${time(q.at)}, terminou o PLSpredict do modelo ${quote(r.model.name)}, com ${predText(o)}, no motor ${engineName(o.engine, t)}. O modelo errou menos que a regressão linear em ${beats} de ${o.items.length} indicadores, pelo RMSE.`,
-            `On ${date(q.at)}, at ${time(q.at)}, PLSpredict of the model ${quote(r.model.name)} finished, with ${predText(o)}, with the engine ${engineName(o.engine, t)}. The model erred less than the linear regression in ${beats} of ${o.items.length} indicators, by RMSE.`)))]
+            `Em ${date(q.at)}, às ${time(q.at)}, terminou o PLSpredict do modelo ${quote(r.model.name)}, com ${predText(o)}, no motor ${engineName(o.engine, t)}.${o.items.length ? ` O modelo errou menos que a regressão linear em ${beats} de ${o.items.length} indicadores, pelo RMSE.` : ''}`,
+            `On ${date(q.at)}, at ${time(q.at)}, PLSpredict of the model ${quote(r.model.name)} finished, with ${predText(o)}, with the engine ${engineName(o.engine, t)}.${o.items.length ? ` The model erred less than the linear regression in ${beats} of ${o.items.length} indicators, by RMSE.` : ''}`)))]
+        })
+      case 'analysis':
+        return s.entries.flatMap((q) => {
+          const r = q.kind === 'analysis' ? snap(q.snap) : undefined
+          if (q.kind !== 'analysis' || !r) return []
+          return [p(plain(t(`Em ${date(q.at)}, às ${time(q.at)}, terminou a análise ${quote(jobName(q.id, t))} do modelo ${quote(r.model.name)}. ${definitionOf(q.id, t).lead}`, `On ${date(q.at)}, at ${time(q.at)}, the analysis ${quote(jobName(q.id, t))} of the model ${quote(r.model.name)} finished. ${definitionOf(q.id, t).lead}`)))]
         })
       case 'section': {
         const q = s.section!
         const r = snap(q.snap)
-        const sec = reportOf(q.snap, q.boot, q.pred).find((k) => k.id === q.id)
+        const sec = reportOf(q.snap, q.boot, q.pred, q.extra).find((k) => k.id === q.id)
         if (!r || !sec) return [p(plain(t(`${when}, foi consultada a parte ${quote(q.title)} do relatório.`, `${when}, the ${quote(q.title)} part of the report was viewed.`)))]
         const tables = sec.tables.flatMap((tb) => reportTable(tb, sec.title))
         const names = tables.map((g) => g.label)
         const plots = (sec.plots ?? []).map((k) => figure(t(`Efeito de ${k.x} em ${k.y} para três níveis de ${k.moderator}`, `Effect of ${k.x} on ${k.y} at three levels of ${k.moderator}`), slopeSvg(k, lang)))
+        plots.push(...(sec.scatters ?? []).map((k) => figure(k.title, scatterSvg(k, lang))))
         return [
           p(plain(t(
             `${when}, foi consultada a parte ${quote(sec.title)} do relatório do modelo ${quote(r.model.name)}${s.revisits ? `, vista depois mais ${s.revisits === 1 ? 'uma vez' : `${s.revisits} vezes`} com os mesmos números` : ''}. ${names.length ? `Os valores estão ${where(names)}.` : ''}`,
             `${when}, the ${quote(sec.title)} part of the report of the model ${quote(r.model.name)} was viewed${s.revisits ? `, and later viewed again ${s.revisits === 1 ? 'once' : `${s.revisits} times`} with the same numbers` : ''}. ${names.length ? `The values are ${where(names)}.` : ''}`))),
           ...(s.earlier === undefined ? criteria(sec) : []),
+          ...(sec.text ?? []).flatMap((k) => k.text.map((r) => p([{ text: `${k.title}. `, bold: true }, ...r]))),
           ...tables, ...plots,
           ...(sec.advice.length ? [p(plain(t('A ferramenta assinalou:', 'The tool pointed out:'))), { kind: 'items' as const, items: sec.advice.map(plain) }] : []),
         ]
@@ -485,7 +497,7 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
       const same = s.section && steps[s.earlier].section?.snap === s.section.snap
       body.push(p(join([intro.solves, s.section
         ? plain(same
-          ? t(`O motivo e a utilidade são os da seção ${before}; a consulta se repete com o mesmo modelo, depois de um novo cálculo de significância ou de predição.`, `The reason and the use are those of section ${before}; the view is repeated with the same model, after a new significance or prediction calculation.`)
+          ? t(`O motivo e a utilidade são os da seção ${before}; a consulta se repete com o mesmo modelo, depois de um novo cálculo.`, `The reason and the use are those of section ${before}; the view is repeated with the same model, after a new calculation.`)
           : t(`O motivo e a utilidade são os da seção ${before}; a consulta se repete porque o modelo, os dados ou as opções mudaram desde então.`, `The reason and the use are those of section ${before}; the view is repeated because the model, the data or the options have changed since then.`))
         : plain(t(`O motivo e a utilidade são os da seção ${before}.`, `The reason and the use are those of section ${before}.`))])))
     }
@@ -505,7 +517,7 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
   const lastEstimate = mine.findLast((e) => e.kind === 'estimate')
   const lastSnap = mine.length ? w.snap(mine.at(-1)!.snap) : undefined
   const drawn = project.models.find((m) => m.id === project.activeModel)!
-  const key = project.dataset && validate(drawn, project.dataset, (pt) => pt).every((i) => i.level !== 'error') ? toEngine(drawn, project.dataset, project.settings).key : null
+  const key = project.dataset && validate(drawn, project.dataset, (pt) => pt, project.settings).every((i) => i.level !== 'error') ? toEngine(drawn, project.dataset, project.settings).key : null
   /** Os números de um cálculo valem para a versão final? */
   const current = (s: Snapshot | undefined): boolean => !!s && s.input.key === key
   const stale = t(' Depois disso, o modelo, os dados ou as opções mudaram; esses números não valem para a versão final.', ' After that, the model, the data or the options changed; those numbers do not apply to the final version.')

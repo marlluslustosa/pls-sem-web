@@ -1,4 +1,14 @@
+import type { Page } from '@playwright/test'
 import { example, expect, test } from './helpers.ts'
+
+/** Confere a tela atual contra o seminr no navegador. */
+async function check(app: Page) {
+  await app.getByRole('menuitem', { name: 'R', exact: true }).click()
+  await app.getByRole('menuitem', { name: /Conferir com o seminr/ }).click()
+  await app.getByRole('button', { name: 'Conferir', exact: true }).click()
+  await expect(app.getByText('Todos os números coincidem com o seminr 2.5.0.')).toBeVisible({ timeout: 200_000 })
+  await app.keyboard.press('Escape')
+}
 
 /** Os quatro exemplos calculados em R, dentro do navegador, contra o núcleo rápido. */
 test('núcleo e seminr coincidem nos quatro exemplos', async ({ app }) => {
@@ -70,4 +80,20 @@ test('bootstrap pelo R do navegador dá os mesmos números do núcleo', async ({
   expect(await run()).toBe(core)
   await app.getByRole('button', { name: /Configuração do cálculo/ }).click()
   await expect(app.getByRole('row', { name: /^Bootstrapping/ })).toContainText('R com seminr')
+})
+
+test('ordem superior: núcleo e seminr coincidem, com as dimensões', async ({ app }) => {
+  await example(app, 'modelo simples')
+  await app.locator('.tree-item', { hasText: 'Ordem superior' }).click()
+  await expect(app.locator('.react-flow__node', { hasText: 'REPU' })).toBeVisible()
+  await check(app)
+})
+
+test('PLS consistente: núcleo e seminr coincidem', async ({ app }) => {
+  await example(app, 'modelo simples')
+  await app.getByRole('button', { name: 'Escolher cálculo' }).click()
+  await app.getByRole('menuitem', { name: /Opções do algoritmo/ }).click()
+  await app.getByLabel('Tipo de estimação').selectOption('plsc')
+  await app.getByRole('button', { name: 'Concluir' }).click()
+  await check(app)
 })

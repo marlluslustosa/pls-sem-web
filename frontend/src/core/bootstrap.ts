@@ -1,5 +1,5 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
-import { studentTwoTailed } from './distributions.ts'
+import { normalCdf, normalQuantile, studentTwoTailed } from './distributions.ts'
 import { estimateOriginal } from './estimate.ts'
 import { prepare, type Prepared } from './model.ts'
 import { RRandom } from './rng.ts'
@@ -44,6 +44,8 @@ export function bootstrapLayout(spec: EngineSpec, m: Prepared): Parameter[] {
   for (let a = 0; a < m.measured; a++)
     for (let b = a + 1; b < m.measured; b++) out.push({ kind: 'htmt', from: m.ids[a], to: m.ids[b] })
   for (let k = 0; k < c; k++) if (antecedents[k].length) out.push({ kind: 'r2', from: m.ids[k], to: m.ids[k] })
+  for (const kind of ['weight', 'loading'] as const)
+    for (const d of spec.dimensions ?? []) for (const i of d.items) out.push({ kind, from: i, to: d.id })
   return out
 }
 
@@ -61,6 +63,12 @@ function collect(est: Estimator, m: Prepared, reach: boolean[][], H: Float64Arra
   htmt(est.data.S, est.data.width, items, m.measured, H)
   for (let a = 0; a < m.measured; a++) for (let b = a + 1; b < m.measured; b++) out[at++] = H[a * m.measured + b]
   for (let k = 0; k < c; k++) if (antecedents[k].length) out[at++] = est.full.r2(k, std)
+  if (m.lower && est.lower) {
+    const { full } = est.lower
+    const items = m.lower.spec.constructs.filter((x) => m.lower!.scores.some((s) => m.lower!.m.ids[s.construct] === x.id)).flatMap((x) => Array.from(m.lower!.m.full.items[m.lower!.m.ids.indexOf(x.id)]))
+    for (const i of items) out[at++] = full.weights[i]
+    for (const i of items) out[at++] = full.loading(i)
+  }
   return true
 }
 
@@ -103,6 +111,50 @@ export function bootstrapChunk(
   return out
 }
 
+/** Uma linha por caso retirado, na mesma ordem; mede a aceleração do intervalo BCa. */
+export function jackknifeChunk(spec: EngineSpec, data: EngineData, from: number, to: number): Float64Array {
+  const m = prepare(spec, data)
+  const est = new Estimator(m)
+  const reach = reachable(m)
+  const width = bootstrapLayout(spec, m).length
+  const last = Math.min(to, m.n)
+  const out = new Float64Array(Math.max(0, last - from + 1) * width)
+  const H = new Float64Array(m.measured ** 2)
+  for (let i = from; i <= last; i++) {
+    const at = (i - from) * width
+    const idx = Int32Array.from({ length: m.n - 1 }, (_, k) => (k < i - 1 ? k : k + 1))
+    if (!est.run(idx) || !collect(est, m, reach, H, out, at)) out.fill(NaN, at, at + width)
+  }
+  return out
+}
+
+/** Percentil, percentil com correção de viés ou, além dela, com aceleração. */
+export type Interval = 'percentile' | 'bc' | 'bca'
+
+/** Probabilidades corrigidas dos limites do intervalo, como em `infer()` do cSEM. */
+export function correctedTail(sorted: Float64Array, original: number, tail: number, interval: Interval, jack?: Float64Array): number {
+  if (interval === 'percentile') return tail
+  let k = 0
+  while (k < sorted.length && sorted[k] <= original) k++
+  const z0 = normalQuantile(k / sorted.length)
+  // Original fora da nuvem de subamostras: não há correção possível.
+  if (!Number.isFinite(z0)) return tail
+  let a = 0
+  if (interval === 'bca' && jack?.length) {
+    const good = jack.filter(Number.isFinite)
+    const mean = good.reduce((s, v) => s + v, 0) / good.length
+    let s2 = 0
+    let s3 = 0
+    for (const v of good) {
+      s2 += (mean - v) ** 2
+      s3 += (mean - v) ** 3
+    }
+    a = s2 > 0 ? s3 / s2 ** 1.5 / 6 : 0
+  }
+  const z = z0 + normalQuantile(tail)
+  return normalCdf(z0 + z / (1 - a * z))
+}
+
 export interface BootstrapStat {
   original: number
   mean: number
@@ -123,7 +175,7 @@ export function quantile(v: Float64Array, q: number): number {
   return v[k] + (h - k) * (v[Math.min(k + 1, v.length - 1)] - v[k])
 }
 
-export function summarize(samples: Float64Array, original: number, alpha: number, tails: 1 | 2): BootstrapStat {
+export function summarize(samples: Float64Array, original: number, alpha: number, tails: 1 | 2, interval: Interval = 'percentile', jack?: Float64Array): BootstrapStat {
   const n = samples.length
   let mean = 0
   let below = 0
@@ -149,7 +201,7 @@ export function summarize(samples: Float64Array, original: number, alpha: number
     t,
     p: two === null ? null : tails === 2 ? two : two / 2,
     pProportion: tails === 2 ? 2 * share : share,
-    low: quantile(sorted, tail),
-    high: quantile(sorted, 1 - tail),
+    low: quantile(sorted, fixed ? tail : correctedTail(sorted, original, tail, interval, jack)),
+    high: quantile(sorted, fixed ? 1 - tail : correctedTail(sorted, original, 1 - tail, interval, jack)),
   }
 }

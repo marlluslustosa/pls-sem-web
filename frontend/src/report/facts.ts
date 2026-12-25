@@ -8,8 +8,8 @@ export interface ReportFacts {
   rows: number
   /** Células ausentes nos indicadores usados. */
   lost: number
-  /** Média e desvio-padrão do produto dos escores, por termo de interação. */
-  products: Record<string, { mean: number; sd: number }>
+  /** Média e desvio-padrão do produto dos escores, por termo de interação, e faixa observada do moderador (desde a 1.2). */
+  products: Record<string, { mean: number; sd: number; range?: [number, number] }>
 }
 
 export function reportFacts(model: Model, dataset: Dataset, input: EngineInput): ReportFacts {

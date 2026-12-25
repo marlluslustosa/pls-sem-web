@@ -1,7 +1,7 @@
 import { ContextMenu } from 'radix-ui'
 import { useState, type MouseEvent, type ReactElement } from 'react'
 import { useT } from '../i18n.ts'
-import type { Side } from '../model/types.ts'
+import { dimensionOwners, type Side } from '../model/types.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { useConnectFeedback } from './Canvas.tsx'
@@ -24,11 +24,12 @@ export function CanvasMenu({ children }: { children: ReactElement }) {
   }
   const c = model.constructs.find((x) => x.id === target)
   const p = model.paths.find((x) => x.id === target)
+  const owner = dimensionOwners(model)
   const sides: [Side, string][] = [
     ['left', t('À esquerda', 'Left')], ['right', t('À direita', 'Right')], ['top', t('Em cima', 'Above')], ['bottom', t('Embaixo', 'Below')],
   ]
   const free = p
-    ? model.constructs.filter((x) => x.id !== p.source && x.id !== p.target && !model.moderations.some((m) => m.path === p.id && m.moderator === x.id))
+    ? model.constructs.filter((x) => !owner.has(x.id) && x.id !== p.source && x.id !== p.target && !model.moderations.some((m) => m.path === p.id && m.moderator === x.id))
     : []
 
   return (
@@ -42,7 +43,7 @@ export function CanvasMenu({ children }: { children: ReactElement }) {
                 {c.mode === 'A' ? t('Tornar formativo', 'Make formative') : t('Tornar reflexivo', 'Make reflective')}
                 <small>{t('Inverte o modelo de mensuração', 'Inverts the measurement model')}</small>
               </ContextMenu.Item>
-              <ContextMenu.Sub>
+              {c.dimensions ? null : <ContextMenu.Sub>
                 <ContextMenu.SubTrigger className="menu-item">{t('Posição dos indicadores', 'Indicator position')}<span aria-hidden="true">›</span></ContextMenu.SubTrigger>
                 <ContextMenu.Portal>
                   <ContextMenu.SubContent className="menu">
@@ -51,10 +52,10 @@ export function CanvasMenu({ children }: { children: ReactElement }) {
                     ))}
                   </ContextMenu.SubContent>
                 </ContextMenu.Portal>
-              </ContextMenu.Sub>
-              <ContextMenu.Item className="menu-item" onSelect={() => updateConstruct(c.id, { collapsed: !c.collapsed })}>
+              </ContextMenu.Sub>}
+              {c.dimensions ? null : <ContextMenu.Item className="menu-item" onSelect={() => updateConstruct(c.id, { collapsed: !c.collapsed })}>
                 {c.collapsed ? t('Mostrar indicadores', 'Show indicators') : t('Ocultar indicadores', 'Hide indicators')}
-              </ContextMenu.Item>
+              </ContextMenu.Item>}
               <ContextMenu.Item className="menu-item" onSelect={() => set({ selection: [c.id], side: 'properties', focusName: Date.now() })}>
                 {t('Renomear', 'Rename')}<kbd>F2</kbd>
               </ContextMenu.Item>

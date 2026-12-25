@@ -20,14 +20,16 @@ export interface EngineInput {
 export function toEngine(model: Model, dataset: Dataset, settings: Settings): EngineInput {
   const linked = new Set(model.paths.flatMap((p) => [p.source, p.target]))
   const constructs = model.constructs.filter((c) => linked.has(c.id))
+  // As dimensões não têm caminhos próprios; vêm depois dos demais constructos.
+  const dimensions = constructs.flatMap((c) => (c.dimensions ?? []).flatMap((d) => model.constructs.find((x) => x.id === d) ?? []))
   const label: Record<string, string> = {}
   const constructId: Record<string, string> = {}
   const itemId: Record<string, string> = {}
-  constructs.forEach((c, i) => {
+  ;[...constructs, ...dimensions].forEach((c, i) => {
     constructId[c.id] = `c${i + 1}`
     label[`c${i + 1}`] = c.name
   })
-  const names = constructs.flatMap((c) => c.items)
+  const names = [...constructs, ...dimensions].flatMap((c) => c.items)
   names.forEach((n, i) => {
     itemId[n] = `x${i + 1}`
     label[`x${i + 1}`] = n
@@ -52,12 +54,16 @@ export function toEngine(model: Model, dataset: Dataset, settings: Settings): En
     moderationPair[m.id] = [terms.get(k)!.id, constructId[p.target]]
     paths.push(moderationPair[m.id])
   }
+  const { estimation, ...options } = settings
   const spec: EngineSpec = {
     indicators: names.map((n) => itemId[n]),
-    constructs: constructs.map((c) => ({ id: constructId[c.id], mode: c.mode, items: c.items.map((n) => itemId[n]) })),
+    constructs: constructs.map((c) => ({ id: constructId[c.id], mode: c.mode, items: c.dimensions ? c.dimensions.map((d) => constructId[d]) : c.items.map((n) => itemId[n]) })),
+    ...(dimensions.length ? { dimensions: dimensions.map((c) => ({ id: constructId[c.id], mode: c.mode, items: c.items.map((n) => itemId[n]) })) } : {}),
     interactions: [...terms.values()],
     paths,
-    ...settings,
+    ...options,
+    // Só entra quando ligado: a chave dos resultados já salvos não muda.
+    ...(estimation === 'plsc' ? { consistent: true as const } : {}),
   }
   const columns = new Map(dataset.columns.map((c) => [c.name, c]))
   const data = names.map((n) => {

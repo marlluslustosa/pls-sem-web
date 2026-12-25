@@ -92,6 +92,10 @@ export function pathSegment(a: Construct, b: Construct): Segment {
   return { from: onEllipse(a, b), to: onEllipse(b, a, 3) }
 }
 
+/** Seta entre o constructo de ordem superior e uma dimensão: sai dele se for reflexivo, chega se for formativo. */
+export const dimensionSegment = (higher: Construct, dimension: Construct): Segment =>
+  higher.mode === 'A' ? pathSegment(higher, dimension) : pathSegment(dimension, higher)
+
 /** Posição, no caminho, em que chega a seta do k-ésimo moderador. */
 export const moderationStop = (k: number): number => Math.min(0.85, 0.55 + k * 0.14)
 

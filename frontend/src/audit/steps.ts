@@ -1,10 +1,11 @@
+import { analysisIds, sectionOf } from '../analyses/compute.ts'
 import { TRAIL, type Entry, type ModelState, type OpenState } from './log.ts'
 import { replay } from './replay.ts'
 
 /** Assunto de um passo. Cada um tem a sua introdução no documento. */
 export type Topic =
   | 'open' | 'data' | 'codes' | 'cells' | 'explore' | 'model' | 'revision' | 'settings' | 'engine'
-  | 'estimate' | 'section' | 'bootstrap' | 'predict' | 'stopped' | 'files' | 'code' | 'console' | 'verify'
+  | 'estimate' | 'section' | 'bootstrap' | 'predict' | 'analysis' | 'stopped' | 'files' | 'code' | 'console' | 'verify'
 
 export interface Step {
   topic: Topic
@@ -20,7 +21,7 @@ export interface Step {
 }
 
 const MODEL: ReadonlySet<Entry['kind']> = new Set([
-  'model', 'model-name', 'construct', 'construct-name', 'mode', 'items', 'path', 'moderation', 'refused', 'layout', 'look', 'note', 'project-name',
+  'model', 'model-name', 'construct', 'construct-name', 'mode', 'items', 'dimensions', 'path', 'moderation', 'refused', 'layout', 'look', 'note', 'project-name',
 ])
 
 function topicOf(e: Entry, calculated: boolean): Topic {
@@ -35,8 +36,11 @@ function topicOf(e: Entry, calculated: boolean): Topic {
 }
 
 /** O bootstrapping e o PLSpredict mudam só estas partes do relatório. */
-const USES_BOOT = /^(boot|mediation|moderation|summary|config|paths|weights)/
+const USES_BOOT = /^(boot|mediation|moderation|summary|config|paths|weights|sample)/
 const USES_PRED = /^(predict|summary|config)/
+
+/** Partes que mostram também o resultado de uma análise do catálogo. */
+const uses = (section: string, a: (typeof analysisIds)[number]) => sectionOf[a] === section || section === 'summary' || (section === 'ipma' && a === 'nca')
 
 /**
  * Junta as ações seguidas de mesmo assunto em um passo. A ordem é sempre a que
@@ -55,9 +59,9 @@ export function toSteps(entries: Entry[]): Step[] {
     if (TRAIL.has(e.kind)) continue
     // Sozinho, mover elementos ou trocar de modelo em exibição não é um passo da análise.
     const topic = topicOf(e, calculated)
-    if (e.kind === 'estimate' || e.kind === 'section' || e.kind === 'bootstrap' || e.kind === 'predict') calculated = true
+    if (e.kind === 'estimate' || e.kind === 'section' || e.kind === 'bootstrap' || e.kind === 'predict' || e.kind === 'analysis') calculated = true
     if (e.kind === 'section') {
-      const key = [e.id, e.snap, USES_BOOT.test(e.id) ? e.boot : '', USES_PRED.test(e.id) ? e.pred : ''].join('|')
+      const key = [e.id, e.snap, USES_BOOT.test(e.id) ? e.boot : '', USES_PRED.test(e.id) ? e.pred : '', ...analysisIds.map((a) => (uses(e.id, a) ? e.extra?.[a] : ''))].join('|')
       const before = seen.get(key)
       if (before) {
         before.revisits++

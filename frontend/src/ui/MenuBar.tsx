@@ -87,7 +87,9 @@ export function MenuBar() {
               <Item onSelect={() => void estimate()} disabled={blocked}>{t('Algoritmo PLS-SEM', 'PLS-SEM algorithm')}</Item>
               <Item onSelect={() => set({ dialog: { id: 'bootstrap' } })} disabled={blocked}>Bootstrapping…</Item>
               <Item onSelect={() => set({ dialog: { id: 'predict' } })} disabled={blocked}>PLSpredict…</Item>
+              <Item onSelect={() => set({ dialog: { id: 'more' } })} disabled={blocked}>{t('Mais análises…', 'More analyses…')}</Item>
               <Line />
+              <Item onSelect={() => set({ dialog: { id: 'sample' } })}>{t('Tamanho da amostra…', 'Sample size…')}</Item>
               <Item onSelect={() => set({ dialog: { id: 'settings' } })}>{t('Opções do algoritmo…', 'Algorithm options…')}</Item>
             </Menu>
             <Menu label="R">

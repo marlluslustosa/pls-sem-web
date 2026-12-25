@@ -11,7 +11,8 @@ export function useIssues(): Issue[] {
   const { t } = useT()
   const model = useModel()
   const dataset = useProject((s) => s.project?.dataset ?? null)
-  return useMemo(() => (model ? validate(model, dataset, t) : []), [model, dataset, t])
+  const settings = useProject((s) => s.project?.settings)
+  return useMemo(() => (model ? validate(model, dataset, t, settings) : []), [model, dataset, t, settings])
 }
 
 export function IssueList({ issues, onPick }: { issues: Issue[]; onPick?: () => void }) {
@@ -73,6 +74,9 @@ export function CalculateButton() {
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item tall" disabled={blocked} onSelect={() => set({ dialog: { id: 'predict' } })}>
               PLSpredict…<small>{t('Poder preditivo fora da amostra', 'Out-of-sample predictive power')}</small>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className="menu-item tall" disabled={blocked} onSelect={() => set({ dialog: { id: 'more' } })}>
+              {t('Mais análises…', 'More analyses…')}<small>{t('Comparar grupos e outras perguntas', 'Compare groups and other questions')}</small>
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="menu-line" />
             <DropdownMenu.Item className="menu-item" onSelect={() => set({ dialog: { id: 'settings' } })}>{t('Opções do algoritmo…', 'Algorithm options…')}</DropdownMenu.Item>

@@ -11,7 +11,7 @@ export function modelState(m: Model): ModelState {
   const name = nameIn(m)
   return {
     name: m.name,
-    constructs: m.constructs.map((c) => ({ name: c.name, mode: c.mode, items: c.items })),
+    constructs: m.constructs.map((c) => ({ name: c.name, mode: c.mode, items: c.items, ...(c.dimensions ? { dimensions: c.dimensions.map(name) } : {}) })),
     paths: m.paths.map((p) => [name(p.source), name(p.target)]),
     moderations: m.moderations.flatMap((x) => {
       const p = m.paths.find((q) => q.id === x.path)
@@ -53,7 +53,8 @@ function diffModel(a: Model, b: Model): Action[] {
     const items: Action[] = []
     for (const [id, c] of newC) {
       const o = oldC.get(id)
-      if (!o || o.items === c.items) continue
+      // Ao ganhar dimensões, os indicadores saem junto; a própria ação já o diz.
+      if (!o || o.items === c.items || c.dimensions?.length) continue
       const [added, removed] = [c.items.filter((i) => !o.items.includes(i)), o.items.filter((i) => !c.items.includes(i))]
       if (removed.length) out.push({ kind: 'items', name: c.name, added: [], removed, model })
       if (added.length) items.push({ kind: 'items', name: c.name, added, removed: [], model })
@@ -63,6 +64,11 @@ function diffModel(a: Model, b: Model): Action[] {
     for (const [id, c] of newC) {
       const o = oldC.get(id)
       if (o && o.mode !== c.mode) out.push({ kind: 'mode', name: c.name, mode: c.mode, model })
+    }
+    for (const [id, c] of newC) {
+      // Excluir uma dimensão já a retira do constructo; só a mudança que sobra é contada.
+      const old = oldC.get(id)?.dimensions?.filter((d) => newC.has(d))
+      if (old?.join() !== c.dimensions?.join()) out.push({ kind: 'dimensions', name: c.name, dimensions: c.dimensions?.map(after) ?? null, model })
     }
   }
   for (const p of gone(b.paths, a.paths)) out.push({ kind: 'path', what: 'add', from: after(p.source), to: after(p.target), model })

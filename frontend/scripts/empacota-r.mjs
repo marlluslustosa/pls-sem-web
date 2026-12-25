@@ -11,7 +11,8 @@ import { basename, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const dist = join(root, 'frontend', 'dist')
+// PLSWEB_DIST: outra pasta compilada, para testar sem trocar a que está no ar.
+const dist = process.env.PLSWEB_DIST ? resolve(process.env.PLSWEB_DIST) : join(root, 'frontend', 'dist')
 if (!existsSync(join(dist, 'index.html'))) throw new Error('compile a interface antes')
 const skip = new Set(['webr', 'webr-repo', 'r', 'abrir.R', 'plsweb.tar.gz', 'plsweb-versao.txt'])
 

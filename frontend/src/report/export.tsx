@@ -10,7 +10,7 @@ import { currentScreen, useUi } from '../state/ui.ts'
 import { download, safeName } from '../ui/files.ts'
 import { buildReport } from './build.ts'
 import { reportFacts } from './facts.ts'
-import { figureSvg, toPng } from './figure.tsx'
+import { figureSvg, sectionFigures, toPng } from './figure.tsx'
 import { rScript } from './rcode.ts'
 import { escapeHtml, tableHtml } from './render.ts'
 import type { Section } from './types.ts'
@@ -45,13 +45,13 @@ export function exportProject(): void {
   const ui = useUi.getState()
   const none: Results = { input: null, estimate: null, bootstrap: null, prediction: null, staleBootstrap: false, stalePrediction: false, failure: null }
   const derived = project.models.map((model) => {
-    const valid = !!project.dataset && validate(model, project.dataset, (pt) => pt).every((i) => i.level !== 'error')
+    const valid = !!project.dataset && validate(model, project.dataset, (pt) => pt, project.settings).every((i) => i.level !== 'error')
     const input = valid ? toEngine(model, project.dataset!, project.settings) : null
     const active = model.id === project.activeModel
     const labels = diagramLabels(active ? results : none, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang)
     return {
       model: model.name,
-      script: input ? rScript(input, { modelName: model.name, bootstrap: active ? results.bootstrap : null }, t) : null,
+      script: input ? rScript(input, { modelName: model.name, bootstrap: active ? results.bootstrap : null, prediction: active ? results.prediction : null, analyses: active ? results.analyses : undefined }, t) : null,
       svg: model.constructs.length ? figureSvg(model, labels, input).svg : null,
     }
   })
@@ -78,6 +78,7 @@ export async function exportWorkbook(): Promise<void> {
     const text = (v: string, bold = false) => ({ value: v, type: String, ...(bold ? { fontWeight: 'bold' as const } : {}) })
     const data = [
       [text(s.title, true)], [text(s.lead)], [],
+      ...(s.text ?? []).flatMap((x) => [[text(x.title, true)], ...x.text.map((r) => [text(r.map((i) => i.text).join(''))]), []]),
       ...s.tables.flatMap((tb) => [
         ...(tb.title ? [[text(tb.title, true)]] : []),
         [text(tb.corner, true), ...tb.columns.map((c) => ({ ...text(c, true), wrap: true }))],
@@ -103,12 +104,44 @@ export async function exportWorkbook(): Promise<void> {
   toast(t('Relatório salvo em Excel na pasta de downloads.', 'Report saved as Excel to the downloads folder.'), 'ok')
 }
 
+export async function exportWord(): Promise<void> {
+  const { sections, name, lang, t, model, project, figure, toast } = context()
+  if (!sections.length) return
+  const { toDocx } = await import('./word.ts')
+  const f = figure()
+  try {
+    const png = new Uint8Array(await (await toPng(f)).arrayBuffer())
+    const figures = new Map(await Promise.all(sections.map(async (s) =>
+      [s.id, await Promise.all(sectionFigures(s, lang).map(async (g) => ({ title: g.title, width: g.width, height: g.height, png: new Uint8Array(await (await toPng(g)).arrayBuffer()) })))] as const)))
+    const file = toDocx({
+      title: model.name, subtitle: `${project.name}. ${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US')}`, author: project.cover?.author ?? '',
+      sections, figure: { png, width: f.width, height: f.height }, figures, lang, t,
+    })
+    record({ kind: 'file', what: 'docx', name: `${name}.docx` })
+    download(`${name}.docx`, new Blob([file as Uint8Array<ArrayBuffer>], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }))
+    toast(t('Relatório salvo em Word na pasta de downloads.', 'Report saved as Word to the downloads folder.'), 'ok')
+  } catch {
+    toast(t('Não foi possível gerar o Word. Use o HTML, que também abre no Word.', 'The Word file could not be generated. Use the HTML, which also opens in Word.'), 'error')
+  }
+}
+
+export async function exportOther(kind: 'tex' | 'csv' | 'json'): Promise<void> {
+  const { sections, name, lang, t, model, toast } = context()
+  if (!sections.length) return
+  const { toLatex, toCsvZip, toJson } = await import('./formats.ts')
+  const file = kind === 'csv' ? `${name} - ${t('tabelas', 'tables')}.zip` : `${name}.${kind}`
+  record({ kind: 'file', what: kind, name: file })
+  if (kind === 'csv') download(file, new Blob([toCsvZip(sections, lang) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }))
+  else download(file, kind === 'tex' ? toLatex(sections, model.name, lang) : toJson(sections, model.name, t), kind === 'json' ? 'application/json' : 'application/x-tex;charset=utf-8')
+  toast(t('Arquivo salvo na pasta de downloads.', 'File saved to the downloads folder.'), 'ok')
+}
+
 function sectionHtml(s: Section, lang: 'pt' | 'en'): string {
   const t = translator(lang)
   const criteria = (list: Section['criteria'], title: string) =>
     list.length ? `${title ? `<h3>${title}</h3>` : ''}<ul>${list.map((c) => `<li>${escapeHtml(c.text)} <i>${escapeHtml(c.source)}</i></li>`).join('')}</ul>` : ''
-  return `<section><h2>${escapeHtml(s.title)}</h2><p>${escapeHtml(s.lead)}</p>${s.tables
-    .map((tb) => `<div class="t">${tableHtml(tb, lang, t, true)}${tb.note ? `<p class="n">${escapeHtml(tb.note)}</p>` : ''}</div>`).join('')}${
+  return `<section><h2>${escapeHtml(s.title)}</h2><p>${escapeHtml(s.lead)}</p>${(s.text ?? []).map((x) => `<h3>${escapeHtml(x.title)}</h3>${x.text.map((r) => `<p>${escapeHtml(r.map((i) => i.text).join(''))}</p>`).join('')}`).join('')}${s.tables
+    .map((tb) => `<div class="t">${tableHtml(tb, lang, t, true)}${tb.note ? `<p class="n">${escapeHtml(tb.note)}</p>` : ''}</div>`).join('')}${sectionFigures(s, lang).map((g) => `<h3>${escapeHtml(g.title)}</h3>${g.svg}`).join('')}${
     criteria(s.criteria.filter((c) => !c.other), '')}${criteria(s.criteria.filter((c) => c.other), t('Limites de outras fontes', 'Cutoffs from other sources'))}${
     s.advice.length ? `<h3>${t('O que fazer', 'What to do')}</h3><ul>${s.advice.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}</section>`
 }

@@ -1,12 +1,15 @@
 import { Copy, FileSpreadsheet, FileText, Play, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
+import { jobName } from '../audit/phrases.ts'
 import { record, snapshot } from '../audit/record.ts'
 import { useT, type T } from '../i18n.ts'
 import { buildReport } from '../report/build.ts'
-import { exportHtml, exportWorkbook } from '../report/export.tsx'
+import { exportWord, exportWorkbook } from '../report/export.tsx'
 import { reportFacts } from '../report/facts.ts'
 import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../report/render.ts'
 import { references } from '../report/references.ts'
+import { DistributionChart } from '../report/DistributionChart.tsx'
+import { ScatterChart } from '../report/ScatterChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
 import { useAnalysis, useResults } from '../state/analysis.ts'
@@ -15,7 +18,7 @@ import { useUi } from '../state/ui.ts'
 import { IssueList, useIssues } from '../ui/CalculateButton.tsx'
 
 const groupName = (g: GroupId, t: T) =>
-  ({ overview: '', final: t('Resultados finais', 'Final results'), quality: t('Critérios de qualidade', 'Quality criteria'), boot: 'Bootstrapping', predict: t('Predição', 'Prediction'), config: t('Relato', 'Reporting') })[g]
+  ({ overview: '', final: t('Resultados finais', 'Final results'), quality: t('Critérios de qualidade', 'Quality criteria'), boot: 'Bootstrapping', predict: t('Predição', 'Prediction'), more: t('Mais análises', 'More analyses'), config: t('Relato', 'Reporting') })[g]
 
 function CellView({ c, left }: { c: Cell; left: boolean }) {
   const { t, lang } = useT()
@@ -56,6 +59,35 @@ function TableView({ tb, title }: { tb: Table; title: string }) {
   )
 }
 
+/** Oferece uma análise no ponto em que ela responde à dúvida do leitor, e não em um menu. */
+function NextStep({ analysis, question }: NonNullable<Section['next']>) {
+  const { t } = useT()
+  const set = useUi((s) => s.set)
+  const busy = useAnalysis((s) => !!s.job)
+  return (
+    <p className="next-step">
+      <span>{question}</span>
+      <button className="button" disabled={busy} onClick={() => set({ dialog: { id: 'analysis', analysis } })}><Play />{jobName(analysis, t)}</button>
+    </p>
+  )
+}
+
+function WriteUp({ parts }: { parts: NonNullable<Section['text']> }) {
+  const { t } = useT()
+  const toast = useUi((s) => s.toast)
+  const copy = () =>
+    void navigator.clipboard.writeText(parts.map((x) => [x.title, ...x.text.map((r) => r.map((i) => i.text).join(''))].join('\n\n')).join('\n\n')).then(
+      () => toast(t('Texto copiado.', 'Text copied.'), 'ok'),
+      () => toast(t('O navegador não permitiu copiar.', 'The browser did not allow copying.'), 'error'),
+    )
+  return (
+    <section className="writeup">
+      <button className="button" onClick={copy}><Copy />{t('Copiar texto', 'Copy text')}</button>
+      {parts.map((x) => <div key={x.title}><h2>{x.title}</h2>{x.text.map((r, i) => <p key={i}>{r.map((k) => k.text).join('')}</p>)}</div>)}
+    </section>
+  )
+}
+
 function SectionView({ s }: { s: Section }) {
   const { t } = useT()
   const [main, others] = [s.criteria.filter((c) => !c.other), s.criteria.filter((c) => c.other)]
@@ -74,8 +106,15 @@ function SectionView({ s }: { s: Section }) {
       {s.advice.length ? (
         <section className="advice"><h2>{t('O que fazer', 'What to do')}</h2><ul>{s.advice.map((a) => <li key={a}>{a}</li>)}</ul></section>
       ) : null}
+      {s.text ? <WriteUp parts={s.text} /> : null}
       {s.plots?.map((p) => <SlopeChart key={`${p.title}${p.moderator}`} plot={p} />)}
-      {s.tables.map((tb, i) => <TableView key={i} tb={tb} title={s.title} />)}
+      {s.tables.map((tb, i) =>
+        tb.detail ? (
+          <details key={i} className="more"><summary>{tb.title}</summary><TableView tb={{ ...tb, title: undefined }} title={tb.title ?? s.title} /></details>
+        ) : <TableView key={i} tb={tb} title={s.title} />)}
+      {s.scatters?.map((p) => <ScatterChart key={p.title} plot={p} />)}
+      {s.distributions?.length ? <DistributionChart list={s.distributions} /> : null}
+      {s.next ? <NextStep {...s.next} /> : null}
       {main.length ? <section className="criteria"><h2>{t('Critério', 'Criterion')}</h2>{criteria(main)}</section> : null}
       {others.length ? (
         <section className="criteria is-other">
@@ -92,7 +131,7 @@ function MissingView({ m }: { m: Missing }) {
   const { t } = useT()
   const set = useUi((s) => s.set)
   const busy = useAnalysis((s) => !!s.job)
-  const what = m.needs === 'bootstrap' ? 'Bootstrapping' : 'PLSpredict'
+  const what = jobName(m.needs, t)
   return (
     <article className="missing">
       <h1>{m.title}</h1>
@@ -103,7 +142,7 @@ function MissingView({ m }: { m: Missing }) {
             ? t('Esta parte depende do Bootstrapping, que testa a significância com milhares de subamostras.', 'This part depends on Bootstrapping, which tests significance with thousands of subsamples.')
             : t('O PLSpredict mede se o modelo prevê casos que não usou na estimação.', 'PLSpredict measures whether the model predicts cases it did not use for estimation.')}
       </p>
-      <button className="button primary" disabled={busy} onClick={() => set({ dialog: { id: m.needs } })}>
+      <button className="button primary" disabled={busy} onClick={() => set({ dialog: m.needs === 'bootstrap' || m.needs === 'predict' ? { id: m.needs } : { id: 'analysis', analysis: m.needs } })}>
         {m.stale ? <RefreshCw /> : <Play />}{m.stale ? t(`Recalcular ${what}`, `Recalculate ${what}`) : t(`Rodar ${what}`, `Run ${what}`)}
       </button>
     </article>
@@ -141,7 +180,7 @@ export function ReportView() {
       </main>
     )
   const entries = [...report.sections, ...report.missing]
-  const groups: GroupId[] = ['overview', 'final', 'quality', 'boot', 'predict', 'config']
+  const groups: GroupId[] = ['overview', 'final', 'quality', 'boot', 'predict', 'more', 'config']
   const flag = (s: Section) => {
     if (s.id === 'summary') return null
     const st = s.tables.flatMap((x) => x.rows.flatMap((r) => r.cells.map((c) => c.status)))
@@ -149,6 +188,15 @@ export function ReportView() {
   }
   return (
     <main className="report">
+      {/* Na tela estreita, a lista lateral vira um seletor. */}
+      <label className="section-pick">{t('Parte do relatório', 'Part of the report')}
+        <select value={shown?.id ?? gone?.id} onChange={(e) => set({ section: e.target.value })}>
+          {groups.map((g) => {
+            const options = entries.filter((s) => s.group === g).map((s) => <option key={s.id} value={s.id}>{s.title}{'needs' in s ? ` (${s.stale ? t('recalcular', 'recalculate') : t('rodar', 'run')})` : ''}</option>)
+            return !options.length ? null : groupName(g, t) ? <optgroup key={g} label={groupName(g, t)}>{options}</optgroup> : options
+          })}
+        </select>
+      </label>
       <nav className="sections" aria-label={t('Seções do relatório', 'Report sections')} data-tour="sections">
         {groups.map((g) => {
           const list = entries.filter((s) => s.group === g)
@@ -174,7 +222,7 @@ export function ReportView() {
         })}
         <div className="export">
           <button className="button" onClick={() => void exportWorkbook()}><FileSpreadsheet />Excel</button>
-          <button className="button" onClick={exportHtml}><FileText />HTML</button>
+          <button className="button" onClick={() => void exportWord()}><FileText />Word</button>
         </div>
       </nav>
       <div className="report-body">{shown ? <SectionView key={shown.id} s={shown} /> : <MissingView m={gone!} />}</div>

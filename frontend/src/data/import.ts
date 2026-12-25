@@ -101,13 +101,27 @@ export interface Sheet {
   rows: Cell[][]
 }
 
-export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { table: Table }> {
+export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { table: Table; codes?: number[] }> {
   if (/\.xlsx$/i.test(file.name)) {
     const { default: read } = await import('read-excel-file/browser')
     const all = await read(file)
     return { sheets: all.map((s) => ({ name: s.sheet, rows: s.data as Cell[][] })) }
   }
-  return { table: parseCsv(new Uint8Array(await file.arrayBuffer())) }
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (/\.(sav|zsav|dta)$/i.test(file.name)) {
+    const { readSav, readDta } = await import('./stat.ts')
+    const { codes, ...f } = (/\.dta$/i.test(file.name) ? readDta : readSav)(bytes)
+    if (!f.rows || !f.columns.length) throw new Error('empty')
+    return { table: { ...f, delimiter: '', decimalComma: false, generatedHeader: false, renamed: [] }, codes }
+  }
+  if (/\.(xls|ods)$/i.test(file.name)) {
+    const { readOds, readXls } = await import('./sheets.ts')
+    // Há arquivos .xls que são XLSX ou texto com outro nome.
+    if (/\.ods$/i.test(file.name)) return { sheets: readOds(bytes) }
+    if (bytes[0] === 0xd0) return { sheets: readXls(bytes) }
+    if (bytes[0] === 0x50) return readFile(new File([file], `${file.name}x`))
+  }
+  return { table: parseCsv(bytes) }
 }
 
 /** Códigos de ausente prováveis: negativos conhecidos em colunas sem outros negativos. */

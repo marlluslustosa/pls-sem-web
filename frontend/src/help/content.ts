@@ -15,7 +15,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Para conhecer a ferramenta, abra o exemplo do livro: o modelo já vem desenhado.', en: 'To get to know the tool, open the example from the book: the model is already drawn.' },
       { pt: 'Para aprender desenhando, faça o tutorial guiado. Ele acompanha cada clique.', en: 'To learn by drawing, take the guided tutorial. It follows every click.' },
-      { pt: 'Para a sua pesquisa, importe o seu arquivo CSV ou XLSX.', en: 'For your research, import your CSV or XLSX file.' },
+      { pt: 'Para a sua pesquisa, importe o seu arquivo do Excel, CSV, SPSS ou Stata.', en: 'For your research, import your Excel, CSV, SPSS or Stata file.' },
     ],
     tips: [{ pt: 'Os dados ficam no seu navegador. Nada é enviado pela internet.', en: 'The data stay in your browser. Nothing is sent over the internet.' }],
   },
@@ -47,6 +47,7 @@ export const help: Record<string, HelpTopic> = {
     tips: [
       { pt: 'Montar a partir dos dados cria todos os constructos de uma vez, pelo início do nome das colunas.', en: 'Build from the data creates all constructs at once, from the beginning of the column names.' },
       { pt: 'Na aba Hipóteses dá para escrever COMP -> CUSA em vez de desenhar.', en: 'In the Hypotheses tab you can type COMP -> CUSA instead of drawing.' },
+      { pt: 'Conceito amplo, feito de partes? Crie um constructo vazio e, em Propriedades, Mais opções, escolha Medido por outros constructos. É o constructo de ordem superior; o exemplo da reputação traz um pronto.', en: 'A broad concept made of parts? Create an empty construct and, under Properties, More options, choose Measured by other constructs. This is the higher-order construct; the reputation example has one ready.' },
       { pt: 'Botão direito em um constructo inverte o modelo de mensuração e muda o lado dos indicadores.', en: 'Right-click a construct to invert the measurement model or change the indicator side.' },
     ],
   },
@@ -58,9 +59,11 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Constructos formativos: VIF dos indicadores e significância dos pesos.', en: 'Formative constructs: indicator VIF and weight significance.' },
       { pt: 'Modelo estrutural: VIF interno, coeficientes com bootstrapping, R² e f².', en: 'Structural model: inner VIF, coefficients with bootstrapping, R² and f².' },
       { pt: 'Predição: rode o PLSpredict e compare o erro do PLS com o do modelo linear.', en: 'Prediction: run PLSpredict and compare the PLS error with the linear model.' },
-      { pt: 'Exporte para Excel ou HTML, ou copie uma tabela direto para o Word.', en: 'Export to Excel or HTML, or copy a table straight into Word.' },
+      { pt: 'Exporte para Word ou Excel. Em Texto dos resultados há um rascunho pronto para a sua seção de resultados.', en: 'Export to Word or Excel. Results text holds a draft ready for your results section.' },
     ],
     tips: [
+      { pt: 'Em Importância e desempenho, comece pelo canto destacado do mapa: o que mais influencia o resultado e ainda tem nota baixa.', en: 'Under Importance and performance, start with the highlighted corner of the map: what influences the outcome most and still scores low.' },
+      { pt: 'Em Ajuste do modelo, a pergunta no fim da página abre um teste que diz se a diferença entre modelo e dados pode ser só acaso.', en: 'Under Model fit, the question at the end of the page opens a test that tells whether the difference between model and data could be just chance.' },
       { pt: 'Os sinais seguem o livro de Hair et al. (2021), com a página. Limites de outras fontes aparecem à parte, para comparar.', en: 'The marks follow the book by Hair et al. (2021), with the page. Cutoffs from other sources are shown separately, for comparison.' },
       { pt: 'Se você mudar o modelo depois do bootstrapping, o resultado antigo some e a ferramenta pede para recalcular.', en: 'If you change the model after bootstrapping, the old result disappears and the tool asks you to recalculate.' },
     ],
@@ -83,6 +86,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Abra Calcular, PLSpredict. Dez grupos e dez repetições são um bom começo.', en: 'Open Calculate, PLSpredict. Ten folds and ten repetitions are a good start.' },
       { pt: 'Confira se o Q²predict dos indicadores é positivo.', en: 'Check that the Q²predict of the indicators is positive.' },
       { pt: 'Compare o RMSE do PLS com o do modelo linear: quanto mais indicadores com erro menor no PLS, maior o poder preditivo.', en: 'Compare the PLS RMSE with the linear model: the more indicators with a lower PLS error, the higher the predictive power.' },
+      { pt: 'A tabela “O modelo prevê melhor que alternativas simples?” dá a resposta com teste estatístico (CVPAT). Superar a média é o mínimo.', en: 'The table “Does the model predict better than simple alternatives?” gives the answer with a statistical test (CVPAT). Beating the mean is the minimum.' },
     ],
   },
   moderation: {
@@ -93,6 +97,63 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'O efeito direto do moderador sobre o destino é criado junto, porque a análise precisa dele.', en: 'The direct effect of the moderator on the target is created along with it, because the analysis needs it.' },
       { pt: 'Rode o Bootstrapping para testar o termo de interação.', en: 'Run Bootstrapping to test the interaction term.' },
       { pt: 'Em Moderação, no relatório, veja o gráfico com o moderador em −1 DP, na média e em +1 DP.', en: 'Under Moderation, in the report, see the plot with the moderator at −1 SD, at the mean and at +1 SD.' },
+      { pt: 'Ainda ali, veja em que faixa do moderador o efeito é significativo e se a mediação muda com ele.', en: 'There too, see in which range of the moderator the effect is significant and whether the mediation changes with it.' },
+    ],
+  },
+  groups: {
+    title: { pt: 'Comparar grupos', en: 'Compare groups' },
+    intro: { pt: 'Descubra se os caminhos do modelo mudam entre dois grupos de casos, como homens e mulheres ou duas escolas.', en: 'Find out whether the paths of the model change between two groups of cases, such as men and women or two schools.' },
+    steps: [
+      { pt: 'Deixe nos dados uma coluna que diga a que grupo cada caso pertence.', en: 'Keep in the data a column that tells which group each case belongs to.' },
+      { pt: 'Calcular, Mais análises, Comparar grupos. A janela já sugere uma coluna e os dois maiores grupos.', en: 'Calculate, More analyses, Compare groups. The window already suggests a column and the two largest groups.' },
+      { pt: 'No relatório, leia primeiro a tabela 1: ela diz se a medida é a mesma nos dois grupos. Só então leia a tabela 2, com os caminhos.', en: 'In the report, read table 1 first: it tells whether the measure is the same in both groups. Only then read table 2, with the paths.' },
+    ],
+    tips: [
+      { pt: 'Uma coluna com muitos valores, como idade, é dividida na mediana.', en: 'A column with many values, such as age, is split at the median.' },
+      { pt: 'Com três grupos ou mais, compare dois de cada vez.', en: 'With three or more groups, compare two at a time.' },
+    ],
+  },
+  curves: {
+    title: { pt: 'Testar se há curva nos caminhos', en: 'Test whether the paths bend' },
+    intro: { pt: 'Mais nem sempre é melhor na mesma medida. Um efeito pode perder força quando a origem já é alta.', en: 'More is not always better by the same amount. An effect may weaken when the source is already high.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “Os caminhos são mesmo em linha reta?”. Não é preciso mudar o desenho.', en: 'Calculate, More analyses, “Are the paths really straight lines?”. There is no need to change the drawing.' },
+      { pt: 'A tabela diz, caminho por caminho, se a reta basta. O gráfico mostra a curva e a reta sobre os casos.', en: 'The table tells, path by path, whether the straight line is enough. The plot shows the curve and the line over the cases.' },
+    ],
+  },
+  sample: {
+    title: { pt: 'Saber quantos respondentes são necessários', en: 'Find out how many respondents are needed' },
+    intro: { pt: 'Faça esta conta antes de coletar os dados. Depois, o relatório mostra o que a sua amostra consegue perceber.', en: 'Do this before collecting the data. Afterwards, the report shows what your sample can detect.' },
+    steps: [
+      { pt: 'Menu Calcular, Tamanho da amostra.', en: 'Calculate menu, Sample size.' },
+      { pt: 'Digite o menor caminho que importa para você. O número de respondentes aparece na hora.', en: 'Enter the smallest path that matters to you. The number of respondents appears at once.' },
+      { pt: 'No relatório, veja a parte Tamanho da amostra.', en: 'In the report, see the Sample size part.' },
+    ],
+  },
+  models: {
+    title: { pt: 'Escolher entre dois modelos', en: 'Choose between two models' },
+    intro: { pt: 'Quando a teoria admite mais de um desenho, compare-os. O R² sozinho engana: ele sobe só por haver mais setas.', en: 'When theory admits more than one drawing, compare them. The R² alone is misleading: it rises just because there are more arrows.' },
+    steps: [
+      { pt: 'No painel da esquerda, duplique o modelo e mude os caminhos na cópia.', en: 'In the left panel, duplicate the model and change the paths in the copy.' },
+      { pt: 'Calcular, Mais análises, “Qual dos meus modelos é o melhor?”. A ferramenta acha sozinha os modelos comparáveis.', en: 'Calculate, More analyses, “Which of my models is the best?”. The tool finds the comparable models by itself.' },
+      { pt: 'Prefira o menor BIC e veja, ao lado, a chance de ele ser mesmo o melhor.', en: 'Prefer the lowest BIC and see, beside it, the chance that it is really the best.' },
+    ],
+    tips: [
+      { pt: 'Só se comparam modelos que explicam o mesmo constructo, medido pelos mesmos indicadores.', en: 'Only models that explain the same construct, measured by the same indicators, can be compared.' },
+    ],
+  },
+  nca: {
+    title: { pt: 'Descobrir o que não pode faltar (NCA)', en: 'Find out what cannot be missing (NCA)' },
+    intro: { pt: 'O PLS-SEM mostra o que ajuda o resultado. A NCA mostra o que é indispensável: sem um mínimo daquilo, o resultado não acontece.', en: 'PLS-SEM shows what helps the outcome. NCA shows what is indispensable: without a minimum of it, the outcome does not happen.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “O que não pode faltar para o resultado acontecer?”. A janela já vem pronta: basta Iniciar.', en: 'Calculate, More analyses, “What cannot be missing for the outcome to happen?”. The window is ready: just Start.' },
+      { pt: 'No relatório, a primeira tabela diz quais condições são necessárias.', en: 'In the report, the first table tells which conditions are necessary.' },
+      { pt: 'Na tabela dos mínimos, escolha a linha do nível que você quer alcançar e leia quanto cada condição precisa ter.', en: 'In the table of minimums, choose the row of the level you want to reach and read how much each condition must have.' },
+      { pt: 'Em Importância e desempenho, uma coluna nova mostra quais constructos não podem faltar.', en: 'In Importance and performance, a new column shows which constructs cannot be missing.' },
+    ],
+    tips: [
+      { pt: 'No gráfico, procure o canto vazio no alto, à esquerda: resultado alto com pouca condição, que ninguém conseguiu.', en: 'In the plot, look for the empty corner at the top left: high outcome with little condition, which nobody achieved.' },
+      { pt: 'Poucos casos definem o teto. Confira se eles não têm erro de digitação.', en: 'A few cases define the ceiling. Check that they have no typing errors.' },
     ],
   },
   steps: {
@@ -128,11 +189,14 @@ export const smartpls: { from: Text; here: Text }[] = [
   { from: { pt: 'Invert measurement model', en: 'Invert measurement model' }, here: { pt: 'Botão direito, Tornar formativo; ou o painel Propriedades', en: 'Right-click, Make formative; or the Properties panel' } },
   { from: { pt: 'Align', en: 'Align' }, here: { pt: 'Menu Alinhar, ou Organizar para o desenho inteiro', en: 'Align menu, or Arrange for the whole drawing' } },
   { from: { pt: 'Moderating effect', en: 'Moderating effect' }, here: { pt: 'Conectar do moderador até a seta', en: 'Connect from the moderator to the arrow' } },
+  { from: { pt: 'Higher-order construct', en: 'Higher-order construct' }, here: { pt: 'Propriedades, Mais opções, Medido por outros constructos', en: 'Properties, More options, Measured by other constructs' } },
+  { from: { pt: 'Consistent PLS', en: 'Consistent PLS' }, here: { pt: 'Calcular, Opções do algoritmo, Tipo de estimação', en: 'Calculate, Algorithm options, Estimation type' } },
   { from: { pt: 'Calculate, PLS-SEM algorithm', en: 'Calculate, PLS-SEM algorithm' }, here: { pt: 'Calcular. Os coeficientes também aparecem sozinhos no desenho', en: 'Calculate. Coefficients also appear by themselves on the drawing' } },
   { from: { pt: 'Calculate, Bootstrapping', en: 'Calculate, Bootstrapping' }, here: { pt: 'Calcular, Bootstrapping', en: 'Calculate, Bootstrapping' } },
   { from: { pt: 'Calculate, PLSpredict', en: 'Calculate, PLSpredict' }, here: { pt: 'Calcular, PLSpredict', en: 'Calculate, PLSpredict' } },
   { from: { pt: 'Report', en: 'Report' }, here: { pt: 'Aba Relatório, com critério e recomendação em cada tabela', en: 'Report tab, with criterion and recommendation in each table' } },
   { from: { pt: 'Construct reliability and validity', en: 'Construct reliability and validity' }, here: { pt: 'Relatório, Confiabilidade e validade convergente', en: 'Report, Reliability and convergent validity' } },
+  { from: { pt: 'Model fit', en: 'Model fit' }, here: { pt: 'Relatório, Ajuste do modelo', en: 'Report, Model fit' } },
   { from: { pt: 'Export to Excel, HTML, R', en: 'Export to Excel, HTML, R' }, here: { pt: 'Botão Exportar, no alto da tela', en: 'Export button, at the top of the screen' } },
 ]
 

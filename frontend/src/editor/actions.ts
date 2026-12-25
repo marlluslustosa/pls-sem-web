@@ -57,6 +57,7 @@ export function pasteSelection(t: T): void {
     id: id.get(c.id)!,
     name: unique(c.name),
     items: c.items.filter((i) => !used.has(i)),
+    ...(c.dimensions ? { dimensions: c.dimensions.flatMap((d) => id.get(d) ?? []) } : {}),
     x: c.x + 40,
     y: c.y + 40,
   }))
@@ -66,6 +67,6 @@ export function pasteSelection(t: T): void {
     paths: [...m.paths, ...clipboard.paths.map((p) => ({ id: uid('r'), source: id.get(p.source)!, target: id.get(p.target)! }))],
   })
   set({ selection: constructs.map((c) => c.id) })
-  if (constructs.some((c) => !c.items.length))
+  if (constructs.some((c) => !c.dimensions && !c.items.length))
     useUi.getState().toast(t('Os indicadores já usados neste modelo não foram duplicados.', 'Indicators already used in this model were not duplicated.'))
 }
